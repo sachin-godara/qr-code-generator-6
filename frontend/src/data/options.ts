@@ -203,3 +203,29 @@ export const TEXT_STYLES = [
   "hot_soup_bowl",
   "floating_pill",
 ];
+
+export const FONT_STYLES = [
+  "Outfit (Modern)",
+  "Playfair Display (Elegant)",
+  "Courier Prime (Retro)",
+  "Montserrat (Geometric)",
+  "Roboto (Clean)",
+  "Lora (Serif)",
+  "Poppins (Friendly)",
+  "Space Grotesk (Tech)",
+  "Cinzel (Classic)",
+  "Dancing Script (Cursive)",
+  "Fira Code (Monospace)",
+  "Oswald (Bold Condensed)",
+];
+
+export const CTA_SUGGESTIONS = [
+  "SCAN ME",
+  "CONNECT TO WIFI",
+  "VIEW MENU",
+  "VISIT WEBSITE",
+  "SAVE CONTACT",
+  "GET TICKET",
+  "FOLLOW US",
+];
+

@@ -8,6 +8,7 @@ import { useMiniPreview } from "@/hooks/useMiniPreview"
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts"
 import { useDebounce, useSmartQRSettingsDebounce } from "@/hooks/useDebounce"
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers"
+import { useHybridQRPreview } from "@/hooks/useHybridQRPreview"
 import { useDownloadStore } from "@/store/useDownloadStore"
 import { fetchQRPreview } from "@/services/qrApi"
 import { 
@@ -126,17 +127,16 @@ function App() {
   const [initialZoom, setInitialZoom] = useState<number>(1);
   const [lastTap, setLastTap] = useState<number>(0);
 
-  // Smart debounce: discrete clicks (styles, colors, templates, toggles) update instantly (0ms),
-  // while continuous typing (URLs/text) and continuous sliders are smoothly throttled (150ms)
-  const debouncedSettings = useSmartQRSettingsDebounce(settings, 150);
-
-  const { data: qrData, isLoading, isError, isFetching } = useQuery({
-    queryKey: ["qr-code", debouncedSettings],
-    queryFn: ({ signal }) => fetchQRPreview(debouncedSettings, signal),
-    staleTime: 1000 * 60 * 5, // 5 minutes cache
-    placeholderData: keepPreviousData,
-  })
-  const imageUrl = qrData?.url
+  // Hybrid live preview engine: 100% in-browser Canvas 2D (<2ms) with instant 60 FPS updates,
+  // and seamless automatic fallback to Python FastAPI server preview if needed.
+  const {
+    imageUrl,
+    isLoading,
+    isFetching,
+    isError,
+    renderTimeMs,
+    isClientRendered
+  } = useHybridQRPreview(settings);
 
   const handleFullscreen = () => {
     setIsFullscreen(prev => !prev);
@@ -523,6 +523,8 @@ function App() {
                 setIsComparing={setIsComparing}
                 handleFullscreen={handleFullscreen}
                 handleShare={handleShare}
+                renderTimeMs={renderTimeMs}
+                isClientRendered={isClientRendered}
               />
             </div>
             

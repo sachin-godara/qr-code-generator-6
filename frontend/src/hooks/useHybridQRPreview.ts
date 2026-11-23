@@ -1,0 +1,84 @@
+import { useState, useEffect, useRef } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import type { QRSettings } from "@/types/qr";
+import { renderQRFromSettings } from "@/engines/clientQR";
+import { fetchQRPreview } from "@/services/qrApi";
+import { useSmartQRSettingsDebounce } from "@/hooks/useDebounce";
+
+export interface HybridQRPreviewResult {
+  imageUrl?: string;
+  isLoading: boolean;
+  isFetching: boolean;
+  isError: boolean;
+  renderTimeMs: number;
+  isClientRendered: boolean;
+}
+
+/**
+ * Hybrid QR Preview Hook:
+ * 1. Renders instantaneously in-browser using the high-performance Canvas 2D client engine (<2ms).
+ * 2. Operates 100% offline without network roundtrips.
+ * 3. Gracefully and seamlessly falls back to Python FastAPI server preview if client canvas is unavailable.
+ */
+export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult {
+  const [clientImageUrl, setClientImageUrl] = useState<string | null>(null);
+  const [clientError, setClientError] = useState<boolean>(false);
+  const [isClientRendering, setIsClientRendering] = useState<boolean>(true);
+  const [renderTimeMs, setRenderTimeMs] = useState<number>(0);
+  const renderSeqRef = useRef<number>(0);
+
+  // Debounced settings for server fallback if needed
+  const debouncedSettings = useSmartQRSettingsDebounce(settings, 150);
+
+  // Server fallback query - only triggered if client rendering ever fails
+  const {
+    data: serverData,
+    isLoading: isServerLoading,
+    isError: isServerError,
+    isFetching: isServerFetching,
+  } = useQuery({
+    queryKey: ["qr-code-server-fallback", debouncedSettings],
+    queryFn: ({ signal }) => fetchQRPreview(debouncedSettings, signal),
+    staleTime: 1000 * 60 * 5,
+    placeholderData: keepPreviousData,
+    enabled: clientError,
+  });
+
+  useEffect(() => {
+    const seq = ++renderSeqRef.current;
+    setIsClientRendering(true);
+
+    renderQRFromSettings(settings)
+      .then((res) => {
+        if (seq === renderSeqRef.current) {
+          setClientImageUrl(res.dataUrl);
+          setRenderTimeMs(res.renderTimeMs);
+          setClientError(false);
+          setIsClientRendering(false);
+        }
+      })
+      .catch((err) => {
+        console.warn("[useHybridQRPreview] Client render failed, triggering server fallback:", err);
+        if (seq === renderSeqRef.current) {
+          setClientError(true);
+          setIsClientRendering(false);
+        }
+      });
+  }, [settings]);
+
+  // Compute final state
+  const isClientRendered = !clientError && Boolean(clientImageUrl);
+  const imageUrl = isClientRendered ? (clientImageUrl as string) : serverData?.url;
+  const isLoading = clientError ? isServerLoading : (!clientImageUrl && isClientRendering);
+  const isFetching = clientError ? isServerFetching : isClientRendering;
+  const isError = clientError && isServerError;
+
+  return {
+    imageUrl,
+    isLoading,
+    isFetching,
+    isError,
+    renderTimeMs,
+    isClientRendered,
+  };
+}

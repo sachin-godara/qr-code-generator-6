@@ -18,6 +18,8 @@ interface DesktopPreviewPaneProps {
   setIsComparing: (comparing: boolean) => void;
   handleFullscreen: () => void;
   handleShare: () => void;
+  renderTimeMs?: number;
+  isClientRendered?: boolean;
 }
 
 export function DesktopPreviewPane({
@@ -33,7 +35,9 @@ export function DesktopPreviewPane({
   isComparing,
   setIsComparing,
   handleFullscreen,
-  handleShare
+  handleShare,
+  renderTimeMs,
+  isClientRendered
 }: DesktopPreviewPaneProps) {
   const { t } = useTranslation();
   const { settings } = useQRStore();
@@ -66,7 +70,9 @@ export function DesktopPreviewPane({
           <div className="flex items-center gap-2">
             <span className="px-2 py-1 bg-surface-container text-on-surface-variant text-[10px] font-medium rounded-full flex items-center gap-1.5 tracking-wider uppercase">
               <span className="pulse-dot"></span>
-              {t("studio.preview.live") || "Live"}
+              {isClientRendered && renderTimeMs !== undefined && renderTimeMs > 0
+                ? `${renderTimeMs.toFixed(1)}ms`
+                : (t("studio.preview.live") || "Live")}
             </span>
           </div>
         </div>
@@ -136,7 +142,7 @@ export function DesktopPreviewPane({
             )}
 
             {/* Shimmer Overlay for Loading State */}
-            {((isLoading || isFetching) && !isError) && (
+            {((isLoading || isFetching) && !isError && !isClientRendered) && (
               <div className="absolute inset-0 rounded-xl overflow-hidden backdrop-blur-[4px] bg-white/40 flex items-center justify-center transition-opacity duration-300 delay-150">
                 <div className="absolute inset-0 skeleton-shimmer"></div>
                 <Loader2 className="animate-spin text-primary w-8 h-8 relative z-10" />

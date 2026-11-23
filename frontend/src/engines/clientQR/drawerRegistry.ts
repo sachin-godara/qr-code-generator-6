@@ -1,0 +1,612 @@
+export interface ModuleNeighbors {
+  n: boolean;
+  s: boolean;
+  e: boolean;
+  w: boolean;
+  nw: boolean;
+  ne: boolean;
+  sw: boolean;
+  se: boolean;
+}
+
+export type DotDrawerFn = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  neighbors: ModuleNeighbors
+) => void;
+
+/**
+ * EXACT 42 OFFICIAL DOT STYLES
+ * Ordered 1:1 with frontend/src/data/options.ts DOT_STYLES
+ */
+export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
+  // 1. square
+  square: (ctx, x, y, size) => {
+    ctx.fillRect(x, y, size, size);
+  },
+
+  // 2. circle
+  circle: (ctx, x, y, size) => {
+    const r = size / 2;
+    ctx.beginPath();
+    ctx.arc(x + r, y + r, r, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 3. rounded
+  rounded: (ctx, x, y, size) => {
+    const r = size * 0.35;
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, r);
+    ctx.fill();
+  },
+
+  // 4. diamond
+  diamond: (ctx, x, y, size) => {
+    const half = size / 2;
+    ctx.beginPath();
+    ctx.moveTo(x + half, y);
+    ctx.lineTo(x + size, y + half);
+    ctx.lineTo(x + half, y + size);
+    ctx.lineTo(x, y + half);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 5. hexagon
+  hexagon: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const r = size / 2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const angle = (i * Math.PI) / 3 - Math.PI / 2;
+      const px = cx + r * Math.cos(angle);
+      const py = cy + r * Math.sin(angle);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 6. octagon
+  octagon: (ctx, x, y, size) => {
+    const d = size / 4;
+    ctx.beginPath();
+    ctx.moveTo(x + d, y);
+    ctx.lineTo(x + size - d, y);
+    ctx.lineTo(x + size, y + d);
+    ctx.lineTo(x + size, y + size - d);
+    ctx.lineTo(x + size - d, y + size);
+    ctx.lineTo(x + d, y + size);
+    ctx.lineTo(x, y + size - d);
+    ctx.lineTo(x, y + d);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 7. gapped
+  gapped: (ctx, x, y, size) => {
+    const pad = size * 0.15;
+    ctx.fillRect(x + pad, y + pad, size - pad * 2, size - pad * 2);
+  },
+
+  // 8. star
+  star: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const r = size / 2;
+    const rInner = size / 5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + rInner, cy - rInner);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx + rInner, cy + rInner);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - rInner, cy + rInner);
+    ctx.lineTo(cx - r, cy);
+    ctx.lineTo(cx - rInner, cy - rInner);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 9. heart
+  heart: (ctx, x, y, size) => {
+    const hr = size / 4;
+    const cx = x + size / 2;
+    const topY = y + size / 8;
+    ctx.beginPath();
+    ctx.arc(cx - hr, topY + hr, hr, 0, Math.PI * 2);
+    ctx.arc(cx + hr, topY + hr, hr, 0, Math.PI * 2);
+    ctx.moveTo(x, topY + hr);
+    ctx.lineTo(x + size, topY + hr);
+    ctx.lineTo(cx, y + size - size / 8);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 10. vertical_bars
+  vertical_bars: (ctx, x, y, size) => {
+    const w = size * 0.55;
+    const offset = (size - w) / 2;
+    ctx.fillRect(x + offset, y, w, size);
+  },
+
+  // 11. horizontal_bars
+  horizontal_bars: (ctx, x, y, size) => {
+    const h = size * 0.55;
+    const offset = (size - h) / 2;
+    ctx.fillRect(x, y + offset, size, h);
+  },
+
+  // 12. clover
+  clover: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const cr = size / 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.22 * size, cr, 0, Math.PI * 2);
+    ctx.arc(cx, cy + 0.22 * size, cr, 0, Math.PI * 2);
+    ctx.arc(cx - 0.22 * size, cy, cr, 0, Math.PI * 2);
+    ctx.arc(cx + 0.22 * size, cy, cr, 0, Math.PI * 2);
+    ctx.rect(cx - 0.15 * size, cy - 0.15 * size, 0.3 * size, 0.3 * size);
+    ctx.fill();
+  },
+
+  // 13. rounded_plus
+  rounded_plus: (ctx, x, y, size) => {
+    const w = size / 3;
+    const r = w / 2;
+    const offset = (size - w) / 2;
+    ctx.beginPath();
+    ctx.roundRect(x + offset, y, w, size, r);
+    ctx.roundRect(x, y + offset, size, w, r);
+    ctx.fill();
+  },
+
+  // 14. sheared
+  sheared: (ctx, x, y, size) => {
+    const offset = size / 5;
+    ctx.beginPath();
+    ctx.moveTo(x + offset, y);
+    ctx.lineTo(x + size, y);
+    ctx.lineTo(x + size - offset, y + size);
+    ctx.lineTo(x, y + size);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 15. bevel
+  bevel: (ctx, x, y, size, n) => {
+    const half = size / 2;
+    // NW
+    if (!n.w && !n.n) {
+      ctx.beginPath();
+      ctx.moveTo(x + half, y);
+      ctx.lineTo(x + half, y + half);
+      ctx.lineTo(x, y + half);
+      ctx.closePath();
+      ctx.fill();
+    } else ctx.fillRect(x, y, half, half);
+
+    // NE
+    if (!n.n && !n.e) {
+      ctx.beginPath();
+      ctx.moveTo(x + half, y);
+      ctx.lineTo(x + size, y + half);
+      ctx.lineTo(x + half, y + half);
+      ctx.closePath();
+      ctx.fill();
+    } else ctx.fillRect(x + half, y, half, half);
+
+    // SE
+    if (!n.e && !n.s) {
+      ctx.beginPath();
+      ctx.moveTo(x + half, y + half);
+      ctx.lineTo(x + size, y + half);
+      ctx.lineTo(x + half, y + size);
+      ctx.closePath();
+      ctx.fill();
+    } else ctx.fillRect(x + half, y + half, half, half);
+
+    // SW
+    if (!n.s && !n.w) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + half);
+      ctx.lineTo(x + half, y + half);
+      ctx.lineTo(x + half, y + size);
+      ctx.closePath();
+      ctx.fill();
+    } else ctx.fillRect(x, y + half, half, half);
+  },
+
+  // 16. scalloped
+  scalloped: (ctx, x, y, size, n) => {
+    const r = size * 0.45;
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, [
+      !n.w && !n.n ? 0 : r,
+      !n.n && !n.e ? 0 : r,
+      !n.e && !n.s ? 0 : r,
+      !n.s && !n.w ? 0 : r
+    ]);
+    ctx.fill();
+  },
+
+  // 17. stepped
+  stepped: (ctx, x, y, size, n) => {
+    const step = size / 4;
+    ctx.fillRect(x, y, size, size);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    if (!n.w && !n.n) ctx.fillRect(x, y, step, step);
+    if (!n.n && !n.e) ctx.fillRect(x + size - step, y, step, step);
+    if (!n.e && !n.s) ctx.fillRect(x + size - step, y + size - step, step, step);
+    if (!n.s && !n.w) ctx.fillRect(x, y + size - step, step, step);
+    ctx.restore();
+  },
+
+  // 18. squircle
+  squircle: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const rx = (size - 1) / 2;
+    const ry = (size - 1) / 2;
+    const n = 3.0;
+    ctx.beginPath();
+    for (let i = 0; i < 72; i++) {
+      const theta = (i * 2 * Math.PI) / 72;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      const px = cx + rx * Math.pow(Math.abs(cosT), 2 / n) * (cosT >= 0 ? 1 : -1);
+      const py = cy + ry * Math.pow(Math.abs(sinT), 2 / n) * (sinT >= 0 ? 1 : -1);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 19. target_bullseye
+  target_bullseye: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    ctx.arc(cx, cy, size * 0.3, 0, Math.PI * 2, true);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 20. diamond_target
+  diamond_target: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    // Outer diamond
+    ctx.beginPath();
+    ctx.moveTo(cx, y);
+    ctx.lineTo(x + size, cy);
+    ctx.lineTo(cx, y + size);
+    ctx.lineTo(x, cy);
+    ctx.closePath();
+
+    // Inner hole
+    const off1 = size / 5;
+    ctx.moveTo(cx, y + off1);
+    ctx.lineTo(x + off1, cy);
+    ctx.lineTo(cx, y + size - off1);
+    ctx.lineTo(x + size - off1, cy);
+    ctx.closePath();
+    ctx.fill();
+
+    // Center dot diamond
+    const off2 = size / 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, y + off2);
+    ctx.lineTo(x + size - off2, cy);
+    ctx.lineTo(cx, y + size - off2);
+    ctx.lineTo(x + off2, cy);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 21. dotted_cross
+  dotted_cross: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const r = Math.max(1.5, size / 8);
+    const off = size / 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx, cy - off, r, 0, Math.PI * 2);
+    ctx.arc(cx, cy + off, r, 0, Math.PI * 2);
+    ctx.arc(cx - off, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx + off, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 22. arrow
+  arrow: (ctx, x, y, size) => {
+    ctx.beginPath();
+    ctx.moveTo(x + size / 2, y);
+    ctx.lineTo(x + size, y + size);
+    ctx.lineTo(x + size / 2, y + (3 * size) / 4);
+    ctx.lineTo(x, y + size);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 23. gear_dot
+  gear_dot: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const r = size / 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    const tw = Math.max(1.5, size / 8);
+    for (let i = 0; i < 6; i++) {
+      const angle = (i * Math.PI) / 3;
+      const tx = cx + 1.2 * r * Math.cos(angle);
+      const ty = cy + 1.2 * r * Math.sin(angle);
+      ctx.fillRect(tx - tw / 2, ty - tw / 2, tw, tw);
+    }
+  },
+
+  // 24. hourglass
+  hourglass: (ctx, x, y, size) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + size, y);
+    ctx.lineTo(x + size / 2, y + size / 2);
+    ctx.lineTo(x + size, y + size);
+    ctx.lineTo(x, y + size);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 25. leaf_droplet
+  leaf_droplet: (ctx, x, y, size) => {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + size / 2, y);
+    ctx.lineTo(x, y + size / 2);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 26. pillow
+  pillow: (ctx, x, y, size) => {
+    const margin = size / 8;
+    ctx.beginPath();
+    ctx.ellipse(x + size / 2, y + size / 2, size / 2, (size / 2) - margin, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + size / 2, y + size / 2, (size / 2) - margin, size / 2, 0, 0, Math.PI * 2);
+    ctx.rect(x + margin, y + margin, size - margin * 2, size - margin * 2);
+    ctx.fill();
+  },
+
+  // 27. quad_dots
+  quad_dots: (ctx, x, y, size) => {
+    const pad = size / 10;
+    const r = (size / 2 - pad * 2) / 2;
+    const half = size / 2;
+    ctx.beginPath();
+    ctx.arc(x + pad + r, y + pad + r, r, 0, Math.PI * 2);
+    ctx.arc(x + half + pad + r, y + pad + r, r, 0, Math.PI * 2);
+    ctx.arc(x + pad + r, y + half + pad + r, r, 0, Math.PI * 2);
+    ctx.arc(x + half + pad + r, y + half + pad + r, r, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 28. sparkle
+  sparkle: (ctx, x, y, size) => {
+    const r = size / 2;
+    ctx.fillRect(x, y, size, size);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(x + size, y, r, 0, Math.PI * 2);
+    ctx.arc(x, y + size, r, 0, Math.PI * 2);
+    ctx.arc(x + size, y + size, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  },
+
+  // 29. medical_cross
+  medical_cross: (ctx, x, y, size) => {
+    const th = size * 0.4;
+    const m = size * 0.15;
+    const mid = size / 2;
+    ctx.fillRect(x + m, y + mid - th / 2, size - m * 2, th);
+    ctx.fillRect(x + mid - th / 2, y + m, th, size - m * 2);
+  },
+
+  // 30. lotus_petal
+  lotus_petal: (ctx, x, y, size) => {
+    const m = size / 6;
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size / 2 - m, 0, Math.PI * 2);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + size / 2, y + m);
+    ctx.lineTo(x + m, y + size / 2);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 31. network_nodes
+  network_nodes: (ctx, x, y, size) => {
+    const mid = size / 2;
+    const nodeR = size * 0.25;
+    const lineW = Math.max(1, size / 10);
+    ctx.fillRect(x + mid, y + mid - lineW / 2, size - mid, lineW);
+    ctx.fillRect(x + mid - lineW / 2, y + mid, lineW, size - mid);
+    ctx.beginPath();
+    ctx.arc(x + mid, y + mid, nodeR, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 32. crossstitch
+  crossstitch: (ctx, x, y, size) => {
+    const p = size / 5;
+    ctx.lineWidth = Math.max(1.5, size / 5);
+    ctx.beginPath();
+    ctx.moveTo(x + p, y + p);
+    ctx.lineTo(x + size - p, y + size - p);
+    ctx.moveTo(x + size - p, y + p);
+    ctx.lineTo(x + p, y + size - p);
+    ctx.stroke();
+  },
+
+  // 33. pixel_art
+  pixel_art: (ctx, x, y, size) => {
+    const p = size / 4;
+    ctx.fillRect(x + p, y + p, size - p * 2, size - p * 2);
+  },
+
+  // 34. diagonal_stripe
+  diagonal_stripe: (ctx, x, y, size) => {
+    ctx.lineWidth = Math.max(1.5, size / 3);
+    ctx.beginPath();
+    ctx.moveTo(x, y + size);
+    ctx.lineTo(x + size, y);
+    ctx.stroke();
+  },
+
+  // 35. horizontal_slash
+  horizontal_slash: (ctx, x, y, size) => {
+    const h = size / 3;
+    ctx.fillRect(x, y + (size - h) / 2, size, h);
+  },
+
+  // 36. vertical_slash
+  vertical_slash: (ctx, x, y, size) => {
+    const w = size / 3;
+    ctx.fillRect(x + (size - w) / 2, y, w, size);
+  },
+
+  // 37. triangle_mosaic
+  triangle_mosaic: (ctx, x, y, size) => {
+    const p = size / 8;
+    ctx.beginPath();
+    ctx.moveTo(x + size / 2, y + p);
+    ctx.lineTo(x + size - p, y + size - p);
+    ctx.lineTo(x + p, y + size - p);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  // 38. swallowtail
+  swallowtail: (ctx, x, y, size, n) => {
+    ctx.fillRect(x, y, size, size);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    const fw2 = size / 4;
+    if (!n.w && !n.n) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + fw2, y);
+      ctx.lineTo(x, y + fw2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (!n.n && !n.e) {
+      ctx.beginPath();
+      ctx.moveTo(x + size, y);
+      ctx.lineTo(x + size - fw2, y);
+      ctx.lineTo(x + size, y + fw2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (!n.e && !n.s) {
+      ctx.beginPath();
+      ctx.moveTo(x + size, y + size);
+      ctx.lineTo(x + size - fw2, y + size);
+      ctx.lineTo(x + size, y + size - fw2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (!n.s && !n.w) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + size);
+      ctx.lineTo(x + fw2, y + size);
+      ctx.lineTo(x, y + size - fw2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  // 39. shield_connect
+  shield_connect: (ctx, x, y, size, n) => {
+    const r = size * 0.45;
+    ctx.beginPath();
+    ctx.roundRect(
+      x,
+      y,
+      size,
+      size,
+      [
+        n.n || n.w ? 0 : r,
+        n.n || n.e ? 0 : r,
+        n.s || n.e ? 0 : r,
+        n.s || n.w ? 0 : r
+      ]
+    );
+    ctx.fill();
+  },
+
+  // 40. leaf_connect
+  leaf_connect: (ctx, x, y, size, n) => {
+    const r = size * 0.45;
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, [
+      !n.w && !n.n ? r : 0,
+      0,
+      !n.e && !n.s ? r : 0,
+      0
+    ]);
+    ctx.fill();
+  },
+
+  // 41. circuit_bridge
+  circuit_bridge: (ctx, x, y, size, n) => {
+    const cMin = size * 0.2;
+    const cMax = size * 0.8;
+    ctx.fillRect(x + cMin, y + cMin, cMax - cMin, cMax - cMin);
+
+    const bMin = size * 0.3;
+    const bMax = size * 0.7;
+    const bW = bMax - bMin;
+
+    if (n.n) ctx.fillRect(x + bMin, y, bW, cMin);
+    if (n.s) ctx.fillRect(x + bMin, y + cMax, bW, size - cMax);
+    if (n.e) ctx.fillRect(x + cMax, y + bMin, size - cMax, bW);
+    if (n.w) ctx.fillRect(x, y + bMin, cMin, bW);
+  },
+
+  // 42. block_bridge
+  block_bridge: (ctx, x, y, size, n) => {
+    const cMin = size * 0.1;
+    const cMax = size * 0.9;
+    ctx.fillRect(x + cMin, y + cMin, cMax - cMin, cMax - cMin);
+
+    const bMin = size * 0.2;
+    const bMax = size * 0.8;
+    const bW = bMax - bMin;
+
+    if (n.n) ctx.fillRect(x + bMin, y, bW, cMin);
+    if (n.s) ctx.fillRect(x + bMin, y + cMax, bW, size - cMax);
+    if (n.e) ctx.fillRect(x + cMax, y + bMin, size - cMax, bW);
+    if (n.w) ctx.fillRect(x, y + bMin, cMin, bW);
+  }
+};

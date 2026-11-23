@@ -2,6 +2,7 @@ import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useToast } from "@/hooks/useToast";
 import { resolveLogoPayload, API_BASE } from "@/services/qrApi";
+import { renderQRFromSettings } from "@/engines/clientQR";
 
 export function useDownloadHandlers() {
   const { settings, batchCsvRows, batchDataColumn, batchFilenameColumn } = useQRStore();
@@ -70,6 +71,29 @@ export function useDownloadHandlers() {
         no_stretching: noStretching 
       };
 
+      // Fast Client-Side PNG Download for resolutions up to 4096px
+      if (downloadFormat === "PNG" && downloadSize <= 4096) {
+        try {
+          const res = await renderQRFromSettings(settings, { targetSize: downloadSize });
+          const blob = await new Promise<Blob | null>((resolve) => res.canvas.toBlob(resolve, "image/png"));
+          if (blob) {
+            if (progressTimer) clearInterval(progressTimer);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = getEffectiveFilename("png");
+            a.click();
+            URL.revokeObjectURL(url);
+            setDownloadSuccess(true);
+            setToast({ message: `Downloaded ${resLabel} as PNG`, icon: "download_done", duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          }
+        } catch (clientErr) {
+          console.warn("[Download] Client PNG generation failed, falling back to Python server:", clientErr);
+        }
+      }
+
       let endpoint = `${API_BASE}/api/generator/generate`;
       let ext = "png";
       if (downloadFormat === "SVG") {
@@ -118,6 +142,24 @@ export function useDownloadHandlers() {
   const handleCopyToClipboard = async () => {
     try {
       setIsCopying(true);
+
+      // Fast Client-Side Clipboard Copy
+      try {
+        const res = await renderQRFromSettings(settings, { targetSize: 1024 });
+        const blob = await new Promise<Blob | null>((resolve) => res.canvas.toBlob(resolve, "image/png"));
+        if (blob) {
+          await navigator.clipboard.write([
+            new ClipboardItem({ [blob.type]: blob })
+          ]);
+          setCopySuccess(true);
+          setToast({ message: "Copied to Clipboard!", icon: "content_copy" });
+          setTimeout(() => setCopySuccess(false), 2500);
+          return;
+        }
+      } catch (clientCopyErr) {
+        console.warn("[Clipboard] Client copy failed, trying server fallback:", clientCopyErr);
+      }
+
       const payloadBase = await resolveLogoPayload(settings);
       const payload = { 
         ...payloadBase, 
