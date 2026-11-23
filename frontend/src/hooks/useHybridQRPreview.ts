@@ -48,7 +48,8 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
     const seq = ++renderSeqRef.current;
     setIsClientRendering(true);
 
-    renderQRFromSettings(settings)
+    // Render at crisp 800px HiDPI resolution for razor-sharp preview on standard & Retina displays
+    renderQRFromSettings(settings, { targetSize: 800 })
       .then((res) => {
         if (seq === renderSeqRef.current) {
           setClientImageUrl(res.dataUrl);

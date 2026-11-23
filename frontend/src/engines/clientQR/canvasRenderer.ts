@@ -22,9 +22,44 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     clearLogoAreaModules(modules, modulesCount, config.logoSizeRatio || 0.18, 0.5);
   }
 
-  const s = config.boxSize || 12;
+  // Calculate native scaling factor if targetSize is requested
+  const baseBoxSize = config.boxSize || 12;
   const qz = config.quietZone ?? 4;
+  const baseRawQrSize = (modulesCount + qz * 2) * baseBoxSize;
+
+  let scaleFactor = 1;
+  if (config.targetSize && config.targetSize > 0) {
+    let baseTotalDim = baseRawQrSize;
+    if (config.outerBorderWidth || config.canvasRadius || (config.shadowEffect && config.shadowEffect !== 'none')) {
+      baseTotalDim += (config.outerBorderWidth || 0) * 2 + (config.shadowEffect && config.shadowEffect !== 'none' ? 80 : 0);
+    }
+    if (config.frameStyle && config.frameStyle !== 'none') {
+      baseTotalDim += (config.framePadding ?? 20) * 2 + (config.frameBorder ?? 10) * 2;
+    }
+    if (config.textStyle && config.textStyle !== 'none') {
+      baseTotalDim += 120; // text banner vertical expansion
+    }
+    if (baseTotalDim > 0) {
+      scaleFactor = Math.max(0.5, config.targetSize / baseTotalDim);
+    }
+  }
+
+  // Derive native scaled box size and parameters
+  const s = Math.max(2, Math.round(baseBoxSize * scaleFactor));
   const rawQrSize = (modulesCount + qz * 2) * s;
+
+  // Clone config with scaled dimensions for frameEngine and effects
+  const scaledConfig: CanvasQRConfig = {
+    ...config,
+    boxSize: s,
+    framePadding: config.framePadding !== undefined ? Math.round(config.framePadding * scaleFactor) : undefined,
+    frameRadius: config.frameRadius !== undefined ? Math.round(config.frameRadius * scaleFactor) : undefined,
+    frameBorder: config.frameBorder !== undefined ? Math.max(1, Math.round(config.frameBorder * scaleFactor)) : undefined,
+    frameTextSize: config.frameTextSize !== undefined ? Math.round(config.frameTextSize * scaleFactor) : undefined,
+    outerBorderWidth: config.outerBorderWidth !== undefined ? Math.round(config.outerBorderWidth * scaleFactor) : undefined,
+    canvasRadius: config.canvasRadius !== undefined ? Math.round(config.canvasRadius * scaleFactor) : undefined,
+    logoCardPadding: config.logoCardPadding !== undefined ? Math.round(config.logoCardPadding * scaleFactor) : undefined,
+  };
 
   // Primary QR Canvas
   const qrCanvas = document.createElement('canvas');
@@ -164,7 +199,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
     const lx = (rawQrSize - baseW) / 2;
     const ly = (rawQrSize - baseH) / 2;
-    const pad = config.logoCardPadding ?? 10;
+    const pad = scaledConfig.logoCardPadding ?? Math.round(10 * scaleFactor);
 
     // Card background
     if (config.logoCardShape && config.logoCardShape !== 'none') {
@@ -193,13 +228,13 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
   // 6. Canvas Effects (Outer Border, Radius, Shadow)
   let finalCanvas = qrCanvas;
-  const bWidth = config.outerBorderWidth || 0;
-  const radius = config.canvasRadius || 0;
-  const shadow = config.shadowEffect || 'none';
+  const bWidth = scaledConfig.outerBorderWidth || 0;
+  const radius = scaledConfig.canvasRadius || 0;
+  const shadow = scaledConfig.shadowEffect || 'none';
 
   if (bWidth > 0 || radius > 0 || shadow !== 'none') {
-    const padX = shadow !== 'none' ? 40 : 0;
-    const padY = shadow !== 'none' ? 40 : 0;
+    const padX = shadow !== 'none' ? Math.round(40 * scaleFactor) : 0;
+    const padY = shadow !== 'none' ? Math.round(40 * scaleFactor) : 0;
     const borderR = radius;
     const totalW = rawQrSize + bWidth * 2 + padX * 2;
     const totalH = rawQrSize + bWidth * 2 + padY * 2;
@@ -214,8 +249,8 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
       // Shadow
       if (shadow !== 'none') {
         fxCtx.shadowColor = config.shadowColor || (shadow === 'neon' ? 'rgba(0, 102, 255, 0.6)' : 'rgba(0, 0, 0, 0.2)');
-        fxCtx.shadowBlur = shadow === 'soft' ? 24 : shadow === 'elevated' ? 36 : 28;
-        fxCtx.shadowOffsetY = shadow === 'elevated' ? 12 : 6;
+        fxCtx.shadowBlur = Math.round((shadow === 'soft' ? 24 : shadow === 'elevated' ? 36 : 28) * scaleFactor);
+        fxCtx.shadowOffsetY = Math.round((shadow === 'elevated' ? 12 : 6) * scaleFactor);
       }
 
       // Border and Rounded Card
@@ -246,23 +281,34 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
   // 7. Apply Layout Frame & Text Banner Frame (if specified)
   if (config.frameStyle && config.frameStyle !== 'none') {
-    finalCanvas = applyLayoutFrame(finalCanvas, config);
+    finalCanvas = applyLayoutFrame(finalCanvas, scaledConfig);
   }
   if (config.textStyle && config.textStyle !== 'none') {
-    finalCanvas = applyTextFrame(finalCanvas, config);
+    finalCanvas = applyTextFrame(finalCanvas, scaledConfig);
   }
 
-  // Target size scaling if specified
-  if (config.targetSize && config.targetSize > 0 && config.targetSize !== finalCanvas.width) {
-    const scaledCanvas = document.createElement('canvas');
-    scaledCanvas.width = config.targetSize;
-    scaledCanvas.height = config.targetSize;
-    const sCtx = scaledCanvas.getContext('2d');
-    if (sCtx) {
-      sCtx.imageSmoothingEnabled = true;
-      sCtx.imageSmoothingQuality = 'high';
-      sCtx.drawImage(finalCanvas, 0, 0, config.targetSize, config.targetSize);
-      finalCanvas = scaledCanvas;
+  // Target size scaling with strict aspect-ratio preservation
+  if (config.targetSize && config.targetSize > 0) {
+    const origW = finalCanvas.width;
+    const origH = finalCanvas.height;
+    if (origW > 0 && origH > 0) {
+      const aspect = origH / origW;
+      const targetW = config.targetSize;
+      const targetH = Math.round(config.targetSize * aspect);
+
+      // Ensure exact pixel dimension matching with high-quality resampling
+      if (origW !== targetW || origH !== targetH) {
+        const scaledCanvas = document.createElement('canvas');
+        scaledCanvas.width = targetW;
+        scaledCanvas.height = targetH;
+        const sCtx = scaledCanvas.getContext('2d');
+        if (sCtx) {
+          sCtx.imageSmoothingEnabled = true;
+          sCtx.imageSmoothingQuality = 'high';
+          sCtx.drawImage(finalCanvas, 0, 0, targetW, targetH);
+          finalCanvas = scaledCanvas;
+        }
+      }
     }
   }
 
