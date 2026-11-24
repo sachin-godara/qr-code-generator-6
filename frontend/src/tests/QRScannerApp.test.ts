@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { parseQRContent, getCreatorUrl } from '../react/scanner/scannerUtils';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { parseQRContent, getCreatorUrl, prepareImageForScanning } from '../react/scanner/scannerUtils';
 
 describe('parseQRContent Parser', () => {
   it('correctly parses WiFi payloads', () => {
@@ -164,6 +164,122 @@ END:VEVENT`;
     expect(parsed.safety?.badgeLabelKey).toBe('scanner.safety.cautionUnverified');
     expect(parsed.safety?.reasonKeys).toContain('scanner.safety.unencryptedHttp');
     expect(parsed.safety?.reasonKeys).toContain('scanner.safety.directIp');
+  });
+});
+
+describe('prepareImageForScanning Pre-Scaler', () => {
+  beforeEach(() => {
+    if (!globalThis.URL.createObjectURL) {
+      globalThis.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
+    }
+    if (!globalThis.URL.revokeObjectURL) {
+      globalThis.URL.revokeObjectURL = vi.fn();
+    }
+  });
+
+  it('bypasses non-image files immediately', async () => {
+    const textFile = new File(['hello world'], 'notes.txt', { type: 'text/plain' });
+    const result = await prepareImageForScanning(textFile);
+    expect(result).toBe(textFile);
+  });
+
+  it('leaves already compact images untouched when w and h <= maxDim', async () => {
+    const originalImage = globalThis.Image;
+    try {
+      class MockImage {
+        width = 800;
+        height = 600;
+        naturalWidth = 800;
+        naturalHeight = 600;
+        onload: (() => void) | null = null;
+        set src(_val: string) {
+          setTimeout(() => this.onload && this.onload(), 0);
+        }
+      }
+      (globalThis as any).Image = MockImage;
+
+      const imgFile = new File(['dummy bytes'], 'small_qr.png', { type: 'image/png' });
+      const result = await prepareImageForScanning(imgFile, 1440);
+      expect(result).toBe(imgFile);
+    } finally {
+      globalThis.Image = originalImage;
+    }
+  });
+
+  it('scales down oversized images to within maxDim', async () => {
+    const originalImage = globalThis.Image;
+    const originalCreateElement = document.createElement.bind(document);
+
+    try {
+      class MockImage {
+        width = 4000;
+        height = 3000;
+        naturalWidth = 4000;
+        naturalHeight = 3000;
+        onload: (() => void) | null = null;
+        set src(_val: string) {
+          setTimeout(() => this.onload && this.onload(), 0);
+        }
+      }
+      (globalThis as any).Image = MockImage;
+
+      let drawCalls: any[] = [];
+      let canvasW = 0;
+      let canvasH = 0;
+
+      vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+        if (tagName === 'canvas') {
+          const mockCanvas: any = {
+            set width(val: number) { canvasW = val; },
+            get width() { return canvasW; },
+            set height(val: number) { canvasH = val; },
+            get height() { return canvasH; },
+            getContext: () => ({
+              drawImage: (...args: any[]) => drawCalls.push(args),
+              imageSmoothingEnabled: false,
+              imageSmoothingQuality: 'low'
+            }),
+            toBlob: (cb: (blob: Blob | null) => void) => {
+              cb(new Blob(['mock-png-bytes'], { type: 'image/png' }));
+            }
+          };
+          return mockCanvas;
+        }
+        return originalCreateElement(tagName);
+      });
+
+      const hugeFile = new File(['huge bytes'], 'camera_photo.jpg', { type: 'image/jpeg' });
+      const result = await prepareImageForScanning(hugeFile, 1440);
+
+      expect(result).not.toBe(hugeFile);
+      expect(result.name).toBe('camera_photo_scaled.png');
+      expect(result.type).toBe('image/png');
+      expect(canvasW).toBe(1440);
+      expect(canvasH).toBe(1080); // 3000 * (1440 / 4000) = 1080
+      expect(drawCalls.length).toBe(1);
+    } finally {
+      globalThis.Image = originalImage;
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('handles image load error gracefully by returning the original file', async () => {
+    const originalImage = globalThis.Image;
+    try {
+      class FailingImage {
+        onerror: (() => void) | null = null;
+        set src(_val: string) {
+          setTimeout(() => this.onerror && this.onerror(), 0);
+        }
+      }
+      (globalThis as any).Image = FailingImage;
+
+      const corruptFile = new File(['corrupt bytes'], 'broken.jpg', { type: 'image/jpeg' });
+      const result = await prepareImageForScanning(corruptFile, 1440);
+      expect(result).toBe(corruptFile);
+    } finally {
+      globalThis.Image = originalImage;
+    }
   });
 });
 

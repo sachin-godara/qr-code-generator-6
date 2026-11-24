@@ -37,33 +37,6 @@ export function useDownloadHandlers() {
     try {
       setIsDownloading(true);
       const resLabel = downloadSize >= 8192 ? "8K (8192px)" : downloadSize >= 4096 ? "4K (4096px)" : downloadSize >= 2048 ? "2K (2048px)" : `${downloadSize}px`;
-      
-      if (downloadSize >= 2048) {
-        setToast({
-          message: `Preparing ${resLabel} output canvas (20%)...`,
-          icon: "hourglass_top",
-          persistent: true
-        });
-
-        let currentProgress = 20;
-        progressTimer = setInterval(() => {
-          currentProgress += 15;
-          if (currentProgress < 85) {
-            const stageMsg = currentProgress < 45
-              ? `Building ${resLabel} module matrix (${currentProgress}%)...`
-              : currentProgress < 70
-              ? `Applying eye styling & custom frames (${currentProgress}%)...`
-              : `Rendering high-res canvas effects (${currentProgress}%)...`;
-            setToast({
-              message: stageMsg,
-              icon: "hourglass_top",
-              persistent: true
-            });
-          } else {
-            clearInterval(progressTimer);
-          }
-        }, 350);
-      }
 
       const payloadBase = await resolveLogoPayload(settings);
       const payload = { 
@@ -88,7 +61,6 @@ export function useDownloadHandlers() {
           });
 
           if (blob) {
-            if (progressTimer) clearInterval(progressTimer);
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -103,6 +75,29 @@ export function useDownloadHandlers() {
         } catch (clientErr) {
           console.warn("[Download] Worker PNG generation failed, falling back to Python server:", clientErr);
         }
+      }
+
+      // For server fallbacks and non-PNG exports (SVG, PDF) at high resolutions, show progressive feedback
+      if (downloadSize >= 2048) {
+        setToast({
+          message: `Requesting ${resLabel} from server (20%)...`,
+          icon: "hourglass_top",
+          persistent: true
+        });
+
+        let currentProgress = 20;
+        progressTimer = setInterval(() => {
+          currentProgress += 15;
+          if (currentProgress < 85) {
+            setToast({
+              message: `Generating ${resLabel} ${downloadFormat} on server (${currentProgress}%)...`,
+              icon: "hourglass_top",
+              persistent: true
+            });
+          } else {
+            clearInterval(progressTimer);
+          }
+        }, 350);
       }
 
       let endpoint = `${API_BASE}/api/generator/generate`;

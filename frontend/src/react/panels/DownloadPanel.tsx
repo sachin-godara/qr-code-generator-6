@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
@@ -5,6 +6,7 @@ import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { ScannabilityAlert } from "@/components/ui/ScannabilityAlert";
 import { useTranslation } from "@/i18n/useTranslation";
+import { calculateScannability } from "@/utils/scannability";
 
 interface DownloadPanelProps {
   onNavigateToContent?: () => void;
@@ -13,6 +15,7 @@ interface DownloadPanelProps {
 export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
   const { t } = useTranslation();
   const { settings, batchCsvRows, batchDataColumn } = useQRStore();
+  const scannability = useMemo(() => calculateScannability(settings), [settings]);
   const { 
     batchFormat, setBatchFormat, batchSize, setBatchSize,
     downloadFormat, setDownloadFormat, downloadSize, setDownloadSize,
@@ -248,8 +251,10 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
 
       <div className="mb-6 mt-2">
         <ScannabilityAlert
-          show={settings.logo_size_ratio > 0.18 || settings.logo_clear_size > 0.5 || settings.quiet_zone > 4 || settings.error_correction !== "H"}
-          message={t("studio.download.scannabilityWarning", {}, "You have modified scannability settings from their defaults. Please test the QR scan first to ensure it scans reliably.")}
+          show={scannability.issues.length > 0 || settings.logo_size_ratio > 0.18 || settings.logo_clear_size > 0.5 || settings.quiet_zone > 4 || settings.error_correction !== "H"}
+          message={scannability.issues.length > 0 
+            ? scannability.issues.join(' ') 
+            : t("studio.download.scannabilityWarning", {}, "You have modified scannability settings from their defaults. Please test the QR scan first to ensure it scans reliably.")}
         />
       </div>
 

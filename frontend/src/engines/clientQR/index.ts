@@ -46,37 +46,14 @@ const CARD_SHAPE_MAP: Record<string, CanvasQRConfig['logoCardShape']> = {
   'Rounded Square': 'rounded',
 };
 
-/**
- * Main client-side rendering entry point:
- * Takes QRSettings and returns high-speed Canvas 2D render result (<2ms).
- */
-export async function renderQRFromSettings(
+export function buildCanvasQRConfig(
   settings: QRSettings,
-  options?: { targetSize?: number }
-): Promise<RenderResult> {
-  // 1. Resolve preset logo or custom uploaded logo
-  let logoImg: HTMLImageElement | null = null;
-  const hasLogo = (settings.preset_logo && settings.preset_logo !== 'None') || Boolean(settings.logo_image);
-  
-  if (hasLogo) {
-    try {
-      const payload = await resolveLogoPayload(settings);
-      if (payload.logo_image) {
-        logoImg = await loadImageAsync(payload.logo_image);
-      }
-    } catch (err) {
-      console.warn('[clientQR] Logo resolution failed, rendering without logo:', err);
-    }
-  }
-
-  // 2. Map gradient type
+  overrides?: Partial<CanvasQRConfig>
+): CanvasQRConfig {
   const grad = GRADIENT_MAP[settings.gradient_type] || 'solid';
-
-  // 3. Map card shape
   const cardShape = CARD_SHAPE_MAP[settings.logo_card_shape] || 'none';
 
-  // 4. Build CanvasQRConfig
-  const config: CanvasQRConfig = {
+  return {
     data: settings.contentData || 'https://example.com',
     errorCorrection: (settings.error_correction as any) || 'M',
     quietZone: settings.quiet_zone ?? 4,
@@ -113,7 +90,6 @@ export async function renderQRFromSettings(
     eyeballColorBL: settings.eyeball_color_bl,
 
     // Logo
-    logoImage: logoImg,
     logoSizeRatio: settings.logo_size_ratio || 0.18,
     logoCardShape: cardShape,
     logoCardPadding: settings.logo_card_padding ?? 10,
@@ -140,8 +116,37 @@ export async function renderQRFromSettings(
     frameTextSize: settings.frame_text_size || 40,
     fontName: settings.font_name || 'Outfit (Modern)',
 
-    targetSize: options?.targetSize,
+    ...overrides
   };
+}
+
+/**
+ * Main client-side rendering entry point:
+ * Takes QRSettings and returns high-speed Canvas 2D render result (<2ms).
+ */
+export async function renderQRFromSettings(
+  settings: QRSettings,
+  options?: { targetSize?: number }
+): Promise<RenderResult> {
+  // 1. Resolve preset logo or custom uploaded logo
+  let logoImg: HTMLImageElement | null = null;
+  const hasLogo = (settings.preset_logo && settings.preset_logo !== 'None') || Boolean(settings.logo_image);
+  
+  if (hasLogo) {
+    try {
+      const payload = await resolveLogoPayload(settings);
+      if (payload.logo_image) {
+        logoImg = await loadImageAsync(payload.logo_image);
+      }
+    } catch (err) {
+      console.warn('[clientQR] Logo resolution failed, rendering without logo:', err);
+    }
+  }
+
+  const config = buildCanvasQRConfig(settings, {
+    logoImage: logoImg,
+    targetSize: options?.targetSize,
+  });
 
   return renderQRToCanvas(config);
 }

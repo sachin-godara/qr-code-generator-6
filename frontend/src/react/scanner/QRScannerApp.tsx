@@ -53,6 +53,7 @@ import {
   parseQRContent,
   getCreatorUrl,
   svgFileToPngFile,
+  prepareImageForScanning,
   captureVideoFrame,
   detectBarcodeNative,
   playScanSound,
@@ -113,6 +114,7 @@ function QRScannerAppContent() {
   const [activeTab, setActiveTab] = useState<'file' | 'camera'>('file');
   const [cameraRequested, setCameraRequested] = useState(false);
   const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [isDeepScanning, setIsDeepScanning] = useState(false);
   const [deepScanStep, setDeepScanStep] = useState<string>(() => t('scanner.deepScanAnalyzing'));
   const [isGeneratingDownloadQR, setIsGeneratingDownloadQR] = useState(false);
@@ -195,6 +197,7 @@ function QRScannerAppContent() {
       URL.revokeObjectURL(uploadedImagePreview);
       setUploadedImagePreview(null);
     }
+    setIsProcessingImage(false);
     if (newTab === 'camera') {
       setCameraRequested(true);
     } else {
@@ -537,9 +540,15 @@ function QRScannerAppContent() {
     try {
       if (typeof window !== 'undefined' && 'BarcodeDetector' in window && typeof createImageBitmap === 'function') {
         const bmp = await createImageBitmap(file);
-        const nativeText = await detectBarcodeNative(bmp);
-        if (nativeText) {
-          return nativeText;
+        try {
+          const nativeText = await detectBarcodeNative(bmp);
+          if (nativeText) {
+            return nativeText;
+          }
+        } finally {
+          if ('close' in bmp && typeof (bmp as any).close === 'function') {
+            (bmp as any).close();
+          }
         }
       }
     } catch (e) {
@@ -559,7 +568,10 @@ function QRScannerAppContent() {
           Html5QrcodeSupportedFormats.CODE_128,
           Html5QrcodeSupportedFormats.CODE_39
         ],
-        verbose: false
+        verbose: false,
+        experimentalFeatures: {
+          useBarCodeDetectorIfSupported: true
+        }
       });
     }
     
@@ -595,17 +607,9 @@ function QRScannerAppContent() {
 
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, w, h);
+        ctx.filter = 'invert(1)';
         ctx.drawImage(img, 0, 0, w, h);
-
-        const imageData = ctx.getImageData(0, 0, w, h);
-        const data = imageData.data;
-        
-        for (let i = 0; i < data.length; i += 4) {
-          data[i] = 255 - data[i];
-          data[i + 1] = 255 - data[i + 1];
-          data[i + 2] = 255 - data[i + 2];
-        }
-        ctx.putImageData(imageData, 0, 0);
+        ctx.filter = 'none';
 
         canvas.toBlob(async (blob) => {
           if (!blob) return reject("Blob creation failed");
@@ -630,6 +634,7 @@ function QRScannerAppContent() {
 
   // Process any File (from input, drop, or clipboard paste)
   const processImageFile = async (file: File) => {
+    if (isProcessingImage || isDeepScanning) return; // Prevent concurrent collisions
     if (!file.type.startsWith('image/')) {
       setError(t('scanner.invalidImageFile'));
       return;
@@ -640,12 +645,16 @@ function QRScannerAppContent() {
     }
     const previewUrl = URL.createObjectURL(file);
     setUploadedImagePreview(previewUrl);
+    setIsProcessingImage(true);
     setError(null);
 
-    // Upfront rasterize SVG if needed so Level 1 and Level 2 client scans can decode instantly
-    const effectiveFile = await svgFileToPngFile(file);
+    // Yield to browser event loop so React 19 paints the scanning preview & beam before CPU decoding
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
+    let effectiveFile: File = file;
     try {
+      // Pre-scale large camera captures to max 1440px to prevent main-thread ZXing freezes
+      effectiveFile = await prepareImageForScanning(file, 1440);
       const decodedText = await scanWithFallback(effectiveFile);
       handleScanSuccess(decodedText);
     } catch (err) {
@@ -673,10 +682,11 @@ function QRScannerAppContent() {
       } finally {
         setIsDeepScanning(false);
       }
-    }
-    
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+    } finally {
+      setIsProcessingImage(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -775,6 +785,7 @@ function QRScannerAppContent() {
       URL.revokeObjectURL(uploadedImagePreview);
       setUploadedImagePreview(null);
     }
+    setIsProcessingImage(false);
   };
 
   const copyToClipboard = (text?: string, label?: string) => {
@@ -1382,8 +1393,18 @@ function QRScannerAppContent() {
             {/* --- File Upload / Drag-and-Drop View --- */}
             <div className={`w-full flex-col items-center ${activeTab === 'file' ? 'flex' : 'hidden'}`}>
               
-              {/* STATE 1: Deep scanning in progress */}
-              {uploadedImagePreview && isDeepScanning && (
+              {/* Centralized Hidden File Input */}
+              <input 
+                type="file" 
+                accept="image/*" 
+                ref={fileInputRef} 
+                className="hidden" 
+                onChange={handleFileUpload}
+                disabled={isProcessingImage || isDeepScanning}
+              />
+
+              {/* STATE 1: Active Scanning in Progress (Client Scan or Backend Deep Scan) */}
+              {uploadedImagePreview && (isProcessingImage || isDeepScanning) && (
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -1402,13 +1423,17 @@ function QRScannerAppContent() {
                     <div className="w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_var(--color-primary)] animate-pulse absolute top-1/2 -translate-y-1/2"></div>
                   </div>
 
-                  <h4 className="text-sm sm:text-base font-black text-on-surface uppercase tracking-wider">{t("scanner.aiDeepScan")}...</h4>
-                  <p className="text-xs text-on-surface-variant mt-1 max-w-[280px] font-medium">{deepScanStep}</p>
+                  <h4 className="text-sm sm:text-base font-black text-on-surface uppercase tracking-wider">
+                    {isDeepScanning ? `${t("scanner.aiDeepScan")}...` : t("scanner.scanning")}
+                  </h4>
+                  <p className="text-xs text-on-surface-variant mt-1 max-w-[280px] font-medium">
+                    {isDeepScanning ? deepScanStep : t("scanner.dropSubtitle")}
+                  </p>
                 </motion.div>
               )}
 
               {/* STATE 2: Upload Failed / Invalid QR Code Card */}
-              {uploadedImagePreview && !isDeepScanning && error && !scanResult && (
+              {uploadedImagePreview && !isProcessingImage && !isDeepScanning && error && !scanResult && (
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.95, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1467,19 +1492,11 @@ function QRScannerAppContent() {
                   >
                     {t("scanner.clearAndReturn")}
                   </button>
-
-                  <input 
-                    type="file" 
-                    accept="image/*" 
-                    ref={fileInputRef} 
-                    className="hidden" 
-                    onChange={handleFileUpload}
-                  />
                 </motion.div>
               )}
 
               {/* STATE 3: Ultra-Luminous Viewfinder Dropzone with High-Tech Animations */}
-              {(!uploadedImagePreview || (!isDeepScanning && !error)) && (
+              {!uploadedImagePreview && !isProcessingImage && !isDeepScanning && (
                 <div className="w-full max-w-[540px] flex flex-col items-center">
                   <motion.div 
                     ref={dropZoneRef}
@@ -1489,11 +1506,11 @@ function QRScannerAppContent() {
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    onClick={() => !isDeepScanning && fileInputRef.current?.click()}
+                    onClick={() => !(isProcessingImage || isDeepScanning) && fileInputRef.current?.click()}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        !isDeepScanning && fileInputRef.current?.click();
+                        !(isProcessingImage || isDeepScanning) && fileInputRef.current?.click();
                       }
                     }}
                     whileHover={{ scale: 1.008, transition: { duration: 0.25, ease: "easeOut" } }}
@@ -1542,7 +1559,7 @@ function QRScannerAppContent() {
                         whileHover={{ scale: 1.03, y: -1 }}
                         whileTap={{ scale: 0.97 }}
                         transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={() => !(isProcessingImage || isDeepScanning) && fileInputRef.current?.click()}
                         className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer min-h-[42px]"
                       >
                         <UploadCloud size={15} />
@@ -1582,15 +1599,6 @@ function QRScannerAppContent() {
                         {t("scanner.barcodesBadge")}
                       </motion.span>
                     </div>
-
-                    <input 
-                      type="file" 
-                      accept="image/*" 
-                      ref={fileInputRef} 
-                      className="hidden" 
-                      onChange={handleFileUpload}
-                      disabled={isDeepScanning}
-                    />
                   </motion.div>
 
                   {/* 🧪 Instant Demo Sample QR Code Bar with Tactile Pop */}

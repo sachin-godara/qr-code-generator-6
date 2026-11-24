@@ -10,8 +10,8 @@ from functools import lru_cache
 
 logger = logging.getLogger(__name__)
 from PIL import Image, ImageDraw, ImageFilter
-# Guard against Decompression Bomb Denial of Service (limit to safe max pixel count)
-Image.MAX_IMAGE_PIXELS = 10_000_000
+# Guard against Decompression Bomb Denial of Service (safely accommodates 8K / 8192px = 67.1M pixels)
+Image.MAX_IMAGE_PIXELS = 100_000_000
 from qr_engine import generate_styled_qr, generate_svg_qr, hex_to_rgb
 from frame_engine import apply_layout_frame, apply_text_frame
 

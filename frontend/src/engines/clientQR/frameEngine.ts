@@ -8,8 +8,8 @@ export function getCanvasFont(fontName: string | undefined, size: number): strin
   if (!fontName) {
     return `bold ${size}px "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   }
-  const cleanName = fontName.split(' ')[0].replace(/[^a-zA-Z]/g, '');
-  return `bold ${size}px "${cleanName}", "Outfit", -apple-system, BlinkMacSystemFont, sans-serif`;
+  const cleanName = fontName.replace(/\s*\(.*?\)/, '').trim();
+  return `bold ${size}px "${cleanName}", "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
 }
 
 /**

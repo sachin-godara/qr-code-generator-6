@@ -45,3 +45,18 @@ def test_generate_qr_target_size_bounds_validation():
     payload_too_small = {"data": "test", "target_size": 5}
     response2 = client.post("/api/generator/generate", json=payload_too_small)
     assert response2.status_code == 422
+
+def test_generate_8k_svg_and_pdf_endpoints():
+    payload = {"data": "https://example.com", "target_size": 8192, "dots_style": "rounded"}
+    
+    # 8K SVG
+    response_svg = client.post("/api/generator/generate/svg", json=payload)
+    assert response_svg.status_code == 200
+    assert "image/svg+xml" in response_svg.headers["content-type"]
+    assert len(response_svg.content) > 0
+
+    # 8K PDF
+    response_pdf = client.post("/api/generator/generate/pdf", json=payload)
+    assert response_pdf.status_code == 200
+    assert "application/pdf" in response_pdf.headers["content-type"]
+    assert len(response_pdf.content) > 0
