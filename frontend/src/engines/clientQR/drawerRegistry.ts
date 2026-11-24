@@ -521,12 +521,28 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
     const pad = size / 10;
     const r = size / 2 - pad;
     const half = size / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, size, size);
+    ctx.clip();
+
     ctx.beginPath();
     ctx.arc(x + pad + r, y + pad + r, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
     ctx.arc(x + half + pad + r, y + pad + r, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
     ctx.arc(x + pad + r, y + half + pad + r, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
     ctx.arc(x + half + pad + r, y + half + pad + r, r, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
   },
 
   // 28. sparkle
