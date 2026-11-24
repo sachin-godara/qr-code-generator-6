@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
+import { DOT_DRAWER_REGISTRY } from '@/engines/clientQR/drawerRegistry';
+import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from '@/engines/clientQR/eyeRegistry';
 import type { CanvasQRConfig } from '@/engines/clientQR/types';
 
 function createMockCanvas(w = 100, h = 100): HTMLCanvasElement {
@@ -14,6 +16,8 @@ function createMockCanvas(w = 100, h = 100): HTMLCanvasElement {
       lineTo: vi.fn(),
       arc: vi.fn(),
       arcTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      bezierCurveTo: vi.fn(),
       ellipse: vi.fn(),
       rect: vi.fn(),
       roundRect: vi.fn(),
@@ -132,5 +136,106 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(result.canvas.width).toBe(1024);
     // Height should be larger than width because bottom_tab has a bottom text banner!
     expect(result.canvas.height).toBeGreaterThan(1024);
+  });
+
+  it('renders all 42 dot patterns cleanly without error', () => {
+    const dotKeys = Object.keys(DOT_DRAWER_REGISTRY);
+    expect(dotKeys.length).toBe(42);
+
+    for (const dotStyle of dotKeys) {
+      const config: CanvasQRConfig = {
+        data: 'https://example.com/test-dot',
+        errorCorrection: 'M',
+        dotStyle,
+        dotsColor: '#1a1a1a',
+        dotsColorEnd: '#1a1a1a',
+        gradientType: 'solid',
+        bgColor: '#ffffff',
+        bgTransparent: false,
+        eyeFrameStyle: 'square',
+        eyeballStyle: 'square',
+        targetSize: 256,
+      };
+      expect(() => renderQRToCanvas(config)).not.toThrow();
+    }
+  });
+
+  it('renders all 31 eye frames and 28 eyeballs cleanly without error', () => {
+    const frameKeys = Object.keys(EYE_FRAME_REGISTRY);
+    const ballKeys = Object.keys(EYEBALL_REGISTRY);
+    expect(frameKeys.length).toBe(31);
+    expect(ballKeys.length).toBe(28);
+
+    for (const eyeFrameStyle of frameKeys) {
+      const config: CanvasQRConfig = {
+        data: 'https://example.com/test-eye',
+        errorCorrection: 'M',
+        dotStyle: 'rounded',
+        dotsColor: '#000000',
+        bgColor: '#ffffff',
+        eyeFrameStyle,
+        eyeballStyle: 'square',
+        targetSize: 256,
+      };
+      expect(() => renderQRToCanvas(config)).not.toThrow();
+    }
+
+    for (const eyeballStyle of ballKeys) {
+      const config: CanvasQRConfig = {
+        data: 'https://example.com/test-eyeball',
+        errorCorrection: 'M',
+        dotStyle: 'rounded',
+        dotsColor: '#000000',
+        bgColor: '#ffffff',
+        eyeFrameStyle: 'square',
+        eyeballStyle,
+        targetSize: 256,
+      };
+      expect(() => renderQRToCanvas(config)).not.toThrow();
+    }
+  });
+
+  it('renders layout frames and text styles including phone_frame, brackets, chat_bubble, floating_pill', () => {
+    const framesToTest = [
+      'phone_frame', 'brackets', 'polaroid_frame', 'modern_polaroid', 'art_deco',
+      'beer_coaster', 'boba_cup', 'pizza_box', 'wooden_peel', 'retro_stamp',
+      'wine_label', 'neon_glow_frame', 'cut_corners', 'floating_shadow',
+      'glassmorphism_frame', 'gold_foil_menu', 'minimal_border', 'minimal_rounded',
+      'museum_mat', 'polaroid_minimal', 'ramen_bowl', 'sharp_minimal',
+      'takeout_box', 'wireframe'
+    ];
+    for (const frameStyle of framesToTest) {
+      const config: CanvasQRConfig = {
+        data: 'https://example.com/test-layout',
+        errorCorrection: 'M',
+        dotStyle: 'rounded',
+        dotsColor: '#000000',
+        bgColor: '#ffffff',
+        frameStyle,
+        frameColor: '#2b2b2b',
+        targetSize: 300,
+      };
+      expect(() => renderQRToCanvas(config)).not.toThrow();
+    }
+
+    const textStylesToTest = [
+      'chat_bubble', 'floating_pill', 'bottom_text', 'floating_badge',
+      'speech_bubble', 'app_store_badge', 'top_pill', 'video_play_pill',
+      'waiter_tray', 'mail_envelope', 'speed_lines_frame', 'delivery_scooter'
+    ];
+    for (const textStyle of textStylesToTest) {
+      const config: CanvasQRConfig = {
+        data: 'https://example.com/test-text',
+        errorCorrection: 'M',
+        dotStyle: 'rounded',
+        dotsColor: '#000000',
+        bgColor: '#ffffff',
+        textStyle,
+        frameText: 'SCAN ME',
+        frameColor: '#1e3a8a',
+        targetSize: 300,
+      };
+      expect(() => renderQRToCanvas(config)).not.toThrow();
+    }
   });
 });

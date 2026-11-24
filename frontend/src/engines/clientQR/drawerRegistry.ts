@@ -36,10 +36,15 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
   },
 
   // 3. rounded
-  rounded: (ctx, x, y, size) => {
-    const r = size * 0.35;
+  rounded: (ctx, x, y, size, n) => {
+    const r = size / 2;
     ctx.beginPath();
-    ctx.roundRect(x, y, size, size, r);
+    ctx.roundRect(x, y, size, size, [
+      !n.w && !n.n ? r : 0,
+      !n.n && !n.e ? r : 0,
+      !n.e && !n.s ? r : 0,
+      !n.s && !n.w ? r : 0
+    ]);
     ctx.fill();
   },
 
@@ -60,14 +65,14 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
     const cx = x + size / 2;
     const cy = y + size / 2;
     const r = size / 2;
+    const h = (r * Math.sqrt(3)) / 2;
     ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const angle = (i * Math.PI) / 3 - Math.PI / 2;
-      const px = cx + r * Math.cos(angle);
-      const py = cy + r * Math.sin(angle);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
+    ctx.moveTo(cx - r / 2, cy - h);
+    ctx.lineTo(cx + r / 2, cy - h);
+    ctx.lineTo(x + size, cy);
+    ctx.lineTo(cx + r / 2, cy + h);
+    ctx.lineTo(cx - r / 2, cy + h);
+    ctx.lineTo(x, cy);
     ctx.closePath();
     ctx.fill();
   },
@@ -90,7 +95,7 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
 
   // 7. gapped
   gapped: (ctx, x, y, size) => {
-    const pad = size * 0.15;
+    const pad = size * 0.1;
     ctx.fillRect(x + pad, y + pad, size - pad * 2, size - pad * 2);
   },
 
@@ -129,17 +134,33 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
   },
 
   // 10. vertical_bars
-  vertical_bars: (ctx, x, y, size) => {
-    const w = size * 0.55;
-    const offset = (size - w) / 2;
-    ctx.fillRect(x + offset, y, w, size);
+  vertical_bars: (ctx, x, y, size, n) => {
+    const delta = size * 0.1;
+    const w = size * 0.8;
+    const r = w / 2;
+    ctx.beginPath();
+    ctx.roundRect(x + delta, y, w, size, [
+      !n.n ? r : 0,
+      !n.n ? r : 0,
+      !n.s ? r : 0,
+      !n.s ? r : 0
+    ]);
+    ctx.fill();
   },
 
   // 11. horizontal_bars
-  horizontal_bars: (ctx, x, y, size) => {
-    const h = size * 0.55;
-    const offset = (size - h) / 2;
-    ctx.fillRect(x, y + offset, size, h);
+  horizontal_bars: (ctx, x, y, size, n) => {
+    const delta = size * 0.1;
+    const h = size * 0.8;
+    const r = h / 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y + delta, size, h, [
+      !n.w ? r : 0,
+      !n.e ? r : 0,
+      !n.e ? r : 0,
+      !n.w ? r : 0
+    ]);
+    ctx.fill();
   },
 
   // 12. clover
@@ -225,36 +246,126 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
 
   // 16. scalloped
   scalloped: (ctx, x, y, size, n) => {
-    const r = size * 0.45;
-    ctx.beginPath();
-    ctx.roundRect(x, y, size, size, [
-      !n.w && !n.n ? 0 : r,
-      !n.n && !n.e ? 0 : r,
-      !n.e && !n.s ? 0 : r,
-      !n.s && !n.w ? 0 : r
-    ]);
-    ctx.fill();
+    const cw = size / 2;
+    const r = cw * 0.9;
+    // NW
+    if (!n.w && !n.n) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, Math.PI / 2, 0, true);
+      ctx.lineTo(x + cw, y);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x, y + cw);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y, cw, cw);
+    }
+    // NE
+    if (!n.n && !n.e) {
+      ctx.beginPath();
+      ctx.arc(x + size, y, r, Math.PI, Math.PI / 2, true);
+      ctx.lineTo(x + size, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y, cw, cw);
+    }
+    // SE
+    if (!n.e && !n.s) {
+      ctx.beginPath();
+      ctx.arc(x + size, y + size, r, -Math.PI / 2, Math.PI, true);
+      ctx.lineTo(x + cw, y + size);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + size, y + cw);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y + cw, cw, cw);
+    }
+    // SW
+    if (!n.s && !n.w) {
+      ctx.beginPath();
+      ctx.arc(x, y + size, r, 0, -Math.PI / 2, true);
+      ctx.lineTo(x, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y + size);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y + cw, cw, cw);
+    }
   },
 
   // 17. stepped
   stepped: (ctx, x, y, size, n) => {
-    const step = size / 4;
-    ctx.fillRect(x, y, size, size);
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    if (!n.w && !n.n) ctx.fillRect(x, y, step, step);
-    if (!n.n && !n.e) ctx.fillRect(x + size - step, y, step, step);
-    if (!n.e && !n.s) ctx.fillRect(x + size - step, y + size - step, step, step);
-    if (!n.s && !n.w) ctx.fillRect(x, y + size - step, step, step);
-    ctx.restore();
+    const cw = size / 2;
+    const step = cw * 0.5;
+    // NW
+    if (!n.w && !n.n) {
+      ctx.beginPath();
+      ctx.moveTo(x + step, y);
+      ctx.lineTo(x + cw, y);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x, y + cw);
+      ctx.lineTo(x, y + step);
+      ctx.lineTo(x + step, y + step);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y, cw, cw);
+    }
+    // NE
+    if (!n.n && !n.e) {
+      ctx.beginPath();
+      ctx.moveTo(x + cw, y);
+      ctx.lineTo(x + size - step, y);
+      ctx.lineTo(x + size - step, y + step);
+      ctx.lineTo(x + size, y + step);
+      ctx.lineTo(x + size, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y, cw, cw);
+    }
+    // SE
+    if (!n.e && !n.s) {
+      ctx.beginPath();
+      ctx.moveTo(x + cw, y + cw);
+      ctx.lineTo(x + size, y + cw);
+      ctx.lineTo(x + size, y + size - step);
+      ctx.lineTo(x + size - step, y + size - step);
+      ctx.lineTo(x + size - step, y + size);
+      ctx.lineTo(x + cw, y + size);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y + cw, cw, cw);
+    }
+    // SW
+    if (!n.s && !n.w) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y + size);
+      ctx.lineTo(x + step, y + size);
+      ctx.lineTo(x + step, y + size - step);
+      ctx.lineTo(x, y + size - step);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y + cw, cw, cw);
+    }
   },
 
   // 18. squircle
   squircle: (ctx, x, y, size) => {
     const cx = x + size / 2;
     const cy = y + size / 2;
-    const rx = (size - 1) / 2;
-    const ry = (size - 1) / 2;
+    const rx = (size - 2) / 2;
+    const ry = (size - 2) / 2;
     const n = 3.0;
     ctx.beginPath();
     for (let i = 0; i < 72; i++) {
@@ -397,7 +508,7 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
   // 27. quad_dots
   quad_dots: (ctx, x, y, size) => {
     const pad = size / 10;
-    const r = (size / 2 - pad * 2) / 2;
+    const r = size / 2 - pad;
     const half = size / 2;
     ctx.beginPath();
     ctx.arc(x + pad + r, y + pad + r, r, 0, Math.PI * 2);
@@ -410,16 +521,13 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
   // 28. sparkle
   sparkle: (ctx, x, y, size) => {
     const r = size / 2;
-    ctx.fillRect(x, y, size, size);
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.arc(x + size, y, r, 0, Math.PI * 2);
-    ctx.arc(x, y + size, r, 0, Math.PI * 2);
-    ctx.arc(x + size, y + size, r, 0, Math.PI * 2);
+    ctx.arc(x + size, y, r, Math.PI, Math.PI / 2, true);
+    ctx.arc(x + size, y + size, r, -Math.PI / 2, Math.PI, true);
+    ctx.arc(x, y + size, r, 0, -Math.PI / 2, true);
+    ctx.arc(x, y, r, Math.PI / 2, 0, true);
+    ctx.closePath();
     ctx.fill();
-    ctx.restore();
   },
 
   // 29. medical_cross
@@ -458,7 +566,7 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
   // 32. crossstitch
   crossstitch: (ctx, x, y, size) => {
     const p = size / 5;
-    ctx.lineWidth = Math.max(1.5, size / 5);
+    ctx.lineWidth = Math.max(1, Math.round(size / 6));
     ctx.beginPath();
     ctx.moveTo(x + p, y + p);
     ctx.lineTo(x + size - p, y + size - p);
@@ -507,75 +615,164 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
 
   // 38. swallowtail
   swallowtail: (ctx, x, y, size, n) => {
-    ctx.fillRect(x, y, size, size);
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    const fw2 = size / 4;
+    const cw = size / 2;
+    const fw2 = cw * 0.5;
+    const fw4 = cw * 0.25;
+    // NW
     if (!n.w && !n.n) {
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + fw2, y);
+      ctx.moveTo(x + fw2, y);
+      ctx.lineTo(x + cw, y);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x, y + cw);
       ctx.lineTo(x, y + fw2);
+      ctx.lineTo(x + fw4, y + fw4);
       ctx.closePath();
       ctx.fill();
+    } else {
+      ctx.fillRect(x, y, cw, cw);
     }
+    // NE
     if (!n.n && !n.e) {
       ctx.beginPath();
-      ctx.moveTo(x + size, y);
+      ctx.moveTo(x + cw, y);
       ctx.lineTo(x + size - fw2, y);
+      ctx.lineTo(x + size - fw4, y + fw4);
       ctx.lineTo(x + size, y + fw2);
+      ctx.lineTo(x + size, y + cw);
+      ctx.lineTo(x + cw, y + cw);
       ctx.closePath();
       ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y, cw, cw);
     }
+    // SE
     if (!n.e && !n.s) {
       ctx.beginPath();
-      ctx.moveTo(x + size, y + size);
-      ctx.lineTo(x + size - fw2, y + size);
+      ctx.moveTo(x + cw, y + cw);
+      ctx.lineTo(x + size, y + cw);
       ctx.lineTo(x + size, y + size - fw2);
+      ctx.lineTo(x + size - fw4, y + size - fw4);
+      ctx.lineTo(x + size - fw2, y + size);
+      ctx.lineTo(x + cw, y + size);
       ctx.closePath();
       ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y + cw, cw, cw);
     }
+    // SW
     if (!n.s && !n.w) {
       ctx.beginPath();
-      ctx.moveTo(x, y + size);
+      ctx.moveTo(x, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y + size);
       ctx.lineTo(x + fw2, y + size);
+      ctx.lineTo(x + fw4, y + size - fw4);
       ctx.lineTo(x, y + size - fw2);
       ctx.closePath();
       ctx.fill();
+    } else {
+      ctx.fillRect(x, y + cw, cw, cw);
     }
-    ctx.restore();
   },
 
   // 39. shield_connect
   shield_connect: (ctx, x, y, size, n) => {
-    const r = size * 0.45;
-    ctx.beginPath();
-    ctx.roundRect(
-      x,
-      y,
-      size,
-      size,
-      [
-        n.n || n.w ? 0 : r,
-        n.n || n.e ? 0 : r,
-        n.s || n.e ? 0 : r,
-        n.s || n.w ? 0 : r
-      ]
-    );
-    ctx.fill();
+    const cw = size / 2;
+    // NW - rounded
+    if (!n.w && !n.n) {
+      ctx.beginPath();
+      ctx.moveTo(x + cw, y);
+      ctx.arc(x + cw, y + cw, cw, -Math.PI / 2, Math.PI, true);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y, cw, cw);
+    }
+    // NE - rounded
+    if (!n.n && !n.e) {
+      ctx.beginPath();
+      ctx.moveTo(x + cw, y + cw);
+      ctx.arc(x + cw, y + cw, cw, -Math.PI / 2, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y, cw, cw);
+    }
+    // SE - beveled
+    if (!n.e && !n.s) {
+      ctx.beginPath();
+      ctx.moveTo(x + size, y + cw);
+      ctx.lineTo(x + cw, y + size);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y + cw, cw, cw);
+    }
+    // SW - beveled
+    if (!n.s && !n.w) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y + size);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y + cw, cw, cw);
+    }
   },
 
   // 40. leaf_connect
   leaf_connect: (ctx, x, y, size, n) => {
-    const r = size * 0.45;
-    ctx.beginPath();
-    ctx.roundRect(x, y, size, size, [
-      !n.w && !n.n ? r : 0,
-      0,
-      !n.e && !n.s ? r : 0,
-      0
-    ]);
-    ctx.fill();
+    const cw = size / 2;
+    const sclR = cw * 0.9;
+    // NW - rounded
+    if (!n.w && !n.n) {
+      ctx.beginPath();
+      ctx.moveTo(x + cw, y);
+      ctx.arc(x + cw, y + cw, cw, -Math.PI / 2, Math.PI, true);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y, cw, cw);
+    }
+    // NE - scalloped
+    if (!n.n && !n.e) {
+      ctx.beginPath();
+      ctx.arc(x + size, y, sclR, Math.PI, Math.PI / 2, true);
+      ctx.lineTo(x + size, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y, cw, cw);
+    }
+    // SE - rounded
+    if (!n.e && !n.s) {
+      ctx.beginPath();
+      ctx.moveTo(x + cw, y + cw);
+      ctx.arc(x + cw, y + cw, cw, 0, Math.PI / 2);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + cw, y, cw, cw);
+    }
+    // SW - scalloped
+    if (!n.s && !n.w) {
+      ctx.beginPath();
+      ctx.arc(x, y + size, sclR, 0, -Math.PI / 2, true);
+      ctx.lineTo(x, y + cw);
+      ctx.lineTo(x + cw, y + cw);
+      ctx.lineTo(x + cw, y + size);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, y + cw, cw, cw);
+    }
   },
 
   // 41. circuit_bridge

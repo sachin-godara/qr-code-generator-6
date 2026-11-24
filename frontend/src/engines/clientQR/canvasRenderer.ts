@@ -109,6 +109,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   }
 
   ctx.fillStyle = dotFillStyle;
+  ctx.strokeStyle = dotFillStyle;
 
   // Dot Drawer selection
   const drawer = DOT_DRAWER_REGISTRY[config.dotStyle] || DOT_DRAWER_REGISTRY.square;

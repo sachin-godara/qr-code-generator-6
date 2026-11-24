@@ -101,7 +101,7 @@ class QRRequest(BaseModel):
     box_size: int = Field(10, ge=1, le=30)
     error_correction: str = Field("H", max_length=5)
     quiet_zone: int = Field(4, ge=0, le=20)
-    target_size: Optional[int] = Field(None, ge=10, le=4096)
+    target_size: Optional[int] = Field(None, ge=10, le=8192)
     no_stretching: bool = False
     
     model_config = {"extra": "ignore"}
@@ -186,7 +186,7 @@ class BatchQRRequest(BaseModel):
     items: List[BatchItem]
     settings: Dict[str, Any]
     format: str = "png"
-    target_size: Optional[int] = Field(1024, ge=10, le=4096)
+    target_size: Optional[int] = Field(1024, ge=10, le=8192)
 
 def sanitize_filename(name: str) -> str:
     name = re.sub(r'[\\/*?:"<>|\x00-\x1f]', "", name)

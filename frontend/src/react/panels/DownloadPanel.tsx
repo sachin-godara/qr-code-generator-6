@@ -156,22 +156,20 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
               { size: 512, label: "512px" },
               { size: 1024, label: "1024px" },
               { size: 2048, label: "2048px" },
-              { size: 4096, label: "4K", comingSoon: true },
-              { size: 8192, label: "8K", comingSoon: true },
+              { size: 4096, label: "4K (4096px)" },
+              { size: 8192, label: "8K (8192px)" },
             ].map((opt) => (
               <button
                 key={opt.size}
-                disabled={opt.comingSoon}
+                type="button"
                 onClick={() => setDownloadSize(opt.size)}
                 className={`flex-1 min-w-[60px] py-2.5 px-1 rounded-xl border text-[10px] sm:text-xs font-bold transition-all ${
-                  opt.comingSoon 
-                    ? "opacity-50 cursor-not-allowed bg-surface-container-low border-outline-variant/30 text-on-surface-variant/40" 
-                    : downloadSize === opt.size
-                      ? "bg-primary/10 text-primary border-primary shadow-sm"
-                      : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
+                  downloadSize === opt.size
+                    ? "bg-primary/10 text-primary border-primary shadow-sm"
+                    : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
                 }`}
               >
-                {opt.label} {opt.comingSoon && <span className="block text-[8px] opacity-70 font-normal">{t("studio.download.soon", {}, "Soon")}</span>}
+                {opt.label}
               </button>
             ))}
           </div>

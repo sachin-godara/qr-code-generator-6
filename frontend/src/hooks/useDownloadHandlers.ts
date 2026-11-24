@@ -71,8 +71,8 @@ export function useDownloadHandlers() {
         no_stretching: noStretching 
       };
 
-      // Fast Client-Side PNG Download for resolutions up to 4096px
-      if (downloadFormat === "PNG" && downloadSize <= 4096) {
+      // Fast Client-Side PNG Download for resolutions up to 8192px (true 4K & 8K)
+      if (downloadFormat === "PNG" && downloadSize <= 8192) {
         try {
           const res = await renderQRFromSettings(settings, { targetSize: downloadSize });
           const blob = await new Promise<Blob | null>((resolve) => res.canvas.toBlob(resolve, "image/png"));

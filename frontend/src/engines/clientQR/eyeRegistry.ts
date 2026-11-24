@@ -169,12 +169,14 @@ export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
     const k = 1.0 * s;
     ctx.save();
     ctx.fillStyle = eyeColor;
-    // Outer swept polygon with rounded corners
+    // Outer swept leaf with rounded TR and BL
     ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(px + W, py + k);
-    ctx.lineTo(px + W, py + W);
-    ctx.lineTo(px + k, py + W);
+    ctx.moveTo(px, py); // TL sharp
+    ctx.lineTo(px + W - 2.5 * s, py + k * 0.4);
+    ctx.quadraticCurveTo(px + W, py + k, px + W, py + k + 2.5 * s); // TR rounded
+    ctx.lineTo(px + W, py + W); // BR sharp
+    ctx.lineTo(px + k + 2.5 * s, py + W);
+    ctx.quadraticCurveTo(px + k, py + W, px + k * 0.4, py + W - 2.5 * s); // BL rounded
     ctx.closePath();
     ctx.fill();
 
@@ -182,116 +184,140 @@ export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
     ctx.fillStyle = bgColor;
     ctx.beginPath();
     ctx.moveTo(px + s, py + s + k * 0.5);
-    ctx.lineTo(px + W - s, py + s + k);
+    ctx.lineTo(px + W - s - 1.5 * s, py + s + k * 0.8);
+    ctx.quadraticCurveTo(px + W - s, py + s + k, px + W - s, py + s + k + 1.5 * s);
     ctx.lineTo(px + W - s, py + W - s);
-    ctx.lineTo(px + s + k * 0.5, py + W - s);
+    ctx.lineTo(px + s + k * 0.5 + 1.5 * s, py + W - s);
+    ctx.quadraticCurveTo(px + s + k * 0.5, py + W - s, px + s + k * 0.2, py + W - s - 1.5 * s);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
   },
 
   // 7. shield
-  shield: (ctx, px, py, s, eyeColor) => {
+  shield: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'TL', s, r, eyeColor);
-    makeSharpCorner(ctx, px, py, 'TR', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [0, 0, r, r]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [0, 0, Math.max(0, r - s), Math.max(0, r - s)]);
+    ctx.fill();
   },
 
   // 8. droplet_tl
-  droplet_tl: (ctx, px, py, s, eyeColor) => {
+  droplet_tl: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'TL', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [0, r, r, r]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [0, Math.max(0, r - s), Math.max(0, r - s), Math.max(0, r - s)]);
+    ctx.fill();
   },
 
   // 9. droplet_tr
-  droplet_tr: (ctx, px, py, s, eyeColor) => {
+  droplet_tr: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'TR', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [r, 0, r, r]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [Math.max(0, r - s), 0, Math.max(0, r - s), Math.max(0, r - s)]);
+    ctx.fill();
   },
 
   // 10. droplet_bl
-  droplet_bl: (ctx, px, py, s, eyeColor) => {
+  droplet_bl: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'BL', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [r, r, r, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [Math.max(0, r - s), Math.max(0, r - s), Math.max(0, r - s), 0]);
+    ctx.fill();
   },
 
   // 11. droplet_br
-  droplet_br: (ctx, px, py, s, eyeColor) => {
+  droplet_br: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'BR', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [r, r, 0, r]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [Math.max(0, r - s), Math.max(0, r - s), 0, Math.max(0, r - s)]);
+    ctx.fill();
   },
 
   // 12. leaf_opposite
-  leaf_opposite: (ctx, px, py, s, eyeColor) => {
+  leaf_opposite: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'TR', s, r, eyeColor);
-    makeSharpCorner(ctx, px, py, 'BL', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [r, 0, r, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [Math.max(0, r - s), 0, Math.max(0, r - s), 0]);
+    ctx.fill();
   },
 
   // 13. shield_opposite
-  shield_opposite: (ctx, px, py, s, eyeColor) => {
+  shield_opposite: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'BL', s, r, eyeColor);
-    makeSharpCorner(ctx, px, py, 'BR', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [r, r, 0, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [Math.max(0, r - s), Math.max(0, r - s), 0, 0]);
+    ctx.fill();
   },
 
   // 14. left_rounded
-  left_rounded: (ctx, px, py, s, eyeColor) => {
+  left_rounded: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'TR', s, r, eyeColor);
-    makeSharpCorner(ctx, px, py, 'BR', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [r, 0, 0, r]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [Math.max(0, r - s), 0, 0, Math.max(0, r - s)]);
+    ctx.fill();
   },
 
   // 15. right_rounded
-  right_rounded: (ctx, px, py, s, eyeColor) => {
+  right_rounded: (ctx, px, py, s, eyeColor, bgColor) => {
     const r = s * 1.5;
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = s;
+    ctx.fillStyle = eyeColor;
     ctx.beginPath();
-    ctx.roundRect(px + s / 2, py + s / 2, 6 * s, 6 * s, r);
-    ctx.stroke();
-    makeSharpCorner(ctx, px, py, 'TL', s, r, eyeColor);
-    makeSharpCorner(ctx, px, py, 'BL', s, r, eyeColor);
+    ctx.roundRect(px, py, 7 * s, 7 * s, [0, r, r, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [0, Math.max(0, r - s), Math.max(0, r - s), 0]);
+    ctx.fill();
   },
 
   // 16. solid_square_circle_cut
@@ -345,14 +371,14 @@ export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
     ctx.fillRect(x1, y1 + archH / 2, 7 * s, 7 * s - archH / 2);
     // Upper arch
     ctx.beginPath();
-    ctx.arc(x1 + 3.5 * s, y1 + archH / 2, 3.5 * s, Math.PI, 0);
+    ctx.ellipse(x1 + 3.5 * s, y1 + archH / 2, 3.5 * s, archH / 2, 0, Math.PI, 0);
     ctx.fill();
 
     // Inner cutout
     ctx.fillStyle = bgColor;
-    ctx.fillRect(x1 + s, y1 + archH / 2, 5 * s, 5 * s - archH / 2 + s);
+    ctx.fillRect(x1 + s, y1 + archH / 2, 5 * s, 5 * s - archH / 2);
     ctx.beginPath();
-    ctx.arc(x1 + 3.5 * s, y1 + archH / 2, 2.5 * s, Math.PI, 0);
+    ctx.ellipse(x1 + 3.5 * s, y1 + archH / 2, 2.5 * s, Math.max(0, archH / 2 - s), 0, Math.PI, 0);
     ctx.fill();
   },
 
@@ -789,10 +815,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [0, 0, r2, r2]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TL', r2, color);
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TR', r2, color);
   },
 
   // 9. gear
@@ -901,10 +925,10 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const cy = eby + 1.5 * s;
     const gap = 0.25 * s;
     ctx.fillStyle = bgColor;
-    ctx.fillRect(cx - gap, eby, gap * 2, 0.6 * s);
-    ctx.fillRect(cx - gap, eby + 2.4 * s, gap * 2, 0.6 * s);
-    ctx.fillRect(ebx, cy - gap, 0.6 * s, gap * 2);
-    ctx.fillRect(ebx + 2.4 * s, cy - gap, 0.6 * s, gap * 2);
+    ctx.fillRect(cx - gap, eby, gap * 2, 0.4 * s);
+    ctx.fillRect(cx - gap, eby + 2.6 * s, gap * 2, 0.4 * s);
+    ctx.fillRect(ebx, cy - gap, 0.4 * s, gap * 2);
+    ctx.fillRect(ebx + 2.6 * s, cy - gap, 0.4 * s, gap * 2);
   },
 
   // 16. deckled
@@ -955,10 +979,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [r2, 0, r2, 0]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TR', r2, color);
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BL', r2, color);
   },
 
   // 18. shield_opposite
@@ -966,10 +988,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [r2, r2, 0, 0]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BL', r2, color);
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BR', r2, color);
   },
 
   // 19. left_rounded
@@ -977,10 +997,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [r2, 0, 0, r2]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TR', r2, color);
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BR', r2, color);
   },
 
   // 20. right_rounded
@@ -988,10 +1006,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [0, r2, r2, 0]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TL', r2, color);
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BL', r2, color);
   },
 
   // 21. droplet_tl
@@ -999,9 +1015,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [0, r2, r2, r2]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TL', r2, color);
   },
 
   // 22. droplet_tr
@@ -1009,9 +1024,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [r2, 0, r2, r2]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'TR', r2, color);
   },
 
   // 23. droplet_bl
@@ -1019,9 +1033,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [r2, r2, r2, 0]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BL', r2, color);
   },
 
   // 24. droplet_br
@@ -1029,9 +1042,8 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const r2 = s * 0.75;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(ebx, eby, 3 * s, 3 * s, r2);
+    ctx.roundRect(ebx, eby, 3 * s, 3 * s, [r2, r2, 0, r2]);
     ctx.fill();
-    makeEyeballSharpCorner(ctx, ebx, eby, 'BR', r2, color);
   },
 
   // 25. sheared
@@ -1082,7 +1094,7 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     ctx.fillStyle = color;
     ctx.fillRect(ebx, eby, 3 * s, 3 * s);
 
-    const bite = 0.8 * s;
+    const bite = 1.2 * s;
     ctx.fillStyle = bgColor;
     ctx.beginPath();
     ctx.arc(ebx, eby, bite, 0, Math.PI * 2);

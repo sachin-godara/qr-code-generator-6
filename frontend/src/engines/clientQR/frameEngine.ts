@@ -381,37 +381,74 @@ export function applyLayoutFrame(
 
   // 8. phone_frame
   if (style === 'phone_frame') {
-    const newW = qrW + pad * 2;
-    const newH = qrH + pad * 2 + 40;
+    const topBar = 50;
+    const bottomBar = 40;
+    const sideBar = 16;
+
+    const newW = qrW + (pad + sideBar) * 2;
+    const newH = qrH + topBar + bottomBar + pad * 2;
     const out = document.createElement('canvas');
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d');
     if (!ctx) return qrCanvas;
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(0, 0, newW, newH, 30);
-    ctx.fill();
+    const chassisRadius = Math.max(24, cornerRadius + 10);
 
-    ctx.strokeStyle = frameColor;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.roundRect(3, 3, newW - 6, newH - 6, 27);
-    ctx.stroke();
-
-    const notchW = Math.floor(newW / 3);
+    // 1. Draw outer chassis body
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(Math.floor((newW - notchW) / 2), 4, notchW, 14, 6);
+    ctx.roundRect(0, 0, newW, newH, chassisRadius);
     ctx.fill();
 
-    const barW = Math.floor(newW / 4);
+    // 2. Side Buttons
     ctx.beginPath();
-    ctx.roundRect(Math.floor((newW - barW) / 2), newH - 16, barW, 6, 3);
+    ctx.roundRect(0, topBar + 30, 3, 45, 2);
+    ctx.roundRect(0, topBar + 85, 3, 45, 2);
+    ctx.roundRect(newW - 4, topBar + 50, 3, 60, 2);
     ctx.fill();
 
-    ctx.drawImage(qrCanvas, pad, pad + 20);
+    // 3. Inner White Screen area
+    const screenX1 = sideBar;
+    const screenY1 = Math.floor(topBar / 2);
+    const screenX2 = newW - sideBar;
+    const screenY2 = newH - Math.floor(bottomBar / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(screenX1, screenY1, screenX2 - screenX1, screenY2 - screenY1, Math.max(12, cornerRadius));
+    ctx.fill();
+
+    // 4. Dynamic Island / Top Notch
+    const islandW = Math.min(110, Math.floor(newW / 3));
+    const islandH = 20;
+    const islandX1 = Math.floor((newW - islandW) / 2);
+    const islandY1 = screenY1 + 8;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(islandX1, islandY1, islandW, islandH, 10);
+    ctx.fill();
+
+    const lensCx = islandX1 + islandW - 16;
+    const lensCy = islandY1 + Math.floor(islandH / 2);
+    ctx.fillStyle = '#141414';
+    ctx.beginPath();
+    ctx.arc(lensCx, lensCy, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. Home Indicator Bar (Bottom)
+    const barW = Math.min(120, Math.floor(newW / 2));
+    const barH = 4;
+    const barX1 = Math.floor((newW - barW) / 2);
+    const barY1 = screenY2 - 12;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(barX1, barY1, barW, barH, 2);
+    ctx.fill();
+
+    // 6. Paste QR code onto white screen area
+    const qrOffsetX = Math.floor((screenX1 + screenX2 - qrW) / 2);
+    const qrOffsetY = Math.floor((screenY1 + screenY2 - qrH) / 2);
+    ctx.drawImage(qrCanvas, qrOffsetX, qrOffsetY);
     return out;
   }
 
@@ -1396,6 +1433,553 @@ export function applyLayoutFrame(
     return out;
   }
 
+
+  // 34. beer_coaster
+  if (style === 'beer_coaster') {
+    const newW = qrW + pad * 5;
+    const newH = qrH + pad * 5;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(newW / 2 + 2, newH / 2 + 2, newW / 2 - 2, newH / 2 - 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#deb891';
+    ctx.beginPath();
+    ctx.ellipse(newW / 2 - 2, newH / 2 - 2, newW / 2 - 2, newH / 2 - 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#bea078';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(newW / 2 - 2, newH / 2 - 2, newW / 2 - pad - 2, newH / 2 - pad - 2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, Math.floor(pad * 2.5) - 2, Math.floor(pad * 2.5) - 2);
+    return out;
+  }
+
+  // 35. boba_cup
+  if (style === 'boba_cup') {
+    const newW = qrW + pad * 4;
+    const newH = qrH + pad * 8;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.strokeStyle = '#3296ff';
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(newW / 2, pad * 2);
+    ctx.lineTo(newW / 2 + pad, pad / 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.strokeStyle = '#c8c8c8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad, pad * 2);
+    ctx.lineTo(newW - pad, pad * 2);
+    ctx.lineTo(newW - pad * 1.2, newH - pad);
+    ctx.lineTo(pad * 1.2, newH - pad);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(newW / 2, newH - pad, (newW - pad * 2.4) / 2, pad / 2, 0, 0, Math.PI);
+    ctx.fill();
+
+    ctx.fillStyle = '#f0f0f0';
+    ctx.beginPath();
+    ctx.roundRect(pad * 0.8, pad * 1.5, newW - pad * 1.6, pad * 0.5 + 5, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#28140a';
+    const pearls = [
+      [0.35, 0.82], [0.45, 0.88], [0.55, 0.84], [0.65, 0.89],
+      [0.38, 0.92], [0.5, 0.94], [0.62, 0.93], [0.3, 0.86],
+      [0.7, 0.85], [0.42, 0.85], [0.58, 0.88], [0.48, 0.82]
+    ];
+    for (const [px, py] of pearls) {
+      ctx.beginPath();
+      ctx.arc(newW * px, newH * py, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(qrCanvas, pad * 2, pad * 3);
+    return out;
+  }
+
+  // 36. cut_corners
+  if (style === 'cut_corners') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    const c = Math.max(8, cornerRadius);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(c, 0);
+    ctx.lineTo(newW - c, 0);
+    ctx.lineTo(newW, c);
+    ctx.lineTo(newW, newH - c);
+    ctx.lineTo(newW - c, newH);
+    ctx.lineTo(c, newH);
+    ctx.lineTo(0, newH - c);
+    ctx.lineTo(0, c);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 37. floating_shadow
+  if (style === 'floating_shadow') {
+    const newW = qrW + pad * 3;
+    const newH = qrH + pad * 3;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    const cardW = newW - pad * 2;
+    const cardH = newH - pad * 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+    ctx.shadowBlur = pad;
+    ctx.shadowOffsetY = Math.floor(pad / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, cardW, cardH, cornerRadius);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.drawImage(qrCanvas, Math.floor(pad * 1.5), Math.floor(pad * 1.5));
+    return out;
+  }
+
+  // 38. glassmorphism_frame
+  if (style === 'glassmorphism_frame') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = frameColor;
+    ctx.fillRect(0, 0, newW, newH);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(pad / 2, pad / 2, newW - pad, newH - pad, cornerRadius);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 39. gold_foil_menu
+  if (style === 'gold_foil_menu') {
+    const newW = qrW + pad * 4;
+    const newH = qrH + pad * 4;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(0, 0, newW, newH);
+
+    const gold = '#d4af37';
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pad, pad, newW - pad * 2, newH - pad * 2);
+
+    const cr = 6;
+    ctx.fillStyle = gold;
+    const corners = [
+      [pad, pad],
+      [newW - pad, pad],
+      [pad, newH - pad],
+      [newW - pad, newH - pad],
+    ];
+    for (const [cx, cy] of corners) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(qrCanvas, pad * 2, pad * 2);
+    return out;
+  }
+
+  // 40. minimal_border
+  if (style === 'minimal_border') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(1, Math.floor(borderThickness / 4));
+    ctx.strokeRect(pad / 2, pad / 2, newW - pad, newH - pad);
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 41. minimal_rounded
+  if (style === 'minimal_rounded') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, newW, newH, cornerRadius * 2);
+    ctx.fill();
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 42. museum_mat
+  if (style === 'museum_mat') {
+    const p = pad * 3;
+    const newW = qrW + p * 2;
+    const newH = qrH + p * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, newW, newH);
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(p - 5, p - 5, qrW + 10, qrH + 10);
+
+    ctx.drawImage(qrCanvas, p, p);
+    return out;
+  }
+
+  // 43. neon_glow_frame
+  if (style === 'neon_glow_frame') {
+    const newW = qrW + pad * 3;
+    const newH = qrH + pad * 3;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.save();
+    ctx.shadowColor = frameColor;
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(pad * 1.5 - 3, pad * 1.5 - 3, qrW + 6, qrH + 6, cornerRadius);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.drawImage(qrCanvas, Math.floor(pad * 1.5), Math.floor(pad * 1.5));
+    return out;
+  }
+
+  // 44. pizza_box
+  if (style === 'pizza_box') {
+    const newW = qrW + pad * 4;
+    const newH = qrH + pad * 4;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#deb887';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, newW, newH, 10);
+    ctx.fill();
+
+    ctx.strokeStyle = '#c8a06e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pad, pad, newW - pad * 2, newH - pad * 2);
+
+    ctx.drawImage(qrCanvas, pad * 2, pad * 2);
+    return out;
+  }
+
+  // 45. polaroid_minimal
+  if (style === 'polaroid_minimal') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 4;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, newW, newH);
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad / 2, pad / 2, newW - pad, qrH + Math.floor(pad * 1.5));
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 46. ramen_bowl
+  if (style === 'ramen_bowl') {
+    const newW = qrW + pad * 4;
+    const newH = qrH + pad * 5;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.strokeStyle = '#c8aa6e';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(pad, pad);
+    ctx.lineTo(newW - pad * 2, pad * 3);
+    ctx.moveTo(pad * 2, pad);
+    ctx.lineTo(newW - pad, pad * 3);
+    ctx.stroke();
+
+    const bowlH = newH - pad * 3;
+    ctx.fillStyle = '#1e1e1e';
+    ctx.beginPath();
+    ctx.ellipse(newW / 2, pad * 2 + bowlH, newW / 2, bowlH, 0, Math.PI, 0, true);
+    ctx.fill();
+
+    ctx.strokeStyle = '#dc3232';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(newW / 2, pad * 2 + bowlH, newW / 2 - pad, bowlH - 10, 0, Math.PI, 0, true);
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, pad * 2, Math.floor(pad * 2.5));
+    return out;
+  }
+
+  // 47. retro_stamp
+  if (style === 'retro_stamp') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = frameColor;
+    ctx.fillRect(0, 0, newW, newH);
+
+    const sr = Math.max(6, borderThickness);
+    const spacing = sr * 3;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000000';
+    for (let x = spacing; x < newW; x += spacing) {
+      ctx.beginPath();
+      ctx.arc(x, 0, sr, 0, Math.PI * 2);
+      ctx.arc(x, newH, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let y = spacing; y < newH; y += spacing) {
+      ctx.beginPath();
+      ctx.arc(0, y, sr, 0, Math.PI * 2);
+      ctx.arc(newW, y, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(borderThickness, borderThickness, newW - borderThickness * 2, newH - borderThickness * 2);
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 48. sharp_minimal
+  if (style === 'sharp_minimal') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 1;
+    ctx.fillRect(0, 0, newW, newH);
+    ctx.strokeRect(0.5, 0.5, newW - 1, newH - 1);
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 49. takeout_box
+  if (style === 'takeout_box') {
+    const newW = qrW + pad * 4;
+    const newH = qrH + pad * 6;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.strokeStyle = '#969696';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(newW / 2, pad * 2, (newW - pad) / 2, Math.PI, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fafafa';
+    ctx.beginPath();
+    ctx.moveTo(pad, pad * 2);
+    ctx.lineTo(newW - pad, pad * 2);
+    ctx.lineTo(newW - pad * 1.5, newH);
+    ctx.lineTo(pad * 1.5, newH);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f0f0f0';
+    ctx.beginPath();
+    ctx.moveTo(pad, pad * 2);
+    ctx.lineTo(newW / 2, pad * 1.5);
+    ctx.lineTo(newW - pad, pad * 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#dc3232';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(newW / 2 - pad, newH - pad);
+    ctx.lineTo(newW / 2 + pad, newH - pad);
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, pad * 2, pad * 2 + Math.floor(pad / 2));
+    return out;
+  }
+
+  // 50. wine_label
+  if (style === 'wine_label') {
+    const newW = qrW + pad * 3;
+    const newH = qrH + pad * 6;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#faf5eb';
+    ctx.fillRect(0, 0, newW, newH);
+
+    const gold = '#d4af37';
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(pad / 2, pad / 2, newW - pad, newH - pad);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad / 2 + 4, pad / 2 + 4, newW - pad - 8, newH - pad - 8);
+
+    ctx.drawImage(qrCanvas, Math.floor(pad * 1.5), Math.floor(pad * 2.5));
+    return out;
+  }
+
+  // 51. wireframe
+  if (style === 'wireframe') {
+    const newW = qrW + pad * 2;
+    const newH = qrH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, newW, newH);
+
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+    ctx.lineWidth = 1;
+    const step = 20;
+    ctx.beginPath();
+    for (let x = 0; x <= newW; x += step) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, newH);
+    }
+    for (let y = 0; y <= newH; y += step) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(newW, y);
+    }
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, pad, pad);
+    return out;
+  }
+
+  // 52. wooden_peel
+  if (style === 'wooden_peel') {
+    const newW = qrW + pad * 6;
+    const newH = qrH + pad * 10;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return qrCanvas;
+
+    const wood = '#b48250';
+    ctx.fillStyle = wood;
+    ctx.beginPath();
+    ctx.roundRect(newW / 2 - pad, newH - pad * 4, pad * 2, pad * 4, pad / 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(newW / 2, newW / 2, newW / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.drawImage(qrCanvas, pad * 3, pad * 3);
+    return out;
+  }
+
   return qrCanvas;
 }
 
@@ -1778,32 +2362,65 @@ export function applyTextFrame(
     ctx.closePath();
     ctx.fill();
 
-    // Header bar & chat dots
-    ctx.fillStyle = '#f0f0f0';
-    ctx.fillRect(bx1 + bt, by1 + bt, bx2 - bx1 - bt * 2, headerH);
-    ctx.fillStyle = '#cccccc';
-    const cy = by1 + bt + Math.floor(headerH / 2);
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.arc(bx1 + bt + 25 + i * 16, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = by1 + bt + headerH + 10;
-    ctx.drawImage(baseCanvas, qrX, qrY);
-
-    const lblY1 = by2 - bt - labelH;
+    // 3. Draw colored Chat Header at top
+    const hdrY1 = by1 + bt;
+    const hdrY2 = hdrY1 + headerH;
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(bx1 + bt, lblY1, bx2 - bx1 - bt * 2, labelH, Math.max(0, cornerRadius - bt));
+    ctx.roundRect(bx1 + bt, hdrY1, bx2 - bx1 - bt * 2, headerH, [Math.max(0, cornerRadius - bt), Math.max(0, cornerRadius - bt), 0, 0]);
     ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
+    // 4. Support Icon (small white bubble) in header
+    const iconCx = bx1 + bt + 25;
+    const iconCy = hdrY1 + Math.floor(headerH / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(iconCx, iconCy, 10, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(iconCx - 6, iconCy + 6);
+    ctx.lineTo(iconCx - 10, iconCy + 10);
+    ctx.lineTo(iconCx - 2, iconCy + 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // 5. "Support Online" text in header
+    ctx.font = getCanvasFont(fontName, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+    ctx.fillText('Support Online', iconCx + 18, iconCy);
+
+    // 6. Green Status Dot in header
+    const dotCx = bx2 - bt - 20;
+    const dotCy = hdrY1 + Math.floor(headerH / 2);
+    ctx.fillStyle = '#2ecc71';
+    ctx.beginPath();
+    ctx.arc(dotCx, dotCy, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Paste QR
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = hdrY2 + Math.floor((by2 - hdrY2 - labelH - qrH) / 2) + 10;
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    // Chat bubble label pill at bottom
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const lblW = Math.max(tw + pad * 2, 130);
+      const lblX1 = Math.floor((newW - lblW) / 2);
+      const lblY1 = by2 - labelH;
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(lblX1, lblY1 - Math.floor(bt / 2), lblW, labelH - Math.floor(bt / 2), 12);
+      ctx.fill();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, lblY1 + Math.floor(labelH / 2) - Math.floor(bt / 4));
+    }
     return out;
   }
 
@@ -5040,6 +5657,406 @@ export function applyTextFrame(
         lineY += fontSize + 10;
       }
     }
+
+    return out;
+  }
+
+
+  // 53. top_pill
+  if (textStyle === 'top_pill') {
+    const pillH = textSize * 2;
+    const newW = qrW;
+    const newH = qrH + pillH + pad * 2;
+    const out = document.createElement('canvas');
+    out.width = newW;
+    out.height = newH;
+    const ctx = out.getContext('2d');
+    if (!ctx) return baseCanvas;
+
+    const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
+    ctx.font = getCanvasFont(fontName, fontSize);
+    const tw = text ? ctx.measureText(text).width : 0;
+    const pillW = Math.max(Math.floor(qrW / 2), tw + pad * 4);
+    const pillX = Math.floor((newW - pillW) / 2);
+    const pillY = Math.floor(pad / 2);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (text) {
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, pillY + pillH / 2);
+    }
+
+    ctx.drawImage(baseCanvas, 0, pillH + pad * 2);
+    return out;
+  }
+
+  // 54. video_play_pill
+  if (textStyle === 'video_play_pill') {
+    const newW = qrW + pad * 4;
+    const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
+    const out = document.createElement('canvas');
+    const ctx = out.getContext('2d');
+    if (!ctx) return baseCanvas;
+
+    ctx.font = getCanvasFont(fontName, fontSize);
+    const tw = text ? ctx.measureText(text).width : 0;
+    const pillH = Math.max(36, fontSize + pad * 2);
+    const newH = qrH + pad * 5 + pillH;
+    out.width = newW;
+    out.height = newH;
+
+    const frameX1 = pad;
+    const frameY1 = pad;
+    const frameX2 = newW - pad;
+    const frameY2 = pad * 3 + qrH;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(frameX1, frameY1, frameX2 - frameX1, frameY2 - frameY1);
+    if (borderThickness > 0) {
+      ctx.strokeStyle = frameColor;
+      ctx.lineWidth = borderThickness;
+      ctx.strokeRect(frameX1, frameY1, frameX2 - frameX1, frameY2 - frameY1);
+    }
+
+    ctx.drawImage(baseCanvas, pad * 2, pad * 2);
+
+    const pillW = Math.min(newW - pad * 2, tw + 50 + pad * 2);
+    const pillX1 = Math.floor((newW - pillW) / 2);
+    const pillY1 = frameY2 + pad;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(pillX1, pillY1, pillW, pillH, pillH / 2);
+    ctx.fill();
+
+    const iconSize = 14;
+    const iconX = pillX1 + pad;
+    const iconY = pillY1 + Math.floor(pillH / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(iconX, iconY - iconSize / 2);
+    ctx.lineTo(iconX + iconSize, iconY);
+    ctx.lineTo(iconX, iconY + iconSize / 2);
+    ctx.closePath();
+    ctx.fill();
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, iconX + iconSize + 10, iconY);
+    }
+    return out;
+  }
+
+  // 55. waiter_tray
+  if (textStyle === 'waiter_tray') {
+    const trayH = 20;
+    const newW = qrW + pad * 6;
+    const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
+    const out = document.createElement('canvas');
+    const ctx = out.getContext('2d');
+    if (!ctx) return baseCanvas;
+
+    ctx.font = getCanvasFont(fontName, fontSize);
+    const tw = text ? ctx.measureText(text).width : 0;
+    const txtH = text ? fontSize + pad * 2 : pad * 2;
+    const newH = txtH + qrH + pad * 4 + trayH + pad * 2;
+    out.width = newW;
+    out.height = newH;
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(text, newW / 2, pad);
+    }
+
+    const qrY = pad + txtH + pad;
+    const qrX = Math.floor((newW - qrW) / 2);
+    const cardP = 8;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - cardP, qrY - cardP, qrW + cardP * 2, qrH + cardP * 2, 6);
+    ctx.fill();
+    if (borderThickness > 0) {
+      ctx.strokeStyle = frameColor;
+      ctx.lineWidth = Math.max(1, Math.floor(borderThickness / 3));
+      ctx.stroke();
+    }
+
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    const trayY = qrY + qrH + cardP;
+    const trayW = qrW + pad * 4;
+    const trayX = Math.floor((newW - trayW) / 2);
+    ctx.fillStyle = '#969696';
+    ctx.beginPath();
+    ctx.roundRect(trayX, trayY, trayW, trayH, trayH / 2);
+    ctx.fill();
+
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.moveTo(0, trayY + trayH + pad * 2);
+    ctx.lineTo(0, trayY + trayH + pad * 2 - 40);
+    ctx.lineTo(trayX + trayW / 2 - 20, trayY + trayH + 10);
+    ctx.lineTo(trayX + trayW / 2 - 30, trayY + trayH + 40);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f0d2b4';
+    ctx.beginPath();
+    ctx.ellipse(trayX + trayW / 2 + 5, trayY + trayH + 8, 20, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    return out;
+  }
+
+  // 56. mail_envelope
+  if (textStyle === 'mail_envelope') {
+    const envW = qrW + pad * 4;
+    const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
+    const out = document.createElement('canvas');
+    const ctx = out.getContext('2d');
+    if (!ctx) return baseCanvas;
+
+    ctx.font = getCanvasFont(fontName, fontSize);
+    const tw = text ? ctx.measureText(text).width : 0;
+    const labelH = text ? fontSize + pad * 2 : pad * 2;
+    const envH = qrH + pad * 4 + labelH;
+    out.width = envW;
+    out.height = envH;
+
+    const cardX1 = pad * 1.5;
+    const cardY1 = pad;
+    const cardW = envW - pad * 3;
+    const cardH = envH - pad * 3;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, cardW, cardH, 8);
+    ctx.fill();
+
+    const qrX = Math.floor((envW - qrW) / 2);
+    const qrY = cardY1 + pad;
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    const envY1 = qrY + qrH - pad;
+    const envY2 = envH - pad;
+    ctx.fillStyle = '#f5f5f5';
+    ctx.fillRect(pad, envY1, envW - pad * 2, envY2 - envY1);
+
+    const midY = Math.floor((envY1 + envY2) / 2);
+    ctx.fillStyle = '#ebebeb';
+    ctx.beginPath();
+    ctx.moveTo(pad, envY1);
+    ctx.lineTo(pad + pad * 2.5, midY);
+    ctx.lineTo(pad, envY2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(envW - pad, envY1);
+    ctx.lineTo(envW - pad - pad * 2.5, midY);
+    ctx.lineTo(envW - pad, envY2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(1, borderThickness);
+    ctx.beginPath();
+    ctx.moveTo(pad, envY2);
+    ctx.lineTo(envW / 2, envY1 + pad);
+    ctx.lineTo(envW - pad, envY2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, envW / 2, envY2 - pad / 2);
+    }
+    return out;
+  }
+
+  // 57. speed_lines_frame
+  if (textStyle === 'speed_lines_frame') {
+    const sp = 40;
+    const newW = qrW + pad * 4;
+    const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
+    const out = document.createElement('canvas');
+    const ctx = out.getContext('2d');
+    if (!ctx) return baseCanvas;
+
+    ctx.font = getCanvasFont(fontName, fontSize);
+    const tw = text ? ctx.measureText(text).width : 0;
+    const labelH = text ? fontSize + pad * 2 : pad * 2;
+    const newH = qrH + pad * 4 + labelH;
+    const fullW = newW + sp * 2;
+    const fullH = newH + sp * 2;
+    out.width = fullW;
+    out.height = fullH;
+
+    const cardX1 = sp;
+    const cardY1 = sp;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, newW, newH, 15);
+    ctx.fill();
+    if (borderThickness > 0) {
+      ctx.strokeStyle = frameColor;
+      ctx.lineWidth = borderThickness;
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 4;
+    const lines = [
+      [cardX1 - 20, cardY1 + 10, -30, 25],
+      [cardX1 - 10, cardY1 - 10, -45, 20],
+      [cardX1 + 30, cardY1 - 25, -60, 30],
+      [cardX1 + newW + 20, cardY1 + 20, 30, 25],
+      [cardX1 + newW + 10, cardY1 - 15, 45, 20],
+      [cardX1 - 25, cardY1 + newH - 20, -150, 30],
+      [cardX1 + newW + 25, cardY1 + newH - 10, 150, 25]
+    ];
+    for (const [lx, ly, angleDeg, len] of lines) {
+      const rad = (angleDeg * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + len * Math.cos(rad), ly + len * Math.sin(rad));
+      ctx.stroke();
+    }
+
+    ctx.drawImage(baseCanvas, cardX1 + pad * 2, cardY1 + pad * 2);
+
+    const lblY1 = cardY1 + newH - labelH;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(cardX1, lblY1, newW, labelH, [0, 0, 15, 15]);
+    ctx.fill();
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cardX1 + newW / 2, lblY1 + labelH / 2);
+    }
+    return out;
+  }
+
+  // 58. delivery_scooter
+  if (textStyle === 'delivery_scooter') {
+    const boxW = qrW + pad * 4;
+    const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
+    const out = document.createElement('canvas');
+    const ctx = out.getContext('2d');
+    if (!ctx) return baseCanvas;
+
+    ctx.font = getCanvasFont(fontName, fontSize);
+    const tw = text ? ctx.measureText(text).width : 0;
+    const labelH = text ? fontSize + pad * 2 : pad * 2;
+    const boxH = qrH + pad * 2 + labelH;
+    const scooterW = 200;
+    const fullW = boxW + scooterW;
+    const fullH = boxH + 150;
+    out.width = fullW;
+    out.height = fullH;
+
+    const boxX = 20;
+    const boxY = 20;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 15);
+    ctx.fill();
+    ctx.stroke();
+
+    const lblY1 = boxY + boxH - labelH;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(boxX, lblY1, boxW, labelH, [0, 0, 15, 15]);
+    ctx.fill();
+
+    ctx.drawImage(baseCanvas, boxX + pad * 2, boxY + pad);
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, boxX + boxW / 2, lblY1 + labelH / 2);
+    }
+
+    const groundY = boxY + boxH + 80;
+    const wheelR = 35;
+    const rearWheelX = boxX + boxW / 2;
+    const frontWheelX = rearWheelX + 180;
+
+    ctx.fillStyle = '#323232';
+    ctx.beginPath();
+    ctx.arc(rearWheelX, groundY - wheelR, wheelR, 0, Math.PI * 2);
+    ctx.arc(frontWheelX, groundY - wheelR, wheelR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c8c8c8';
+    ctx.beginPath();
+    ctx.arc(rearWheelX, groundY - wheelR, wheelR / 2, 0, Math.PI * 2);
+    ctx.arc(frontWheelX, groundY - wheelR, wheelR / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    const chassisY = groundY - wheelR * 2 + 10;
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.moveTo(rearWheelX - 20, chassisY);
+    ctx.lineTo(rearWheelX + 60, chassisY);
+    ctx.lineTo(rearWheelX + 80, chassisY + 40);
+    ctx.lineTo(frontWheelX - 40, chassisY + 40);
+    ctx.lineTo(frontWheelX - 10, chassisY - 30);
+    ctx.lineTo(frontWheelX - 40, chassisY - 40);
+    ctx.lineTo(rearWheelX + 40, chassisY - 20);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#282828';
+    ctx.beginPath();
+    ctx.roundRect(rearWheelX + 10, chassisY - 30, 70, 20, 10);
+    ctx.fill();
+
+    const headX = frontWheelX - 10;
+    const headY = chassisY - 80;
+    ctx.strokeStyle = '#646464';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(frontWheelX, groundY - wheelR);
+    ctx.lineTo(headX, headY);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#323232';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(headX - 20, headY);
+    ctx.lineTo(headX + 10, headY - 10);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffc8';
+    ctx.beginPath();
+    ctx.arc(headX + 15, headY, 10, 0, Math.PI * 2);
+    ctx.fill();
 
     return out;
   }
