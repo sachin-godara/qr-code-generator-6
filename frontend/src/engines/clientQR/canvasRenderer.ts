@@ -1,3 +1,4 @@
+import { createCanvas, type AnyCanvas } from './canvasFactory';
 import type { CanvasQRConfig } from './types';
 import { generateQRMatrix, isFinderEyeModule, clearLogoAreaModules } from './qrMatrix';
 import { DOT_DRAWER_REGISTRY, type ModuleNeighbors } from './drawerRegistry';
@@ -5,7 +6,7 @@ import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from './eyeRegistry';
 import { applyLayoutFrame, applyTextFrame } from './frameEngine';
 
 export interface RenderResult {
-  canvas: HTMLCanvasElement;
+  canvas: AnyCanvas;
   renderTimeMs: number;
   dataUrl: string;
   modulesCount: number;
@@ -52,20 +53,20 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const scaledConfig: CanvasQRConfig = {
     ...config,
     boxSize: s,
-    framePadding: config.framePadding !== undefined ? Math.round(config.framePadding * scaleFactor) : undefined,
-    frameRadius: config.frameRadius !== undefined ? Math.round(config.frameRadius * scaleFactor) : undefined,
-    frameBorder: config.frameBorder !== undefined ? Math.max(1, Math.round(config.frameBorder * scaleFactor)) : undefined,
-    frameTextSize: config.frameTextSize !== undefined ? Math.round(config.frameTextSize * scaleFactor) : undefined,
-    outerBorderWidth: config.outerBorderWidth !== undefined ? Math.round(config.outerBorderWidth * scaleFactor) : undefined,
-    canvasRadius: config.canvasRadius !== undefined ? Math.round(config.canvasRadius * scaleFactor) : undefined,
-    logoCardPadding: config.logoCardPadding !== undefined ? Math.round(config.logoCardPadding * scaleFactor) : undefined,
+    framePadding: config.framePadding !== undefined ? Math.round(config.framePadding * scaleFactor) : 0,
+    frameRadius: config.frameRadius !== undefined ? Math.round(config.frameRadius * scaleFactor) : 0,
+    frameBorder: config.frameBorder !== undefined ? Math.max(1, Math.round(config.frameBorder * scaleFactor)) : 1,
+    frameTextSize: config.frameTextSize !== undefined ? Math.round(config.frameTextSize * scaleFactor) : 16,
+    outerBorderWidth: config.outerBorderWidth !== undefined ? Math.round(config.outerBorderWidth * scaleFactor) : 0,
+    canvasRadius: config.canvasRadius !== undefined ? Math.round(config.canvasRadius * scaleFactor) : 0,
+    logoCardPadding: config.logoCardPadding !== undefined ? Math.round(config.logoCardPadding * scaleFactor) : 0,
   };
 
   // Primary QR Canvas
-  const qrCanvas = document.createElement('canvas');
+  const qrCanvas = createCanvas(rawQrSize, rawQrSize);
   qrCanvas.width = rawQrSize;
   qrCanvas.height = rawQrSize;
-  const ctx = qrCanvas.getContext('2d', { willReadFrequently: true });
+  const ctx = qrCanvas.getContext('2d', { willReadFrequently: true }) as any;
   if (!ctx) throw new Error('Could not create 2D canvas context');
 
   // Background
@@ -240,10 +241,10 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     const totalW = rawQrSize + bWidth * 2 + padX * 2;
     const totalH = rawQrSize + bWidth * 2 + padY * 2;
 
-    const fxCanvas = document.createElement('canvas');
+    const fxCanvas = createCanvas(totalW, totalH);
     fxCanvas.width = totalW;
     fxCanvas.height = totalH;
-    const fxCtx = fxCanvas.getContext('2d');
+    const fxCtx = fxCanvas.getContext('2d') as any;
     if (fxCtx) {
       fxCtx.save();
 
@@ -299,10 +300,10 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
       // Ensure exact pixel dimension matching with high-quality resampling
       if (origW !== targetW || origH !== targetH) {
-        const scaledCanvas = document.createElement('canvas');
+        const scaledCanvas = createCanvas(targetW, targetH);
         scaledCanvas.width = targetW;
         scaledCanvas.height = targetH;
-        const sCtx = scaledCanvas.getContext('2d');
+        const sCtx = scaledCanvas.getContext('2d') as any;
         if (sCtx) {
           sCtx.imageSmoothingEnabled = true;
           sCtx.imageSmoothingQuality = 'high';
@@ -318,7 +319,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   return {
     canvas: finalCanvas,
     renderTimeMs,
-    dataUrl: finalCanvas.toDataURL('image/png'),
+    dataUrl: typeof (finalCanvas as any).toDataURL === 'function' ? (finalCanvas as any).toDataURL('image/png') : '',
     modulesCount
   };
 }

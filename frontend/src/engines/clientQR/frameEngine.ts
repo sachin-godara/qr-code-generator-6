@@ -1,3 +1,4 @@
+import { createCanvas, type AnyCanvas } from './canvasFactory';
 import type { CanvasQRConfig } from './types';
 
 /**
@@ -68,9 +69,9 @@ export function shadeHex(hex: string, offset: number): string {
  * Strictly supports all 33 official styles in FRAME_STYLES matching text_frames.py
  */
 export function applyLayoutFrame(
-  qrCanvas: HTMLCanvasElement,
+  qrCanvas: AnyCanvas,
   config: CanvasQRConfig
-): HTMLCanvasElement {
+): AnyCanvas {
   const style = config.frameStyle || 'none';
   if (style === 'none') {
     return qrCanvas;
@@ -87,10 +88,10 @@ export function applyLayoutFrame(
   if (style === 'border') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -120,10 +121,10 @@ export function applyLayoutFrame(
   if (style === 'double_border') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = frameColor;
@@ -166,10 +167,10 @@ export function applyLayoutFrame(
     const diag = Math.floor(Math.hypot(qrW, qrH));
     const newW = diag + pad * 2;
     const newH = diag + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -195,10 +196,10 @@ export function applyLayoutFrame(
     const diag = Math.floor(Math.hypot(qrW, qrH));
     const newW = diag + pad * 4;
     const newH = diag + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cx = Math.floor(newW / 2);
@@ -248,10 +249,10 @@ export function applyLayoutFrame(
     const diag = Math.floor(Math.hypot(qrW, qrH));
     const newW = diag + pad * 4;
     const newH = diag + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cx = Math.floor(newW / 2);
@@ -296,10 +297,10 @@ export function applyLayoutFrame(
     const p = Math.max(pad, borderThickness + 15);
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -352,10 +353,10 @@ export function applyLayoutFrame(
   if (style === 'brackets') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -387,10 +388,10 @@ export function applyLayoutFrame(
 
     const newW = qrW + (pad + sideBar) * 2;
     const newH = qrH + topBar + bottomBar + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const chassisRadius = Math.max(24, cornerRadius + 10);
@@ -456,10 +457,10 @@ export function applyLayoutFrame(
   if (style === 'hexagon') {
     const newW = qrW + pad * 3;
     const newH = qrH + pad * 3;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cx = Math.floor(newW / 2);
@@ -497,10 +498,10 @@ export function applyLayoutFrame(
     const boardColor = '#28352b';
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = frameColor;
@@ -528,10 +529,10 @@ export function applyLayoutFrame(
   if (style === 'polaroid_frame') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 8;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#fafafa';
@@ -549,10 +550,10 @@ export function applyLayoutFrame(
   if (style === 'scalloped_edge') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const scallopR = Math.max(4, Math.floor(pad / 2));
@@ -581,10 +582,10 @@ export function applyLayoutFrame(
   if (style === 'art_deco') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -615,10 +616,10 @@ export function applyLayoutFrame(
   if (style === 'film_strip') {
     const newW = qrW + pad * 6;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     // Dark film background
@@ -645,10 +646,10 @@ export function applyLayoutFrame(
   if (style === 'ticket_cutout') {
     const newW = qrW + pad * 6;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const strokeW = Math.max(2, Math.floor(borderThickness / 2));
@@ -692,10 +693,10 @@ export function applyLayoutFrame(
   if (style === 'drop_shadow_card') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cardX = Math.floor(pad / 2);
@@ -727,10 +728,10 @@ export function applyLayoutFrame(
   if (style === 'coupon_dashed') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -760,10 +761,10 @@ export function applyLayoutFrame(
   if (style === 'hanging_sign') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 6;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.strokeStyle = 'rgba(100, 100, 100, 1)';
@@ -797,10 +798,10 @@ export function applyLayoutFrame(
   if (style === 'monitor_screen') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 6;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = frameColor;
@@ -819,10 +820,10 @@ export function applyLayoutFrame(
   if (style === 'storefront_awning') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 5;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -854,10 +855,10 @@ export function applyLayoutFrame(
   if (style === 'modern_polaroid') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 7;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW + 20;
     out.height = newH + 20;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const shadowOffset = 10;
@@ -883,10 +884,10 @@ export function applyLayoutFrame(
     const p = pad * 3;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     // Deterministic pseudo-random CA grid simulation
@@ -976,10 +977,10 @@ export function applyLayoutFrame(
     const p = pad * 3;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cx = newW / 2;
@@ -1053,10 +1054,10 @@ export function applyLayoutFrame(
     const newW = qrW + p * 2;
     const archRadius = Math.floor(newW / 2);
     const newH = qrH + p * 2 + archRadius - p;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1088,10 +1089,10 @@ export function applyLayoutFrame(
     const p = pad * 2;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const chamfer = p;
@@ -1131,10 +1132,10 @@ export function applyLayoutFrame(
   if (style === 'aperture_orbit') {
     const p = pad * 3;
     const size = Math.max(qrW, qrH) + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = size;
     out.height = size;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cx = size / 2;
@@ -1182,10 +1183,10 @@ export function applyLayoutFrame(
     const p = pad * 2;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const r = p;
@@ -1237,10 +1238,10 @@ export function applyLayoutFrame(
     const newH = qrH + p * 2;
     const canvasW = newW + pad * 2;
     const canvasH = newH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = canvasW;
     out.height = canvasH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const shadowLayers = 8;
@@ -1274,10 +1275,10 @@ export function applyLayoutFrame(
     const p = pad * 3;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1314,10 +1315,10 @@ export function applyLayoutFrame(
     const newW = qrW + p * 2;
     const depth = pad * 2;
     const newH = qrH + p * 2 + depth;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const bx1 = p - pad;
@@ -1361,10 +1362,10 @@ export function applyLayoutFrame(
     const p = pad * 4;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1397,10 +1398,10 @@ export function applyLayoutFrame(
     const p = pad * 3;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1438,10 +1439,10 @@ export function applyLayoutFrame(
   if (style === 'beer_coaster') {
     const newW = qrW + pad * 5;
     const newH = qrH + pad * 5;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
@@ -1468,10 +1469,10 @@ export function applyLayoutFrame(
   if (style === 'boba_cup') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 8;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.strokeStyle = '#3296ff';
@@ -1522,10 +1523,10 @@ export function applyLayoutFrame(
   if (style === 'cut_corners') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const c = Math.max(8, cornerRadius);
@@ -1553,10 +1554,10 @@ export function applyLayoutFrame(
   if (style === 'floating_shadow') {
     const newW = qrW + pad * 3;
     const newH = qrH + pad * 3;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const cardW = newW - pad * 2;
@@ -1579,10 +1580,10 @@ export function applyLayoutFrame(
   if (style === 'glassmorphism_frame') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = frameColor;
@@ -1604,10 +1605,10 @@ export function applyLayoutFrame(
   if (style === 'gold_foil_menu') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#141414';
@@ -1640,10 +1641,10 @@ export function applyLayoutFrame(
   if (style === 'minimal_border') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.strokeStyle = frameColor;
@@ -1658,10 +1659,10 @@ export function applyLayoutFrame(
   if (style === 'minimal_rounded') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1678,10 +1679,10 @@ export function applyLayoutFrame(
     const p = pad * 3;
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1699,10 +1700,10 @@ export function applyLayoutFrame(
   if (style === 'neon_glow_frame') {
     const newW = qrW + pad * 3;
     const newH = qrH + pad * 3;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.save();
@@ -1723,10 +1724,10 @@ export function applyLayoutFrame(
   if (style === 'pizza_box') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#deb887';
@@ -1746,10 +1747,10 @@ export function applyLayoutFrame(
   if (style === 'polaroid_minimal') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 4;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1767,10 +1768,10 @@ export function applyLayoutFrame(
   if (style === 'ramen_bowl') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 5;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.strokeStyle = '#c8aa6e';
@@ -1802,10 +1803,10 @@ export function applyLayoutFrame(
   if (style === 'retro_stamp') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = frameColor;
@@ -1841,10 +1842,10 @@ export function applyLayoutFrame(
   if (style === 'sharp_minimal') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1861,10 +1862,10 @@ export function applyLayoutFrame(
   if (style === 'takeout_box') {
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 6;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.strokeStyle = '#969696';
@@ -1905,10 +1906,10 @@ export function applyLayoutFrame(
   if (style === 'wine_label') {
     const newW = qrW + pad * 3;
     const newH = qrH + pad * 6;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#faf5eb';
@@ -1929,10 +1930,10 @@ export function applyLayoutFrame(
   if (style === 'wireframe') {
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -1960,10 +1961,10 @@ export function applyLayoutFrame(
   if (style === 'wooden_peel') {
     const newW = qrW + pad * 6;
     const newH = qrH + pad * 10;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
     const wood = '#b48250';
@@ -1989,9 +1990,9 @@ export function applyLayoutFrame(
  * Strictly supports all 52 official styles in TEXT_STYLES matching text_frames.py
  */
 export function applyTextFrame(
-  baseCanvas: HTMLCanvasElement,
+  baseCanvas: AnyCanvas,
   config: CanvasQRConfig
-): HTMLCanvasElement {
+): AnyCanvas {
   const textStyle = config.textStyle || 'none';
   if (textStyle === 'none') {
     return baseCanvas;
@@ -2012,10 +2013,10 @@ export function applyTextFrame(
   if (textStyle === 'floating_pill') {
     const newW = qrW;
     const newH = qrH + textSize * 2 + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.drawImage(baseCanvas, 0, 0);
@@ -2051,17 +2052,17 @@ export function applyTextFrame(
 
   // 2. bottom_tab
   if (textStyle === 'bottom_tab') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const textH = fontSize;
     const tabH = textH + pad * 2;
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2 + tabH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.fillStyle = frameColor;
@@ -2092,17 +2093,17 @@ export function applyTextFrame(
 
   // 3. bottom_text
   if (textStyle === 'bottom_text') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const textH = fontSize;
     const textAreaHeight = textH + pad * 2;
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2 + textAreaHeight;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.fillStyle = frameColor;
@@ -2123,7 +2124,7 @@ export function applyTextFrame(
 
   // 4. floating_badge
   if (textStyle === 'floating_badge') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     dummyCtx.font = getCanvasFont(fontName, fontSize);
     const textW = dummyCtx.measureText(text).width;
@@ -2132,10 +2133,10 @@ export function applyTextFrame(
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2 + Math.floor(badgeH / 2);
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardY1 = Math.floor(badgeH / 2);
@@ -2179,16 +2180,16 @@ export function applyTextFrame(
   if (textStyle === 'speech_bubble') {
     const pointerH = Math.max(12, Math.floor(qrH * 0.05));
     const pointerW = Math.max(16, Math.floor(qrW * 0.08));
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const bubbleH = fontSize + pad * 2;
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2 + pointerH + bubbleH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.fillStyle = '#ffffff';
@@ -2246,16 +2247,16 @@ export function applyTextFrame(
     const pointerH = Math.max(12, Math.floor(qrH * 0.05));
     const pointerW = Math.max(16, Math.floor(qrW * 0.08));
     const maxBubbleW = qrW + pad * 2;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxBubbleW - pad * 2, textSize, fontName);
     const bubbleH = fontSize + pad * 2;
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 2 + pointerH + bubbleH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Bubble at top
@@ -2319,15 +2320,15 @@ export function applyTextFrame(
     const headerH = 45;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + tailH + labelH + headerH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const bx1 = pad;
@@ -2429,15 +2430,15 @@ export function applyTextFrame(
     const headerH = 55;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + headerH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -2515,7 +2516,7 @@ export function applyTextFrame(
   // 9. award_badge
   if (textStyle === 'award_badge') {
     const ribbonH = 90;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const circleD = qrH + labelH + pad * 2 + 20;
@@ -2523,10 +2524,10 @@ export function applyTextFrame(
     const newW = circleD + pad * 4;
     const newH = circleD + pad * 4 + ribbonH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const ryTop = newH - ribbonH - 40;
@@ -2602,15 +2603,15 @@ export function applyTextFrame(
   if (textStyle === 'app_store_badge') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 40, textSize, fontName);
     const labelH = fontSize + pad * 2 + 20;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -2648,17 +2649,17 @@ export function applyTextFrame(
 
   // 11. vertical_card_badge
   if (textStyle === 'vertical_card_badge') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const thLbl = fontSize;
     const holeRadius = 12;
     const newW = qrW + pad * 2;
     const newH = qrH + pad * 4 + thLbl + 40;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.fillStyle = frameColor;
@@ -2688,16 +2689,16 @@ export function applyTextFrame(
 
   // 12. vertical_ribbon_left
   if (textStyle === 'vertical_ribbon_left') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, Math.floor((qrH + pad * 2) * 0.75), textSize, fontName) : textSize;
     const ribbonW = text ? Math.max(52, Math.floor(fontSize + pad * 1.5)) : Math.max(52, pad * 2);
     const newW = qrW + pad * 2 + ribbonW;
     const newH = qrH + pad * 2;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Card body with 6px overlap matching PIL card_x1 = max(0, ribbon_w - 6)
@@ -2753,16 +2754,16 @@ export function applyTextFrame(
 
   // 13. vertical_ribbon_right
   if (textStyle === 'vertical_ribbon_right') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, Math.floor((qrH + pad * 2) * 0.75), textSize, fontName) : textSize;
     const ribbonW = text ? Math.max(52, Math.floor(fontSize + pad * 1.5)) : Math.max(52, pad * 2);
     const newW = qrW + pad * 2 + ribbonW;
     const newH = qrH + pad * 2;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Card body with 6px overlap matching PIL card_x2 = min(new_w, new_w - ribbon_w + 6)
@@ -2817,17 +2818,17 @@ export function applyTextFrame(
 
   // 14. vertical_side_badge_left
   if (textStyle === 'vertical_side_badge_left') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrH - pad * 4, textSize, fontName);
     const badgeW = Math.max(50, fontSize + pad * 2);
     const badgeH = qrH - pad * 2;
     const newW = qrW + pad * 2 + badgeW;
     const newH = qrH + pad * 2;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const by1 = Math.floor((newH - badgeH) / 2);
@@ -2873,17 +2874,17 @@ export function applyTextFrame(
 
   // 15. vertical_side_badge_right
   if (textStyle === 'vertical_side_badge_right') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrH - pad * 4, textSize, fontName);
     const badgeW = Math.max(50, fontSize + pad * 2);
     const badgeH = qrH - pad * 2;
     const newW = qrW + pad * 2 + badgeW;
     const newH = qrH + pad * 2;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const bx1 = newW - badgeW * 2;
@@ -2933,15 +2934,15 @@ export function applyTextFrame(
   if (textStyle === 'vintage_stamp') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -2994,16 +2995,16 @@ export function applyTextFrame(
   if (textStyle === 'ticket_stub') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + labelH;
     const yDiv = newH - labelH - Math.floor(pad * 1.5);
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -3065,15 +3066,15 @@ export function applyTextFrame(
   if (textStyle === 'polaroid_photo') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 3;
     const newH = qrH + pad * 5 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -3132,15 +3133,15 @@ export function applyTextFrame(
     const taperH = 65;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + taperH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const yTop = pad + taperH;
@@ -3235,15 +3236,15 @@ export function applyTextFrame(
   if (textStyle === 'ribbon_banner') {
     const newW = qrW + pad * 4;
     const maxRibbonW = newW - pad * 3;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxRibbonW - 20, textSize, fontName);
     const ribbonH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + ribbonH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -3338,16 +3339,16 @@ export function applyTextFrame(
   if (textStyle === 'shipping_label') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const thLbl = fontSize;
     const labelH = thLbl + pad * 2 + 40;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -3391,15 +3392,15 @@ export function applyTextFrame(
   if (textStyle === 'thought_cloud') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const bt = borderThickness > 0 ? borderThickness : 6;
@@ -3475,10 +3476,10 @@ export function applyTextFrame(
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 4 + shackleR + 60;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const silver = 'rgb(180, 180, 190)';
@@ -3508,7 +3509,7 @@ export function applyTextFrame(
     const qrY = bodyY1 + pad;
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, newW - pad * 4, textSize, fontName);
     ctx.font = getCanvasFont(fontName, fontSize);
     ctx.fillStyle = textColor;
@@ -3523,15 +3524,15 @@ export function applyTextFrame(
     const envelopeH = 100;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + envelopeH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Peeking card
@@ -3612,15 +3613,15 @@ export function applyTextFrame(
     const cupW = 90;
     const newW = qrW + pad * 4 + cupW;
     const maxBagW = qrW + pad * 2;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxBagW - 20, textSize, fontName) : textSize;
     const bagH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + bagH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const bagX1 = pad + cupW;
@@ -3743,15 +3744,15 @@ export function applyTextFrame(
     const handleW = 60;
     const newW = qrW + pad * 4 + handleW;
     const maxLabelW = qrW + pad * 2;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const mugX1 = pad;
@@ -3819,15 +3820,15 @@ export function applyTextFrame(
     const strawH = Math.floor(qrH * 0.18);
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4.5;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + strawH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Straw
@@ -3909,15 +3910,15 @@ export function applyTextFrame(
     const domeH = Math.floor(qrH * 0.15);
     const newW = qrW + pad * 4;
     const maxDomeW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxDomeW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + domeH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const yPlatter = newH - pad - labelH - 15;
@@ -4007,16 +4008,16 @@ export function applyTextFrame(
     const boardW = qrW + pad * 2;
     const legW = pad;
     const legH = pad * 2;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, boardW - pad, textSize, fontName);
     const plankH = fontSize + pad * 2;
     const newW = boardW + legW * 2;
     const newH = boardH + plankH + legH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Wooden legs
@@ -4055,7 +4056,7 @@ export function applyTextFrame(
 
   // 30. wine_glass
   if (textStyle === 'wine_glass') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
     const lblH = text ? fontSize + pad : pad;
     const bowlW = qrW + pad * 4;
@@ -4066,10 +4067,10 @@ export function applyTextFrame(
     const newW = bowlW;
     const newH = bowlH + stemH + pad;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Wine inside the bowl (top half of ellipse from y=bowlH up to y=0 matching PIL chord)
@@ -4116,7 +4117,7 @@ export function applyTextFrame(
 
   // 31. burger_shape
   if (textStyle === 'burger_shape') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
     const lblH = text ? fontSize + pad : pad;
     const bunTopH = lblH + pad * 2;
@@ -4127,10 +4128,10 @@ export function applyTextFrame(
     const qrAreaH = qrH + pad * 2;
     const newH = bunTopH + lettuceH + pattyH + qrAreaH + bunBottomH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Top Bun (top half of ellipse of height bunTopH matching PIL chord)
@@ -4186,7 +4187,7 @@ export function applyTextFrame(
 
   // 32. plate_fork_knife
   if (textStyle === 'plate_fork_knife') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW * 1.5, textSize, fontName);
     const lblH = fontSize + pad * 2;
     const plateD = Math.max(qrW + pad * 4, qrH + pad * 4);
@@ -4194,10 +4195,10 @@ export function applyTextFrame(
     const newW = plateD + utensilW * 2 + pad * 2;
     const newH = plateD + lblH + pad;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Top banner
@@ -4247,16 +4248,16 @@ export function applyTextFrame(
 
   // 33. coffee_bean
   if (textStyle === 'coffee_bean') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const lblH = fontSize + pad * 2;
     const newW = Math.floor((qrW + pad * 4) * 1.2);
     const newH = Math.floor((qrH + lblH + pad * 6) * 1.2);
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Bean oval
@@ -4289,16 +4290,16 @@ export function applyTextFrame(
 
   // 34. sushi_roll
   if (textStyle === 'sushi_roll') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const lblH = fontSize + pad * 2;
     const newW = qrW + pad * 6;
     const newH = qrH + pad * 6 + lblH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Nori seaweed
@@ -4346,16 +4347,16 @@ export function applyTextFrame(
     const foamH = 60;
     const mugW = qrW + pad * 4;
     const mugH = qrH + pad * 2;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, mugW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const fullW = mugW + 100;
     const fullH = foamH + mugH + labelH + 20;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = fullW;
     out.height = fullH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const mugX = 20;
@@ -4428,7 +4429,7 @@ export function applyTextFrame(
 
   // 36. ice_cream_cone
   if (textStyle === 'ice_cream_cone') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
     const lblH = text ? fontSize + pad * 2 : pad * 2;
     const scoopD = Math.max(qrW, qrH) + pad * 4;
@@ -4436,10 +4437,10 @@ export function applyTextFrame(
     const newW = scoopD;
     const newH = scoopD + Math.floor(coneH);
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Cone (Tan triangle matching PIL cy1 = scoop_d - padding * 2)
@@ -4485,7 +4486,7 @@ export function applyTextFrame(
 
   // 37. tea_pot
   if (textStyle === 'tea_pot') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
     const lblH = text ? fontSize + pad * 2 : pad * 2;
     const potW = qrW + pad * 4;
@@ -4495,10 +4496,10 @@ export function applyTextFrame(
     const newW = potW + spoutW + handleW;
     const newH = potH + pad * 2 + (text ? lblH : 0);
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Handle (left) matching PIL ellipse [(0, pot_h // 3), (handle_w * 2, pot_h)]
@@ -4556,7 +4557,7 @@ export function applyTextFrame(
 
   // 38. hot_soup_bowl
   if (textStyle === 'hot_soup_bowl') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
     const lblH = text ? fontSize + pad * 2 : pad * 2;
     const bowlW = qrW + pad * 6;
@@ -4565,10 +4566,10 @@ export function applyTextFrame(
     const newW = bowlW;
     const newH = bowlH + steamH + lblH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Steam lines
@@ -4624,15 +4625,15 @@ export function applyTextFrame(
     const handleH = 70;
     const newW = qrW + pad * 4;
     const maxBagW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxBagW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + handleH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Handle (single thick arc at the top matching PIL)
@@ -4705,15 +4706,15 @@ export function applyTextFrame(
     const recordExt = Math.floor(qrW / 2) + 20;
     const newW = sleeveW + recordExt;
     const maxLabelW = sleeveW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // 1. Vinyl record peeking out on right
@@ -4808,15 +4809,15 @@ export function applyTextFrame(
   if (textStyle === 'security_shield') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + labelH + 30;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const yTop = pad + 25;
@@ -4897,15 +4898,15 @@ export function applyTextFrame(
     const deckH = 30;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + deckH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const screenX1 = pad;
@@ -4973,15 +4974,15 @@ export function applyTextFrame(
     const puffH = 70;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + puffH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -5036,15 +5037,15 @@ export function applyTextFrame(
     const controlsH = 135;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + controlsH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -5125,7 +5126,7 @@ export function applyTextFrame(
   // 45. map_pin
   if (textStyle === 'map_pin') {
     const pointerH = 75;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW - 40, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const circleD = qrH + labelH + pad * 2 + 30;
@@ -5133,10 +5134,10 @@ export function applyTextFrame(
     const newW = circleD + pad * 4;
     const newH = circleD + pad * 4 + pointerH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cx = Math.floor(newW / 2);
@@ -5201,15 +5202,15 @@ export function applyTextFrame(
   if (textStyle === 'diploma_scroll') {
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName) : textSize;
     const labelH = text ? fontSize + pad * 2 : pad * 2;
     const newH = qrH + pad * 4 + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const cardX1 = pad;
@@ -5317,15 +5318,15 @@ export function applyTextFrame(
     const crustH = 45;
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + crustH + labelH;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const yTop = pad + crustH;
@@ -5376,7 +5377,7 @@ export function applyTextFrame(
 
   // 48. ufo_abduction
   if (textStyle === 'ufo_abduction') {
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
     const thLbl = fontSize;
     const ufoW = 160;
@@ -5384,10 +5385,10 @@ export function applyTextFrame(
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 2 + ufoH + 100 + thLbl + 20;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Dark night sky
@@ -5453,10 +5454,10 @@ export function applyTextFrame(
     const newW = qrW + tvPad * 2 + panelW;
     const newH = qrH + tvPad * 2 + 120;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Twin antennas
@@ -5513,7 +5514,7 @@ export function applyTextFrame(
       ctx.stroke();
     }
 
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, newW - 40, textSize, fontName);
     ctx.font = getCanvasFont(fontName, fontSize);
     ctx.fillStyle = textColor;
@@ -5528,10 +5529,10 @@ export function applyTextFrame(
     const newW = qrW + pad * 4;
     const newH = qrH + pad * 5 + 100;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const gold = 'rgb(212, 175, 55)';
@@ -5572,7 +5573,7 @@ export function applyTextFrame(
     const qrY = gy1 + Math.floor((gy2 - gy1 - qrH) / 2);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const dummyCtx = document.createElement('canvas').getContext('2d')!;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, 100, textSize, fontName);
     ctx.font = getCanvasFont(fontName, fontSize);
     ctx.fillStyle = textColor;
@@ -5587,10 +5588,10 @@ export function applyTextFrame(
     const newW = qrW * 2 + pad * 4;
     const newH = qrH + pad * 3;
 
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     // Cover
@@ -5628,7 +5629,7 @@ export function applyTextFrame(
 
     // Multi-line wrapped text on left page matching Python's textwrap width=15
     if (text) {
-      const dummyCtx = document.createElement('canvas').getContext('2d')!;
+      const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
       const fontSize = fitFontSize(dummyCtx, text, lx2 - lx1 - 40, textSize, fontName);
       ctx.font = getCanvasFont(fontName, fontSize);
       ctx.fillStyle = textColor;
@@ -5667,10 +5668,10 @@ export function applyTextFrame(
     const pillH = textSize * 2;
     const newW = qrW;
     const newH = qrH + pillH + pad * 2;
-    const out = document.createElement('canvas');
+    const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
@@ -5705,8 +5706,8 @@ export function applyTextFrame(
   if (textStyle === 'video_play_pill') {
     const newW = qrW + pad * 4;
     const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
-    const out = document.createElement('canvas');
-    const ctx = out.getContext('2d');
+    const out = createCanvas(10, 10);
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.font = getCanvasFont(fontName, fontSize);
@@ -5764,8 +5765,8 @@ export function applyTextFrame(
     const trayH = 20;
     const newW = qrW + pad * 6;
     const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
-    const out = document.createElement('canvas');
-    const ctx = out.getContext('2d');
+    const out = createCanvas(10, 10);
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.font = getCanvasFont(fontName, fontSize);
@@ -5826,8 +5827,8 @@ export function applyTextFrame(
   if (textStyle === 'mail_envelope') {
     const envW = qrW + pad * 4;
     const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
-    const out = document.createElement('canvas');
-    const ctx = out.getContext('2d');
+    const out = createCanvas(10, 10);
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.font = getCanvasFont(fontName, fontSize);
@@ -5897,8 +5898,8 @@ export function applyTextFrame(
     const sp = 40;
     const newW = qrW + pad * 4;
     const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
-    const out = document.createElement('canvas');
-    const ctx = out.getContext('2d');
+    const out = createCanvas(10, 10);
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.font = getCanvasFont(fontName, fontSize);
@@ -5963,8 +5964,8 @@ export function applyTextFrame(
   if (textStyle === 'delivery_scooter') {
     const boxW = qrW + pad * 4;
     const fontSize = Math.max(12, Math.min(24, Math.floor(textSize * 0.75)));
-    const out = document.createElement('canvas');
-    const ctx = out.getContext('2d');
+    const out = createCanvas(10, 10);
+    const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
     ctx.font = getCanvasFont(fontName, fontSize);

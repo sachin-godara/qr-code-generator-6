@@ -168,13 +168,24 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
     const cx = x + size / 2;
     const cy = y + size / 2;
     const cr = size / 6;
+
     ctx.beginPath();
     ctx.arc(cx, cy - 0.22 * size, cr, 0, Math.PI * 2);
-    ctx.arc(cx, cy + 0.22 * size, cr, 0, Math.PI * 2);
-    ctx.arc(cx - 0.22 * size, cy, cr, 0, Math.PI * 2);
-    ctx.arc(cx + 0.22 * size, cy, cr, 0, Math.PI * 2);
-    ctx.rect(cx - 0.15 * size, cy - 0.15 * size, 0.3 * size, 0.3 * size);
     ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy + 0.22 * size, cr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx - 0.22 * size, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx + 0.22 * size, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillRect(cx - 0.15 * size, cy - 0.15 * size, 0.3 * size, 0.3 * size);
   },
 
   // 13. rounded_plus

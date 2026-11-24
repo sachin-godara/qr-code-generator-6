@@ -4,6 +4,36 @@ import { DOT_DRAWER_REGISTRY } from '@/engines/clientQR/drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from '@/engines/clientQR/eyeRegistry';
 import type { CanvasQRConfig } from '@/engines/clientQR/types';
 
+
+function getBaseConfig(overrides: Partial<CanvasQRConfig> = {}): CanvasQRConfig {
+  return {
+    data: 'https://example.com',
+    errorCorrection: 'M',
+    quietZone: 4,
+    boxSize: 12,
+    dotStyle: 'square',
+    dotsColor: '#000000',
+    dotsColorEnd: '#000000',
+    gradientType: 'solid',
+    bgColor: '#ffffff',
+    bgTransparent: false,
+    eyeFrameStyle: 'square',
+    eyeColor: '#000000',
+    eyeballStyle: 'square',
+    eyeballColor: '#000000',
+    logoSizeRatio: 0.18,
+    logoCardShape: 'none',
+    logoCardPadding: 10,
+    logoBgColor: '#ffffff',
+    canvasRadius: 0,
+    outerBorderWidth: 0,
+    outerBorderColor: '#000000',
+    shadowEffect: 'none',
+    shadowColor: '',
+    ...overrides
+  };
+}
+
 function createMockCanvas(w = 100, h = 100): HTMLCanvasElement {
   const canvas = {
     width: w,
@@ -143,19 +173,7 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(dotKeys.length).toBe(42);
 
     for (const dotStyle of dotKeys) {
-      const config: CanvasQRConfig = {
-        data: 'https://example.com/test-dot',
-        errorCorrection: 'M',
-        dotStyle,
-        dotsColor: '#1a1a1a',
-        dotsColorEnd: '#1a1a1a',
-        gradientType: 'solid',
-        bgColor: '#ffffff',
-        bgTransparent: false,
-        eyeFrameStyle: 'square',
-        eyeballStyle: 'square',
-        targetSize: 256,
-      };
+      const config = getBaseConfig({ dotStyle, targetSize: 256 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
   });
@@ -167,30 +185,12 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(ballKeys.length).toBe(28);
 
     for (const eyeFrameStyle of frameKeys) {
-      const config: CanvasQRConfig = {
-        data: 'https://example.com/test-eye',
-        errorCorrection: 'M',
-        dotStyle: 'rounded',
-        dotsColor: '#000000',
-        bgColor: '#ffffff',
-        eyeFrameStyle,
-        eyeballStyle: 'square',
-        targetSize: 256,
-      };
+      const config = getBaseConfig({ eyeFrameStyle, targetSize: 256 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
 
     for (const eyeballStyle of ballKeys) {
-      const config: CanvasQRConfig = {
-        data: 'https://example.com/test-eyeball',
-        errorCorrection: 'M',
-        dotStyle: 'rounded',
-        dotsColor: '#000000',
-        bgColor: '#ffffff',
-        eyeFrameStyle: 'square',
-        eyeballStyle,
-        targetSize: 256,
-      };
+      const config = getBaseConfig({ eyeballStyle, targetSize: 256 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
   });
@@ -205,16 +205,7 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
       'takeout_box', 'wireframe'
     ];
     for (const frameStyle of framesToTest) {
-      const config: CanvasQRConfig = {
-        data: 'https://example.com/test-layout',
-        errorCorrection: 'M',
-        dotStyle: 'rounded',
-        dotsColor: '#000000',
-        bgColor: '#ffffff',
-        frameStyle,
-        frameColor: '#2b2b2b',
-        targetSize: 300,
-      };
+      const config = getBaseConfig({ frameStyle, frameColor: '#2b2b2b', targetSize: 300 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
 
@@ -224,17 +215,7 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
       'waiter_tray', 'mail_envelope', 'speed_lines_frame', 'delivery_scooter'
     ];
     for (const textStyle of textStylesToTest) {
-      const config: CanvasQRConfig = {
-        data: 'https://example.com/test-text',
-        errorCorrection: 'M',
-        dotStyle: 'rounded',
-        dotsColor: '#000000',
-        bgColor: '#ffffff',
-        textStyle,
-        frameText: 'SCAN ME',
-        frameColor: '#1e3a8a',
-        targetSize: 300,
-      };
+      const config = getBaseConfig({ textStyle, frameText: 'SCAN ME', frameColor: '#1e3a8a', targetSize: 300 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
   });

@@ -1065,13 +1065,26 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     const cy = eby + 1.5 * s;
     const cr = s / 2;
     ctx.fillStyle = color;
+
+    // 4 distinct circular lobes matching Python draw.ellipse([cx - cr, cy - 1.2*s, ...])
     ctx.beginPath();
     ctx.arc(cx, cy - 0.7 * s, cr, 0, Math.PI * 2);
-    ctx.arc(cx, cy + 0.7 * s, cr, 0, Math.PI * 2);
-    ctx.arc(cx - 0.7 * s, cy, cr, 0, Math.PI * 2);
-    ctx.arc(cx + 0.7 * s, cy, cr, 0, Math.PI * 2);
-    ctx.fillRect(cx - 0.4 * s, cy - 0.4 * s, 0.8 * s, 0.8 * s);
     ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy + 0.7 * s, cr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx - 0.7 * s, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx + 0.7 * s, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Center connecting square matching Python draw.rectangle([cx - 0.5*s, cy - 0.5*s, cx + 0.5*s, cy + 0.5*s])
+    ctx.fillRect(cx - 0.5 * s, cy - 0.5 * s, s, s);
   },
 
   // 27. heart

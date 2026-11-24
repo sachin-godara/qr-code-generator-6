@@ -36,7 +36,7 @@ export interface CanvasQRConfig {
   eyeballColorBL?: string;
   
   // Logo
-  logoImage?: HTMLImageElement | null;
+  logoImage?: HTMLImageElement | ImageBitmap | null;
   logoSizeRatio: number;
   logoCardShape: 'none' | 'circle' | 'rounded';
   logoCardPadding: number;

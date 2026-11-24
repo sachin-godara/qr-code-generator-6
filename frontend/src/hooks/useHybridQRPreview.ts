@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import type { QRSettings } from "@/types/qr";
 import { renderQRFromSettings } from "@/engines/clientQR";
+import { canvasToBlob } from "@/engines/clientQR/canvasFactory";
 import { fetchQRPreview } from "@/services/qrApi";
 import { useSmartQRSettingsDebounce } from "@/hooks/useDebounce";
 
@@ -50,12 +51,28 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
 
     // Render at crisp 800px HiDPI resolution for razor-sharp preview on standard & Retina displays
     renderQRFromSettings(settings, { targetSize: 800 })
-      .then((res) => {
+      .then(async (res) => {
         if (seq === renderSeqRef.current) {
-          setClientImageUrl(res.dataUrl);
-          setRenderTimeMs(res.renderTimeMs);
-          setClientError(false);
-          setIsClientRendering(false);
+          let url = res.dataUrl;
+          if (!url && res.canvas) {
+            try {
+              const blob = await canvasToBlob(res.canvas, 'image/png');
+              url = URL.createObjectURL(blob);
+            } catch (blobErr) {
+              console.warn("[useHybridQRPreview] Blob URL fallback failed:", blobErr);
+            }
+          }
+
+          if (url) {
+            setClientImageUrl(url);
+            setRenderTimeMs(res.renderTimeMs);
+            setClientError(false);
+            setIsClientRendering(false);
+          } else {
+            console.warn("[useHybridQRPreview] No dataUrl or blob generated, falling back to server");
+            setClientError(true);
+            setIsClientRendering(false);
+          }
         }
       })
       .catch((err) => {

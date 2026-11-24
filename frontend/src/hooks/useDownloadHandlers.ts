@@ -1,3 +1,5 @@
+import { canvasToBlob } from '@/engines/clientQR/canvasFactory';
+import { exportHighResQR } from '@/services/qrExportService';
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useToast } from "@/hooks/useToast";
@@ -71,11 +73,20 @@ export function useDownloadHandlers() {
         no_stretching: noStretching 
       };
 
-      // Fast Client-Side PNG Download for resolutions up to 8192px (true 4K & 8K)
+      // Fast Non-Blocking Web Worker Client PNG Download (up to 8K / 8192px)
       if (downloadFormat === "PNG" && downloadSize <= 8192) {
         try {
-          const res = await renderQRFromSettings(settings, { targetSize: downloadSize });
-          const blob = await new Promise<Blob | null>((resolve) => res.canvas.toBlob(resolve, "image/png"));
+          const blob = await exportHighResQR(settings, {
+            targetSize: downloadSize,
+            onProgress: (percent, stage) => {
+              setToast({
+                message: `${resLabel}: ${stage} (${percent}%)`,
+                icon: "hourglass_top",
+                persistent: true,
+              });
+            },
+          });
+
           if (blob) {
             if (progressTimer) clearInterval(progressTimer);
             const url = URL.createObjectURL(blob);
@@ -90,7 +101,7 @@ export function useDownloadHandlers() {
             return;
           }
         } catch (clientErr) {
-          console.warn("[Download] Client PNG generation failed, falling back to Python server:", clientErr);
+          console.warn("[Download] Worker PNG generation failed, falling back to Python server:", clientErr);
         }
       }
 
@@ -146,7 +157,7 @@ export function useDownloadHandlers() {
       // Fast Client-Side Clipboard Copy
       try {
         const res = await renderQRFromSettings(settings, { targetSize: 1024 });
-        const blob = await new Promise<Blob | null>((resolve) => res.canvas.toBlob(resolve, "image/png"));
+        const blob = await canvasToBlob(res.canvas, "image/png");
         if (blob) {
           await navigator.clipboard.write([
             new ClipboardItem({ [blob.type]: blob })
