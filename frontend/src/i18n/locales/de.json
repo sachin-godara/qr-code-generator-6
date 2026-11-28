@@ -309,7 +309,12 @@
       "outerBorder": "Äußerer Akzentrahmen",
       "widthPx": "{width}px Breite",
       "borderColor": "Rahmenfarbe:",
-      "borderInfo": "Die Rundungen passen sich der Leinwand-Eckenrundung an."
+      "borderInfo": "Die Rundungen passen sich der Leinwand-Eckenrundung an.",
+      "blendNormal": "Normal",
+      "blendMultiply": "Multiplizieren",
+      "blendScreen": "Negativ multiplizieren",
+      "blendOverlay": "Ineinanderkopieren",
+      "blendSoftLight": "Weiches Licht"
     },
     "advanced": {
       "errorCorrection": "Fehlerkorrektur-Level",
@@ -318,7 +323,19 @@
       "ecQuartile": "Quartil (25% Wiederherstellung)",
       "ecHigh": "Hoch (30% Wiederherstellung - Empfohlen für Logos)",
       "quietZone": "Ruhezone (Randabstand)",
-      "inverted": "Farben umkehren (Dunkelmodus)"
+      "inverted": "Farben umkehren (Dunkelmodus)",
+      "boxSize": "Modulgröße (Auflösung)",
+      "testScanRecommended": "Test-Scan empfohlen",
+      "removeImage": "Entfernen",
+      "uploadBackground": "Hintergrund hochladen",
+      "changeBackground": "Hintergrund ändern",
+      "levelLow": "Niedrig",
+      "levelMedium": "Mittel",
+      "levelQuartile": "Hoch",
+      "levelHigh": "Max",
+      "compact": "Kompakt",
+      "standard": "Standard",
+      "ultraHd": "Ultra HD"
     },
     "download": {
       "exportFormat": "Exportformat",
@@ -365,7 +382,9 @@
       "generatingBatch": "Stapel-Archiv wird erstellt...",
       "downloadZip": "ZIP Erstellen & Herunterladen ({count} Einträge)",
       "advisoryTitle": "Wichtiger Hinweis",
-      "advisoryDesc": "Der Download individueller Designs erfolgt auf eigene Verantwortung. Führen Sie vor dem Herunterladen stets einen Test-Scan mit mindestens zwei verschiedenen Geräten durch."
+      "advisoryDesc": "Der Download individueller Designs erfolgt auf eigene Verantwortung. Führen Sie vor dem Herunterladen stets einen Test-Scan mit mindestens zwei verschiedenen Geräten durch.",
+      "failed": "Download fehlgeschlagen",
+      "pdfRequiresServer": "PDF-Export erfordert eine Serververbindung. Versuchen Sie stattdessen PNG oder SVG."
     },
     "preview": {
       "livePreview": "Live-Vorschau",
@@ -822,6 +841,7 @@
     "sendSms": "SMS senden",
     "openMap": "In Google Maps öffnen",
     "scanHistory": "Letzte Scans",
+    "closeHistory": "Verlauf schließen",
     "historyTab": "Verlauf",
     "scanNotice": "Hinweis zum Scan",
     "cameraAccessRequired": "Kamerazugriff erforderlich",

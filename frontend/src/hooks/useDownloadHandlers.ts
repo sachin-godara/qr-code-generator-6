@@ -5,14 +5,16 @@ import { useDownloadStore } from "@/store/useDownloadStore";
 import { useToast } from "@/hooks/useToast";
 import { resolveLogoPayload, API_BASE } from "@/services/qrApi";
 import { renderQRFromSettings } from "@/engines/clientQR";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export function useDownloadHandlers() {
   const { settings, batchCsvRows, batchDataColumn, batchFilenameColumn } = useQRStore();
-  const { 
+  const {
     batchFormat, batchSize, downloadFormat, downloadSize, noStretching, customFilename,
-    setIsDownloading, setDownloadSuccess, setIsCopying, setCopySuccess, setIsBatchGenerating 
+    setIsDownloading, setDownloadSuccess, setIsCopying, setCopySuccess, setIsBatchGenerating
   } = useDownloadStore();
   const { setToast } = useToast();
+  const { t } = useTranslation();
 
   const hasComplexStyling = (
     settings.frame_style !== "none" ||
@@ -23,13 +25,16 @@ export function useDownloadHandlers() {
     settings.gradient_type !== "Solid Color" ||
     (settings.preset_logo && settings.preset_logo !== "None") ||
     Boolean(settings.logo_image) ||
+    Boolean(settings.bg_image) ||
+    Boolean(settings.invert_colors) ||
     settings.effect_shadow !== "none" ||
     (settings.canvas_border_width || 0) > 0
   );
 
   const getEffectiveFilename = (ext: string) => {
-    const base = customFilename.trim() || `GenerateCustomQR-${settings.contentType}`;
-    return base.endsWith(`.${ext.toLowerCase()}`) ? base : `${base}.${ext.toLowerCase()}`;
+    const raw = customFilename.trim() || `GenerateCustomQR-${settings.contentType}`;
+    const sanitized = raw.replace(/[/\\?%*:|"<>]/g, '_').trim() || `GenerateCustomQR-${settings.contentType}`;
+    return sanitized.endsWith(`.${ext.toLowerCase()}`) ? sanitized : `${sanitized}.${ext.toLowerCase()}`;
   };
 
   const handleDownloadCustom = async () => {
@@ -39,11 +44,11 @@ export function useDownloadHandlers() {
       const resLabel = downloadSize >= 8192 ? "8K (8192px)" : downloadSize >= 4096 ? "4K (4096px)" : downloadSize >= 2048 ? "2K (2048px)" : `${downloadSize}px`;
 
       const payloadBase = await resolveLogoPayload(settings);
-      const payload = { 
-        ...payloadBase, 
-        box_size: 10, 
-        target_size: downloadSize, 
-        no_stretching: noStretching 
+      const payload = {
+        ...payloadBase,
+        box_size: settings.box_size ?? 10,
+        target_size: downloadSize,
+        no_stretching: noStretching
       };
 
       // Fast Non-Blocking Web Worker Client PNG Download (up to 8K / 8192px)
@@ -51,6 +56,7 @@ export function useDownloadHandlers() {
         try {
           const blob = await exportHighResQR(settings, {
             targetSize: downloadSize,
+            noStretching,
             onProgress: (percent, stage) => {
               setToast({
                 message: `${resLabel}: ${stage} (${percent}%)`,
@@ -73,7 +79,23 @@ export function useDownloadHandlers() {
             return;
           }
         } catch (clientErr) {
-          console.warn("[Download] Worker PNG generation failed, falling back to Python server:", clientErr);
+          console.warn('[Download] Worker PNG generation failed, trying main-thread render:', clientErr);
+          try {
+            const res = await renderQRFromSettings(settings, { targetSize: downloadSize, noStretching });
+            const blob = await canvasToBlob(res.canvas, 'image/png');
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = getEffectiveFilename('png');
+            a.click();
+            URL.revokeObjectURL(url);
+            setDownloadSuccess(true);
+            setToast({ message: t('studio.download.success') || 'Downloaded!', icon: 'download_done', duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          } catch (mainThreadErr) {
+            console.warn('[Download] Main-thread render also failed, falling back to server:', mainThreadErr);
+          }
         }
       }
 
@@ -116,7 +138,7 @@ export function useDownloadHandlers() {
         body: JSON.stringify(payload),
       });
       if (!response.ok) throw new Error(`Failed to generate ${downloadFormat}`);
-      
+
       if (progressTimer) clearInterval(progressTimer);
       if (downloadSize >= 2048) {
         setToast({
@@ -137,7 +159,11 @@ export function useDownloadHandlers() {
       setTimeout(() => setDownloadSuccess(false), 3000);
     } catch (e) {
       console.error(e);
-      setToast({ message: "Download Failed", icon: "error" });
+      if (downloadFormat === 'PDF') {
+        setToast({ message: t('studio.download.pdfRequiresServer') || 'PDF export requires a server connection. Try PNG or SVG instead.', icon: 'error' });
+      } else {
+        setToast({ message: t('studio.download.failed') || 'Download Failed', icon: 'error' });
+      }
     } finally {
       if (progressTimer) clearInterval(progressTimer);
       setIsDownloading(false);
@@ -149,42 +175,38 @@ export function useDownloadHandlers() {
     try {
       setIsCopying(true);
 
-      // Fast Client-Side Clipboard Copy
-      try {
-        const res = await renderQRFromSettings(settings, { targetSize: 1024 });
-        const blob = await canvasToBlob(res.canvas, "image/png");
-        if (blob) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ [blob.type]: blob })
-          ]);
-          setCopySuccess(true);
-          setToast({ message: "Copied to Clipboard!", icon: "content_copy" });
-          setTimeout(() => setCopySuccess(false), 2500);
-          return;
+      // Support Safari strict gesture window by passing a Promise directly to ClipboardItem
+      const blobPromise = (async () => {
+        try {
+          const res = await renderQRFromSettings(settings, { targetSize: 1024 });
+          const b = await canvasToBlob(res.canvas, "image/png");
+          if (b) return b;
+        } catch (clientErr) {
+          console.warn("[Clipboard] Client render failed, attempting server fallback:", clientErr);
         }
-      } catch (clientCopyErr) {
-        console.warn("[Clipboard] Client copy failed, trying server fallback:", clientCopyErr);
-      }
 
-      const payloadBase = await resolveLogoPayload(settings);
-      const payload = { 
-        ...payloadBase, 
-        box_size: 10, 
-        target_size: downloadSize, 
-        no_stretching: noStretching 
-      };
-      const response = await fetch(`${API_BASE}/api/generator/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error("Failed to generate PNG for clipboard");
-      const blob = await response.blob();
+        const payloadBase = await resolveLogoPayload(settings);
+        const payload = {
+          ...payloadBase,
+          box_size: settings.box_size ?? 10,
+          target_size: downloadSize,
+          no_stretching: noStretching
+        };
+        const response = await fetch(`${API_BASE}/api/generator/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error("Failed to generate PNG for clipboard");
+        return await response.blob();
+      })();
+
       await navigator.clipboard.write([
         new ClipboardItem({
-          [blob.type]: blob
+          'image/png': blobPromise
         })
       ]);
+
       setCopySuccess(true);
       setToast({ message: "Copied to Clipboard!", icon: "content_copy" });
       setTimeout(() => setCopySuccess(false), 2500);
@@ -209,7 +231,10 @@ export function useDownloadHandlers() {
 
       const payload = {
         items: items.slice(0, 500),
-        settings: payloadSettings,
+        settings: {
+          ...payloadSettings,
+          no_stretching: noStretching
+        },
         format: batchFormat.toLowerCase(),
         target_size: parseInt(batchSize)
       };
@@ -230,10 +255,10 @@ export function useDownloadHandlers() {
       a.download = "batch_qrcodes.zip";
       a.click();
       URL.revokeObjectURL(url);
-    } catch (err) {
-
+      setToast({ message: "Batch ZIP downloaded successfully", icon: "download_done", duration: 4000 });
+    } catch (err: any) {
       console.error(err);
-      alert("Error generating batch ZIP. Please check console for details.");
+      setToast({ message: err?.message || "Error generating batch ZIP", icon: "error" });
     } finally {
       setIsBatchGenerating(false);
     }

@@ -79,4 +79,13 @@ describe('calculateScannability', () => {
     expect(result.score).toBe(100);
     expect(result.issues).toHaveLength(0);
   });
+
+  it('penalizes transparent background with an advisory issue', () => {
+    const result = calculateScannability({
+      ...defaultSettings,
+      bg_transparent: true,
+    });
+    expect(result.score).toBe(95);
+    expect(result.issues.some((i) => i.includes('Transparent background enabled'))).toBe(true);
+  });
 });

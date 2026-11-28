@@ -10,7 +10,7 @@ export function AdvancedPanel() {
   return (
     <div className="bg-surface-container-lowest p-gutter rounded-2xl border border-outline-variant shadow-sm space-y-8">
       <div>
-        <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.advanced.errorCorrection")}</h3>
+        <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.tabHeadlines.advanced_title", {}, "Advanced Engine Settings")}</h3>
       </div>
 
       {/* Error Correction Level */}
@@ -30,10 +30,10 @@ export function AdvancedPanel() {
 
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
           {[
-            { id: "L", name: "Low", desc: t("studio.advanced.ecLow") },
-            { id: "M", name: "Medium", desc: t("studio.advanced.ecMedium") },
-            { id: "Q", name: "High", desc: t("studio.advanced.ecQuartile") },
-            { id: "H", name: "Max", desc: t("studio.advanced.ecHigh") },
+            { id: "L", name: t("studio.advanced.levelLow", {}, "Low"), desc: t("studio.advanced.ecLow") },
+            { id: "M", name: t("studio.advanced.levelMedium", {}, "Medium"), desc: t("studio.advanced.ecMedium") },
+            { id: "Q", name: t("studio.advanced.levelQuartile", {}, "High"), desc: t("studio.advanced.ecQuartile") },
+            { id: "H", name: t("studio.advanced.levelHigh", {}, "Max"), desc: t("studio.advanced.ecHigh") },
           ].map((level) => (
             <button
               key={level.id}
@@ -50,7 +50,7 @@ export function AdvancedPanel() {
         </div>
         <ScannabilityAlert
           show={settings.error_correction !== "H"}
-          message="Test scan recommended"
+          message={t("studio.advanced.testScanRecommended", {}, "Test scan recommended")}
           compact={true}
         />
       </div>
@@ -73,14 +73,38 @@ export function AdvancedPanel() {
           onChange={(val) => updateSettings({ quiet_zone: val })}
         />
         <ScannabilityAlert
-          show={settings.quiet_zone > 4}
-          message="Test scan recommended"
+          show={settings.quiet_zone < 4}
+          message={t("studio.advanced.testScanRecommended", {}, "Test scan recommended")}
           compact={true}
         />
         <div className="flex justify-between text-[11px] text-on-surface-variant font-semibold px-1">
           <span>0</span>
           <span>4</span>
           <span>10</span>
+        </div>
+      </div>
+
+      {/* Box Size (Resolution / Module Size) */}
+      <div className="space-y-3 border-t border-outline-variant pt-6">
+        <div className="flex justify-between items-center">
+          <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[20px]">grid_view</span>
+            {t("studio.advanced.boxSize", {}, "Module Size (Resolution)")}
+          </div>
+          <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
+            {settings.box_size ?? 10}px
+          </span>
+        </div>
+
+        <Slider min="1"
+          max="30"
+          value={settings.box_size ?? 10}
+          onChange={(val) => updateSettings({ box_size: val })}
+        />
+        <div className="flex justify-between text-[11px] text-on-surface-variant font-semibold px-1">
+          <span>1px ({t("studio.advanced.compact", {}, "Compact")})</span>
+          <span>10px ({t("studio.advanced.standard", {}, "Standard")})</span>
+          <span>30px ({t("studio.advanced.ultraHd", {}, "Ultra HD")})</span>
         </div>
       </div>
 
@@ -97,7 +121,7 @@ export function AdvancedPanel() {
               onClick={() => updateSettings({ bg_image: null, bg_image_opacity: 100 })}
               className="text-xs font-semibold text-error hover:bg-error/10 px-2 py-0.5 rounded transition-colors"
             >
-              {t("studio.buttons.reset") || "Remove"}
+              {t("studio.advanced.removeImage", {}, "Remove")}
             </button>
           )}
         </div>
@@ -121,25 +145,51 @@ export function AdvancedPanel() {
             />
             <span className="text-sm font-bold text-on-surface flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">cloud_upload</span>
-              {settings.bg_image ? (t("studio.logo.uploadCustom") || "Change Background") : (t("studio.logo.uploadCustom") || "Upload Background")}
+              {settings.bg_image ? t("studio.advanced.changeBackground", {}, "Change Background") : t("studio.advanced.uploadBackground", {}, "Upload Background")}
             </span>
           </div>
         </div>
         {settings.bg_image && (
-          <div className="mt-3 bg-surface-container rounded-xl p-3 border border-outline-variant/30 shadow-sm">
-            <div className="flex justify-between items-center mb-2">
-              <div className="text-xs font-semibold text-on-surface">{t("studio.effects.opacity")}</div>
-              <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">{settings.bg_image_opacity ?? 100}%</span>
+          <div className="mt-3 bg-surface-container rounded-xl p-3 border border-outline-variant/30 shadow-sm space-y-3">
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <div className="text-xs font-semibold text-on-surface">{t("studio.effects.opacity")}</div>
+                <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">{settings.bg_image_opacity ?? 100}%</span>
+              </div>
+              <input name="input_field_561c5cfb" aria-label="Input Field"
+                type="range"
+                min="10"
+                max="100"
+                step="5"
+                value={settings.bg_image_opacity ?? 100}
+                onChange={(e) => updateSettings({ bg_image_opacity: parseInt(e.target.value) })}
+                className="w-full accent-primary h-2 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+              />
             </div>
-            <input name="input_field_561c5cfb" aria-label="Input Field"
-              type="range"
-              min="10"
-              max="100"
-              step="5"
-              value={settings.bg_image_opacity ?? 100}
-              onChange={(e) => updateSettings({ bg_image_opacity: parseInt(e.target.value) })}
-              className="w-full accent-primary h-2 bg-surface-variant rounded-lg appearance-none cursor-pointer"
-            />
+
+            {/* Blend Mode Selection */}
+            <div className="pt-2 border-t border-outline-variant/30 space-y-1.5">
+              <div className="flex justify-between items-center">
+                <div className="text-xs font-semibold text-on-surface">{t("studio.effects.blendMode", {}, "Blend Mode")}</div>
+                <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md uppercase">
+                  {settings.bg_blend_mode ?? "normal"}
+                </span>
+              </div>
+              <select
+                name="bg_blend_mode_select"
+                aria-label="Background Blend Mode"
+                value={settings.bg_blend_mode ?? "normal"}
+                onChange={(e) => updateSettings({ bg_blend_mode: e.target.value as any })}
+                className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-xs font-medium text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none"
+                style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
+              >
+                <option value="normal">{t("studio.effects.blendNormal", {}, "Normal")}</option>
+                <option value="multiply">{t("studio.effects.blendMultiply", {}, "Multiply")}</option>
+                <option value="screen">{t("studio.effects.blendScreen", {}, "Screen")}</option>
+                <option value="overlay">{t("studio.effects.blendOverlay", {}, "Overlay")}</option>
+                <option value="soft_light">{t("studio.effects.blendSoftLight", {}, "Soft Light")}</option>
+              </select>
+            </div>
           </div>
         )}
       </div>

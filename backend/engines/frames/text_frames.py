@@ -35,9 +35,11 @@ def resolve_font_path(frontend_name):
     return os.path.join(base_dir, "Outfit-Bold.ttf")
 
 
-def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", padding=20, corner_radius=15, border_thickness=10):
+def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", padding=20, corner_radius=15, border_thickness=10, scale_factor=1.0):
     if layout_template == "none":
         return qr_img
+        
+    sc = lambda val: int(round(val * scale_factor))
         
     # Ensure qr_img is RGBA to handle transparency if needed
     if qr_img.mode != 'RGBA':
@@ -224,9 +226,9 @@ def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", pa
         return new_img
 
     elif layout_template in ["phone_frame", "smartphone_mockup"]:
-        top_bar = 50
-        bottom_bar = 40
-        side_bar = 16
+        top_bar = sc(50)
+        bottom_bar = sc(40)
+        side_bar = sc(16)
         
         new_w = qr_w + (padding + side_bar) * 2
         new_h = qr_h + top_bar + bottom_bar + padding * 2
@@ -234,39 +236,40 @@ def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", pa
         new_img = Image.new("RGBA", (new_w, new_h), color=(0, 0, 0, 0))
         draw = ImageDraw.Draw(new_img)
         
-        chassis_radius = max(24, corner_radius + 10)
+        chassis_radius = max(sc(24), corner_radius + sc(10))
         
         # 1. Draw outer chassis body
         draw.rounded_rectangle([(0, 0), (new_w - 1, new_h - 1)], radius=chassis_radius, fill=bg_color)
         
         # 2. Side Buttons
-        draw.rounded_rectangle([(0, top_bar + 30), (3, top_bar + 75)], radius=2, fill=bg_color)
-        draw.rounded_rectangle([(0, top_bar + 85), (3, top_bar + 130)], radius=2, fill=bg_color)
-        draw.rounded_rectangle([(new_w - 4, top_bar + 50), (new_w - 1, top_bar + 110)], radius=2, fill=bg_color)
+        draw.rounded_rectangle([(0, top_bar + sc(30)), (sc(3), top_bar + sc(75))], radius=sc(2), fill=bg_color)
+        draw.rounded_rectangle([(0, top_bar + sc(85)), (sc(3), top_bar + sc(130))], radius=sc(2), fill=bg_color)
+        draw.rounded_rectangle([(new_w - sc(4), top_bar + sc(50)), (new_w - 1, top_bar + sc(110))], radius=sc(2), fill=bg_color)
         
         # 3. Inner White Screen area
         screen_x1 = side_bar
         screen_y1 = top_bar // 2
         screen_x2 = new_w - side_bar
         screen_y2 = new_h - (bottom_bar // 2)
-        draw.rounded_rectangle([(screen_x1, screen_y1), (screen_x2, screen_y2)], radius=max(12, corner_radius), fill=(255, 255, 255, 255))
+        draw.rounded_rectangle([(screen_x1, screen_y1), (screen_x2, screen_y2)], radius=max(sc(12), corner_radius), fill=(255, 255, 255, 255))
         
         # 4. Dynamic Island / Top Notch
-        island_w = min(110, new_w // 3)
-        island_h = 20
+        island_w = min(sc(110), new_w // 3)
+        island_h = sc(20)
         island_x1 = (new_w - island_w) // 2
-        island_y1 = screen_y1 + 8
-        draw.rounded_rectangle([(island_x1, island_y1), (island_x1 + island_w, island_y1 + island_h)], radius=10, fill=bg_color)
-        lens_cx = island_x1 + island_w - 16
+        island_y1 = screen_y1 + sc(8)
+        draw.rounded_rectangle([(island_x1, island_y1), (island_x1 + island_w, island_y1 + island_h)], radius=sc(10), fill=bg_color)
+        lens_cx = island_x1 + island_w - sc(16)
         lens_cy = island_y1 + island_h // 2
-        draw.ellipse([(lens_cx - 4, lens_cy - 4), (lens_cx + 4, lens_cy + 4)], fill=(20, 20, 20, 255))
+        lens_r = max(1, sc(4))
+        draw.ellipse([(lens_cx - lens_r, lens_cy - lens_r), (lens_cx + lens_r, lens_cy + lens_r)], fill=(20, 20, 20, 255))
         
         # 5. Home Indicator Bar (Bottom)
-        bar_w = min(120, new_w // 2)
-        bar_h = 4
+        bar_w = min(sc(120), new_w // 2)
+        bar_h = max(2, sc(4))
         bar_x1 = (new_w - bar_w) // 2
-        bar_y1 = screen_y2 - 12
-        draw.rounded_rectangle([(bar_x1, bar_y1), (bar_x1 + bar_w, bar_y1 + bar_h)], radius=2, fill=bg_color)
+        bar_y1 = screen_y2 - sc(12)
+        draw.rounded_rectangle([(bar_x1, bar_y1), (bar_x1 + bar_w, bar_y1 + bar_h)], radius=sc(2), fill=bg_color)
         
         # 6. Paste QR code onto white screen area
         qr_offset_x = (screen_x1 + screen_x2 - qr_w) // 2
@@ -1144,9 +1147,11 @@ def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", pa
 
     return qr_img
 
-def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="SCAN ME", text_color="#ffffff", text_size=40, padding=20, corner_radius=15, border_thickness=10, top_text="SCAN ME", font_name="Outfit-Bold.ttf"):
+def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="SCAN ME", text_color="#ffffff", text_size=40, padding=20, corner_radius=15, border_thickness=10, top_text="SCAN ME", font_name="Outfit-Bold.ttf", scale_factor=1.0):
     if text_template == "none" or not text_template:
         return qr_img
+
+    sc = lambda val: int(round(val * scale_factor))
 
     if qr_img.mode != 'RGBA':
         qr_img = qr_img.convert('RGBA')
@@ -1550,7 +1555,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for bottom cup label
         max_label_w = new_w - padding * 4.5
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + straw_h + label_h
@@ -1562,8 +1567,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         sx = new_w // 2
         sy1 = straw_h + padding
         sy2 = padding * 2
-        draw.line([(sx, sy1), (sx, sy2)], fill=bg_color, width=16)
-        draw.line([(sx, sy2), (sx - 30, padding)], fill=bg_color, width=16)
+        draw.line([(sx, sy1), (sx, sy2)], fill=bg_color, width=max(2, sc(16)))
+        draw.line([(sx, sy2), (sx - sc(30), padding)], fill=bg_color, width=max(2, sc(16)))
         
         # 2. Cup body tapered polygon
         y_top = straw_h + padding * 2
@@ -1594,23 +1599,23 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Cup outline
         draw.polygon([pt_tl, pt_tr, pt_br, pt_bl], outline=bg_color, width=border_thickness)
         # Lip of the cup (rim)
-        draw.rounded_rectangle([(padding - 10, y_top - 5), (new_w - padding + 10, y_top + 10)], radius=6, fill=bg_color)
+        draw.rounded_rectangle([(padding - sc(10), y_top - sc(5)), (new_w - padding + sc(10), y_top + sc(10))], radius=sc(6), fill=bg_color)
         
         # 4. QR card inside cup
         qr_x = (new_w - qr_w) // 2
         qr_y = y_top + (y_bottom - y_top - label_h - qr_h) // 2
         
         # White backing card for QR
-        card_p = 10
+        card_p = sc(10)
         cx1, cy1 = qr_x - card_p, qr_y - card_p
         cx2, cy2 = qr_x + qr_w + card_p, qr_y + qr_h + card_p
         
         if border_thickness > 0:
             bt_half = max(2, border_thickness // 2)
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=12, fill=bg_color)
-            draw.rounded_rectangle([(cx1 + bt_half, cy1 + bt_half), (cx2 - bt_half, cy2 - bt_half)], radius=max(0, 12 - bt_half), fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=bg_color)
+            draw.rounded_rectangle([(cx1 + bt_half, cy1 + bt_half), (cx2 - bt_half, cy2 - bt_half)], radius=max(0, sc(12) - bt_half), fill=(255, 255, 255, 255))
         else:
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=12, fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=(255, 255, 255, 255))
         
         # Paste QR
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
@@ -1623,7 +1628,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_x2 = lbl_x1 + lbl_w
             lbl_y2 = y_bottom
             
-            draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -1706,12 +1711,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "coffee_cup":
-        cup_w = 90
+        cup_w = sc(90)
         new_w = qr_w + padding * 4 + cup_w
         
         # Fit font for bottom bag label
         max_bag_w = qr_w + padding * 2
-        f_bag, tw_bag, th_bag = get_fitted_font(text, max_bag_w - 20, text_size)
+        f_bag, tw_bag, th_bag = get_fitted_font(text, max_bag_w - sc(20), text_size)
         bag_h = th_bag + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + bag_h
@@ -1721,7 +1726,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # 1. Main Bag body
         bag_x1 = padding + cup_w
-        bag_y1 = padding + 20
+        bag_y1 = padding + sc(20)
         bag_x2 = new_w - padding
         bag_y2 = new_h - padding
         
@@ -1735,35 +1740,35 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             draw.rounded_rectangle([(bag_x1, bag_y1), (bag_x2, bag_y2)], radius=corner_radius, fill=(255, 255, 255, 255))
         
         # Bag top fold (paper bag look)
-        fold_y = bag_y1 + 15
+        fold_y = bag_y1 + sc(15)
         draw.polygon([(bag_x1 + border_thickness, bag_y1 + border_thickness), 
                       (bag_x2 - border_thickness, bag_y1 + border_thickness), 
-                      (bag_x2 - 15 - border_thickness, fold_y), 
-                      (bag_x1 + 15 + border_thickness, fold_y)], fill=bg_color)
+                      (bag_x2 - sc(15) - border_thickness, fold_y), 
+                      (bag_x1 + sc(15) + border_thickness, fold_y)], fill=bg_color)
             
         # Paste QR Code on the bag
-        new_img.paste(qr_img, (bag_x1 + padding, bag_y1 + padding + 10), qr_img)
+        new_img.paste(qr_img, (bag_x1 + padding, bag_y1 + padding + sc(10)), qr_img)
         
         # 2. Coffee Cup on the left
-        cx_c = padding + cup_w // 2 - 10
-        cy_c = new_h // 2 + 10
+        cx_c = padding + cup_w // 2 - sc(10)
+        cy_c = new_h // 2 + sc(10)
         
-        cup_y1 = cy_c - 50
-        cup_y2 = cy_c + 60
-        cup_tx = 30
-        cup_bx = 20
+        cup_y1 = cy_c - sc(50)
+        cup_y2 = cy_c + sc(60)
+        cup_tx = sc(30)
+        cup_bx = sc(20)
         
         draw.polygon([(cx_c - cup_tx, cup_y1), (cx_c + cup_tx, cup_y1), 
                       (cx_c + cup_bx, cup_y2), (cx_c - cup_bx, cup_y2)], fill=(255, 255, 255, 255))
                       
-        draw.polygon([(cx_c - 26, cy_c - 20), (cx_c + 26, cy_c - 20), 
-                      (cx_c + 23, cy_c + 20), (cx_c - 23, cy_c + 20)], fill=bg_color)
+        draw.polygon([(cx_c - sc(26), cy_c - sc(20)), (cx_c + sc(26), cy_c - sc(20)), 
+                      (cx_c + sc(23), cy_c + sc(20)), (cx_c - sc(23), cy_c + sc(20))], fill=bg_color)
                       
         draw.polygon([(cx_c - cup_tx, cup_y1), (cx_c + cup_tx, cup_y1), 
-                      (cx_c + cup_bx, cup_y2), (cx_c - cup_bx, cup_y2)], outline=bg_color, width=6)
+                      (cx_c + cup_bx, cup_y2), (cx_c - cup_bx, cup_y2)], outline=bg_color, width=max(1, sc(6)))
                       
-        draw.rounded_rectangle([(cx_c - cup_tx - 4, cup_y1 - 10), (cx_c + cup_tx + 4, cup_y1)], radius=4, fill=bg_color)
-        draw.rectangle([(cx_c - 6, cup_y1 - 15), (cx_c + 6, cup_y1 - 10)], fill=bg_color)
+        draw.rounded_rectangle([(cx_c - cup_tx - sc(4), cup_y1 - sc(10)), (cx_c + cup_tx + sc(4), cup_y1)], radius=sc(4), fill=bg_color)
+        draw.rectangle([(cx_c - sc(6), cup_y1 - sc(15)), (cx_c + sc(6), cup_y1 - sc(10))], fill=bg_color)
         
         # 3. Label text at the bottom of the bag
         if text:
@@ -1785,7 +1790,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for dome label
         max_dome_w = new_w - padding * 4
-        f_dome, tw_dome, th_dome = get_fitted_font(text, max_dome_w - 20, text_size)
+        f_dome, tw_dome, th_dome = get_fitted_font(text, max_dome_w - sc(20), text_size)
         label_h = th_dome + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + dome_h + label_h
@@ -1793,46 +1798,46 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
-        y_platter = new_h - padding - label_h - 15
+        y_platter = new_h - padding - label_h - sc(15)
         dome_y1 = padding + dome_h
         dome_y2 = y_platter
         
         # Fill dome transparently
         dome_img = Image.new("RGBA", (new_w, new_h), (0,0,0,0))
         dome_draw = ImageDraw.Draw(dome_img)
-        dome_draw.chord([(padding, dome_y1), (new_w - padding, dome_y2 + 20)], start=180, end=360, fill=bg_color + (60,))
+        dome_draw.chord([(padding, dome_y1), (new_w - padding, dome_y2 + sc(20))], start=180, end=360, fill=bg_color + (60,))
         new_img = Image.alpha_composite(new_img, dome_img)
         draw = ImageDraw.Draw(new_img)
         
-        draw.arc([(padding, dome_y1), (new_w - padding, dome_y2 + 20)], start=180, end=360, fill=bg_color, width=border_thickness)
+        draw.arc([(padding, dome_y1), (new_w - padding, dome_y2 + sc(20))], start=180, end=360, fill=bg_color, width=border_thickness)
         
-        knob_r = 14
-        draw.ellipse([(new_w//2 - knob_r, dome_y1 - knob_r + 4), (new_w//2 + knob_r, dome_y1 + knob_r)], fill=bg_color)
+        knob_r = sc(14)
+        draw.ellipse([(new_w//2 - knob_r, dome_y1 - knob_r + sc(4)), (new_w//2 + knob_r, dome_y1 + knob_r)], fill=bg_color)
         
-        draw.rounded_rectangle([(padding - 15, y_platter), (new_w - padding + 15, y_platter + 16)], radius=8, fill=bg_color)
+        draw.rounded_rectangle([(padding - sc(15), y_platter), (new_w - padding + sc(15), y_platter + sc(16))], radius=sc(8), fill=bg_color)
         
         # QR card inside
         qr_x = (new_w - qr_w) // 2
-        qr_y = dome_y1 + (y_platter - dome_y1 - qr_h) // 2 + 10
+        qr_y = dome_y1 + (y_platter - dome_y1 - qr_h) // 2 + sc(10)
         
-        card_p = 10
+        card_p = sc(10)
         cx1, cy1 = qr_x - card_p, qr_y - card_p
         cx2, cy2 = qr_x + qr_w + card_p, qr_y + qr_h + card_p
         
         if border_thickness > 0:
             bt_half = max(2, border_thickness // 2)
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=12, fill=bg_color)
-            draw.rounded_rectangle([(cx1 + bt_half, cy1 + bt_half), (cx2 - bt_half, cy2 - bt_half)], radius=max(0, 12 - bt_half), fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=bg_color)
+            draw.rounded_rectangle([(cx1 + bt_half, cy1 + bt_half), (cx2 - bt_half, cy2 - bt_half)], radius=max(0, sc(12) - bt_half), fill=(255, 255, 255, 255))
         else:
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=12, fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=(255, 255, 255, 255))
             
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Text label at the bottom
         if text:
-            lbl_y1 = y_platter + 25
+            lbl_y1 = y_platter + sc(25)
             lbl_y2 = new_h - padding
-            draw.rounded_rectangle([(padding + 10, lbl_y1), (new_w - padding - 10, lbl_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(padding + sc(10), lbl_y1), (new_w - padding - sc(10), lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_dome) // 2
             ty = lbl_y1 + (label_h - th_dome) // 2 - th_dome // 4
@@ -1841,12 +1846,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "shopping_bag":
-        handle_h = 70
+        handle_h = sc(70)
         new_w = qr_w + padding * 4
         
         # Fit font for bag label
         max_bag_w = new_w - padding * 4
-        f_bag, tw_bag, th_bag = get_fitted_font(text, max_bag_w - 20, text_size)
+        f_bag, tw_bag, th_bag = get_fitted_font(text, max_bag_w - sc(20), text_size)
         label_h = th_bag + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + handle_h + label_h
@@ -1855,8 +1860,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw = ImageDraw.Draw(new_img)
         
         # Handle (arc at the top)
-        handle_box = [(new_w // 2 - 60, padding), (new_w // 2 + 60, padding + handle_h + 10)]
-        draw.arc(handle_box, start=180, end=360, fill=bg_color, width=12)
+        handle_box = [(new_w // 2 - sc(60), padding), (new_w // 2 + sc(60), padding + handle_h + sc(10))]
+        draw.arc(handle_box, start=180, end=360, fill=bg_color, width=max(2, sc(12)))
         
         # Bag body
         bag_y1 = padding + handle_h
@@ -1871,7 +1876,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             draw.rounded_rectangle([(padding, bag_y1), (new_w - padding, bag_y2)], radius=corner_radius, fill=(255, 255, 255, 255))
             
         qr_x = (new_w - qr_w) // 2
-        qr_y = bag_y1 + (bag_y2 - bag_y1 - label_h - qr_h) // 2 + 5
+        qr_y = bag_y1 + (bag_y2 - bag_y1 - label_h - qr_h) // 2 + sc(5)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Label text at the bottom of the bag
@@ -1893,11 +1898,11 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for ticket label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
-        y_div = new_h - label_h - padding * 1.5
+        y_div = new_h - label_h - int(round(padding * 1.5))
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
@@ -1917,28 +1922,20 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=corner_radius, fill=(255, 255, 255, 255))
             
         # Draw ticket cutouts (notches) using transparent circles on alpha channel
-        cut_r = 16
-        cut_img = Image.new("RGBA", (new_w, new_h), (0,0,0,0))
-        cut_draw = ImageDraw.Draw(cut_img)
-        cut_draw.ellipse([card_x1 - cut_r, y_div - cut_r, card_x1 + cut_r, y_div + cut_r], fill=(0,0,0,0))
-        cut_draw.ellipse([card_x2 - cut_r, y_div - cut_r, card_x2 + cut_r, y_div + cut_r], fill=(0,0,0,0))
-        
-        # We need to make these circular notch cutouts transparent on the final image.
-        # Draw transparent circles onto new_img:
-        # A simpler way in Pillow is drawing on new_img directly with (0,0,0,0) and using a proper composite, or simply drawing them with back_color if it's not transparent, but (0,0,0,0) works if we set draw to blend or just clear the pixels.
-        # In Pillow, to clear pixels on RGBA, we can draw a circle with color=(0,0,0,0) using a modified draw.
-        # But wait! A simpler way to get perfect cutouts is:
+        cut_r = sc(16)
         draw.ellipse([card_x1 - cut_r, y_div - cut_r, card_x1 + cut_r, y_div + cut_r], fill=(255, 255, 255, 0))
         draw.ellipse([card_x2 - cut_r, y_div - cut_r, card_x2 + cut_r, y_div + cut_r], fill=(255, 255, 255, 0))
         
-        # Let's draw borders around the notches if border_thickness > 0
+        # Draw borders around the notches if border_thickness > 0
         if border_thickness > 0:
             draw.arc([card_x1 - cut_r, y_div - cut_r, card_x1 + cut_r, y_div + cut_r], start=270, end=90, fill=bg_color, width=border_thickness)
             draw.arc([card_x2 - cut_r, y_div - cut_r, card_x2 + cut_r, y_div + cut_r], start=90, end=270, fill=bg_color, width=border_thickness)
             
         # Draw dotted ticket division line
-        for x in range(card_x1 + cut_r + 4, card_x2 - cut_r - 4, 15):
-            draw.ellipse([x - 3, y_div - 3, x + 3, y_div + 3], fill=bg_color)
+        step_dot = max(4, sc(15))
+        dot_r = max(1, sc(3))
+        for x in range(card_x1 + cut_r + sc(4), card_x2 - cut_r - sc(4), step_dot):
+            draw.ellipse([x - dot_r, y_div - dot_r, x + dot_r, y_div + dot_r], fill=bg_color)
             
         # Paste QR
         new_img.paste(qr_img, (padding * 2, card_y1 + padding), qr_img)
@@ -1946,7 +1943,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Draw label at bottom
         if text:
             tx = (new_w - tw_lbl) // 2
-            ty = y_div + (label_h - th_lbl) // 2 + 10
+            ty = y_div + (label_h - th_lbl) // 2 + sc(10)
             draw.text((tx, ty), text, fill=hex_to_rgb(frame_color), font=f_lbl)
             
         return new_img
@@ -1956,7 +1953,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Polaroid bottom margin is extra wide
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 3 if text else padding * 3
         
         new_h = qr_h + padding * 5 + label_h
@@ -1970,9 +1967,10 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_x2 = new_w - padding
         card_y2 = new_h - padding
         
-        draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=12, fill=(255, 255, 255, 255))
+        p_radius = sc(12)
+        draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=p_radius, fill=(255, 255, 255, 255))
         if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=12, outline=bg_color, width=border_thickness)
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=p_radius, outline=bg_color, width=border_thickness)
             
         # Photo area (dark/gray background)
         photo_x1 = padding * 2
@@ -1998,12 +1996,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "price_tag":
-        taper_h = 65
+        taper_h = sc(65)
         new_w = qr_w + padding * 4
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + taper_h + label_h
@@ -2016,8 +2014,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         y_bottom = new_h - padding
         
         pt_tl = (padding, y_top)
-        pt_tc1 = (new_w // 2 - 40, padding)
-        pt_tc2 = (new_w // 2 + 40, padding)
+        pt_tc1 = (new_w // 2 - sc(40), padding)
+        pt_tc2 = (new_w // 2 + sc(40), padding)
         pt_tr = (new_w - padding, y_top)
         pt_br = (new_w - padding, y_bottom)
         pt_bl = (padding, y_bottom)
@@ -2028,8 +2026,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             # Inner white tag body
             bt = border_thickness
             pt_tl_in = (padding + bt, y_top + bt // 2)
-            pt_tc1_in = (new_w // 2 - 40 + bt // 2, padding + bt)
-            pt_tc2_in = (new_w // 2 + 40 - bt // 2, padding + bt)
+            pt_tc1_in = (new_w // 2 - sc(40) + bt // 2, padding + bt)
+            pt_tc2_in = (new_w // 2 + sc(40) - bt // 2, padding + bt)
             pt_tr_in = (new_w - padding - bt, y_top + bt // 2)
             pt_br_in = (new_w - padding - bt, y_bottom - bt)
             pt_bl_in = (padding + bt, y_bottom - bt)
@@ -2039,15 +2037,15 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             draw.polygon([pt_tl, pt_tc1, pt_tc2, pt_tr, pt_br, pt_bl], fill=(255, 255, 255, 255))
             
         # Draw hole at top
-        hx, hy = new_w // 2, padding + 24
-        hr = 8
+        hx, hy = new_w // 2, padding + sc(24)
+        hr = sc(8)
         draw.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=(255, 255, 255, 0))
         if border_thickness > 0:
-            draw.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], outline=bg_color, width=3)
+            draw.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], outline=bg_color, width=max(1, sc(3)))
             
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = y_top + (y_bottom - y_top - label_h - qr_h) // 2 + 10
+        qr_y = y_top + (y_bottom - y_top - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Label text banner at bottom
@@ -2056,7 +2054,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_y2 = y_bottom
             draw.rounded_rectangle([(padding + border_thickness, lbl_y1 - border_thickness//2), 
                                     (new_w - padding - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=10, fill=bg_color)
+                                   radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2065,12 +2063,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "browser_window":
-        header_h = 55
+        header_h = sc(55)
         new_w = qr_w + padding * 4
         
         # Fit font for bottom label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + header_h + label_h
@@ -2083,14 +2081,15 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_y1 = padding
         card_x2 = new_w - padding
         card_y2 = new_h - padding
+        bRad = sc(15)
         
-        if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=15, fill=bg_color)
+        if border_thickness > 0 and card_x2 - border_thickness > card_x1 + border_thickness and card_y2 - border_thickness > card_y1 + border_thickness:
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=bRad, fill=bg_color)
             draw.rounded_rectangle([(card_x1 + border_thickness, card_y1 + border_thickness), 
                                     (card_x2 - border_thickness, card_y2 - border_thickness)], 
-                                   radius=15 - border_thickness, fill=(255, 255, 255, 255))
+                                   radius=max(2, bRad - border_thickness), fill=(255, 255, 255, 255))
         else:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=15, fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=bRad, fill=(255, 255, 255, 255))
             
         # Draw Browser Header (soft gray background)
         header_y1 = card_y1 + border_thickness
@@ -2099,29 +2098,29 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw.rectangle([(card_x1 + border_thickness, header_y1), (card_x2 - border_thickness, header_y2)], fill=header_color)
         
         # Draw macOS-style window control dots (red, yellow, green)
-        dot_r = 5
+        dot_r = max(2, sc(5))
         cy = header_y1 + header_h // 2
-        draw.ellipse([card_x1 + border_thickness + 20 - dot_r, cy - dot_r, card_x1 + border_thickness + 20 + dot_r, cy + dot_r], fill="#FF5F56")
-        draw.ellipse([card_x1 + border_thickness + 36 - dot_r, cy - dot_r, card_x1 + border_thickness + 36 + dot_r, cy + dot_r], fill="#FFBD2E")
-        draw.ellipse([card_x1 + border_thickness + 52 - dot_r, cy - dot_r, card_x1 + border_thickness + 52 + dot_r, cy + dot_r], fill="#27C93F")
+        draw.ellipse([card_x1 + border_thickness + sc(20) - dot_r, cy - dot_r, card_x1 + border_thickness + sc(20) + dot_r, cy + dot_r], fill="#FF5F56")
+        draw.ellipse([card_x1 + border_thickness + sc(36) - dot_r, cy - dot_r, card_x1 + border_thickness + sc(36) + dot_r, cy + dot_r], fill="#FFBD2E")
+        draw.ellipse([card_x1 + border_thickness + sc(52) - dot_r, cy - dot_r, card_x1 + border_thickness + sc(52) + dot_r, cy + dot_r], fill="#27C93F")
         
         # Draw address bar
-        addr_x1 = card_x1 + border_thickness + 70
-        addr_x2 = card_x2 - border_thickness - 20
-        addr_y1 = cy - 10
-        addr_y2 = cy + 10
-        draw.rounded_rectangle([(addr_x1, addr_y1), (addr_x2, addr_y2)], radius=6, fill=(255, 255, 255, 255), outline="#cccccc", width=1)
+        addr_x1 = card_x1 + border_thickness + sc(70)
+        addr_x2 = card_x2 - border_thickness - sc(20)
+        addr_y1 = cy - sc(10)
+        addr_y2 = cy + sc(10)
+        draw.rounded_rectangle([(addr_x1, addr_y1), (addr_x2, addr_y2)], radius=sc(6), fill=(255, 255, 255, 255), outline="#cccccc", width=max(1, sc(1)))
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = header_y2 + (card_y2 - border_thickness - header_y2 - label_h - qr_h) // 2 + 10
+        qr_y = header_y2 + (card_y2 - border_thickness - header_y2 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Label banner at bottom
         if text:
             lbl_y1 = card_y2 - border_thickness - label_h
             lbl_y2 = card_y2 - border_thickness
-            draw.rounded_rectangle([(card_x1 + border_thickness, lbl_y1), (card_x2 - border_thickness, lbl_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(card_x1 + border_thickness, lbl_y1), (card_x2 - border_thickness, lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2130,12 +2129,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "coffee_mug":
-        handle_w = 60
+        handle_w = sc(60)
         new_w = qr_w + padding * 4 + handle_w
         
         # Fit font for label
         max_label_w = qr_w + padding * 2
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
@@ -2150,26 +2149,31 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         mug_y2 = new_h - padding
         
         # Handle (solid outer, transparent inner)
-        hx1 = mug_x2 - 10
+        hx1 = mug_x2 - sc(10)
         hx2 = new_w - padding
-        hy1 = padding + 80
-        hy2 = mug_y2 - 80
+        hy1 = padding + sc(80)
+        hy2 = mug_y2 - sc(80)
         
-        draw.rounded_rectangle([(hx1, hy1), (hx2, hy2)], radius=25, fill=bg_color)
-        draw.rounded_rectangle([(hx1, hy1 + border_thickness + 10), (hx2 - border_thickness - 10, hy2 - border_thickness - 10)], radius=15, fill=(255, 255, 255, 0))
+        draw.rounded_rectangle([(hx1, hy1), (hx2, hy2)], radius=sc(25), fill=bg_color)
+        handle_inner_x1 = hx1
+        handle_inner_x2 = max(hx1 + 4, hx2 - border_thickness - sc(10))
+        handle_inner_y1 = hy1 + border_thickness + sc(10)
+        handle_inner_y2 = max(handle_inner_y1 + 4, hy2 - border_thickness - sc(10))
+        if handle_inner_x2 > handle_inner_x1 and handle_inner_y2 > handle_inner_y1:
+            draw.rounded_rectangle([(handle_inner_x1, handle_inner_y1), (handle_inner_x2, handle_inner_y2)], radius=max(2, sc(15) - border_thickness), fill=(255, 255, 255, 0))
         
         # Mug body outline and white background
-        if border_thickness > 0:
-            draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=corner_radius, fill=bg_color)
+        if border_thickness > 0 and mug_x2 - border_thickness > mug_x1 + border_thickness and mug_y2 - border_thickness > mug_y1 + border_thickness:
+            draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=max(2, corner_radius), fill=bg_color)
             draw.rounded_rectangle([(mug_x1 + border_thickness, mug_y1 + border_thickness), 
                                     (mug_x2 - border_thickness, mug_y2 - border_thickness)], 
-                                   radius=max(0, corner_radius - border_thickness), fill=(255, 255, 255, 255))
+                                   radius=max(2, corner_radius - border_thickness), fill=(255, 255, 255, 255))
         else:
-            draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=corner_radius, fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=max(2, corner_radius), fill=(255, 255, 255, 255))
             
         # Paste QR
         qr_x = mug_x1 + (mug_x2 - mug_x1 - qr_w) // 2
-        qr_y = mug_y1 + (mug_y2 - mug_y1 - label_h - qr_h) // 2 + 10
+        qr_y = mug_y1 + (mug_y2 - mug_y1 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Label banner at bottom
@@ -2187,15 +2191,15 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "award_badge":
-        ribbon_h = 90
+        ribbon_h = sc(90)
         
         # Fit font for circular label
         max_label_w = qr_w
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         # Medallion circle diameter needs to fit QR code, gap, and label
-        circle_d = qr_h + label_h + padding * 2 + 20
+        circle_d = qr_h + label_h + padding * 2 + sc(20)
         r = circle_d // 2
         
         new_w = circle_d + padding * 4
@@ -2206,21 +2210,21 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # 1. Draw ribbon tails at bottom first (so badge sits on top)
         # Left ribbon tail
-        ry_top = new_h - ribbon_h - 40
+        ry_top = new_h - ribbon_h - sc(40)
         lt_pts = [
-            (new_w // 2 - 40, ry_top),
-            (new_w // 2 - 80, new_h - padding),
-            (new_w // 2 - 55, new_h - padding - 15),
-            (new_w // 2 - 25, new_h - padding),
-            (new_w // 2 - 10, ry_top)
+            (new_w // 2 - sc(40), ry_top),
+            (new_w // 2 - sc(80), new_h - padding),
+            (new_w // 2 - sc(55), new_h - padding - sc(15)),
+            (new_w // 2 - sc(25), new_h - padding),
+            (new_w // 2 - sc(10), ry_top)
         ]
         # Right ribbon tail
         rt_pts = [
-            (new_w // 2 + 10, ry_top),
-            (new_w // 2 + 25, new_h - padding),
-            (new_w // 2 + 55, new_h - padding - 15),
-            (new_w // 2 + 80, new_h - padding),
-            (new_w // 2 + 40, ry_top)
+            (new_w // 2 + sc(10), ry_top),
+            (new_w // 2 + sc(25), new_h - padding),
+            (new_w // 2 + sc(55), new_h - padding - sc(15)),
+            (new_w // 2 + sc(80), new_h - padding),
+            (new_w // 2 + sc(40), ry_top)
         ]
         
         shadow_color = tuple(max(0, c - 40) for c in bg_color)
@@ -2239,18 +2243,18 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Paste QR onto the canvas
         qr_x = (new_w - qr_w) // 2
-        qr_y = cy - r + border_thickness + padding + 10
+        qr_y = cy - r + border_thickness + padding + sc(10)
         badge_canvas.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Draw label text inside the medallion bottom on the canvas
         if text:
-            lbl_y1 = qr_y + qr_h + 15
+            lbl_y1 = qr_y + qr_h + sc(15)
             lbl_y2 = lbl_y1 + label_h
-            lbl_w = max(tw_lbl + padding * 2, 120)
+            lbl_w = max(tw_lbl + padding * 2, sc(120))
             lbl_x1 = (new_w - lbl_w) // 2
             lbl_x2 = lbl_x1 + lbl_w
             
-            canvas_draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=10, fill=bg_color)
+            canvas_draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2272,7 +2276,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
@@ -2288,24 +2292,25 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Draw solid background in frame color
         draw.rectangle([(card_x1, card_y1), (card_x2, card_y2)], fill=bg_color)
         
-        # Scallop holes along edges (spacing every 24 pixels, radius 7)
-        hole_r = 7
+        # Scallop holes along edges
+        hole_r = max(2, sc(7))
+        step_hole = max(6, sc(24))
         # Top and bottom edges
-        for x in range(card_x1 + 15, card_x2, 24):
+        for x in range(card_x1 + sc(15), card_x2, step_hole):
             draw.ellipse([x - hole_r, card_y1 - hole_r, x + hole_r, card_y1 + hole_r], fill=(255, 255, 255, 0))
             draw.ellipse([x - hole_r, card_y2 - hole_r, x + hole_r, card_y2 + hole_r], fill=(255, 255, 255, 0))
         # Left and right edges
-        for y in range(card_y1 + 15, card_y2, 24):
+        for y in range(card_y1 + sc(15), card_y2, step_hole):
             draw.ellipse([card_x1 - hole_r, y - hole_r, card_x1 + hole_r, y + hole_r], fill=(255, 255, 255, 0))
             draw.ellipse([card_x2 - hole_r, y - hole_r, card_x2 + hole_r, y + hole_r], fill=(255, 255, 255, 0))
             
         # Draw inner stamp body in white
-        bt = border_thickness if border_thickness > 0 else 6
+        bt = border_thickness if border_thickness > 0 else max(2, sc(6))
         draw.rectangle([(card_x1 + bt, card_y1 + bt), (card_x2 - bt, card_y2 - bt)], fill=(255, 255, 255, 255))
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = card_y1 + bt + (card_y2 - card_y1 - bt * 2 - label_h - qr_h) // 2 + 10
+        qr_y = card_y1 + bt + (card_y2 - card_y1 - bt * 2 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Write text at bottom
@@ -2321,13 +2326,13 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "chat_bubble":
-        tail_h = 24
-        header_h = 45
+        tail_h = sc(24)
+        header_h = sc(45)
         new_w = qr_w + padding * 4
         
         # Fit font for bubble label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + tail_h + label_h + header_h
@@ -2341,22 +2346,22 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         bx2 = new_w - padding
         by2 = new_h - padding - tail_h
         
-        bt = border_thickness if border_thickness > 0 else 8
+        bt = border_thickness if border_thickness > 0 else max(2, sc(8))
         
         # 1. Draw outer solid balloon and tail
         tail_pts = [
-            (bx2 - 50, by2 - 2),
-            (bx2 - 20, new_h - padding),
-            (bx2 - 20, by2 - 2)
+            (bx2 - sc(50), by2 - max(1, sc(2))),
+            (bx2 - sc(20), new_h - padding),
+            (bx2 - sc(20), by2 - max(1, sc(2)))
         ]
         draw.rounded_rectangle([(bx1, by1), (bx2, by2)], radius=corner_radius, fill=bg_color)
         draw.polygon(tail_pts, fill=bg_color)
         
         # 2. Draw inner white body and tail to form the border outline
         inner_tail_pts = [
-            (bx2 - 50 + bt, by2 - bt),
-            (bx2 - 20 - bt, new_h - padding - bt),
-            (bx2 - 20 - bt, by2 - bt)
+            (bx2 - sc(50) + bt, by2 - bt),
+            (bx2 - sc(20) - bt, new_h - padding - bt),
+            (bx2 - sc(20) - bt, by2 - bt)
         ]
         draw.rounded_rectangle([(bx1 + bt, by1 + bt), (bx2 - bt, by2 - bt)], 
                                radius=max(0, corner_radius - bt), fill=(255, 255, 255, 255))
@@ -2367,39 +2372,40 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         hdr_y2 = hdr_y1 + header_h
         draw.rounded_rectangle([(bx1 + bt, hdr_y1), (bx2 - bt, hdr_y2)], radius=max(0, corner_radius - bt), fill=bg_color)
         # Cover bottom corners of header rounded rectangle to make it flat at the bottom
-        draw.rectangle([(bx1 + bt, hdr_y2 - 10), (bx2 - bt, hdr_y2)], fill=bg_color)
+        draw.rectangle([(bx1 + bt, hdr_y2 - sc(10)), (bx2 - bt, hdr_y2)], fill=bg_color)
         
         # 4. Draw Support Icon (small white bubble) in the header
-        icon_cx = bx1 + bt + 25
+        icon_cx = bx1 + bt + sc(25)
         icon_cy = hdr_y1 + header_h // 2
-        draw.ellipse([icon_cx - 10, icon_cy - 8, icon_cx + 10, icon_cy + 8], fill=(255, 255, 255, 255))
-        draw.polygon([(icon_cx - 6, icon_cy + 6), (icon_cx - 10, icon_cy + 10), (icon_cx - 2, icon_cy + 8)], fill=(255, 255, 255, 255))
+        draw.ellipse([icon_cx - sc(10), icon_cy - sc(8), icon_cx + sc(10), icon_cy + sc(8)], fill=(255, 255, 255, 255))
+        draw.polygon([(icon_cx - sc(6), icon_cy + sc(6)), (icon_cx - sc(10), icon_cy + sc(10)), (icon_cx - sc(2), icon_cy + sc(8))], fill=(255, 255, 255, 255))
         
         # 5. Draw "Support Online" text in header
-        f_hdr, tw_hdr, th_hdr = get_fitted_font("Support Online", 130, 18)
-        tx_hdr = icon_cx + 18
+        f_hdr, tw_hdr, th_hdr = get_fitted_font("Support Online", sc(130), max(10, sc(18)))
+        tx_hdr = icon_cx + sc(18)
         ty_hdr = hdr_y1 + (header_h - th_hdr) // 2 - th_hdr // 4
         draw.text((tx_hdr, ty_hdr), "Support Online", fill=(255, 255, 255, 255), font=f_hdr)
         
         # 6. Draw Green Status Dot in header
-        dot_cx = bx2 - bt - 20
+        dot_cx = bx2 - bt - sc(20)
         dot_cy = hdr_y1 + header_h // 2
-        draw.ellipse([dot_cx - 5, dot_cy - 5, dot_cx + 5, dot_cy + 5], fill="#2ecc71")
+        dot_r = max(2, sc(5))
+        draw.ellipse([dot_cx - dot_r, dot_cy - dot_r, dot_cx + dot_r, dot_cy + dot_r], fill="#2ecc71")
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = hdr_y2 + (by2 - hdr_y2 - label_h - qr_h) // 2 + 10
+        qr_y = hdr_y2 + (by2 - hdr_y2 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Chat bubble label pill at bottom
         if text:
             lbl_y1 = by2 - label_h
             lbl_y2 = by2
-            lbl_w = max(tw_lbl + padding * 2, 130)
+            lbl_w = max(tw_lbl + padding * 2, sc(130))
             lbl_x1 = (new_w - lbl_w) // 2
             lbl_x2 = lbl_x1 + lbl_w
             
-            draw.rounded_rectangle([(lbl_x1, lbl_y1 - bt//2), (lbl_x2, lbl_y2 - bt)], radius=12, fill=bg_color)
+            draw.rounded_rectangle([(lbl_x1, lbl_y1 - bt//2), (lbl_x2, lbl_y2 - bt)], radius=sc(12), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2409,12 +2415,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vinyl_record":
         sleeve_w = qr_w + padding * 4
-        record_ext = qr_w // 2 + 20
+        record_ext = qr_w // 2 + sc(20)
         new_w = sleeve_w + record_ext
         
         # Fit font for label
         max_label_w = sleeve_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
@@ -2423,43 +2429,45 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw = ImageDraw.Draw(new_img)
         
         # 1. Draw vinyl record peeking out on the right
-        rx = sleeve_w + 10
-        ry = padding + qr_h // 2 + 10
-        rr = (qr_h // 2) + 20
+        rx = sleeve_w + sc(10)
+        ry = padding + qr_h // 2 + sc(10)
+        rr = (qr_h // 2) + sc(20)
         
         # Outer black record disc
         draw.ellipse([rx - rr, ry - rr, rx + rr, ry + rr], fill="#111111")
         # Concentric grooves (dark gray lines)
-        for offset in range(12, rr - 15, 12):
-            draw.ellipse([rx - rr + offset, ry - rr + offset, rx + rr - offset, ry + rr - offset], outline="#333333", width=2)
+        step_groove = max(4, sc(12))
+        for offset in range(step_groove, rr - sc(15), step_groove):
+            draw.ellipse([rx - rr + offset, ry - rr + offset, rx + rr - offset, ry + rr - offset], outline="#333333", width=max(1, sc(2)))
             
         # Vinyl record center sticker
         sr = rr // 3
         draw.ellipse([rx - sr, ry - sr, rx + sr, ry + sr], fill=bg_color)
-        draw.ellipse([rx - 6, ry - 6, rx + 6, ry + 6], fill=(255, 255, 255, 0)) # spindle hole
+        draw.ellipse([rx - sc(6), ry - sc(6), rx + sc(6), ry + sc(6)], fill=(255, 255, 255, 0)) # spindle hole
         
         # 2. Draw Record Sleeve
         sx1 = padding
         sy1 = padding
         sx2 = sleeve_w - padding
         sy2 = new_h - padding
+        sRad = sc(15)
         
-        if border_thickness > 0:
-            draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=15, fill=bg_color)
+        if border_thickness > 0 and sx2 - border_thickness > sx1 + border_thickness and sy2 - border_thickness > sy1 + border_thickness:
+            draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=sRad, fill=bg_color)
             draw.rounded_rectangle([(sx1 + border_thickness, sy1 + border_thickness), 
                                     (sx2 - border_thickness, sy2 - border_thickness)], 
-                                   radius=15 - border_thickness, fill=(255, 255, 255, 255))
+                                   radius=max(2, sRad - border_thickness), fill=(255, 255, 255, 255))
         else:
-            draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=15, fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=sRad, fill=(255, 255, 255, 255))
             
         # Draw sleeve cutout notch on the right edge
-        draw.ellipse([sx2 - 25, (sy1 + sy2) // 2 - 40, sx2 + 25, (sy1 + sy2) // 2 + 40], fill=(255, 255, 255, 0))
+        draw.ellipse([sx2 - sc(25), (sy1 + sy2) // 2 - sc(40), sx2 + sc(25), (sy1 + sy2) // 2 + sc(40)], fill=(255, 255, 255, 0))
         if border_thickness > 0:
-            draw.arc([sx2 - 25, (sy1 + sy2) // 2 - 40, sx2 + 25, (sy1 + sy2) // 2 + 40], start=90, end=270, fill=bg_color, width=border_thickness)
+            draw.arc([sx2 - sc(25), (sy1 + sy2) // 2 - sc(40), sx2 + sc(25), (sy1 + sy2) // 2 + sc(40)], start=90, end=270, fill=bg_color, width=border_thickness)
             
         # Paste QR centered in the sleeve
         qr_x = sx1 + (sx2 - sx1 - qr_w) // 2
-        qr_y = sy1 + (sy2 - sy1 - label_h - qr_h) // 2 + 10
+        qr_y = sy1 + (sy2 - sy1 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Sleeve text label at bottom
@@ -2468,7 +2476,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_y2 = sy2
             draw.rounded_rectangle([(sx1 + border_thickness, lbl_y1 - border_thickness//2), 
                                     (sx2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=10, fill=bg_color)
+                                   radius=sc(10), fill=bg_color)
             
             tx = sx1 + (sx2 - sx1 - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2481,27 +2489,27 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         # Shield geometry where the entire shield contains the QR and the text banner inside its outline
-        new_h = qr_h + padding * 4 + label_h + 30
+        new_h = qr_h + padding * 4 + label_h + sc(30)
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
         # Shield polygon coordinates (outer)
-        y_top = padding + 25
+        y_top = padding + sc(25)
         y_bottom = new_h - padding
         
         pt_tc = (new_w // 2, padding)
         pt_tr = (new_w - padding, y_top)
-        pt_br = (new_w - padding, y_bottom - 45)
+        pt_br = (new_w - padding, y_bottom - sc(45))
         pt_tip = (new_w // 2, y_bottom)
-        pt_bl = (padding, y_bottom - 45)
+        pt_bl = (padding, y_bottom - sc(45))
         pt_tl = (padding, y_top)
         
-        bt = border_thickness if border_thickness > 0 else 8
+        bt = border_thickness if border_thickness > 0 else max(2, sc(8))
         
         # Draw outer shield solid in frame color
         draw.polygon([pt_tc, pt_tr, pt_br, pt_tip, pt_bl, pt_tl], fill=bg_color)
@@ -2509,19 +2517,19 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Draw inner shield solid in white
         pt_tc_in = (new_w // 2, padding + bt)
         pt_tr_in = (new_w - padding - bt, y_top + bt // 2)
-        pt_br_in = (new_w - padding - bt, y_bottom - 45 - bt // 2)
+        pt_br_in = (new_w - padding - bt, y_bottom - sc(45) - bt // 2)
         pt_tip_in = (new_w // 2, y_bottom - bt)
-        pt_bl_in = (padding + bt, y_bottom - 45 - bt // 2)
+        pt_bl_in = (padding + bt, y_bottom - sc(45) - bt // 2)
         pt_tl_in = (padding + bt, y_top + bt // 2)
         
         draw.polygon([pt_tc_in, pt_tr_in, pt_br_in, pt_tip_in, pt_bl_in, pt_tl_in], fill=(255, 255, 255, 255))
         
         # Draw checkmark badge at top center
-        badge_x, badge_y = new_w // 2, padding + 15
-        brr = 14
+        badge_x, badge_y = new_w // 2, padding + sc(15)
+        brr = sc(14)
         draw.ellipse([badge_x - brr, badge_y - brr, badge_x + brr, badge_y + brr], fill=bg_color)
-        draw.line([(badge_x - 6, badge_y), (badge_x - 2, badge_y + 4)], fill=hex_to_rgb(text_color), width=3)
-        draw.line([(badge_x - 2, badge_y + 4), (badge_x + 6, badge_y - 4)], fill=hex_to_rgb(text_color), width=3)
+        draw.line([(badge_x - sc(6), badge_y), (badge_x - sc(2), badge_y + sc(4))], fill=hex_to_rgb(text_color), width=max(1, sc(3)))
+        draw.line([(badge_x - sc(2), badge_y + sc(4)), (badge_x + sc(6), badge_y - sc(4))], fill=hex_to_rgb(text_color), width=max(1, sc(3)))
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
@@ -2531,14 +2539,14 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Label V-banner at bottom inside the shield
         if text:
             # We draw the V-banner at the bottom of the white area
-            lbl_y1 = y_bottom - 45 - bt // 2 - label_h
+            lbl_y1 = y_bottom - sc(45) - bt // 2 - label_h
             
             lbl_pts = [
                 (padding + bt, lbl_y1),
                 (new_w - padding - bt, lbl_y1),
-                (new_w - padding - bt, y_bottom - 45 - bt // 2),
+                (new_w - padding - bt, y_bottom - sc(45) - bt // 2),
                 (new_w // 2, y_bottom - bt),
-                (padding + bt, y_bottom - 45 - bt // 2)
+                (padding + bt, y_bottom - sc(45) - bt // 2)
             ]
             draw.polygon(lbl_pts, fill=bg_color)
             
@@ -2549,12 +2557,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "laptop_mockup":
-        deck_h = 30
+        deck_h = sc(30)
         new_w = qr_w + padding * 4
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + deck_h + label_h
@@ -2569,16 +2577,21 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         screen_y2 = new_h - padding - deck_h - label_h
         
         # Draw screen background bezel (dark gray MacBook style)
-        draw.rounded_rectangle([(screen_x1, screen_y1), (screen_x2, screen_y2)], radius=15, fill="#1e1e1e")
+        draw.rounded_rectangle([(screen_x1, screen_y1), (screen_x2, screen_y2)], radius=sc(15), fill="#1e1e1e")
         # Draw inner display content area (white)
-        draw.rounded_rectangle([(screen_x1 + 10, screen_y1 + 10), (screen_x2 - 10, screen_y2 - 10)], radius=10, fill=(255, 255, 255, 255))
+        inner_screen_x1 = screen_x1 + sc(10)
+        inner_screen_y1 = screen_y1 + sc(10)
+        inner_screen_x2 = max(inner_screen_x1 + 4, screen_x2 - sc(10))
+        inner_screen_y2 = max(inner_screen_y1 + 4, screen_y2 - sc(10))
+        draw.rounded_rectangle([(inner_screen_x1, inner_screen_y1), (inner_screen_x2, inner_screen_y2)], radius=sc(10), fill=(255, 255, 255, 255))
         
         # Draw camera dot at the top bezel
-        draw.ellipse([new_w // 2 - 2, screen_y1 + 4, new_w // 2 + 2, screen_y1 + 8], fill="#333333")
+        cam_r = max(2, sc(2))
+        draw.ellipse([new_w // 2 - cam_r, screen_y1 + sc(4), new_w // 2 + cam_r, screen_y1 + sc(4) + cam_r * 2], fill="#333333")
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = screen_y1 + (screen_y2 - screen_y1 - qr_h) // 2 + 4
+        qr_y = screen_y1 + (screen_y2 - screen_y1 - qr_h) // 2 + sc(4)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Keyboard deck (trapezoid at the base of the screen)
@@ -2586,23 +2599,23 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         deck_y2 = deck_y1 + deck_h
         
         d_pts = [
-            (screen_x1 - 15, deck_y2),
-            (screen_x2 + 15, deck_y2),
+            (screen_x1 - sc(15), deck_y2),
+            (screen_x2 + sc(15), deck_y2),
             (screen_x2, deck_y1),
             (screen_x1, deck_y1)
         ]
         # Draw keyboard deck in anodized aluminum silver
         draw.polygon(d_pts, fill="#d2d2d2")
         # Bottom edge highlight
-        draw.line([(screen_x1 - 15, deck_y2), (screen_x2 + 15, deck_y2)], fill="#b0b0b0", width=3)
+        draw.line([(screen_x1 - sc(15), deck_y2), (screen_x2 + sc(15), deck_y2)], fill="#b0b0b0", width=max(1, sc(3)))
         # Display notch cutout (thumb groove for opening screen)
-        draw.rounded_rectangle([(new_w // 2 - 25, deck_y1), (new_w // 2 + 25, deck_y1 + 6)], radius=3, fill="#333333")
+        draw.rounded_rectangle([(new_w // 2 - sc(25), deck_y1), (new_w // 2 + sc(25), deck_y1 + max(2, sc(6)))], radius=max(1, sc(3)), fill="#333333")
         
         # Write text label below the laptop deck
         if text:
-            lbl_y1 = deck_y2 + 10
+            lbl_y1 = deck_y2 + sc(10)
             lbl_y2 = new_h - padding
-            draw.rounded_rectangle([(padding + border_thickness, lbl_y1), (new_w - padding - border_thickness, lbl_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(padding + border_thickness, lbl_y1), (new_w - padding - border_thickness, lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2611,12 +2624,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "chef_hat":
-        puff_h = 70
+        puff_h = sc(70)
         new_w = qr_w + padding * 4
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + puff_h + label_h
@@ -2629,24 +2642,24 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_x2 = new_w - padding
         card_y2 = new_h - padding
         
-        cy_puff = padding + 40
-        bt = border_thickness if border_thickness > 0 else 6
+        cy_puff = padding + sc(40)
+        bt = border_thickness if border_thickness > 0 else max(2, sc(6))
         
         # 1. Draw outer silhouette of chef hat puffs and base card in orange
-        draw.ellipse([(padding + 25, cy_puff - 25), (padding + 105, cy_puff + 55)], fill=bg_color)
-        draw.ellipse([(new_w - padding - 105, cy_puff - 25), (new_w - padding - 25, cy_puff + 55)], fill=bg_color)
-        draw.ellipse([(new_w // 2 - 50, padding), (new_w // 2 + 50, padding + 90)], fill=bg_color)
+        draw.ellipse([(padding + sc(25), cy_puff - sc(25)), (padding + sc(105), cy_puff + sc(55))], fill=bg_color)
+        draw.ellipse([(new_w - padding - sc(105), cy_puff - sc(25)), (new_w - padding - sc(25), cy_puff + sc(55))], fill=bg_color)
+        draw.ellipse([(new_w // 2 - sc(50), padding), (new_w // 2 + sc(50), padding + sc(90))], fill=bg_color)
         draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=corner_radius, fill=bg_color)
         
         # 2. Draw inner white areas to merge puffs and cuff
-        draw.ellipse([(padding + 25 + bt, cy_puff - 25 + bt), (padding + 105 - bt, cy_puff + 55 - bt)], fill=(255, 255, 255, 255))
-        draw.ellipse([(new_w - padding - 105 + bt, cy_puff - 25 + bt), (new_w - padding - 25 - bt, cy_puff + 55 - bt)], fill=(255, 255, 255, 255))
-        draw.ellipse([(new_w // 2 - 50 + bt, padding + bt), (new_w // 2 + 50 - bt, padding + 90 - bt)], fill=(255, 255, 255, 255))
+        draw.ellipse([(padding + sc(25) + bt, cy_puff - sc(25) + bt), (padding + sc(105) - bt, cy_puff + sc(55) - bt)], fill=(255, 255, 255, 255))
+        draw.ellipse([(new_w - padding - sc(105) + bt, cy_puff - sc(25) + bt), (new_w - padding - sc(25) - bt, cy_puff + sc(55) - bt)], fill=(255, 255, 255, 255))
+        draw.ellipse([(new_w // 2 - sc(50) + bt, padding + bt), (new_w // 2 + sc(50) - bt, padding + sc(90) - bt)], fill=(255, 255, 255, 255))
         draw.rounded_rectangle([(card_x1 + bt, card_y1 + bt), (card_x2 - bt, card_y2 - bt)], radius=max(0, corner_radius - bt), fill=(255, 255, 255, 255))
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = card_y1 + (card_y2 - card_y1 - label_h - qr_h) // 2 + 10
+        qr_y = card_y1 + (card_y2 - card_y1 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         # Cuff text banner at bottom
         if text:
@@ -2662,12 +2675,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "game_console":
-        controls_h = 135
+        controls_h = sc(135)
         new_w = qr_w + padding * 4
         
         # Fit font for console label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + controls_h + label_h
@@ -2680,14 +2693,15 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_y1 = padding
         card_x2 = new_w - padding
         card_y2 = new_h - padding
+        gRad = sc(20)
         
-        if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=20, fill=bg_color)
+        if border_thickness > 0 and card_x2 - border_thickness > card_x1 + border_thickness and card_y2 - border_thickness > card_y1 + border_thickness:
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=gRad, fill=bg_color)
             draw.rounded_rectangle([(card_x1 + border_thickness, card_y1 + border_thickness), 
                                     (card_x2 - border_thickness, card_y2 - border_thickness)], 
-                                   radius=20 - border_thickness, fill=(245, 245, 245, 255))
+                                   radius=max(2, gRad - border_thickness), fill=(245, 245, 245, 255))
         else:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=20, fill=(245, 245, 245, 255))
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=gRad, fill=(245, 245, 245, 255))
             
         # Screen area (white backdrop for QR)
         scr_x1 = padding * 2
@@ -2696,30 +2710,32 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         scr_y2 = qr_h + padding * 2
         
         draw.rectangle([(scr_x1, scr_y1), (scr_x2, scr_y2)], fill=(255, 255, 255, 255))
-        draw.rectangle([(scr_x1, scr_y1), (scr_x2, scr_y2)], outline="#333333", width=3)
+        draw.rectangle([(scr_x1, scr_y1), (scr_x2, scr_y2)], outline="#333333", width=max(1, sc(3)))
         
         # Paste QR
         new_img.paste(qr_img, (padding * 2, padding * 2), qr_img)
         
         # Draw D-pad cross on bottom left
-        dx = padding * 2 + 40
-        dy = scr_y2 + 50
-        cross_w = 12
-        cross_l = 36
+        dx = padding * 2 + sc(40)
+        dy = scr_y2 + sc(50)
+        cross_w = max(2, sc(12))
+        cross_l = max(4, sc(36))
         draw.rectangle([(dx - cross_w//2, dy - cross_l//2), (dx + cross_w//2, dy + cross_l//2)], fill=bg_color)
         draw.rectangle([(dx - cross_l//2, dy - cross_w//2), (dx + cross_l//2, dy + cross_w//2)], fill=bg_color)
         
         # Draw A/B Buttons on bottom right
-        bx = new_w - padding * 2 - 50
-        by = scr_y2 + 50
-        draw.ellipse([bx - 12, by + 5, bx + 12, by + 29], fill="#e74c3c")  # B Button
-        draw.ellipse([bx + 16, by - 15, bx + 40, by + 9], fill="#e74c3c") # A Button
+        bx = new_w - padding * 2 - sc(50)
+        by = scr_y2 + sc(50)
+        btn_r = max(2, sc(12))
+        btn_h = max(4, sc(24))
+        draw.ellipse([bx - btn_r, by + sc(5), bx + btn_r, by + sc(5) + btn_h], fill="#e74c3c")  # B Button
+        draw.ellipse([bx + sc(16), by - sc(15), bx + sc(16) + btn_h, by - sc(15) + btn_h], fill="#e74c3c") # A Button
         
         # Draw Select/Start slanted buttons
         sx = new_w // 2
-        sy = scr_y2 + 75
-        draw.rounded_rectangle([(sx - 35, sy), (sx - 10, sy + 8)], radius=3, fill="#888888")
-        draw.rounded_rectangle([(sx + 10, sy), (sx + 35, sy + 8)], radius=3, fill="#888888")
+        sy = scr_y2 + sc(75)
+        draw.rounded_rectangle([(sx - sc(35), sy), (sx - sc(10), sy + sc(8))], radius=max(1, sc(3)), fill="#888888")
+        draw.rounded_rectangle([(sx + sc(10), sy), (sx + sc(35), sy + sc(8))], radius=max(1, sc(3)), fill="#888888")
         
         # Console text label banner at bottom
         if text:
@@ -2727,7 +2743,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_y2 = card_y2
             draw.rounded_rectangle([(card_x1 + border_thickness, lbl_y1 - border_thickness//2), 
                                     (card_x2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=10, fill=bg_color)
+                                   radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2736,14 +2752,14 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "map_pin":
-        pointer_h = 75
+        pointer_h = sc(75)
         
         # Fit font for pin label
-        max_label_w = qr_w - 20
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        max_label_w = qr_w - sc(20)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
-        circle_d = qr_h + label_h + padding * 2 + 30
+        circle_d = qr_h + label_h + padding * 2 + sc(30)
         r = circle_d // 2
         
         new_w = circle_d + padding * 4
@@ -2765,7 +2781,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=bg_color)
         
         # 3. Draw inner white circle
-        bt = border_thickness if border_thickness > 0 else 8
+        bt = border_thickness if border_thickness > 0 else max(2, sc(8))
         inner_r = r - bt
         draw.ellipse([cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r], fill=(255, 255, 255, 255))
         
@@ -2774,18 +2790,18 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = cy - r + bt + padding + 10
+        qr_y = cy - r + bt + padding + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Draw label banner at the bottom of the inner white area
         if text:
-            lbl_y1 = cy + inner_r - label_h - 15
-            lbl_y2 = cy + inner_r - 15
-            lbl_w = max(tw_lbl + padding * 2, 130)
+            lbl_y1 = cy + inner_r - label_h - sc(15)
+            lbl_y2 = cy + inner_r - sc(15)
+            lbl_w = max(tw_lbl + padding * 2, sc(130))
             lbl_x1 = (new_w - lbl_w) // 2
             lbl_x2 = lbl_x1 + lbl_w
             
-            draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2794,12 +2810,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "rsvp_envelope":
-        envelope_h = 100
+        envelope_h = sc(100)
         new_w = qr_w + padding * 4
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + envelope_h + label_h
@@ -2811,36 +2827,36 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_x1 = padding * 2
         card_y1 = padding
         card_x2 = new_w - padding * 2
-        card_y2 = padding + qr_h + 40
+        card_y2 = padding + qr_h + sc(40)
         
         if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=sc(10), fill=bg_color)
             draw.rounded_rectangle([(card_x1 + border_thickness, card_y1 + border_thickness), 
                                     (card_x2 - border_thickness, card_y2 - border_thickness)], 
-                                   radius=max(0, 10 - border_thickness), fill=(255, 255, 255, 255))
+                                   radius=max(0, sc(10) - border_thickness), fill=(255, 255, 255, 255))
         else:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=10, fill=(255, 255, 255, 255))
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=sc(10), fill=(255, 255, 255, 255))
             
         # Paste QR centered in the peeking card
-        new_img.paste(qr_img, (padding * 2, padding + 20), qr_img)
+        new_img.paste(qr_img, (padding * 2, padding + sc(20)), qr_img)
         
         # 2. Draw Envelope Pocket at the bottom (overlapping card bottom)
         env_x1 = padding
-        env_y1 = card_y2 - 20
+        env_y1 = card_y2 - sc(20)
         env_x2 = new_w - padding
         env_y2 = new_h - padding
         
         draw.rectangle([(env_x1, env_y1), (env_x2, env_y2)], fill=bg_color)
         
         # Draw triangular flap opening lines on pocket
-        draw.polygon([(env_x1, env_y1), (new_w // 2, env_y1 + 45), (env_x1, env_y2)], outline="#ffffff", width=2)
-        draw.polygon([(env_x2, env_y1), (new_w // 2, env_y1 + 45), (env_x2, env_y2)], outline="#ffffff", width=2)
+        draw.polygon([(env_x1, env_y1), (new_w // 2, env_y1 + sc(45)), (env_x1, env_y2)], outline="#ffffff", width=max(1, sc(2)))
+        draw.polygon([(env_x2, env_y1), (new_w // 2, env_y1 + sc(45)), (env_x2, env_y2)], outline="#ffffff", width=max(1, sc(2)))
         
         # Draw wax seal in center of pocket
-        wax_x, wax_y = new_w // 2, env_y1 + 40
-        draw.ellipse([wax_x - 18, wax_y - 18, wax_x + 18, wax_y + 18], fill="#d35400")
+        wax_x, wax_y = new_w // 2, env_y1 + sc(40)
+        draw.ellipse([wax_x - sc(18), wax_y - sc(18), wax_x + sc(18), wax_y + sc(18)], fill="#d35400")
         # Draw small inner seal swirl
-        draw.arc([wax_x - 10, wax_y - 10, wax_x + 10, wax_y + 10], start=0, end=270, fill="#ffffff", width=2)
+        draw.arc([wax_x - sc(10), wax_y - sc(10), wax_x + sc(10), wax_y + sc(10)], start=0, end=270, fill="#ffffff", width=max(1, sc(2)))
         
         # Envelope text banner at bottom
         if text:
@@ -2848,7 +2864,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_y2 = env_y2
             draw.rounded_rectangle([(env_x1 + border_thickness, lbl_y1 - border_thickness//2), 
                                     (env_x2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=10, fill=bg_color)
+                                   radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2861,7 +2877,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
@@ -2873,43 +2889,44 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_y1 = padding
         card_x2 = new_w - padding
         card_y2 = new_h - padding
+        dRad = sc(15)
         
         # Draw parchment base scroll card
         parchment_color = (255, 253, 240, 255)  # Soft cream
-        if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=15, fill=bg_color)
+        if border_thickness > 0 and card_x2 - border_thickness > card_x1 + border_thickness and card_y2 - border_thickness > card_y1 + border_thickness:
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=dRad, fill=bg_color)
             draw.rounded_rectangle([(card_x1 + border_thickness, card_y1 + border_thickness), 
                                     (card_x2 - border_thickness, card_y2 - border_thickness)], 
-                                   radius=15 - border_thickness, fill=parchment_color)
+                                   radius=max(2, dRad - border_thickness), fill=parchment_color)
         else:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=15, fill=parchment_color)
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=dRad, fill=parchment_color)
             
         # Draw curly roll lines at sides
-        draw.arc([card_x1 - 10, card_y1 + 10, card_x1 + 10, card_y2 - 10], start=90, end=270, fill=bg_color, width=2)
-        draw.arc([card_x2 - 10, card_y1 + 10, card_x2 + 10, card_y2 - 10], start=270, end=90, fill=bg_color, width=2)
+        draw.arc([card_x1 - sc(10), card_y1 + sc(10), card_x1 + sc(10), card_y2 - sc(10)], start=90, end=270, fill=bg_color, width=max(1, sc(2)))
+        draw.arc([card_x2 - sc(10), card_y1 + sc(10), card_x2 + sc(10), card_y2 - sc(10)], start=270, end=90, fill=bg_color, width=max(1, sc(2)))
         
         # Draw Graduation Cap tilted at top-left
-        cap_cx, cap_cy = card_x1 + 35, card_y1 + 25
+        cap_cx, cap_cy = card_x1 + sc(35), card_y1 + sc(25)
         # Cap diamond top
         draw.polygon([
-            (cap_cx, cap_cy - 12),
-            (cap_cx + 25, cap_cy),
-            (cap_cx, cap_cy + 12),
-            (cap_cx - 25, cap_cy)
+            (cap_cx, cap_cy - sc(12)),
+            (cap_cx + sc(25), cap_cy),
+            (cap_cx, cap_cy + sc(12)),
+            (cap_cx - sc(25), cap_cy)
         ], fill=bg_color)
         # Cap base
         draw.polygon([
-            (cap_cx - 12, cap_cy + 6),
-            (cap_cx + 12, cap_cy + 6),
-            (cap_cx + 8, cap_cy + 15),
-            (cap_cx - 8, cap_cy + 15)
+            (cap_cx - sc(12), cap_cy + sc(6)),
+            (cap_cx + sc(12), cap_cy + sc(6)),
+            (cap_cx + sc(8), cap_cy + sc(15)),
+            (cap_cx - sc(8), cap_cy + sc(15))
         ], fill=bg_color)
         # Tassel
-        draw.line([(cap_cx + 10, cap_cy + 4), (cap_cx + 20, cap_cy + 16)], fill="#d35400", width=2)
+        draw.line([(cap_cx + sc(10), cap_cy + sc(4)), (cap_cx + sc(20), cap_cy + sc(16))], fill="#d35400", width=max(1, sc(2)))
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = card_y1 + (card_y2 - card_y1 - label_h - qr_h) // 2 + 10
+        qr_y = card_y1 + (card_y2 - card_y1 - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Scroll text banner at bottom (ribbon styled)
@@ -2918,7 +2935,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_y2 = card_y2
             draw.rounded_rectangle([(card_x1 + border_thickness, lbl_y1 - border_thickness//2), 
                                     (card_x2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=8, fill=bg_color)
+                                   radius=sc(8), fill=bg_color)
             
             # Gold outline for ribbon text
             tx = (new_w - tw_lbl) // 2
@@ -2928,12 +2945,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "pizza_slice":
-        crust_h = 45
+        crust_h = sc(45)
         new_w = qr_w + padding * 4
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + crust_h + label_h
@@ -2959,23 +2976,23 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # 3. Draw pepperoni toppings over cheese/QR
-        draw.ellipse([new_w // 2 - 25, y_top + 45, new_w // 2 - 5, y_top + 65], fill="#e74c3c")
-        draw.ellipse([new_w // 2 + 10, y_top + 65, new_w // 2 + 30, y_top + 85], fill="#e74c3c")
-        draw.ellipse([new_w // 2 - 15, y_top + 105, new_w // 2 + 5, y_top + 125], fill="#e74c3c")
+        draw.ellipse([new_w // 2 - sc(25), y_top + sc(45), new_w // 2 - sc(5), y_top + sc(65)], fill="#e74c3c")
+        draw.ellipse([new_w // 2 + sc(10), y_top + sc(65), new_w // 2 + sc(30), y_top + sc(85)], fill="#e74c3c")
+        draw.ellipse([new_w // 2 - sc(15), y_top + sc(105), new_w // 2 + sc(5), y_top + sc(125)], fill="#e74c3c")
         
         # 4. Draw outer orange outline lines OVER the QR code corners
-        bt = border_thickness if border_thickness > 0 else 8
-        draw.line([pt_tl, pt_tr], fill=bg_color, width=bt + 4)  # Thicker top crust
+        bt = border_thickness if border_thickness > 0 else max(2, sc(8))
+        draw.line([pt_tl, pt_tr], fill=bg_color, width=bt + max(1, sc(4)))  # Thicker top crust
         draw.line([pt_tr, pt_tip], fill=bg_color, width=bt)     # Right edge
         draw.line([pt_tip, pt_tl], fill=bg_color, width=bt)     # Left edge
         
         # 5. Top crust label banner
         if text:
             # We place the label at the bottom of the slice
-            lbl_y1 = y_bottom + 15
+            lbl_y1 = y_bottom + sc(15)
             lbl_y2 = lbl_y1 + label_h
             
-            draw.rounded_rectangle([(padding + border_thickness, lbl_y1), (new_w - padding - border_thickness, lbl_y2)], radius=10, fill=bg_color)
+            draw.rounded_rectangle([(padding + border_thickness, lbl_y1), (new_w - padding - border_thickness, lbl_y2)], radius=sc(10), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -2988,7 +3005,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for label
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
@@ -3001,54 +3018,54 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_x2 = new_w - padding
         card_y2 = new_h - padding
         
-        bt = border_thickness if border_thickness > 0 else 6
+        bt = border_thickness if border_thickness > 0 else max(2, sc(6))
         
         # Draw three trailing cloud circles at bottom left
-        c1_cx, c1_cy = padding + 40, card_y2 - 25
-        c2_cx, c2_cy = padding + 20, card_y2 - 5
-        c3_cx, c3_cy = padding + 5, card_y2 + 8
+        c1_cx, c1_cy = padding + sc(40), card_y2 - sc(25)
+        c2_cx, c2_cy = padding + sc(20), card_y2 - sc(5)
+        c3_cx, c3_cy = padding + sc(5), card_y2 + sc(8)
         
-        draw.ellipse([c1_cx - 15, c1_cy - 15, c1_cx + 15, c1_cy + 15], fill=bg_color)
-        draw.ellipse([c2_cx - 10, c2_cy - 10, c2_cx + 10, c2_cy + 10], fill=bg_color)
-        draw.ellipse([c3_cx - 6, c3_cy - 6, c3_cx + 6, c3_cy + 6], fill=bg_color)
+        draw.ellipse([c1_cx - sc(15), c1_cy - sc(15), c1_cx + sc(15), c1_cy + sc(15)], fill=bg_color)
+        draw.ellipse([c2_cx - sc(10), c2_cy - sc(10), c2_cx + sc(10), c2_cy + sc(10)], fill=bg_color)
+        draw.ellipse([c3_cx - sc(6), c3_cy - sc(6), c3_cx + sc(6), c3_cy + sc(6)], fill=bg_color)
         
-        bt1 = min(bt, 12)
-        bt2 = min(bt, 8)
-        bt3 = min(bt, 4)
+        bt1 = min(bt, sc(12))
+        bt2 = min(bt, sc(8))
+        bt3 = min(bt, sc(4))
         
-        draw.ellipse([c1_cx - 15 + bt1, c1_cy - 15 + bt1, c1_cx + 15 - bt1, c1_cy + 15 - bt1], fill=(255, 255, 255, 255))
-        draw.ellipse([c2_cx - 10 + bt2, c2_cy - 10 + bt2, c2_cx + 10 - bt2, c2_cy + 10 - bt2], fill=(255, 255, 255, 255))
-        draw.ellipse([c3_cx - 6 + bt3, c3_cy - 6 + bt3, c3_cx + 6 - bt3, c3_cy + 6 - bt3], fill=(255, 255, 255, 255))
+        draw.ellipse([c1_cx - sc(15) + bt1, c1_cy - sc(15) + bt1, c1_cx + sc(15) - bt1, c1_cy + sc(15) - bt1], fill=(255, 255, 255, 255))
+        draw.ellipse([c2_cx - sc(10) + bt2, c2_cy - sc(10) + bt2, c2_cx + sc(10) - bt2, c2_cy + sc(10) - bt2], fill=(255, 255, 255, 255))
+        draw.ellipse([c3_cx - sc(6) + bt3, c3_cy - sc(6) + bt3, c3_cx + sc(6) - bt3, c3_cy + sc(6) - bt3], fill=(255, 255, 255, 255))
         
         # Draw main puffy cloud silhouette (overlapping circles)
         # We draw the solid frame color silhouette first
         card_x1 = padding * 2
-        card_y1 = padding + 40
+        card_y1 = padding + sc(40)
         card_x2 = new_w - padding * 2
         card_y2 = new_h - padding
         
         # Left puff (orange silhouette)
-        draw.ellipse([(card_x1 - 50, card_y1), (card_x1 + 50, card_y1 + 100)], fill=bg_color)
+        draw.ellipse([(card_x1 - sc(50), card_y1), (card_x1 + sc(50), card_y1 + sc(100))], fill=bg_color)
         # Right puff (orange silhouette)
-        draw.ellipse([(card_x2 - 50, card_y1), (card_x2 + 50, card_y1 + 100)], fill=bg_color)
+        draw.ellipse([(card_x2 - sc(50), card_y1), (card_x2 + sc(50), card_y1 + sc(100))], fill=bg_color)
         # Top tall puff (orange silhouette)
-        draw.ellipse([(new_w // 2 - 65, card_y1 - 35), (new_w // 2 + 65, card_y1 + 95)], fill=bg_color)
+        draw.ellipse([(new_w // 2 - sc(65), card_y1 - sc(35)), (new_w // 2 + sc(65), card_y1 + sc(95))], fill=bg_color)
         # Base cloud card (orange silhouette)
-        draw.rounded_rectangle([(card_x1, card_y1 + 25), (card_x2, card_y2)], radius=15, fill=bg_color)
+        draw.rounded_rectangle([(card_x1, card_y1 + sc(25)), (card_x2, card_y2)], radius=sc(15), fill=bg_color)
         
         # Draw inner white areas to merge puffs
         # Left puff (white inner)
-        draw.ellipse([(card_x1 - 50 + bt, card_y1 + bt), (card_x1 + 50 - bt, card_y1 + 100 - bt)], fill=(255, 255, 255, 255))
+        draw.ellipse([(card_x1 - sc(50) + bt, card_y1 + bt), (card_x1 + sc(50) - bt, card_y1 + sc(100) - bt)], fill=(255, 255, 255, 255))
         # Right puff (white inner)
-        draw.ellipse([(card_x2 - 50 + bt, card_y1 + bt), (card_x2 + 50 - bt, card_y1 + 100 - bt)], fill=(255, 255, 255, 255))
+        draw.ellipse([(card_x2 - sc(50) + bt, card_y1 + bt), (card_x2 + sc(50) - bt, card_y1 + sc(100) - bt)], fill=(255, 255, 255, 255))
         # Top tall puff (white inner)
-        draw.ellipse([(new_w // 2 - 65 + bt, card_y1 - 35 + bt), (new_w // 2 + 65 - bt, card_y1 + 95 - bt)], fill=(255, 255, 255, 255))
+        draw.ellipse([(new_w // 2 - sc(65) + bt, card_y1 - sc(35) + bt), (new_w // 2 + sc(65) - bt, card_y1 + sc(95) - bt)], fill=(255, 255, 255, 255))
         # Base cloud card (white inner)
-        draw.rounded_rectangle([(card_x1 + bt, card_y1 + 25 + bt), (card_x2 - bt, card_y2 - bt)], radius=max(0, 15 - bt), fill=(255, 255, 255, 255))
+        draw.rounded_rectangle([(card_x1 + bt, card_y1 + sc(25) + bt), (card_x2 - bt, card_y2 - bt)], radius=max(0, sc(15) - bt), fill=(255, 255, 255, 255))
         
         # Paste QR
         qr_x = (new_w - qr_w) // 2
-        qr_y = card_y1 + 25 + (card_y2 - card_y1 - 25 - label_h - qr_h) // 2 + 10
+        qr_y = card_y1 + sc(25) + (card_y2 - card_y1 - sc(25) - label_h - qr_h) // 2 + sc(10)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         # Cloud label banner at bottom
@@ -3056,7 +3073,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             lbl_y1 = card_y2 - label_h
             lbl_y2 = card_y2
             draw.rounded_rectangle([(card_x1 + bt, lbl_y1 - bt//2), (card_x2 - bt, lbl_y2 - bt)], 
-                                   radius=max(0, 15 - bt), fill=bg_color)
+                                   radius=max(0, sc(15) - bt), fill=bg_color)
             
             tx = (new_w - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
@@ -3067,8 +3084,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
     elif text_template == "app_store_badge":
         new_w = qr_w + padding * 4
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 40, text_size)
-        label_h = th_lbl + padding * 2 + 20
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(40), text_size)
+        label_h = th_lbl + padding * 2 + sc(20)
         new_h = qr_h + padding * 4 + label_h
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
@@ -3077,13 +3094,13 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         bg_black = (20, 20, 20, 255)
         draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=corner_radius, fill=bg_black)
         
-        qr_x, qr_y = (new_w - qr_w) // 2, card_y1 + 15
+        qr_x, qr_y = (new_w - qr_w) // 2, card_y1 + sc(15)
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         if text:
             btn_x1, btn_x2 = card_x1 + padding, card_x2 - padding
-            btn_y1, btn_y2 = qr_y + qr_h + 15, card_y2 - 15
-            draw.rounded_rectangle([(btn_x1, btn_y1), (btn_x2, btn_y2)], radius=10, outline=(255, 255, 255, 255), width=3)
+            btn_y1, btn_y2 = qr_y + qr_h + sc(15), card_y2 - sc(15)
+            draw.rounded_rectangle([(btn_x1, btn_y1), (btn_x2, btn_y2)], radius=sc(10), outline=(255, 255, 255, 255), width=max(1, sc(3)))
             tx = btn_x1 + (btn_x2 - btn_x1 - tw_lbl) // 2
             ty = btn_y1 + (btn_y2 - btn_y1 - th_lbl) // 2 - th_lbl // 4
             draw.text((tx, ty), text, fill=(255, 255, 255, 255), font=f_lbl)
@@ -3092,8 +3109,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
     elif text_template == "shipping_label":
         new_w = qr_w + padding * 4
         max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - 20, text_size)
-        label_h = th_lbl + padding * 2 + 40
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
+        label_h = th_lbl + padding * 2 + sc(40)
         new_h = qr_h + padding * 4 + label_h
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
@@ -3105,15 +3122,15 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         if text:
-            bar_y1 = qr_y + qr_h + 15
-            bar_y2 = card_y2 - padding - th_lbl - 15
+            bar_y1 = qr_y + qr_h + sc(15)
+            bar_y2 = card_y2 - padding - th_lbl - sc(15)
             if bar_y2 > bar_y1:
                 bx = card_x1 + padding
                 while bx < card_x2 - padding:
-                    bw = (bx % 5) + 2
+                    bw = (bx % 5) + max(1, sc(2))
                     if bx + bw > card_x2 - padding: break
                     draw.rectangle([(bx, bar_y1), (bx + bw, bar_y2)], fill=(0, 0, 0, 255))
-                    bx += bw + 4
+                    bx += bw + max(2, sc(4))
             tx = (new_w - tw_lbl) // 2
             ty = card_y2 - padding - th_lbl
             draw.text((tx, ty), text, fill=(0, 0, 0, 255), font=f_lbl)
@@ -3122,22 +3139,17 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
     elif text_template == "ufo_abduction":
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size)
         
-        ufo_w, ufo_h = 160, 60
-        beam_margin = 20
+        ufo_w, ufo_h = sc(160), sc(60)
         new_w = qr_w + padding * 4
-        new_h = qr_h + padding * 2 + ufo_h + 100 + th_lbl + 20
+        new_h = qr_h + padding * 2 + ufo_h + sc(100) + th_lbl + sc(20)
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(10, 10, 30, 255))
         draw = ImageDraw.Draw(new_img)
         
-        draw.ellipse([40, 40, 43, 43], fill=(255, 255, 255, 150))
-        draw.ellipse([new_w - 60, 80, new_w - 57, 83], fill=(255, 255, 255, 200))
-        draw.ellipse([80, new_h - 100, 82, new_h - 98], fill=(255, 255, 255, 100))
-        
         cx = new_w // 2
         ufo_y = padding
         
-        beam_top_w = 60
+        beam_top_w = sc(60)
         beam_bottom_w = qr_w + padding * 2
         p1 = (cx - beam_top_w // 2, ufo_y + ufo_h // 2)
         p2 = (cx + beam_top_w // 2, ufo_y + ufo_h // 2)
@@ -3152,12 +3164,12 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw = ImageDraw.Draw(new_img)
         
         draw.ellipse([cx - ufo_w//2, ufo_y, cx + ufo_w//2, ufo_y + ufo_h], fill=(150, 150, 160, 255))
-        draw.ellipse([cx - ufo_w//4, ufo_y - 20, cx + ufo_w//4, ufo_y + ufo_h//2 - 10], fill=(173, 216, 230, 200))
-        draw.ellipse([cx - ufo_w//2 + 20, ufo_y + ufo_h//2, cx - ufo_w//2 + 30, ufo_y + ufo_h//2 + 10], fill=(255, 0, 0, 255))
-        draw.ellipse([cx - 5, ufo_y + ufo_h//2 + 5, cx + 5, ufo_y + ufo_h//2 + 15], fill=(0, 255, 0, 255))
-        draw.ellipse([cx + ufo_w//2 - 30, ufo_y + ufo_h//2, cx + ufo_w//2 - 20, ufo_y + ufo_h//2 + 10], fill=(255, 0, 0, 255))
+        draw.ellipse([cx - ufo_w//4, ufo_y - sc(20), cx + ufo_w//4, ufo_y + ufo_h//2 - sc(10)], fill=(173, 216, 230, 200))
+        draw.ellipse([cx - ufo_w//2 + sc(20), ufo_y + ufo_h//2, cx - ufo_w//2 + sc(30), ufo_y + ufo_h//2 + sc(10)], fill=(255, 0, 0, 255))
+        draw.ellipse([cx - sc(5), ufo_y + ufo_h//2 + sc(5), cx + sc(5), ufo_y + ufo_h//2 + sc(15)], fill=(0, 255, 0, 255))
+        draw.ellipse([cx + ufo_w//2 - sc(30), ufo_y + ufo_h//2, cx + ufo_w//2 - sc(20), ufo_y + ufo_h//2 + sc(10)], fill=(255, 0, 0, 255))
         
-        qr_y = ufo_y + ufo_h + 40
+        qr_y = ufo_y + ufo_h + sc(40)
         new_img.paste(qr_img, (cx - qr_w // 2, qr_y), qr_img)
         
         if text:
@@ -3167,42 +3179,42 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "retro_tv_set":
-        panel_w = 80
-        tv_padding = 30
+        panel_w = sc(80)
+        tv_padding = sc(30)
         new_w = qr_w + tv_padding * 2 + panel_w
-        new_h = qr_h + tv_padding * 2 + 120
+        new_h = qr_h + tv_padding * 2 + sc(120)
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(0, 0, 0, 0))
         draw = ImageDraw.Draw(new_img)
         
         ax = new_w // 2
-        ay = 50
-        draw.line([ax - 10, ay, ax - 60, 10], fill=(180, 180, 180, 255), width=4)
-        draw.ellipse([ax - 65, 5, ax - 55, 15], fill=(200, 200, 200, 255))
-        draw.line([ax + 10, ay, ax + 50, 5], fill=(180, 180, 180, 255), width=4)
-        draw.ellipse([ax + 45, 0, ax + 55, 10], fill=(200, 200, 200, 255))
+        ay = sc(50)
+        draw.line([ax - sc(10), ay, ax - sc(60), sc(10)], fill=(180, 180, 180, 255), width=max(1, sc(4)))
+        draw.ellipse([ax - sc(65), sc(5), ax - sc(55), sc(15)], fill=(200, 200, 200, 255))
+        draw.line([ax + sc(10), ay, ax + sc(50), sc(5)], fill=(180, 180, 180, 255), width=max(1, sc(4)))
+        draw.ellipse([ax + sc(45), 0, ax + sc(55), sc(10)], fill=(200, 200, 200, 255))
         
         wood_color = bg_color
-        tv_y1 = 50
-        draw.rounded_rectangle([(0, tv_y1), (new_w, new_h)], radius=20, fill=wood_color)
-        draw.rounded_rectangle([(0, tv_y1), (new_w, new_h)], radius=20, outline=(80, 40, 20, 255), width=5)
+        tv_y1 = sc(50)
+        draw.rounded_rectangle([(0, tv_y1), (new_w, new_h)], radius=sc(20), fill=wood_color)
+        draw.rounded_rectangle([(0, tv_y1), (new_w, new_h)], radius=sc(20), outline=(80, 40, 20, 255), width=max(1, sc(5)))
         
-        screen_x1, screen_y1 = tv_padding - 10, tv_y1 + tv_padding - 10
-        screen_x2, screen_y2 = screen_x1 + qr_w + 20, screen_y1 + qr_h + 20
-        draw.rounded_rectangle([(screen_x1, screen_y1), (screen_x2, screen_y2)], radius=15, fill=(40, 40, 40, 255))
+        screen_x1, screen_y1 = tv_padding - sc(10), tv_y1 + tv_padding - sc(10)
+        screen_x2, screen_y2 = max(screen_x1 + 4, screen_x1 + qr_w + sc(20)), max(screen_y1 + 4, screen_y1 + qr_h + sc(20))
+        draw.rounded_rectangle([(screen_x1, screen_y1), (screen_x2, screen_y2)], radius=sc(15), fill=(40, 40, 40, 255))
         
         new_img.paste(qr_img, (tv_padding, tv_y1 + tv_padding), qr_img)
         
         dial_cx = screen_x2 + panel_w // 2
-        dial_y = screen_y1 + 30
-        draw.ellipse([dial_cx - 15, dial_y, dial_cx + 15, dial_y + 30], fill=(100, 100, 100, 255))
-        draw.ellipse([dial_cx - 15, dial_y + 60, dial_cx + 15, dial_y + 90], fill=(100, 100, 100, 255))
+        dial_y = screen_y1 + sc(30)
+        draw.ellipse([dial_cx - sc(15), dial_y, dial_cx + sc(15), dial_y + sc(30)], fill=(100, 100, 100, 255))
+        draw.ellipse([dial_cx - sc(15), dial_y + sc(60), dial_cx + sc(15), dial_y + sc(90)], fill=(100, 100, 100, 255))
         
-        grill_y = dial_y + 120
+        grill_y = dial_y + sc(120)
         for i in range(5):
-            draw.line([dial_cx - 15, grill_y + i*8, dial_cx + 15, grill_y + i*8], fill=(30, 15, 10, 255), width=3)
+            draw.line([dial_cx - sc(15), grill_y + i * sc(8), dial_cx + sc(15), grill_y + i * sc(8)], fill=(30, 15, 10, 255), width=max(1, sc(3)))
             
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, new_w - 40, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, new_w - sc(40), text_size)
         if text:
             tx = (new_w - tw_lbl) // 2
             ty = screen_y2 + (new_h - screen_y2 - th_lbl) // 2 - th_lbl // 4
@@ -3211,7 +3223,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "magic_mirror":
         new_w = qr_w + padding * 4
-        new_h = qr_h + padding * 5 + 100
+        new_h = qr_h + padding * 5 + sc(100)
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(0, 0, 0, 0))
         draw = ImageDraw.Draw(new_img)
@@ -3219,26 +3231,26 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         gold = (212, 175, 55, 255)
         inner_bg = bg_color
         
-        mx1, my1, mx2, my2 = padding, 80, new_w - padding, new_h - padding
+        mx1, my1, mx2, my2 = padding, sc(80), new_w - padding, new_h - padding
         draw.pieslice([mx1, my1, mx2, my1 + (mx2-mx1)], 180, 360, fill=gold)
         draw.rectangle([mx1, my1 + (mx2-mx1)//2, mx2, my2], fill=gold)
-        draw.rounded_rectangle([mx1, my1, mx2, my2], radius=30, fill=gold)
+        draw.rounded_rectangle([mx1, my1, mx2, my2], radius=sc(30), fill=gold)
         
-        gx1, gy1, gx2, gy2 = mx1 + 20, my1 + 20, mx2 - 20, my2 - 20
+        gx1, gy1, gx2, gy2 = mx1 + sc(20), my1 + sc(20), mx2 - sc(20), my2 - sc(20)
         draw.pieslice([gx1, gy1, gx2, gy1 + (gx2-gx1)], 180, 360, fill=inner_bg)
         draw.rectangle([gx1, gy1 + (gx2-gx1)//2, gx2, gy2], fill=inner_bg)
-        draw.rounded_rectangle([gx1, gy1, gx2, gy2], radius=15, fill=inner_bg)
+        draw.rounded_rectangle([gx1, gy1, gx2, gy2], radius=sc(15), fill=inner_bg)
         
-        draw.ellipse([new_w//2 - 60, 20, new_w//2 + 60, 100], fill=gold)
+        draw.ellipse([new_w//2 - sc(60), sc(20), new_w//2 + sc(60), sc(100)], fill=gold)
         
         qr_x = (new_w - qr_w) // 2
         qr_y = gy1 + (gy2 - gy1 - qr_h) // 2
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
         if text:
-            f_lbl, tw_lbl, th_lbl = get_fitted_font(text, 100, text_size)
+            f_lbl, tw_lbl, th_lbl = get_fitted_font(text, sc(100), text_size)
             tx = (new_w - tw_lbl) // 2
-            ty = 60 - th_lbl // 2
+            ty = sc(60) - th_lbl // 2
             draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
         return new_img
 
@@ -3252,15 +3264,15 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         book_color = bg_color
         page_color = (253, 245, 230, 255)
         
-        draw.rounded_rectangle([(10, 10), (new_w - 10, new_h - 10)], radius=15, fill=book_color)
+        draw.rounded_rectangle([(sc(10), sc(10)), (new_w - sc(10), new_h - sc(10))], radius=sc(15), fill=book_color)
         
-        lx1, ly1, lx2, ly2 = 25, 25, new_w // 2 - 5, new_h - 25
-        draw.rounded_rectangle([(lx1, ly1), (lx2, ly2)], radius=10, fill=page_color)
+        lx1, ly1, lx2, ly2 = sc(25), sc(25), new_w // 2 - sc(5), new_h - sc(25)
+        draw.rounded_rectangle([(lx1, ly1), (lx2, ly2)], radius=sc(10), fill=page_color)
         
-        rx1, ry1, rx2, ry2 = new_w // 2 + 5, 25, new_w - 25, new_h - 25
-        draw.rounded_rectangle([(rx1, ry1), (rx2, ry2)], radius=10, fill=page_color)
+        rx1, ry1, rx2, ry2 = new_w // 2 + sc(5), sc(25), new_w - sc(25), new_h - sc(25)
+        draw.rounded_rectangle([(rx1, ry1), (rx2, ry2)], radius=sc(10), fill=page_color)
         
-        draw.rectangle([(new_w // 2 - 5, 20), (new_w // 2 + 5, new_h - 20)], fill=(200, 190, 175, 255))
+        draw.rectangle([(new_w // 2 - sc(5), sc(20)), (new_w // 2 + sc(5), new_h - sc(20))], fill=(200, 190, 175, 255))
         
         qx = rx1 + (rx2 - rx1 - qr_w) // 2
         qy = ry1 + (ry2 - ry1 - qr_h) // 2
@@ -3268,24 +3280,24 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         if text:
             import textwrap
-            f_lbl, tw_lbl, th_lbl = get_fitted_font(text, lx2 - lx1 - 40, text_size)
+            f_lbl, tw_lbl, th_lbl = get_fitted_font(text, lx2 - lx1 - sc(40), text_size)
             lines = textwrap.wrap(text, width=15)
-            line_y = ly1 + 50
+            line_y = ly1 + sc(50)
             for line in lines:
                 l_bbox = dummy_draw.textbbox((0, 0), line, font=f_lbl)
                 lw = l_bbox[2] - l_bbox[0]
                 lx = lx1 + (lx2 - lx1 - lw) // 2
                 draw.text((lx, line_y), line, fill=hex_to_rgb(text_color), font=f_lbl)
-                line_y += (l_bbox[3] - l_bbox[1]) + 10
+                line_y += (l_bbox[3] - l_bbox[1]) + sc(10)
                 
         return new_img
 
     elif text_template == "padlock":
         shackle_r = qr_w // 2 + padding
-        shackle_thick = 30
+        shackle_thick = sc(30)
         
         new_w = qr_w + padding * 4
-        new_h = qr_h + padding * 4 + shackle_r + 60
+        new_h = qr_h + padding * 4 + shackle_r + sc(60)
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(0, 0, 0, 0))
         draw = ImageDraw.Draw(new_img)
@@ -3294,17 +3306,17 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         silver = (180, 180, 190, 255)
         
         cx = new_w // 2
-        cy = shackle_r + 20
-        draw.pieslice([(cx - shackle_r, 20), (cx + shackle_r, 20 + shackle_r*2)], 180, 360, fill=silver)
-        draw.pieslice([(cx - shackle_r + shackle_thick, 20 + shackle_thick), 
-                       (cx + shackle_r - shackle_thick, 20 + shackle_r*2 - shackle_thick)], 180, 360, fill=(0,0,0,0))
+        cy = shackle_r + sc(20)
+        draw.pieslice([(cx - shackle_r, sc(20)), (cx + shackle_r, sc(20) + shackle_r*2)], 180, 360, fill=silver)
+        draw.pieslice([(cx - shackle_r + shackle_thick, sc(20) + shackle_thick), 
+                       (cx + shackle_r - shackle_thick, sc(20) + shackle_r*2 - shackle_thick)], 180, 360, fill=(0,0,0,0))
                        
-        draw.rectangle([(cx - shackle_r, cy), (cx - shackle_r + shackle_thick, cy + 40)], fill=silver)
-        draw.rectangle([(cx + shackle_r - shackle_thick, cy), (cx + shackle_r, cy + 40)], fill=silver)
+        draw.rectangle([(cx - shackle_r, cy), (cx - shackle_r + shackle_thick, cy + sc(40))], fill=silver)
+        draw.rectangle([(cx + shackle_r - shackle_thick, cy), (cx + shackle_r, cy + sc(40))], fill=silver)
         
-        body_y1 = cy + 30
+        body_y1 = cy + sc(30)
         body_y2 = new_h
-        draw.rounded_rectangle([(padding, body_y1), (new_w - padding, body_y2)], radius=20, fill=body_color)
+        draw.rounded_rectangle([(padding, body_y1), (new_w - padding, body_y2)], radius=sc(20), fill=body_color)
         
         qr_x = (new_w - qr_w) // 2
         qr_y = body_y1 + padding
@@ -3320,16 +3332,16 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vertical_card_badge":
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        hole_radius = 12
+        hole_radius = sc(12)
         new_w = qr_w + padding * 2
-        new_h = qr_h + padding * 4 + th_lbl + 40
+        new_h = qr_h + padding * 4 + th_lbl + sc(40)
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
         draw.rounded_rectangle([(0, 0), (new_w, new_h)], radius=corner_radius, fill=bg_color)
-        draw.ellipse([(new_w//2 - hole_radius, 15), (new_w//2 + hole_radius, 15 + hole_radius*2)], fill=(255, 255, 255, 0))
+        draw.ellipse([(new_w//2 - hole_radius, sc(15)), (new_w//2 + hole_radius, sc(15) + hole_radius*2)], fill=(255, 255, 255, 0))
         
-        qr_y = padding + 30
+        qr_y = padding + sc(30)
         new_img.paste(qr_img, (padding, qr_y), qr_img)
         
         if text:
@@ -3340,14 +3352,14 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vertical_ribbon_left":
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, int((qr_h + padding * 2) * 0.75), text_size) if text else (None, 0, 0)
-        ribbon_w = max(52, int(th_lbl + padding * 1.5)) if th_lbl > 0 else max(52, padding * 2)
+        ribbon_w = max(sc(52), int(th_lbl + padding * 1.5)) if th_lbl > 0 else max(sc(52), padding * 2)
         new_w = qr_w + padding * 2 + ribbon_w
         new_h = qr_h + padding * 2
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
-        card_x1 = max(0, ribbon_w - 6)
+        card_x1 = max(0, ribbon_w - sc(6))
         draw.rounded_rectangle([(card_x1, 0), (new_w - 1, new_h - 1)], radius=corner_radius, fill=(255, 255, 255, 255))
         if border_thickness > 0:
             draw.rounded_rectangle([(card_x1 + border_thickness//2, border_thickness//2), 
@@ -3357,7 +3369,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         new_img.paste(qr_img, (ribbon_w + padding, padding), qr_img)
         
         r_color = hex_to_rgb(bg_color) if isinstance(bg_color, str) else bg_color
-        notch_d = max(16, int(ribbon_w * 0.35))
+        notch_d = max(sc(16), int(ribbon_w * 0.35))
         ribbon_pts = [(0, 0), (ribbon_w - 1, 0), (ribbon_w - 1, new_h - 1), (ribbon_w // 2, new_h - 1 - notch_d), (0, new_h - 1)]
         draw.polygon(ribbon_pts, fill=r_color)
         
@@ -3373,14 +3385,14 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vertical_ribbon_right":
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, int((qr_h + padding * 2) * 0.75), text_size) if text else (None, 0, 0)
-        ribbon_w = max(52, int(th_lbl + padding * 1.5)) if th_lbl > 0 else max(52, padding * 2)
+        ribbon_w = max(sc(52), int(th_lbl + padding * 1.5)) if th_lbl > 0 else max(sc(52), padding * 2)
         new_w = qr_w + padding * 2 + ribbon_w
         new_h = qr_h + padding * 2
         
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
-        card_x2 = min(new_w, new_w - ribbon_w + 6)
+        card_x2 = min(new_w, new_w - ribbon_w + sc(6))
         draw.rounded_rectangle([(0, 0), (card_x2 - 1, new_h - 1)], radius=corner_radius, fill=(255, 255, 255, 255))
         if border_thickness > 0:
             draw.rounded_rectangle([(border_thickness//2, border_thickness//2), 
@@ -3391,7 +3403,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         r_color = hex_to_rgb(bg_color) if isinstance(bg_color, str) else bg_color
         rx = new_w - ribbon_w
-        notch_d = max(16, int(ribbon_w * 0.35))
+        notch_d = max(sc(16), int(ribbon_w * 0.35))
         ribbon_pts = [(rx, 0), (new_w - 1, 0), (new_w - 1, new_h - 1), (rx + ribbon_w // 2, new_h - 1 - notch_d), (rx, new_h - 1)]
         draw.polygon(ribbon_pts, fill=r_color)
         
@@ -3407,7 +3419,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vertical_side_badge_left":
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_h - padding * 4, text_size) if text else (None, 0, 0)
-        badge_w = max(50, th_lbl + padding * 2) if th_lbl > 0 else max(50, padding * 3)
+        badge_w = max(sc(50), th_lbl + padding * 2) if th_lbl > 0 else max(sc(50), padding * 3)
         badge_h = qr_h - padding * 2
         new_w = qr_w + padding * 2 + badge_w
         new_h = qr_h + padding * 2
@@ -3440,7 +3452,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vertical_side_badge_right":
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_h - padding * 4, text_size) if text else (None, 0, 0)
-        badge_w = max(50, th_lbl + padding * 2) if th_lbl > 0 else max(50, padding * 3)
+        badge_w = max(sc(50), th_lbl + padding * 2) if th_lbl > 0 else max(sc(50), padding * 3)
         badge_h = qr_h - padding * 2
         new_w = qr_w + padding * 2 + badge_w
         new_h = qr_h + padding * 2
@@ -3698,7 +3710,11 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw.rounded_rectangle([(0, 0), (new_w, new_h - lbl_h)], radius=nori_r, fill=(20, 30, 20, 255))
         
         # Rice (White area)
-        draw.rounded_rectangle([(padding, padding), (new_w - padding, new_h - lbl_h - padding)], radius=nori_r - padding, fill=(255, 255, 255, 255))
+        rice_x1 = padding
+        rice_y1 = padding
+        rice_x2 = max(rice_x1 + 4, new_w - padding)
+        rice_y2 = max(rice_y1 + 4, new_h - lbl_h - padding)
+        draw.rounded_rectangle([(rice_x1, rice_y1), (rice_x2, rice_y2)], radius=max(2, nori_r - padding), fill=(255, 255, 255, 255))
         
         # Filling Accents (Salmon/Avocado squares around QR)
         accent_s = padding * 1.5
@@ -3964,7 +3980,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Fit font for bottom flap
         max_flap_w = env_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_flap_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_flap_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         env_h = qr_h + padding * 4 + label_h
@@ -3977,9 +3993,9 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         card_y1 = padding
         card_x2 = env_w - padding * 1.5
         card_y2 = env_h - padding * 2
-        draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=8, fill=(255, 255, 255, 255))
+        draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=sc(8), fill=(255, 255, 255, 255))
         if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=8, outline=bg_color, width=max(1, border_thickness // 3))
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=sc(8), outline=bg_color, width=max(1, border_thickness // 3))
             
         # Paste QR Code on the upper part of the letter
         qr_x = (env_w - qr_w) // 2
@@ -4018,8 +4034,8 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         new_w = qr_w + padding * 4
         
         # Fit font for pill
-        max_pill_w = new_w - padding * 4 - 30 # leave room for play button
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_pill_w - 20, text_size)
+        max_pill_w = new_w - padding * 4 - sc(30) # leave room for play button
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_pill_w - sc(20), text_size)
         pill_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 5 + pill_h
@@ -4039,7 +4055,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         new_img.paste(qr_img, (padding * 2, padding * 2), qr_img)
         
         # Detached Pill
-        pill_w = tw_lbl + 40 + padding * 2
+        pill_w = tw_lbl + sc(40) + padding * 2
         pill_x1 = (new_w - pill_w) // 2
         pill_y1 = frame_y2 + padding
         pill_x2 = pill_x1 + pill_w
@@ -4048,7 +4064,7 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         draw.rounded_rectangle([(pill_x1, pill_y1), (pill_x2, pill_y2)], radius=pill_h // 2, fill=bg_color)
         
         # Play button icon (white triangle)
-        icon_size = 14
+        icon_size = max(4, sc(14))
         icon_x = pill_x1 + padding
         icon_y = pill_y1 + pill_h // 2
         draw.polygon([
@@ -4059,19 +4075,19 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Text
         if text:
-            tx = icon_x + icon_size + 10
+            tx = icon_x + icon_size + sc(10)
             ty = pill_y1 + (pill_h - th_lbl) // 2 - th_lbl // 4
             draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
             
         return new_img
 
     elif text_template == "waiter_tray":
-        tray_h = 20
+        tray_h = sc(20)
         new_w = qr_w + padding * 6
         
         # Fit font for top floating text
         max_txt_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_txt_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_txt_w - sc(20), text_size)
         txt_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = txt_h + qr_h + padding * 4 + tray_h + padding * 2 # space for arm
@@ -4089,10 +4105,10 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         qr_x = (new_w - qr_w) // 2
         
         # QR Code on white card (menu card)
-        card_p = 8
-        draw.rounded_rectangle([(qr_x - card_p, qr_y - card_p), (qr_x + qr_w + card_p, qr_y + qr_h + card_p)], radius=6, fill=(255, 255, 255, 255))
+        card_p = sc(8)
+        draw.rounded_rectangle([(qr_x - card_p, qr_y - card_p), (qr_x + qr_w + card_p, qr_y + qr_h + card_p)], radius=sc(6), fill=(255, 255, 255, 255))
         if border_thickness > 0:
-            draw.rounded_rectangle([(qr_x - card_p, qr_y - card_p), (qr_x + qr_w + card_p, qr_y + qr_h + card_p)], radius=6, outline=bg_color, width=max(1, border_thickness // 3))
+            draw.rounded_rectangle([(qr_x - card_p, qr_y - card_p), (qr_x + qr_w + card_p, qr_y + qr_h + card_p)], radius=sc(6), outline=bg_color, width=max(1, border_thickness // 3))
             
         new_img.paste(qr_img, (int(qr_x), int(qr_y)), qr_img)
         
@@ -4111,16 +4127,16 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Arm from left bottom
         arm_x1 = 0
         arm_y1 = tray_y + tray_h + padding * 2
-        arm_x2 = tray_x + tray_w // 2 - 20
-        arm_y2 = tray_y + tray_h + 10
-        draw.polygon([(arm_x1, arm_y1), (arm_x1, arm_y1 - 40), (arm_x2, arm_y2), (arm_x2 - 10, arm_y2 + 30)], fill=arm_color)
+        arm_x2 = tray_x + tray_w // 2 - sc(20)
+        arm_y2 = tray_y + tray_h + sc(10)
+        draw.polygon([(arm_x1, arm_y1), (arm_x1, arm_y1 - sc(40)), (arm_x2, arm_y2), (arm_x2 - sc(10), arm_y2 + sc(30))], fill=arm_color)
         
         # Hand holding tray
-        draw.ellipse([(arm_x2 - 15, tray_y + tray_h - 5), (arm_x2 + 25, tray_y + tray_h + 20)], fill=skin_color)
+        draw.ellipse([(arm_x2 - sc(15), tray_y + tray_h - sc(5)), (arm_x2 + sc(25), tray_y + tray_h + sc(20))], fill=skin_color)
         
         # Fingers wrapping up (small ellipses)
-        draw.ellipse([(arm_x2 + 10, tray_y + tray_h - 10), (arm_x2 + 22, tray_y + tray_h + 5)], fill=skin_color)
-        draw.ellipse([(arm_x2 + 18, tray_y + tray_h - 8), (arm_x2 + 28, tray_y + tray_h + 8)], fill=skin_color)
+        draw.ellipse([(arm_x2 + sc(10), tray_y + tray_h - sc(10)), (arm_x2 + sc(22), tray_y + tray_h + sc(5))], fill=skin_color)
+        draw.ellipse([(arm_x2 + sc(18), tray_y + tray_h - sc(8)), (arm_x2 + sc(28), tray_y + tray_h + sc(8))], fill=skin_color)
         
         return new_img
 
@@ -4129,11 +4145,11 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Base rectangle
         new_w = qr_w + padding * 4
         
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, new_w - padding*2 - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, new_w - padding*2 - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         # Add space for speed lines outside the frame
-        sp = 40 # speed line margin
+        sp = sc(40) # speed line margin
         
         new_h = qr_h + padding * 4 + label_h
         full_w = new_w + sp * 2
@@ -4149,9 +4165,9 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         
         # Outer Border
         if border_thickness > 0:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=15, fill=bg_color, outline=hex_to_rgb(frame_color), width=border_thickness)
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=sc(15), fill=bg_color, outline=hex_to_rgb(frame_color), width=border_thickness)
         else:
-            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=15, fill=bg_color)
+            draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=sc(15), fill=bg_color)
             
         # Draw dynamic speed lines around the border
         line_color = hex_to_rgb(frame_color)
@@ -4159,23 +4175,24 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Fixed set of lines for consistency
         lines = [
             # Top-left
-            (card_x1 - 20, card_y1 + 10, -30), (card_x1 - 10, card_y1 - 10, -30), (card_x1 + 30, card_y1 - 25, -30),
+            (card_x1 - sc(20), card_y1 + sc(10), -30), (card_x1 - sc(10), card_y1 - sc(10), -30), (card_x1 + sc(30), card_y1 - sc(25), -30),
             # Top-right
-            (card_x2 + 20, card_y1 + 20, -30), (card_x2 + 10, card_y1 - 15, -30), (card_x2 - 30, card_y1 - 25, -30),
+            (card_x2 + sc(20), card_y1 + sc(20), -30), (card_x2 + sc(10), card_y1 - sc(15), -30), (card_x2 - sc(30), card_y1 - sc(25), -30),
             # Bottom-left
-            (card_x1 - 25, card_y2 - 20, -30), (card_x1 - 10, card_y2 + 10, -30), (card_x1 + 20, card_y2 + 25, -30),
+            (card_x1 - sc(25), card_y2 - sc(20), -30), (card_x1 - sc(10), card_y2 + sc(10), -30), (card_x1 + sc(20), card_y2 + sc(25), -30),
             # Bottom-right
-            (card_x2 + 25, card_y2 - 10, -30), (card_x2 + 10, card_y2 + 15, -30), (card_x2 - 20, card_y2 + 25, -30),
+            (card_x2 + sc(25), card_y2 - sc(10), -30), (card_x2 + sc(10), card_y2 + sc(15), -30), (card_x2 - sc(20), card_y2 + sc(25), -30),
             # Sides
-            (card_x1 - 25, card_y1 + (card_y2-card_y1)//2, -30),
-            (card_x2 + 25, card_y1 + (card_y2-card_y1)//2, -30),
+            (card_x1 - sc(25), card_y1 + (card_y2-card_y1)//2, -30),
+            (card_x2 + sc(25), card_y1 + (card_y2-card_y1)//2, -30),
         ]
+        line_width = max(1, sc(4))
         for lx, ly, angle_deg in lines:
-            length = random.randint(15, 35)
+            length = random.randint(sc(15), sc(35))
             rad = math.radians(angle_deg)
             ex = lx + length * math.cos(rad)
             ey = ly + length * math.sin(rad)
-            draw.line([(lx, ly), (ex, ey)], fill=line_color, width=4)
+            draw.line([(lx, ly), (ex, ey)], fill=line_color, width=line_width)
             
         # Paste QR Code
         qr_x = card_x1 + padding * 2
@@ -4185,9 +4202,9 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Text Block at bottom
         lbl_y1 = card_y2 - label_h
         lbl_y2 = card_y2
-        draw.rounded_rectangle([(card_x1, lbl_y1), (card_x2, lbl_y2)], radius=15, fill=hex_to_rgb(frame_color))
+        draw.rounded_rectangle([(card_x1, lbl_y1), (card_x2, lbl_y2)], radius=sc(15), fill=hex_to_rgb(frame_color))
         # Fill corners to attach squarely
-        draw.rectangle([(card_x1, lbl_y1), (card_x2, lbl_y1 + 15)], fill=hex_to_rgb(frame_color))
+        draw.rectangle([(card_x1, lbl_y1), (card_x2, lbl_y1 + sc(15))], fill=hex_to_rgb(frame_color))
         
         if text:
             tx = card_x1 + (new_w - tw_lbl) // 2
@@ -4197,41 +4214,41 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         return new_img
 
     elif text_template == "beer_mug":
-        foam_h = 60
-        base_h = 50
+        foam_h = sc(60)
+        base_h = sc(50)
         mug_w = qr_w + padding * 4
         mug_h = qr_h + padding * 2
         
         # Fit font for bottom base
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, mug_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, mug_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
-        full_w = mug_w + 100 # room for handle
-        full_h = foam_h + mug_h + label_h + 20
+        full_w = mug_w + sc(100) # room for handle
+        full_h = foam_h + mug_h + label_h + sc(20)
         
         new_img = Image.new("RGBA", (full_w, full_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
-        mug_x = 20 # foam overhang left
+        mug_x = sc(20) # foam overhang left
         mug_y = foam_h
         
         outline_c = hex_to_rgb(frame_color)
         
         # Handle (Right side)
-        handle_w = 60
-        handle_h = mug_h - 40
+        handle_w = sc(60)
+        handle_h = mug_h - sc(40)
         handle_x = mug_x + mug_w
-        handle_y = mug_y + 30
-        draw.rounded_rectangle([(handle_x - 20, handle_y), (handle_x + handle_w, handle_y + handle_h)], radius=20, outline=outline_c, width=12)
+        handle_y = mug_y + sc(30)
+        draw.rounded_rectangle([(handle_x - sc(20), handle_y), (handle_x + handle_w, handle_y + handle_h)], radius=sc(20), outline=outline_c, width=max(1, sc(12)))
         
         # Mug Body
-        draw.rectangle([(mug_x, mug_y), (mug_x + mug_w, mug_y + mug_h)], fill=(255,255,255,255), outline=outline_c, width=8)
+        draw.rectangle([(mug_x, mug_y), (mug_x + mug_w, mug_y + mug_h)], fill=(255,255,255,255), outline=outline_c, width=max(1, sc(8)))
         
         # Base/Text Area
         base_y1 = mug_y + mug_h
         base_y2 = base_y1 + label_h
-        draw.rounded_rectangle([(mug_x, base_y1), (mug_x + mug_w, base_y2)], radius=10, fill=outline_c)
-        draw.rectangle([(mug_x, base_y1), (mug_x + mug_w, base_y1 + 10)], fill=outline_c) # square top
+        draw.rounded_rectangle([(mug_x, base_y1), (mug_x + mug_w, base_y2)], radius=sc(10), fill=outline_c)
+        draw.rectangle([(mug_x, base_y1), (mug_x + mug_w, base_y1 + sc(10))], fill=outline_c) # square top
         
         # Paste QR
         qr_x = mug_x + padding * 2
@@ -4247,36 +4264,37 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         # Foam on top
         foam_color = (255, 255, 255, 255)
         foam_circles = [
-            (mug_x - 10, mug_y - 20, 50),
-            (mug_x + 20, mug_y - 40, 70),
-            (mug_x + 70, mug_y - 50, 90),
-            (mug_x + 130, mug_y - 40, 80),
-            (mug_x + mug_w - 50, mug_y - 30, 60),
-            (mug_x - 20, mug_y + 10, 40), # drip
-            (mug_x + mug_w - 20, mug_y + 10, 30) # right drip
+            (mug_x - sc(10), mug_y - sc(20), sc(50)),
+            (mug_x + sc(20), mug_y - sc(40), sc(70)),
+            (mug_x + sc(70), mug_y - sc(50), sc(90)),
+            (mug_x + sc(130), mug_y - sc(40), sc(80)),
+            (mug_x + mug_w - sc(50), mug_y - sc(30), sc(60)),
+            (mug_x - sc(20), mug_y + sc(10), sc(40)), # drip
+            (mug_x + mug_w - sc(20), mug_y + sc(10), sc(30)) # right drip
         ]
+        foam_stroke = max(1, sc(6))
         for fx, fy, fsize in foam_circles:
-            draw.ellipse([(fx, fy), (fx + fsize, fy + fsize)], fill=foam_color, outline=outline_c, width=6)
+            draw.ellipse([(fx, fy), (fx + fsize, fy + fsize)], fill=foam_color, outline=outline_c, width=foam_stroke)
             
         # Remove inner overlapping foam lines by drawing slightly smaller fill-only ellipses
         for fx, fy, fsize in foam_circles:
-            draw.ellipse([(fx+6, fy+6), (fx + fsize-6, fy + fsize-6)], fill=foam_color)
+            draw.ellipse([(fx + foam_stroke, fy + foam_stroke), (fx + fsize - foam_stroke, fy + fsize - foam_stroke)], fill=foam_color)
             
         return new_img
 
     elif text_template == "delivery_scooter":
         box_w = qr_w + padding * 4
         
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, box_w - 20, text_size)
+        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, box_w - sc(20), text_size)
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         box_h = qr_h + padding * 2 + label_h
         
-        scooter_w = 200
-        scooter_offset_x = box_w - 30 # Overlap slightly
+        scooter_w = sc(200)
+        scooter_offset_x = box_w - sc(30) # Overlap slightly
         
-        full_w = scooter_offset_x + scooter_w + 30
-        full_h = box_h + 150 # wheels below
+        full_w = scooter_offset_x + scooter_w + sc(30)
+        full_h = box_h + sc(150) # wheels below
         
         new_img = Image.new("RGBA", (full_w, full_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
@@ -4284,16 +4302,16 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         scooter_color = hex_to_rgb(frame_color)
         wheel_color = (50, 50, 50, 255)
         
-        box_x = 20
-        box_y = 20
+        box_x = sc(20)
+        box_y = sc(20)
         
         # Delivery Box (Backpack/Trunk)
-        draw.rounded_rectangle([(box_x, box_y), (box_x + box_w, box_y + box_h)], radius=15, fill=bg_color, outline=scooter_color, width=8)
+        draw.rounded_rectangle([(box_x, box_y), (box_x + box_w, box_y + box_h)], radius=sc(15), fill=bg_color, outline=scooter_color, width=max(1, sc(8)))
         
         # Label section
         lbl_y1 = box_y + box_h - label_h
-        draw.rounded_rectangle([(box_x, lbl_y1), (box_x + box_w, box_y + box_h)], radius=15, fill=scooter_color)
-        draw.rectangle([(box_x, lbl_y1), (box_x + box_w, lbl_y1 + 15)], fill=scooter_color)
+        draw.rounded_rectangle([(box_x, lbl_y1), (box_x + box_w, box_y + box_h)], radius=sc(15), fill=scooter_color)
+        draw.rectangle([(box_x, lbl_y1), (box_x + box_w, lbl_y1 + sc(15))], fill=scooter_color)
         
         # QR
         qr_x = box_x + padding * 2
@@ -4307,55 +4325,55 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
             draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
             
         # --- Scooter ---
-        ground_y = box_y + box_h + 80
-        wheel_r = 35
+        ground_y = box_y + box_h + sc(80)
+        wheel_r = sc(35)
         
         rear_wheel_x = box_x + box_w // 2
-        front_wheel_x = rear_wheel_x + 180
+        front_wheel_x = rear_wheel_x + sc(180)
         
         # Wheels
         for wx in (rear_wheel_x, front_wheel_x):
             draw.ellipse([(wx - wheel_r, ground_y - wheel_r*2), (wx + wheel_r, ground_y)], fill=wheel_color)
-            draw.ellipse([(wx - wheel_r//2, ground_y - wheel_r*1.5), (wx + wheel_r//2, ground_y - wheel_r*0.5)], fill=(200,200,200,255))
+            draw.ellipse([(wx - wheel_r//2, ground_y - int(wheel_r*1.5)), (wx + wheel_r//2, ground_y - int(wheel_r*0.5))], fill=(200,200,200,255))
             
         # Chassis / Body
-        chassis_y = ground_y - wheel_r*2 + 10
+        chassis_y = ground_y - wheel_r*2 + sc(10)
         # Curved scooter body
         draw.polygon([
-            (rear_wheel_x - 20, chassis_y), 
-            (rear_wheel_x + 60, chassis_y), 
-            (rear_wheel_x + 80, chassis_y + 40), # floorboard
-            (front_wheel_x - 40, chassis_y + 40), 
-            (front_wheel_x - 10, chassis_y - 30), # front column
-            (front_wheel_x - 40, chassis_y - 40),
-            (rear_wheel_x + 40, chassis_y - 20)
+            (rear_wheel_x - sc(20), chassis_y), 
+            (rear_wheel_x + sc(60), chassis_y), 
+            (rear_wheel_x + sc(80), chassis_y + sc(40)), # floorboard
+            (front_wheel_x - sc(40), chassis_y + sc(40)), 
+            (front_wheel_x - sc(10), chassis_y - sc(30)), # front column
+            (front_wheel_x - sc(40), chassis_y - sc(40)),
+            (rear_wheel_x + sc(40), chassis_y - sc(20))
         ], fill=scooter_color)
         
         # Mudguards
-        draw.arc([(rear_wheel_x - wheel_r - 10, ground_y - wheel_r*2 - 10), (rear_wheel_x + wheel_r + 10, ground_y + 10)], start=180, end=360, fill=scooter_color, width=15)
-        draw.arc([(front_wheel_x - wheel_r - 10, ground_y - wheel_r*2 - 10), (front_wheel_x + wheel_r + 10, ground_y + 10)], start=180, end=300, fill=scooter_color, width=15)
+        draw.arc([(rear_wheel_x - wheel_r - sc(10), ground_y - wheel_r*2 - sc(10)), (rear_wheel_x + wheel_r + sc(10), ground_y + sc(10))], start=180, end=360, fill=scooter_color, width=max(1, sc(15)))
+        draw.arc([(front_wheel_x - wheel_r - sc(10), ground_y - wheel_r*2 - sc(10)), (front_wheel_x + wheel_r + sc(10), ground_y + sc(10))], start=180, end=300, fill=scooter_color, width=max(1, sc(15)))
         
         # Seat
-        seat_x = rear_wheel_x + 10
-        seat_y = chassis_y - 30
-        draw.rounded_rectangle([(seat_x, seat_y), (seat_x + 80, seat_y + 20)], radius=10, fill=(40,40,40,255))
+        seat_x = rear_wheel_x + sc(10)
+        seat_y = chassis_y - sc(30)
+        draw.rounded_rectangle([(seat_x, seat_y), (seat_x + sc(80), seat_y + sc(20))], radius=sc(10), fill=(40,40,40,255))
         
         # Handlebars & column
-        head_x = front_wheel_x - 10
-        head_y = chassis_y - 80
-        draw.line([(front_wheel_x, ground_y - wheel_r), (head_x, head_y)], fill=(100,100,100,255), width=10)
+        head_x = front_wheel_x - sc(10)
+        head_y = chassis_y - sc(80)
+        draw.line([(front_wheel_x, ground_y - wheel_r), (head_x, head_y)], fill=(100,100,100,255), width=max(1, sc(10)))
         # Handlebar
-        draw.line([(head_x - 20, head_y), (head_x + 10, head_y - 10)], fill=(50,50,50,255), width=12)
+        draw.line([(head_x - sc(20), head_y), (head_x + sc(10), head_y - sc(10))], fill=(50,50,50,255), width=max(1, sc(12)))
         
         # Headlight
-        draw.ellipse([(head_x + 5, head_y - 10), (head_x + 25, head_y + 10)], fill=(255,255,200,255), outline=(200,200,200,255), width=4)
+        draw.ellipse([(head_x + sc(5), head_y - sc(10)), (head_x + sc(25), head_y + sc(10))], fill=(255,255,200,255), outline=(200,200,200,255), width=max(1, sc(4)))
         
         return new_img
 
     return qr_img
 
 
-def apply_frame(qr_img, layout_template="none", text_template="none", frame_color="#000000", text="SCAN ME", text_color="#ffffff", text_size=40, padding=20, corner_radius=15, border_thickness=10, top_text="SCAN ME", frame_template=None, font_name="Outfit-Bold.ttf"):
+def apply_frame(qr_img, layout_template="none", text_template="none", frame_color="#000000", text="SCAN ME", text_color="#ffffff", text_size=40, padding=20, corner_radius=15, border_thickness=10, top_text="SCAN ME", frame_template=None, font_name="Outfit-Bold.ttf", scale_factor=1.0):
     # Backward compatibility checks:
     # 1. If keyword argument 'frame_template' is passed:
     if frame_template is not None:
@@ -4403,7 +4421,8 @@ def apply_frame(qr_img, layout_template="none", text_template="none", frame_colo
         frame_color=frame_color, 
         padding=padding, 
         corner_radius=corner_radius, 
-        border_thickness=border_thickness
+        border_thickness=border_thickness,
+        scale_factor=scale_factor
     )
     
     # Then apply text frame
@@ -4418,7 +4437,8 @@ def apply_frame(qr_img, layout_template="none", text_template="none", frame_colo
         corner_radius=corner_radius, 
         border_thickness=border_thickness, 
         top_text=top_text,
-        font_name=font_name
+        font_name=font_name,
+        scale_factor=scale_factor
     )
     
     return final_img

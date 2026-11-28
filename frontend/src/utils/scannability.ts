@@ -52,6 +52,11 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
   const issues: string[] = [];
 
   // 1. Contrast Check
+  if (settings.bg_transparent) {
+    score -= 5;
+    issues.push("Transparent background enabled. Ensure the QR code is placed on a high-contrast background to remain scannable.");
+  }
+
   // Consider worst-case contrast if gradient is used
   const bgColor = settings.bg_color || "#ffffff";
   const dotsColor1 = settings.dots_color || "#000000";

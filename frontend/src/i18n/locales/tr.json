@@ -309,7 +309,12 @@
       "outerBorder": "Dış Vurgu Kenarlığı",
       "widthPx": "{width}px Genişlik",
       "borderColor": "Kenarlık Rengi:",
-      "borderInfo": "Kavisler Tuval Köşe Yuvarlamanızla eşleşir."
+      "borderInfo": "Kavisler Tuval Köşe Yuvarlamanızla eşleşir.",
+      "blendNormal": "Normal",
+      "blendMultiply": "Çoğalt",
+      "blendScreen": "Ekran",
+      "blendOverlay": "Kaplama",
+      "blendSoftLight": "Yumuşak Işık"
     },
     "advanced": {
       "errorCorrection": "Hata Düzeltme Seviyesi",
@@ -318,7 +323,19 @@
       "ecQuartile": "Çeyrek (%25 kurtarma)",
       "ecHigh": "Yüksek (%30 kurtarma - Logolar İçin Önerilir)",
       "quietZone": "Sessiz Alan (Kenar Boşluğu)",
-      "inverted": "Renkleri Ters Çevir (Karanlık Mod)"
+      "inverted": "Renkleri Ters Çevir (Karanlık Mod)",
+      "boxSize": "Modül Boyutu (Çözünürlük)",
+      "testScanRecommended": "Test taraması önerilir",
+      "removeImage": "Kaldır",
+      "uploadBackground": "Arka Plan Yükle",
+      "changeBackground": "Arka Planı Değiştir",
+      "levelLow": "Düşük",
+      "levelMedium": "Orta",
+      "levelQuartile": "Yüksek",
+      "levelHigh": "Maks",
+      "compact": "Kompakt",
+      "standard": "Standart",
+      "ultraHd": "Ultra HD"
     },
     "download": {
       "exportFormat": "Dışa Aktarma Formatı",
@@ -365,7 +382,9 @@
       "generatingBatch": "Toplu Arşiv Oluşturuluyor...",
       "downloadZip": "ZIP Oluştur ve İndir ({count} öğe)",
       "advisoryTitle": "Önemli Uyarı",
-      "advisoryDesc": "Özel stiller kendi sorumluluğunuzda indirilir. İndirmeden önce mutlaka en az iki farklı cihazla test taraması yapın."
+      "advisoryDesc": "Özel stiller kendi sorumluluğunuzda indirilir. İndirmeden önce mutlaka en az iki farklı cihazla test taraması yapın.",
+      "failed": "İndirme Başarısız",
+      "pdfRequiresServer": "PDF dışa aktarımı için sunucu bağlantısı gereklidir. Bunun yerine PNG veya SVG deneyin."
     },
     "preview": {
       "livePreview": "Canlı Önizleme",
@@ -823,6 +842,7 @@
     "openMap": "Google Haritalar'da Aç",
     "scanHistory": "Son Taramalar",
     "clearHistory": "Geçmişi Temizle",
+    "closeHistory": "Geçmişi kapat",
     "historyTab": "Geçmiş",
     "scanNotice": "Tarama Bildirimi",
     "cameraAccessRequired": "Kamera Erişimi Gerekli",

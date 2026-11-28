@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type RefObject } from "react";
 import { Loader2 } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
@@ -7,7 +7,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { calculateScannability } from "@/utils/scannability";
 
 interface DesktopPreviewPaneProps {
-  previewRef: React.RefObject<HTMLDivElement | null>;
+  previewRef: RefObject<HTMLDivElement | null>;
   previewBg: "white" | "light" | "dark" | "transparent";
   setPreviewBg: (bg: "white" | "light" | "dark" | "transparent") => void;
   zoomLevel: number;
@@ -123,15 +123,7 @@ export function DesktopPreviewPane({
             <img
               src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}
               alt="QR Code Preview"
-              className={`w-full aspect-square max-w-[300px] max-h-[300px] xl:max-w-[320px] xl:max-h-[320px] object-contain transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
-              style={settings.bg_transparent ? {
-                backgroundImage: "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
-                backgroundSize: "16px 16px",
-                backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0",
-                backgroundColor: "#f3f4f6",
-                borderRadius: "12px",
-                boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)"
-              } : {}}
+              className={`w-full aspect-square max-w-[300px] max-h-[300px] xl:max-w-[320px] xl:max-h-[320px] object-contain mx-auto transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
             />
 
             {/* Offline / Error Overlay */}
@@ -213,7 +205,6 @@ export function DesktopPreviewPane({
             <span className="material-symbols-outlined text-[14px] text-primary">aspect_ratio</span>
             <span className="text-xs font-bold text-on-surface">{targetResolution}</span>
           </div>
-
 
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40 shadow-2xs hover:shadow-sm hover:border-primary/30 transition-all">
             <span className="material-symbols-outlined text-[14px] text-primary">shield_locked</span>

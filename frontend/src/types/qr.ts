@@ -71,6 +71,7 @@ export interface QRSettings {
   // Advanced
   error_correction: "L" | "M" | "Q" | "H";
   quiet_zone: number;
+  box_size?: number;
   
   // Effects
   effect_shadow: "none" | "soft" | "elevated" | "neon";
@@ -124,6 +125,7 @@ export const defaultSettings: QRSettings = {
   font_name: "Outfit (Modern)",
   error_correction: "H",
   quiet_zone: 4,
+  box_size: 10,
   effect_shadow: "none",
   effect_shadow_color: "#00000033",
   effect_shadow_blur: 12,

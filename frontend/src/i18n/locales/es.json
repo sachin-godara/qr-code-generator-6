@@ -309,7 +309,12 @@
       "outerBorder": "Borde Exterior Decorativo",
       "widthPx": "{width}px Grosor",
       "borderColor": "Color del Borde:",
-      "borderInfo": "Las curvas coinciden con el redondeo del lienzo."
+      "borderInfo": "Las curvas coinciden con el redondeo del lienzo.",
+      "blendNormal": "Normal",
+      "blendMultiply": "Multiplicar",
+      "blendScreen": "Trama",
+      "blendOverlay": "Superponer",
+      "blendSoftLight": "Luz suave"
     },
     "advanced": {
       "errorCorrection": "Nivel de Corrección de Errores",
@@ -318,7 +323,19 @@
       "ecQuartile": "Cuartil (25% recuperación)",
       "ecHigh": "Alto (30% recuperación - Recomendado para Logos)",
       "quietZone": "Zona de Silencio (Margen)",
-      "inverted": "Invertir Colores (Modo Oscuro)"
+      "inverted": "Invertir Colores (Modo Oscuro)",
+      "boxSize": "Tamaño del módulo (Resolución)",
+      "testScanRecommended": "Se recomienda escanear de prueba",
+      "removeImage": "Eliminar",
+      "uploadBackground": "Subir fondo",
+      "changeBackground": "Cambiar fondo",
+      "levelLow": "Bajo",
+      "levelMedium": "Medio",
+      "levelQuartile": "Alto",
+      "levelHigh": "Máx",
+      "compact": "Compacto",
+      "standard": "Estándar",
+      "ultraHd": "Ultra HD"
     },
     "download": {
       "exportFormat": "Formato de Exportación",
@@ -365,7 +382,9 @@
       "generatingBatch": "Generando archivo ZIP...",
       "downloadZip": "Generar y Descargar ZIP ({count} elementos)",
       "advisoryTitle": "Aviso Importante",
-      "advisoryDesc": "La descarga de estilos personalizados es bajo su propia responsabilidad. Pruebe siempre el escaneo con al menos dos dispositivos diferentes antes de descargar."
+      "advisoryDesc": "La descarga de estilos personalizados es bajo su propia responsabilidad. Pruebe siempre el escaneo con al menos dos dispositivos diferentes antes de descargar.",
+      "failed": "Descarga Fallida",
+      "pdfRequiresServer": "La exportación PDF requiere conexión al servidor. Intente PNG o SVG en su lugar."
     },
     "preview": {
       "livePreview": "Vista Previa en Vivo",
@@ -849,6 +868,7 @@
     "openMap": "Abrir en Google Maps",
     "scanHistory": "Escaneos Recientes",
     "clearHistory": "Borrar Historial",
+    "closeHistory": "Cerrar historial",
     "noHistory": "Aún no hay escaneos",
     "cameraPermissionError": "El permiso de cámara fue denegado o no está disponible.",
     "noQrFound": "No se detectó ningún código QR. Prueba el Escaneo Profundo con IA.",

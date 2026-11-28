@@ -10,8 +10,8 @@ from functools import lru_cache
 
 logger = logging.getLogger(__name__)
 from PIL import Image, ImageDraw, ImageFilter
-# Guard against Decompression Bomb Denial of Service (safely accommodates 8K / 8192px = 67.1M pixels)
-Image.MAX_IMAGE_PIXELS = 100_000_000
+# Guard against Decompression Bomb Denial of Service (safely accommodates 8K / 8192px and shadow bounds up to 250M pixels)
+Image.MAX_IMAGE_PIXELS = 250_000_000
 from qr_engine import generate_styled_qr, generate_svg_qr, hex_to_rgb
 from frame_engine import apply_layout_frame, apply_text_frame
 
@@ -118,8 +118,11 @@ def apply_canvas_effects(img: Image.Image, params: dict) -> Image.Image:
         return canvas_result
         
     scale = w / 300.0
-    blur_r = int((25 if effect_shadow == "soft" else (35 if effect_shadow == "elevated" else 30)) * scale)
-    offset_y = int((12 if effect_shadow == "elevated" else (6 if effect_shadow == "soft" else 0)) * scale)
+    # Cap blur radius and offset to prevent runaway allocation on 4K/8K images
+    raw_blur = (25 if effect_shadow == "soft" else (35 if effect_shadow == "elevated" else 30)) * scale
+    blur_r = max(1, min(160, int(raw_blur)))
+    raw_offset = (12 if effect_shadow == "elevated" else (6 if effect_shadow == "soft" else 0)) * scale
+    offset_y = max(0, min(80, int(raw_offset)))
     margin = blur_r * 2
     
     full_w = inner_w + margin * 2
@@ -209,11 +212,34 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
 
     fill_color = params.get("dots_color", "#000000")
     back_color = params.get("bg_color", "#ffffff")
-    if params.get("invert_colors", False):
-        fill_color, back_color = back_color, fill_color
-
+    fill_color_end = params.get("dots_color_end", fill_color)
     eye_col = params.get("eye_color", fill_color)
     eyeball_col = params.get("eyeball_color", eye_col)
+
+    def invert_hex(h: str) -> str:
+        try:
+            h_clean = str(h).lstrip("#")
+            if len(h_clean) == 3:
+                h_clean = "".join(c * 2 for c in h_clean)
+            if len(h_clean) == 6:
+                r, g, b = int(h_clean[0:2], 16), int(h_clean[2:4], 16), int(h_clean[4:6], 16)
+                return f"#{255 - r:02x}{255 - g:02x}{255 - b:02x}"
+        except Exception:
+            pass
+        return h
+
+    if params.get("invert_colors", False):
+        orig_fill = fill_color
+        fill_color, back_color = back_color, fill_color
+        fill_color_end = invert_hex(fill_color_end)
+        if eye_col == orig_fill or not params.get("eye_color"):
+            eye_col = fill_color
+        else:
+            eye_col = invert_hex(eye_col)
+        if eyeball_col == orig_fill or eyeball_col == eye_col or not params.get("eyeball_color"):
+            eyeball_col = eye_col
+        else:
+            eyeball_col = invert_hex(eyeball_col)
     
     # Contrast fallback for dark themes
     if back_color.lower() in ["#000000", "#1e1f22", "#111111", "#000", "#111"] and fill_color.lower() in ["#ffffff", "#fff"]:
@@ -237,7 +263,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             eyeball_style=p.get("eyeball_style", "square"),
             remove_logo_bg=p.get("remove_logo_bg", False),
             gradient_type=p.get("gradient_type", "Solid Color"),
-            fill_color_end=p.get("dots_color_end", fill_color),
+            fill_color_end=fill_color_end,
             preset_logo=p.get("preset_logo", "None"),
             preset_logo_color=p.get("preset_logo_color"),
             logo_card_shape=p.get("logo_card_shape", "None"),
@@ -255,16 +281,29 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
         # 2. Apply Background Image Overlay (Option A - Pillow Blending)
         if p.get("bg_image"):
             try:
-                from PIL import ImageEnhance
+                from PIL import ImageEnhance, ImageChops
                 
                 # Load background image
-                bg_data = base64.b64decode(p["bg_image"].split(",")[1]) if "," in p["bg_image"] else base64.b64decode(p["bg_image"])
+                raw_bg = p["bg_image"]
+                bg_data = base64.b64decode(raw_bg.split(",")[1]) if "," in raw_bg else base64.b64decode(raw_bg)
                 bg_img = Image.open(io.BytesIO(bg_data)).convert("RGBA")
                 if bg_img.width > 2048 or bg_img.height > 2048:
                     bg_img.thumbnail((2048, 2048), Image.Resampling.LANCZOS)
                 
-                # Resize bg image to match QR code size
-                bg_img = bg_img.resize(base_qr.size, Image.Resampling.LANCZOS)
+                # Cover-crop to match base_qr size with aspect ratio preservation
+                qr_w, qr_h = base_qr.size
+                bg_w, bg_h = bg_img.size
+                scale = max(float(qr_w) / float(bg_w), float(qr_h) / float(bg_h))
+                new_w = max(1, int(round(bg_w * scale)))
+                new_h = max(1, int(round(bg_h * scale)))
+                bg_resized = bg_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+                
+                crop_x = (new_w - qr_w) // 2
+                crop_y = (new_h - qr_h) // 2
+                bg_cropped = bg_resized.crop((crop_x, crop_y, crop_x + qr_w, crop_y + qr_h))
+                bg_img.close()
+                bg_resized.close()
+                bg_img = bg_cropped
                 
                 # Adjust opacity of background if provided (percentage 0-100)
                 opacity_val = p.get("bg_image_opacity", 100)
@@ -275,13 +314,40 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                     alpha = ImageEnhance.Brightness(alpha).enhance(opacity)
                     bg_img.putalpha(alpha)
                 
-                # Blend mode handling
-                blend_mode = p.get("bg_image_blend_mode", "normal")
+                # Blend mode handling (supports both bg_blend_mode and bg_image_blend_mode)
+                blend_mode = p.get("bg_blend_mode") or p.get("bg_image_blend_mode", "normal")
                 
-                comp = Image.new("RGBA", base_qr.size)
-                comp.paste(bg_img, (0, 0), bg_img)
-                comp.paste(base_qr, (0, 0), base_qr)
-                base_qr = comp
+                if blend_mode == "multiply":
+                    comp_rgb = ImageChops.multiply(bg_img.convert("RGB"), base_qr.convert("RGB"))
+                    final_comp = bg_img.copy()
+                    final_comp.paste(comp_rgb, (0, 0), mask=base_qr.split()[3])
+                    base_qr = final_comp
+                elif blend_mode == "screen":
+                    comp_rgb = ImageChops.screen(bg_img.convert("RGB"), base_qr.convert("RGB"))
+                    final_comp = bg_img.copy()
+                    final_comp.paste(comp_rgb, (0, 0), mask=base_qr.split()[3])
+                    base_qr = final_comp
+                elif blend_mode == "overlay":
+                    try:
+                        comp_rgb = ImageChops.overlay(bg_img.convert("RGB"), base_qr.convert("RGB"))
+                    except AttributeError:
+                        comp_rgb = ImageChops.screen(bg_img.convert("RGB"), base_qr.convert("RGB"))
+                    final_comp = bg_img.copy()
+                    final_comp.paste(comp_rgb, (0, 0), mask=base_qr.split()[3])
+                    base_qr = final_comp
+                elif blend_mode == "soft_light":
+                    try:
+                        comp_rgb = ImageChops.soft_light(bg_img.convert("RGB"), base_qr.convert("RGB"))
+                    except AttributeError:
+                        comp_rgb = ImageChops.screen(bg_img.convert("RGB"), base_qr.convert("RGB"))
+                    final_comp = bg_img.copy()
+                    final_comp.paste(comp_rgb, (0, 0), mask=base_qr.split()[3])
+                    base_qr = final_comp
+                else: # normal
+                    comp = Image.new("RGBA", base_qr.size)
+                    comp.paste(bg_img, (0, 0), bg_img)
+                    comp.paste(base_qr, (0, 0), base_qr)
+                    base_qr = comp
                     
             except Exception as e:
                 logger.warning(f"Error applying background image: {e}")
@@ -295,6 +361,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                 padding=p.get("frame_padding", 20),
                 corner_radius=p.get("frame_radius", 15),
                 border_thickness=p.get("frame_border", 10),
+                scale_factor=p.get("scale_factor", 1.0),
             )
             
         # 3. Apply Text Frame
@@ -311,6 +378,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                 border_thickness=p.get("frame_border", 10),
                 top_text=p.get("top_text", "SCAN ME"),
                 font_name=p.get("font_name", "Outfit-Bold.ttf"),
+                scale_factor=p.get("scale_factor", 1.0),
             )
 
         # 4. Apply Canvas Effects (Shadow, Corner Radius, Outer Border)
@@ -323,21 +391,90 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
         target_size = int(target_size)
         no_stretching = params.get("no_stretching", False)
         
-        if no_stretching:
-            import copy
+        has_complex_frames = (
+            (params.get("frame_style") and params.get("frame_style") != "none") or
+            (params.get("text_style") and params.get("text_style") != "none") or
+            params.get("canvas_border_width", 0) > 0 or
+            params.get("effect_shadow", "none") != "none"
+        )
+
+        original_box_size = params.get("box_size") or 10
+        if not isinstance(original_box_size, (int, float)) or original_box_size <= 0:
+            original_box_size = 10
+
+        if not has_complex_frames:
             import qrcode
-            
-            # Fast width calculation to avoid expensive dummy image build if no complex frames
-            has_complex_frames = (
-                (params.get("frame_style") and params.get("frame_style") != "none") or
-                (params.get("text_style") and params.get("text_style") != "none") or
-                params.get("canvas_border_width", 0) > 0 or
-                params.get("effect_shadow", "none") != "none"
+
+            _ec_map = {
+                "L": qrcode.constants.ERROR_CORRECT_L,
+                "M": qrcode.constants.ERROR_CORRECT_M,
+                "Q": qrcode.constants.ERROR_CORRECT_Q,
+                "H": qrcode.constants.ERROR_CORRECT_H,
+            }
+            ec_level = _ec_map.get(params.get("error_correction", "H"), qrcode.constants.ERROR_CORRECT_H)
+            q_est = qrcode.QRCode(
+                error_correction=ec_level,
+                box_size=original_box_size,
+                border=params.get("quiet_zone", 4),
             )
+            q_est.add_data(data)
+            q_est.make(fit=True)
+            modules_count = len(q_est.modules) + 2 * params.get("quiet_zone", 4)
+            if modules_count > 0:
+                if no_stretching:
+                    params["box_size"] = max(1, target_size // modules_count)
+                    scale_factor = float(params["box_size"]) / float(original_box_size)
+                else:
+                    base_raw_size = modules_count * original_box_size
+                    scale_factor = max(0.1, float(target_size) / float(base_raw_size))
+                    params["box_size"] = max(2, int(round(original_box_size * scale_factor)))
+                params["scale_factor"] = scale_factor
+                for key in ["logo_card_padding", "canvas_border_width", "canvas_radius"]:
+                    if key in params and isinstance(params[key], (int, float)) and params[key] > 0:
+                        params[key] = max(1, int(round(params[key] * scale_factor)))
+            
+            base_qr = _build_image(params)
+            
+            # Place natively rendered plain QR onto target_size square canvas
+            w, h = base_qr.size
+            if w > 0:
+                if no_stretching:
+                    if w != target_size or h != target_size:
+                        bg_trans = params.get("bg_transparent", False)
+                        has_canvas_effects = (params.get("canvas_radius", 0) > 0 or params.get("canvas_border_width", 0) > 0 or params.get("effect_shadow", "none") != "none")
+                        bg_hex = params.get("bg_color", "#ffffff")
+                        bg_color = (0, 0, 0, 0) if (bg_trans or has_canvas_effects) else (hex_to_rgb(bg_hex) + (255,) if str(bg_hex).startswith('#') else (255, 255, 255, 255))
+                        
+                        canvas_w = target_size
+                        canvas_h = target_size
+                        canvas = Image.new("RGBA", (canvas_w, canvas_h), bg_color)
+                        pos_x = (canvas_w - w) // 2
+                        pos_y = (canvas_h - h) // 2
+                        canvas.paste(base_qr, (pos_x, pos_y), base_qr if base_qr.mode == "RGBA" else None)
+                        base_qr.close()
+                        base_qr = canvas
+                else:
+                    if (w, h) != (target_size, target_size):
+                        resized = base_qr.resize((target_size, target_size), Image.Resampling.BICUBIC)
+                        base_qr.close()
+                        base_qr = resized
+        else:
+            # For framed QR codes or canvas effects:
+            # Measure base unscaled card dimensions to determine exact aspect ratio & scale_factor
+            measure_params = dict(params)
+            measure_params["target_size"] = None
+            measure_params["scale_factor"] = 1.0
+            measure_params["box_size"] = original_box_size
+            base_measure = _build_image(measure_params)
+            base_w, base_h = base_measure.size
+            base_measure.close()
+            base_max_dim = max(base_w, base_h)
 
-            original_box_size = params.get("box_size", 10)
+            scale_factor = float(target_size) / float(base_max_dim) if base_max_dim > 0 else 1.0
+            params["scale_factor"] = scale_factor
 
-            if not has_complex_frames:
+            if no_stretching:
+                import qrcode
                 _ec_map = {
                     "L": qrcode.constants.ERROR_CORRECT_L,
                     "M": qrcode.constants.ERROR_CORRECT_M,
@@ -352,50 +489,56 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                 )
                 q_est.add_data(data)
                 q_est.make(fit=True)
-                orig_w = (len(q_est.modules) + 2 * params.get("quiet_zone", 4)) * original_box_size
+                modules_count = len(q_est.modules) + 2 * params.get("quiet_zone", 4)
+                base_raw_qr_size = modules_count * original_box_size
+                available_for_qr = max(modules_count, int(round(base_raw_qr_size * scale_factor)))
+                params["box_size"] = max(1, available_for_qr // modules_count)
             else:
-                dummy_params = copy.deepcopy(params)
-                dummy_params["target_size"] = 0
-                dummy_img = _build_image(dummy_params)
-                orig_w = dummy_img.size[0]
-                dummy_img.close()
-                del dummy_img
-            
-            if orig_w > 0:
-                scale_factor = float(target_size) / float(orig_w)
-                params["box_size"] = max(1, int(round(original_box_size * scale_factor)))
-                for key in ["logo_card_padding", "canvas_border_width", "frame_padding", "frame_radius", "frame_border", "frame_text_size"]:
-                    if key in params and isinstance(params[key], (int, float)):
-                        params[key] = max(1, int(round(params[key] * scale_factor)))
+                params["box_size"] = max(2, int(round(original_box_size * scale_factor)))
+
+            # Scale frame and canvas parameters proportionally
+            base_padding = params.get("frame_padding", 20)
+            params["frame_padding"] = int(round(base_padding * scale_factor))
+            base_radius = params.get("frame_radius", 15)
+            params["frame_radius"] = max(0, int(round(base_radius * scale_factor)))
+            base_border = params.get("frame_border", 10)
+            params["frame_border"] = max(1, int(round(base_border * scale_factor))) if base_border > 0 else 0
+            base_text_size = params.get("frame_text_size", 40)
+            params["frame_text_size"] = max(8, int(round(base_text_size * scale_factor)))
+            if "logo_card_padding" in params and isinstance(params["logo_card_padding"], (int, float)):
+                params["logo_card_padding"] = int(round(params["logo_card_padding"] * scale_factor))
+            if "canvas_border_width" in params and isinstance(params["canvas_border_width"], (int, float)) and params["canvas_border_width"] > 0:
+                params["canvas_border_width"] = max(1, int(round(params["canvas_border_width"] * scale_factor)))
+            if "canvas_radius" in params and isinstance(params["canvas_radius"], (int, float)) and params["canvas_radius"] > 0:
+                params["canvas_radius"] = max(1, int(round(params["canvas_radius"] * scale_factor)))
+
+            base_qr = _build_image(params)
+            w, h = base_qr.size
+            if w > 0 and h > 0:
+                max_dim = max(w, h)
+                target_w = max(1, int(round(w * (float(target_size) / float(max_dim)))))
+                target_h = max(1, int(round(h * (float(target_size) / float(max_dim)))))
+
+                if no_stretching:
+                    if w != target_w or h != target_h:
+                        bg_trans = params.get("bg_transparent", False)
+                        has_canvas_effects = (params.get("canvas_radius", 0) > 0 or params.get("canvas_border_width", 0) > 0 or params.get("effect_shadow", "none") != "none")
+                        bg_hex = params.get("bg_color", "#ffffff")
+                        bg_color = (0, 0, 0, 0) if (bg_trans or has_canvas_effects) else (hex_to_rgb(bg_hex) + (255,) if str(bg_hex).startswith('#') else (255, 255, 255, 255))
                         
-            base_qr = _build_image(params)
-            
-            # Place natively rendered QR onto target_size canvas without any Lanczos pixel stretching
-            w, h = base_qr.size
-            if w > 0 and (w != target_size or h != target_size):
-                bg_trans = params.get("bg_transparent", False)
-                has_canvas_effects = (params.get("canvas_radius", 0) > 0 or params.get("canvas_border_width", 0) > 0 or params.get("effect_shadow", "none") != "none")
-                bg_hex = params.get("bg_color", "#ffffff")
-                bg_color = (0, 0, 0, 0) if (bg_trans or has_canvas_effects) else (hex_to_rgb(bg_hex) + (255,) if str(bg_hex).startswith('#') else (255, 255, 255, 255))
-                
-                canvas_w = max(target_size, w)
-                canvas_h = max(target_size, h)
-                canvas = Image.new("RGBA", (canvas_w, canvas_h), bg_color)
-                pos_x = (canvas_w - w) // 2
-                pos_y = (canvas_h - h) // 2
-                canvas.paste(base_qr, (pos_x, pos_y), base_qr if base_qr.mode == "RGBA" else None)
-                base_qr.close()
-                base_qr = canvas
-        else:
-            base_qr = _build_image(params)
-            w, h = base_qr.size
-            if w > 0:
-                aspect = h / w
-                new_w = target_size
-                new_h = int(new_w * aspect)
-                resized = base_qr.resize((new_w, new_h), Image.Resampling.LANCZOS)
-                base_qr.close()
-                base_qr = resized
+                        canvas_w = target_w
+                        canvas_h = target_h
+                        canvas = Image.new("RGBA", (canvas_w, canvas_h), bg_color)
+                        pos_x = (canvas_w - w) // 2
+                        pos_y = (canvas_h - h) // 2
+                        canvas.paste(base_qr, (pos_x, pos_y), base_qr if base_qr.mode == "RGBA" else None)
+                        base_qr.close()
+                        base_qr = canvas
+                else:
+                    if (w, h) != (target_w, target_h):
+                        resized = base_qr.resize((target_w, target_h), Image.Resampling.BICUBIC)
+                        base_qr.close()
+                        base_qr = resized
     else:
         base_qr = _build_image(params)
 
@@ -433,6 +576,11 @@ def generate_qr_svg(data: str, params: dict) -> bytes:
         params.get("eyeball_style", "square") != "square" or
         params.get("gradient_type", "Solid Color") != "Solid Color" or
         params.get("preset_logo", "None") != "None" or
+        bool(params.get("custom_logo")) or
+        bool(params.get("logo_image")) or
+        bool(params.get("bg_image")) or
+        bool(params.get("invert_colors", False)) or
+        params.get("effect_glow", "none") != "none" or
         params.get("effect_shadow", "none") != "none" or
         params.get("canvas_border_width", 0) > 0
     )

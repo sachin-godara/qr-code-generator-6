@@ -163,9 +163,10 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
 
     const result = renderQRToCanvas(config);
     expect(result.canvas).toBeDefined();
-    expect(result.canvas.width).toBe(1024);
-    // Height should be larger than width because bottom_tab has a bottom text banner!
-    expect(result.canvas.height).toBeGreaterThan(1024);
+    // Bounding Box scaling: max dimension is targetSize (1024), preserving aspect ratio without exceeding targetSize
+    expect(Math.max(result.canvas.width, result.canvas.height)).toBe(1024);
+    expect(result.canvas.height).toBe(1024);
+    expect(result.canvas.width).toBeLessThan(1024);
   });
 
   it('renders all 42 dot patterns cleanly without error', () => {

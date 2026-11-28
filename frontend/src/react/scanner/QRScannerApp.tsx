@@ -40,7 +40,9 @@ import {
   UploadCloud,
   Clipboard,
   Globe,
-  Share2
+  Share2,
+  ChevronDown,
+  X
 } from 'lucide-react';
 import { scanQRImageBackend, API_BASE } from '../../services/qrApi';
 
@@ -142,6 +144,13 @@ function QRScannerAppContent() {
   const readerElementId = 'qr-reader';
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
+  const historyDrawerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (showHistory && historyDrawerRef.current) {
+      historyDrawerRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [showHistory]);
 
   // Toast notification helper
   const showToast = useCallback((msg: string) => {
@@ -1044,6 +1053,8 @@ function QRScannerAppContent() {
         <div className="flex items-center justify-end shrink-0">
           <button
             onClick={() => setShowHistory(!showHistory)}
+            aria-expanded={showHistory}
+            aria-controls="scan-history-drawer"
             className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               showHistory 
                 ? 'bg-primary text-white border-primary shadow-md' 
@@ -1060,9 +1071,115 @@ function QRScannerAppContent() {
                 {scanHistory.length}
               </span>
             )}
+            <ChevronDown size={14} className={`transition-transform duration-200 ${showHistory ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>
+
+      {/* --- Scan History Drawer (Top-Mounted directly below header) --- */}
+      <AnimatePresence>
+        {showHistory && (
+          <motion.div
+            ref={historyDrawerRef}
+            id="scan-history-drawer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="border-b border-zinc-200/80 bg-zinc-50/95 backdrop-blur-xs p-3.5 sm:p-5 overflow-hidden"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                  <History size={15} />
+                </div>
+                <h4 className="font-bold text-zinc-900 text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>{t("scanner.scanHistory")}</span>
+                  {scanHistory.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-zinc-200/80 text-zinc-700 text-[10px] sm:text-xs font-semibold">
+                      {scanHistory.length}
+                    </span>
+                  )}
+                </h4>
+              </div>
+              <div className="flex items-center gap-2">
+                {scanHistory.length > 0 && (
+                  <button
+                    onClick={clearHistory}
+                    className="text-xs font-bold text-red-600 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer py-1 px-1.5"
+                  >
+                    <Trash2 size={12} />
+                    <span>{t("scanner.clearAll")}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setShowHistory(false)}
+                  className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/60 transition-colors cursor-pointer"
+                  title={t("scanner.closeHistory")}
+                  aria-label={t("scanner.closeHistory")}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            {scanHistory.length === 0 ? (
+              <div className="py-6 text-center text-xs text-zinc-500 flex flex-col items-center justify-center gap-1.5">
+                <History size={24} className="text-zinc-400 stroke-[1.5]" />
+                <p className="font-medium">{t("scanner.noHistory")}</p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                {scanHistory.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between p-2.5 sm:p-3 bg-white rounded-xl border border-zinc-200/70 hover:border-primary/50 shadow-2xs transition-colors text-xs"
+                  >
+                    <div
+                      className="min-w-0 flex-1 pr-2 cursor-pointer group/hist"
+                      onClick={() => restoreFromHistory(item)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          restoreFromHistory(item);
+                        }
+                      }}
+                      title={t('scanner.aria.restoreItemAria') || 'Click to view scan result'}
+                    >
+                      <p className="font-bold text-zinc-900 group-hover/hist:text-primary transition-colors truncate">
+                        {getHistoryItemTitle(item, t)}
+                      </p>
+                      <p className="text-[10px] sm:text-[11px] text-zinc-500 font-mono truncate">
+                        {item.raw}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => copyToClipboard(item.raw, t('scanner.toasts.itemCopiedFromHistory'))}
+                        className="p-1.5 hover:bg-zinc-100 rounded-lg text-zinc-500 hover:text-primary transition-colors cursor-pointer min-w-[30px] min-h-[30px] flex items-center justify-center"
+                        title={t('scanner.aria.copyItemAria')}
+                        aria-label={t('scanner.aria.copyItemAria')}
+                      >
+                        <Copy size={13} />
+                      </button>
+                      <button
+                        onClick={() => deleteHistoryItem(item.id)}
+                        className="p-1.5 hover:bg-zinc-100 rounded-lg text-zinc-500 hover:text-red-600 transition-colors cursor-pointer min-w-[30px] min-h-[30px] flex items-center justify-center"
+                        title={t('scanner.aria.deleteItemAria')}
+                        aria-label={t('scanner.aria.deleteItemAria')}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Body */}
       <div className="p-3.5 sm:p-6 md:p-8">
@@ -2238,82 +2355,6 @@ function QRScannerAppContent() {
         )}
 
       </div>
-
-      {/* --- Scan History Drawer --- */}
-      <AnimatePresence>
-        {showHistory && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="border-t border-outline-variant/60 bg-surface-container/70 p-4 sm:p-6 overflow-hidden"
-          >
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <h4 className="font-bold text-on-surface text-xs sm:text-sm flex items-center gap-1.5">
-                <History size={15} className="text-primary" />
-                <span>{t("scanner.scanHistory")}</span>
-              </h4>
-              {scanHistory.length > 0 && (
-                <button
-                  onClick={clearHistory}
-                  className="text-xs font-bold text-error hover:underline flex items-center gap-1 cursor-pointer py-1"
-                >
-                  <Trash2 size={12} />
-                  <span>{t("scanner.clearAll")}</span>
-                </button>
-              )}
-            </div>
-
-            {scanHistory.length === 0 ? (
-              <p className="text-xs text-on-surface-variant py-4 text-center">{t("scanner.noHistory")}</p>
-            ) : (
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {scanHistory.map(item => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between p-2.5 sm:p-3 bg-surface rounded-xl border border-outline-variant/50 hover:border-primary/50 transition-colors text-xs"
-                  >
-                    <div
-                      className="min-w-0 flex-1 pr-2 cursor-pointer group/hist"
-                      onClick={() => restoreFromHistory(item)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          restoreFromHistory(item);
-                        }
-                      }}
-                      title={t('scanner.aria.restoreItemAria') || 'Click to view scan result'}
-                    >
-                      <p className="font-bold text-on-surface group-hover/hist:text-primary transition-colors truncate">{getHistoryItemTitle(item, t)}</p>
-                      <p className="text-[10px] sm:text-[11px] text-on-surface-variant font-mono truncate">{item.raw}</p>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => copyToClipboard(item.raw, t('scanner.toasts.itemCopiedFromHistory'))}
-                        className="p-2 hover:bg-surface-container rounded-lg text-on-surface-variant hover:text-primary transition-colors cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
-                        title={t('scanner.aria.copyItemAria')}
-                        aria-label={t('scanner.aria.copyItemAria')}
-                      >
-                        <Copy size={13} />
-                      </button>
-                      <button
-                        onClick={() => deleteHistoryItem(item.id)}
-                        className="p-2 hover:bg-surface-container rounded-lg text-on-surface-variant hover:text-error transition-colors cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
-                        title={t('scanner.aria.deleteItemAria')}
-                        aria-label={t('scanner.aria.deleteItemAria')}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
 
       {/* 4-Feature Trust Badges Row (with interactive animations) */}

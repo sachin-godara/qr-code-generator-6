@@ -202,9 +202,9 @@ export function EffectsPanel() {
               onClick={() => {
                 const newId = s.id as any;
                 let newColor = settings.effect_shadow_color;
-                if (newId === "neon" && (newColor.startsWith("#000000") || newColor.startsWith("rgba(0,0,0"))) {
-                  newColor = "#18181bee";
-                } else if ((newId === "soft" || newId === "elevated") && newColor === "#18181bee") {
+                if (newId === "neon" && (newColor.startsWith("#000000") || newColor.startsWith("rgba(0,0,0") || newColor === "#18181bee")) {
+                  newColor = "rgba(0, 102, 255, 0.75)";
+                } else if ((newId === "soft" || newId === "elevated") && (newColor.includes("0, 102, 255") || newColor === "#18181bee")) {
                   newColor = "#00000066";
                 }
                 updateSettings({ effect_shadow: newId, effect_shadow_color: newColor });

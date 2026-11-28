@@ -309,7 +309,12 @@
       "outerBorder": "Borda Externa Decorativa",
       "widthPx": "{width}px Largura",
       "borderColor": "Cor da Borda:",
-      "borderInfo": "As curvas acompanham o arredondamento das bordas."
+      "borderInfo": "As curvas acompanham o arredondamento das bordas.",
+      "blendNormal": "Normal",
+      "blendMultiply": "Multiplicar",
+      "blendScreen": "Divisão",
+      "blendOverlay": "Sobrepor",
+      "blendSoftLight": "Luz Suave"
     },
     "advanced": {
       "errorCorrection": "Nível de Correção de Erros",
@@ -318,7 +323,19 @@
       "ecQuartile": "Quartil (25% de recuperação)",
       "ecHigh": "Alto (30% de recuperação - Recomendado para Logos)",
       "quietZone": "Margem de Silêncio",
-      "inverted": "Inverter Cores (Modo Escuro)"
+      "inverted": "Inverter Cores (Modo Escuro)",
+      "boxSize": "Tamanho do módulo (Resolução)",
+      "testScanRecommended": "Teste de leitura recomendado",
+      "removeImage": "Remover",
+      "uploadBackground": "Carregar fundo",
+      "changeBackground": "Alterar fundo",
+      "levelLow": "Baixo",
+      "levelMedium": "Médio",
+      "levelQuartile": "Alto",
+      "levelHigh": "Máx",
+      "compact": "Compacto",
+      "standard": "Padrão",
+      "ultraHd": "Ultra HD"
     },
     "download": {
       "exportFormat": "Formato de Exportação",
@@ -365,7 +382,9 @@
       "generatingBatch": "Gerando arquivo ZIP...",
       "downloadZip": "Gerar e Baixar ZIP ({count} itens)",
       "advisoryTitle": "Aviso Importante",
-      "advisoryDesc": "O download de estilos personalizados é de sua própria responsabilidade. Sempre teste a leitura com pelo menos dois dispositivos diferentes antes de baixar."
+      "advisoryDesc": "O download de estilos personalizados é de sua própria responsabilidade. Sempre teste a leitura com pelo menos dois dispositivos diferentes antes de baixar.",
+      "failed": "Falha no Download",
+      "pdfRequiresServer": "A exportação PDF requer conexão com o servidor. Tente PNG ou SVG em vez disso."
     },
     "preview": {
       "livePreview": "Pré-visualização em Tempo Real",
@@ -823,6 +842,7 @@
     "openMap": "Abrir no Google Maps",
     "scanHistory": "Leituras Recentes",
     "clearHistory": "Limpar Histórico",
+    "closeHistory": "Fechar histórico",
     "historyTab": "Histórico",
     "scanNotice": "Aviso de Leitura",
     "cameraAccessRequired": "Acesso à Câmera Necessário",

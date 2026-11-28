@@ -3,17 +3,21 @@ export interface CanvasQRConfig {
   errorCorrection: 'L' | 'M' | 'Q' | 'H';
   quietZone: number;
   boxSize: number;
-  
+
   // Dots styling
   dotStyle: string;
   dotsColor: string;
   dotsColorEnd: string;
   gradientType: 'solid' | 'linear-v' | 'linear-h' | 'radial' | 'diagonal-tl-br' | 'diagonal-tr-bl';
-  
+
   // Background
   bgColor: string;
   bgTransparent: boolean;
-  
+  bgImage?: HTMLImageElement | ImageBitmap | null;
+  bgImageOpacity?: number;
+  bgBlendMode?: 'normal' | 'multiply' | 'screen' | 'overlay' | 'soft_light';
+  invertColors?: boolean;
+
   // Eyes styling
   linkEyes?: boolean;
   eyeFrameStyle: string;
@@ -34,14 +38,14 @@ export interface CanvasQRConfig {
   eyeballColorTL?: string;
   eyeballColorTR?: string;
   eyeballColorBL?: string;
-  
+
   // Logo
   logoImage?: HTMLImageElement | ImageBitmap | null;
   logoSizeRatio: number;
   logoCardShape: 'none' | 'circle' | 'rounded';
   logoCardPadding: number;
   logoBgColor: string;
-  
+
   // Canvas effects
   canvasRadius: number;
   outerBorderWidth: number;
@@ -62,7 +66,9 @@ export interface CanvasQRConfig {
   frameTextColor?: string;
   frameTextSize?: number;
   fontName?: string;
-  
+
   // Resolution
   targetSize?: number;
+  noStretching?: boolean;
+  scaleFactor?: number;
 }

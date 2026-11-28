@@ -309,7 +309,12 @@
       "outerBorder": "Outer Accent Border",
       "widthPx": "{width}px Width",
       "borderColor": "Border Color:",
-      "borderInfo": "Curves match your Canvas Corner Rounding."
+      "borderInfo": "Curves match your Canvas Corner Rounding.",
+      "blendNormal": "Normal",
+      "blendMultiply": "Multiply",
+      "blendScreen": "Screen",
+      "blendOverlay": "Overlay",
+      "blendSoftLight": "Soft Light"
     },
     "advanced": {
       "errorCorrection": "Error Correction Level",
@@ -318,7 +323,19 @@
       "ecQuartile": "Quartile (25% recovery)",
       "ecHigh": "High (30% recovery - Recommended for Logos)",
       "quietZone": "Quiet Zone (Margin)",
-      "inverted": "Invert Colors (Dark Mode)"
+      "inverted": "Invert Colors (Dark Mode)",
+      "boxSize": "Module Size (Resolution)",
+      "testScanRecommended": "Test scan recommended",
+      "removeImage": "Remove",
+      "uploadBackground": "Upload Background",
+      "changeBackground": "Change Background",
+      "levelLow": "Low",
+      "levelMedium": "Medium",
+      "levelQuartile": "High",
+      "levelHigh": "Max",
+      "compact": "Compact",
+      "standard": "Standard",
+      "ultraHd": "Ultra HD"
     },
     "download": {
       "exportFormat": "Export Format",
@@ -365,7 +382,9 @@
       "generatingBatch": "Generating Batch Archive...",
       "downloadZip": "Generate & Download ZIP ({count} items)",
       "advisoryTitle": "Important Notice",
-      "advisoryDesc": "Custom styling is downloaded at your own discretion. Always test-scan with at least two different devices before downloading."
+      "advisoryDesc": "Custom styling is downloaded at your own discretion. Always test-scan with at least two different devices before downloading.",
+      "failed": "Download Failed",
+      "pdfRequiresServer": "PDF export requires a server connection. Try PNG or SVG instead."
     },
     "preview": {
       "livePreview": "Live Preview",
@@ -823,6 +842,7 @@
     "openMap": "Open in Google Maps",
     "scanHistory": "Recent Scans",
     "clearHistory": "Clear History",
+    "closeHistory": "Close history",
     "historyTab": "History",
     "scanNotice": "Scan Notice",
     "cameraAccessRequired": "Camera Access Required",

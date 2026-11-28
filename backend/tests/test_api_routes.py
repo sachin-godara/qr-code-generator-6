@@ -60,3 +60,18 @@ def test_generate_8k_svg_and_pdf_endpoints():
     assert response_pdf.status_code == 200
     assert "application/pdf" in response_pdf.headers["content-type"]
     assert len(response_pdf.content) > 0
+
+def test_generate_8k_png_with_shadow_effects():
+    payload = {
+        "data": "https://example.com/shadow",
+        "target_size": 8192,
+        "effect_shadow": "elevated",
+        "effect_shadow_color": "#0066ff",
+        "canvas_border_width": 20,
+        "canvas_radius": 30
+    }
+    response = client.post("/api/generator/generate", json=payload)
+    assert response.status_code == 200
+    assert "image/png" in response.headers["content-type"]
+    assert len(response.content) > 0
+
