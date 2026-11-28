@@ -1,10 +1,9 @@
-import { useMemo, type RefObject } from "react";
+import { type RefObject } from "react";
 import { Loader2 } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { useTranslation } from "@/i18n/useTranslation";
-import { calculateScannability } from "@/utils/scannability";
 
 interface DesktopPreviewPaneProps {
   previewRef: RefObject<HTMLDivElement | null>;
@@ -45,7 +44,6 @@ export function DesktopPreviewPane({
   const { settings } = useQRStore();
   const { downloadFormat, downloadSize, isDownloading } = useDownloadStore();
   const { handleDownloadCustom } = useDownloadHandlers();
-  const scannability = useMemo(() => calculateScannability(settings), [settings]);
 
   let targetResolution = `${downloadSize}x${downloadSize}`;
   if (downloadFormat === "SVG") targetResolution = "Vector (SVG)";
@@ -216,34 +214,7 @@ export function DesktopPreviewPane({
               <span className="text-xs font-bold text-on-surface">~{printSizeCm}cm {t("studio.preview.print") || "print"}</span>
             </div>
           )}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shadow-2xs">
-            <span className="material-symbols-outlined text-[14px]">all_inclusive</span>
-            <span className="text-xs font-bold">{t("studio.labels.permanentStatic") || "Dauerhaft (Statisch)"}</span>
-          </div>
-
-          <div 
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border shadow-2xs transition-all ${
-              scannability.score >= 80 
-                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400' 
-                : scannability.score >= 60 
-                  ? 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-400' 
-                  : 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-400 animate-pulse'
-            }`}
-            title={scannability.issues.length > 0 ? scannability.issues.join(' • ') : "Scannability is optimal"}
-          >
-            <span className="material-symbols-outlined text-[14px]">
-              {scannability.score >= 80 ? 'verified' : scannability.score >= 60 ? 'warning' : 'error'}
-            </span>
-            <span className="text-xs font-bold">{scannability.score}% {scannability.label}</span>
-          </div>
         </div>
-
-        {scannability.issues.length > 0 && (
-          <div className="mt-3 w-full px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm shrink-0">info</span>
-            <span className="line-clamp-1">{scannability.issues[0]}</span>
-          </div>
-        )}
 
         {/* Quick Instant Download Button */}
         <div className="pt-4 flex flex-col items-center gap-2 w-full">
