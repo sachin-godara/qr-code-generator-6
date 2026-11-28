@@ -777,15 +777,133 @@ def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", pa
         return new_img
 
     elif layout_template == "ramen_bowl":
-        new_w, new_h = qr_w + padding*4, qr_h + padding*5
+        top_h = sc(75)    # Steam wisps & chopsticks
+        bowl_h = sc(125)  # Donburi ceramic bowl depth
+        new_w = qr_w + padding * 4
+        new_h = top_h + qr_h + bowl_h + padding * 2
+        
+        qr_x = (new_w - qr_w) // 2
+        qr_y = padding + top_h
+        center_x = new_w // 2
+        
         new_img = Image.new("RGBA", (new_w, new_h), (255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        draw.line([(padding, padding), (new_w-padding*2, padding*3)], fill=(200, 170, 110, 255), width=8)
-        draw.line([(padding*2, padding), (new_w-padding, padding*3)], fill=(200, 170, 110, 255), width=8)
-        bowl_h = new_h - padding*3
-        draw.pieslice([(0, padding*2), (new_w, padding*2 + bowl_h*2)], start=180, end=360, fill=(30, 30, 30, 255))
-        draw.arc([(padding, padding*2 + 10), (new_w-padding, padding*2 + bowl_h*2 - 10)], start=180, end=360, fill=(220, 50, 50, 255), width=4)
-        new_img.paste(qr_img, (padding*2, int(padding*2.5)), qr_img)
+        
+        # 1. Steam wisps floating above QR
+        steam_color = (210, 160, 100, 130)
+        for sx_offset in [-sc(60), 0, sc(60)]:
+            cx = center_x + sx_offset
+            pts = []
+            for t in range(0, sc(50), 2):
+                wave_x = cx + int(math.sin((t / max(1, sc(50))) * math.pi * 2.5) * sc(8))
+                wave_y = qr_y - sc(10) - t
+                pts.append((wave_x, wave_y))
+            if len(pts) > 1:
+                draw.line(pts, fill=steam_color, width=max(1, sc(3)), joint="curve")
+                
+        # 2. Chopsticks resting across the top of the bowl
+        chop_y = qr_y - sc(32)
+        c1_start = (qr_x + sc(35), chop_y - sc(8))
+        c1_end = (qr_x + qr_w + sc(20), chop_y + sc(12))
+        c2_start = (qr_x + sc(50), chop_y - sc(16))
+        c2_end = (qr_x + qr_w + sc(25), chop_y + sc(4))
+        
+        draw.line([c1_start, c1_end], fill="#b8860b", width=max(2, sc(5)))
+        draw.line([c2_start, c2_end], fill="#c89650", width=max(2, sc(5)))
+        draw.line([c1_start, (c1_start[0] + sc(35), c1_start[1] + sc(5))], fill="#8b0000", width=max(2, sc(5)))
+        draw.line([c2_start, (c2_start[0] + sc(35), c2_start[1] + sc(5))], fill="#8b0000", width=max(2, sc(5)))
+        draw.line([(c1_start[0] + sc(35), c1_start[1] + sc(5)), (c1_start[0] + sc(38), c1_start[1] + sc(6))], fill="#ffd700", width=max(2, sc(5)))
+        draw.line([(c2_start[0] + sc(35), c2_start[1] + sc(5)), (c2_start[0] + sc(38), c2_start[1] + sc(6))], fill="#ffd700", width=max(2, sc(5)))
+        
+        # 3. Paste QR Code
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+        
+        # 4. Ceramic Ramen Bowl at the bottom
+        bowl_x1 = qr_x - sc(15)
+        bowl_x2 = qr_x + qr_w + sc(15)
+        bowl_w = bowl_x2 - bowl_x1
+        rim_y = qr_y + qr_h - sc(25)
+        rim_h = sc(32)
+        foot_y = new_h - padding - sc(10)
+        foot_w = int(bowl_w * 0.45)
+        
+        # Shadow under foot
+        draw.ellipse([center_x - foot_w // 2 - sc(15), foot_y - sc(4), center_x + foot_w // 2 + sc(15), foot_y + sc(14)], fill=(0, 0, 0, 60))
+        
+        # Bowl body curved polygon
+        bowl_pts = [(bowl_x1, rim_y + rim_h // 2)]
+        steps = 15
+        for s in range(steps + 1):
+            t = s / steps
+            bx = int((1 - t)**2 * bowl_x1 + 2 * (1 - t) * t * (bowl_x1 + sc(20)) + t**2 * (center_x - foot_w // 2))
+            by = int((1 - t)**2 * (rim_y + rim_h // 2) + 2 * (1 - t) * t * (foot_y - sc(10)) + t**2 * foot_y)
+            bowl_pts.append((bx, by))
+        bowl_pts.append((center_x + foot_w // 2, foot_y))
+        for s in range(steps, -1, -1):
+            t = s / steps
+            bx = int((1 - t)**2 * bowl_x2 + 2 * (1 - t) * t * (bowl_x2 - sc(20)) + t**2 * (center_x + foot_w // 2))
+            by = int((1 - t)**2 * (rim_y + rim_h // 2) + 2 * (1 - t) * t * (foot_y - sc(10)) + t**2 * foot_y)
+            bowl_pts.append((bx, by))
+            
+        draw.polygon(bowl_pts, fill="#1c1c22")
+        
+        # Foot ring
+        foot_h = sc(12)
+        draw.rectangle([center_x - foot_w // 2, foot_y - foot_h // 2, center_x + foot_w // 2, foot_y + foot_h // 2], fill="#141418", outline="#2a2a32", width=max(1, sc(1)))
+        
+        # Ceramic glaze highlight
+        highlight_pts = []
+        for s in range(steps + 1):
+            t = s / steps
+            hx = int((1 - t)**2 * (bowl_x1 + sc(16)) + 2 * (1 - t) * t * (bowl_x1 + sc(35)) + t**2 * (center_x - foot_w // 2 + sc(15)))
+            hy = int((1 - t)**2 * (rim_y + rim_h // 2 + sc(5)) + 2 * (1 - t) * t * (foot_y - sc(15)) + t**2 * (foot_y - sc(5)))
+            highlight_pts.append((hx, hy))
+        if len(highlight_pts) > 1:
+            draw.line(highlight_pts, fill=(255, 255, 255, 30), width=max(2, sc(5)))
+            
+        # Broth inside bowl rim
+        draw.ellipse([bowl_x1 + sc(6), rim_y, bowl_x2 - sc(6), rim_y + rim_h], fill="#d9822b", outline="#e6a756", width=max(1, sc(2)))
+        draw.ellipse([center_x - sc(40), rim_y + sc(6), center_x - sc(30), rim_y + sc(12)], fill="#f1c40f")
+        draw.ellipse([center_x + sc(20), rim_y + sc(8), center_x + sc(32), rim_y + sc(15)], fill="#f1c40f")
+        
+        # Wavy noodles
+        noodle_col = "#f5d77f"
+        for ny_off in [sc(8), sc(14)]:
+            n_pts = []
+            for x in range(bowl_x1 + sc(45), bowl_x2 - sc(45), sc(6)):
+                y = rim_y + ny_off + int(math.sin(x / sc(12)) * sc(3))
+                n_pts.append((x, y))
+            if len(n_pts) > 1:
+                draw.line(n_pts, fill=noodle_col, width=max(1, sc(2)))
+                
+        # Nori seaweed sheet
+        nori_pts = [
+            (bowl_x2 - sc(55), rim_y - sc(22)),
+            (bowl_x2 - sc(25), rim_y - sc(32)),
+            (bowl_x2 - sc(15), rim_y + sc(10)),
+            (bowl_x2 - sc(45), rim_y + sc(18)),
+        ]
+        draw.polygon(nori_pts, fill="#1e272e", outline="#2f3640")
+        
+        # Narutomaki 🍥
+        naruto_cx = bowl_x1 + sc(48)
+        naruto_cy = rim_y + sc(8)
+        naruto_r = sc(16)
+        draw.ellipse([naruto_cx - naruto_r, naruto_cy - naruto_r, naruto_cx + naruto_r, naruto_cy + naruto_r], fill="#ffffff", outline="#f5f6fa", width=max(1, sc(1)))
+        spiral_pts = []
+        for deg in range(0, 540, 15):
+            rad = math.radians(deg)
+            r_dist = (deg / 540.0) * (naruto_r - sc(4))
+            sx = naruto_cx + int(math.cos(rad) * r_dist)
+            sy = naruto_cy + int(math.sin(rad) * r_dist)
+            spiral_pts.append((sx, sy))
+        if len(spiral_pts) > 1:
+            draw.line(spiral_pts, fill="#e84393", width=max(1, sc(3)), joint="curve")
+            
+        # Traditional rim decorative band
+        draw.ellipse([bowl_x1, rim_y - sc(2), bowl_x2, rim_y + rim_h], outline="#c0392b", width=max(2, sc(5)))
+        draw.ellipse([bowl_x1 + sc(3), rim_y + sc(1), bowl_x2 - sc(3), rim_y + rim_h - sc(3)], outline="#e6a756", width=max(1, sc(2)))
+        
         return new_img
 
     elif layout_template == "gold_foil_menu":
@@ -2415,8 +2533,16 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
 
     elif text_template == "vinyl_record":
         sleeve_w = qr_w + padding * 4
-        record_ext = qr_w // 2 + sc(20)
-        new_w = sleeve_w + record_ext
+        rr = int(qr_h * 0.52)
+        sr = int(rr * 0.30)
+        
+        sx1 = padding
+        sy1 = padding
+        sx2 = sleeve_w - padding
+        
+        # Position vinyl center so label is fully outside the sleeve
+        rx = sx2 + sr + sc(18)
+        new_w = rx + rr + padding
         
         # Fit font for label
         max_label_w = sleeve_w - padding * 4
@@ -2424,59 +2550,94 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         label_h = th_lbl + padding * 2 if text else padding * 2
         
         new_h = qr_h + padding * 4 + label_h
+        sy2 = new_h - padding
         
+        # Detect sleeve background from QR corner to blend seamlessly with dark/light themes
+        try:
+            corner_px = qr_img.getpixel((0, 0))
+            if len(corner_px) == 4 and corner_px[3] > 10:
+                sleeve_bg = (corner_px[0], corner_px[1], corner_px[2], 255)
+            else:
+                sleeve_bg = (255, 255, 255, 255)
+        except Exception:
+            sleeve_bg = (255, 255, 255, 255)
+            
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
         
-        # 1. Draw vinyl record peeking out on the right
-        rx = sleeve_w + sc(10)
-        ry = padding + qr_h // 2 + sc(10)
-        rr = (qr_h // 2) + sc(20)
-        
-        # Outer black record disc
-        draw.ellipse([rx - rr, ry - rr, rx + rr, ry + rr], fill="#111111")
-        # Concentric grooves (dark gray lines)
-        step_groove = max(4, sc(12))
-        for offset in range(step_groove, rr - sc(15), step_groove):
-            draw.ellipse([rx - rr + offset, ry - rr + offset, rx + rr - offset, ry + rr - offset], outline="#333333", width=max(1, sc(2)))
-            
-        # Vinyl record center sticker
-        sr = rr // 3
-        draw.ellipse([rx - sr, ry - sr, rx + sr, ry + sr], fill=bg_color)
-        draw.ellipse([rx - sc(6), ry - sc(6), rx + sc(6), ry + sc(6)], fill=(255, 255, 255, 0)) # spindle hole
-        
-        # 2. Draw Record Sleeve
-        sx1 = padding
-        sy1 = padding
-        sx2 = sleeve_w - padding
-        sy2 = new_h - padding
-        sRad = sc(15)
-        
-        if border_thickness > 0 and sx2 - border_thickness > sx1 + border_thickness and sy2 - border_thickness > sy1 + border_thickness:
-            draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=sRad, fill=bg_color)
-            draw.rounded_rectangle([(sx1 + border_thickness, sy1 + border_thickness), 
-                                    (sx2 - border_thickness, sy2 - border_thickness)], 
-                                   radius=max(2, sRad - border_thickness), fill=(255, 255, 255, 255))
-        else:
-            draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=sRad, fill=(255, 255, 255, 255))
-            
-        # Draw sleeve cutout notch on the right edge
-        draw.ellipse([sx2 - sc(25), (sy1 + sy2) // 2 - sc(40), sx2 + sc(25), (sy1 + sy2) // 2 + sc(40)], fill=(255, 255, 255, 0))
-        if border_thickness > 0:
-            draw.arc([sx2 - sc(25), (sy1 + sy2) // 2 - sc(40), sx2 + sc(25), (sy1 + sy2) // 2 + sc(40)], start=90, end=270, fill=bg_color, width=border_thickness)
-            
-        # Paste QR centered in the sleeve
+        # Vertical center for QR, notch, and vinyl disc
         qr_x = sx1 + (sx2 - sx1 - qr_w) // 2
-        qr_y = sy1 + (sy2 - sy1 - label_h - qr_h) // 2 + sc(10)
+        qr_y = sy1 + (sy2 - sy1 - label_h - qr_h) // 2
+        ry = qr_y + qr_h // 2
+        
+        # 1. Draw vinyl record peeking out on the right
+        # Soft shadow
+        draw.ellipse([rx - rr + sc(4), ry - rr + sc(4), rx + rr + sc(4), ry + rr + sc(4)], fill=(0, 0, 0, 70))
+        # Main vinyl disc (deep obsidian black)
+        draw.ellipse([rx - rr, ry - rr, rx + rr, ry + rr], fill="#111114", outline="#36363e", width=max(1, sc(2)))
+        draw.ellipse([rx - rr + sc(3), ry - rr + sc(3), rx + rr - sc(3), ry + rr - sc(3)], outline="#222228", width=max(1, sc(1)))
+        
+        # Concentric grooves with track gaps
+        dead_wax = sr + sc(16)
+        step = max(3, sc(6))
+        track_gap1 = int(rr * 0.72)
+        track_gap2 = int(rr * 0.52)
+        
+        for r in range(rr - sc(8), dead_wax, -step):
+            if abs(r - track_gap1) < sc(4) or abs(r - track_gap2) < sc(4):
+                continue
+            col = "#2c2c34" if (r // step) % 2 == 0 else "#1a1a20"
+            draw.ellipse([rx - r, ry - r, rx + r, ry + r], outline=col, width=max(1, sc(1)))
+            
+        # Dead wax area & runout spiral
+        draw.ellipse([rx - dead_wax, ry - dead_wax, rx + dead_wax, ry + dead_wax], outline="#22222a", width=max(1, sc(1)))
+        draw.arc([rx - dead_wax + sc(4), ry - dead_wax + sc(4), rx + dead_wax - sc(4), ry + dead_wax - sc(4)], start=20, end=200, fill="#2a2a34", width=max(1, sc(1)))
+        
+        # Center record label
+        draw.ellipse([rx - sr, ry - sr, rx + sr, ry + sr], fill=bg_color, outline="#0a0a0c", width=max(1, sc(1)))
+        draw.ellipse([rx - sr + sc(6), ry - sr + sc(6), rx + sr - sc(6), ry + sr - sc(6)], outline=(0, 0, 0, 70), width=max(1, sc(1)))
+        draw.ellipse([rx - sr + sc(12), ry - sr + sc(12), rx + sr - sc(12), ry + sr - sc(12)], outline=(255, 255, 255, 70), width=max(1, sc(1)))
+        
+        # Center spindle hole with silver grommet ring
+        spindle_r = max(2, sc(5))
+        grommet_r = spindle_r + max(1, sc(2))
+        draw.ellipse([rx - grommet_r, ry - grommet_r, rx + grommet_r, ry + grommet_r], fill="#c0c0c8")
+        draw.ellipse([rx - spindle_r, ry - spindle_r, rx + spindle_r, ry + spindle_r], fill="#000000")
+        
+        # 2. Draw Record Sleeve using a separate layer with notch cutout (never corrupts vinyl disc underneath)
+        s_rad = sc(16)
+        notch_w = sc(22)
+        notch_h = sc(38)
+        
+        sleeve_img = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        s_draw = ImageDraw.Draw(sleeve_img)
+        
+        # Outer sleeve body
+        s_draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=s_rad, fill=sleeve_bg)
+        # Cutout notch cleanly on the sleeve layer ONLY
+        s_draw.ellipse([sx2 - notch_w, ry - notch_h, sx2 + notch_w, ry + notch_h], fill=(0, 0, 0, 0))
+        
+        # Border outline
+        if border_thickness > 0:
+            s_draw.rounded_rectangle([(sx1, sy1), (sx2, sy2)], radius=s_rad, outline=bg_color, width=border_thickness)
+            # Re-clear notch inside and stroke notch curve
+            s_draw.ellipse([sx2 - notch_w, ry - notch_h, sx2 + notch_w, ry + notch_h], fill=(0, 0, 0, 0))
+            s_draw.arc([sx2 - notch_w, ry - notch_h, sx2 + notch_w, ry + notch_h], start=90, end=270, fill=bg_color, width=border_thickness)
+            
+        new_img.alpha_composite(sleeve_img)
+        draw = ImageDraw.Draw(new_img)
+        
+        # 3. Paste QR centered in the sleeve
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
         
-        # Sleeve text label at bottom
+        # 4. Sleeve text label at bottom
         if text:
             lbl_y1 = sy2 - label_h
-            lbl_y2 = sy2
-            draw.rounded_rectangle([(sx1 + border_thickness, lbl_y1 - border_thickness//2), 
-                                    (sx2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=sc(10), fill=bg_color)
+            lbl_y2 = sy2 - border_thickness
+            bot_r = max(0, s_rad - border_thickness)
+            draw.rounded_rectangle([(sx1 + border_thickness, lbl_y1), 
+                                    (sx2 - border_thickness, lbl_y2)], 
+                                   radius=bot_r, fill=bg_color)
             
             tx = sx1 + (sx2 - sx1 - tw_lbl) // 2
             ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4

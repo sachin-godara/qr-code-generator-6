@@ -1772,36 +1772,248 @@ export function applyLayoutFrame(
 
   // 46. ramen_bowl
   if (style === 'ramen_bowl') {
+    const topH = sc(75);   // Steam wisps & chopsticks
+    const bowlH = sc(125); // Donburi ceramic bowl depth
     const newW = qrW + pad * 4;
-    const newH = qrH + pad * 5;
+    const newH = topH + qrH + bowlH + pad * 2;
+    
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
-
-    ctx.strokeStyle = '#c8aa6e';
-    ctx.lineWidth = sc(8);
+    
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = pad + topH;
+    const centerX = Math.floor(newW / 2);
+    
+    // Draw background card for QR if clean theme
+    const sleeveBg = (config.bgColor && config.bgColor !== 'transparent') ? config.bgColor : '#ffffff';
+    ctx.fillStyle = sleeveBg;
     ctx.beginPath();
-    ctx.moveTo(pad, pad);
-    ctx.lineTo(newW - pad * 2, pad * 3);
-    ctx.moveTo(pad * 2, pad);
-    ctx.lineTo(newW - pad, pad * 3);
-    ctx.stroke();
-
-    const bowlH = newH - pad * 3;
-    ctx.fillStyle = '#1e1e1e';
-    ctx.beginPath();
-    ctx.ellipse(newW / 2, pad * 2 + bowlH, newW / 2, bowlH, 0, Math.PI, 0, true);
+    ctx.roundRect(qrX - sc(8), qrY - sc(8), qrW + sc(16), qrH + sc(16), sc(16));
     ctx.fill();
-
-    ctx.strokeStyle = '#dc3232';
-    ctx.lineWidth = sc(4);
+    
+    // 1. Steam wisps floating upward from the QR
+    ctx.strokeStyle = 'rgba(210, 160, 100, 0.45)';
+    ctx.lineWidth = Math.max(1, sc(3));
+    ctx.lineCap = 'round';
+    
+    for (const sxOffset of [-sc(60), 0, sc(60)]) {
+      const cx = centerX + sxOffset;
+      ctx.beginPath();
+      ctx.moveTo(cx, qrY - sc(8));
+      ctx.bezierCurveTo(
+        cx - sc(12), qrY - sc(25),
+        cx + sc(12), qrY - sc(42),
+        cx - sc(6), qrY - sc(60)
+      );
+      ctx.stroke();
+    }
+    
+    // 2. Chopsticks resting across the top of the bowl
+    const chopY = qrY - sc(32);
+    const c1Start = [qrX + sc(35), chopY - sc(8)];
+    const c1End = [qrX + qrW + sc(20), chopY + sc(12)];
+    const c2Start = [qrX + sc(50), chopY - sc(16)];
+    const c2End = [qrX + qrW + sc(25), chopY + sc(4)];
+    
+    // Shadow under chopsticks
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
+    ctx.lineWidth = Math.max(2, sc(5));
     ctx.beginPath();
-    ctx.ellipse(newW / 2, pad * 2 + bowlH, newW / 2 - pad, bowlH - sc(10), 0, Math.PI, 0, true);
+    ctx.moveTo(c1Start[0], c1Start[1] + sc(3));
+    ctx.lineTo(c1End[0], c1End[1] + sc(3));
+    ctx.moveTo(c2Start[0], c2Start[1] + sc(3));
+    ctx.lineTo(c2End[0], c2End[1] + sc(3));
     ctx.stroke();
-
-    ctx.drawImage(qrCanvas, pad * 2, Math.floor(pad * 2.5));
+    
+    // Bamboo bodies
+    ctx.strokeStyle = '#b8860b';
+    ctx.lineWidth = Math.max(2, sc(5));
+    ctx.beginPath();
+    ctx.moveTo(c1Start[0], c1Start[1]);
+    ctx.lineTo(c1End[0], c1End[1]);
+    ctx.stroke();
+    
+    ctx.strokeStyle = '#c89650';
+    ctx.beginPath();
+    ctx.moveTo(c2Start[0], c2Start[1]);
+    ctx.lineTo(c2End[0], c2End[1]);
+    ctx.stroke();
+    
+    // Red lacquer handles
+    ctx.strokeStyle = '#8b0000';
+    ctx.lineWidth = Math.max(2, sc(5));
+    ctx.beginPath();
+    ctx.moveTo(c1Start[0], c1Start[1]);
+    ctx.lineTo(c1Start[0] + sc(35), c1Start[1] + sc(5));
+    ctx.moveTo(c2Start[0], c2Start[1]);
+    ctx.lineTo(c2Start[0] + sc(35), c2Start[1] + sc(5));
+    ctx.stroke();
+    
+    // Gold decorative accent rings on handles
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = Math.max(1, sc(2));
+    ctx.beginPath();
+    ctx.moveTo(c1Start[0] + sc(35), c1Start[1] + sc(5));
+    ctx.lineTo(c1Start[0] + sc(38), c1Start[1] + sc(5.5));
+    ctx.moveTo(c2Start[0] + sc(35), c2Start[1] + sc(5));
+    ctx.lineTo(c2Start[0] + sc(38), c2Start[1] + sc(5.5));
+    ctx.stroke();
+    
+    // 3. Draw QR Code
+    ctx.drawImage(qrCanvas, qrX, qrY);
+    
+    // 4. Ceramic Ramen Bowl (Donburi) at the bottom
+    const bowlX1 = qrX - sc(15);
+    const bowlX2 = qrX + qrW + sc(15);
+    const bowlW = bowlX2 - bowlX1;
+    const rimY = qrY + qrH - sc(25);
+    const rimH = sc(32);
+    const footY = newH - pad - sc(10);
+    const footW = Math.floor(bowlW * 0.45);
+    
+    // Soft drop shadow under bowl foot
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(centerX, footY + sc(6), footW * 0.7, sc(8), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    
+    // Bowl ceramic body path
+    ctx.save();
+    ctx.fillStyle = '#1c1c22';
+    ctx.beginPath();
+    ctx.moveTo(bowlX1, rimY + rimH / 2);
+    // Left curve down to foot base
+    ctx.bezierCurveTo(
+      bowlX1 + sc(15), rimY + bowlH * 0.5,
+      centerX - footW / 2 - sc(10), footY - sc(15),
+      centerX - footW / 2, footY
+    );
+    // Foot base
+    ctx.lineTo(centerX + footW / 2, footY);
+    // Right curve up to rim
+    ctx.bezierCurveTo(
+      centerX + footW / 2 + sc(10), footY - sc(15),
+      bowlX2 - sc(15), rimY + bowlH * 0.5,
+      bowlX2, rimY + rimH / 2
+    );
+    ctx.closePath();
+    ctx.fill();
+    
+    // Ceramic bowl outer edge stroke
+    ctx.strokeStyle = '#2a2a32';
+    ctx.lineWidth = Math.max(1, sc(2));
+    ctx.stroke();
+    
+    // Ceramic bowl highlight (subtle gloss reflection)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = Math.max(2, sc(5));
+    ctx.beginPath();
+    ctx.moveTo(bowlX1 + sc(16), rimY + rimH / 2 + sc(5));
+    ctx.bezierCurveTo(
+      bowlX1 + sc(28), rimY + bowlH * 0.5,
+      centerX - footW / 2 + sc(10), footY - sc(20),
+      centerX - footW / 2 + sc(15), footY - sc(5)
+    );
+    ctx.stroke();
+    
+    // Foot base ring
+    const footH = sc(12);
+    ctx.fillStyle = '#141418';
+    ctx.strokeStyle = '#2a2a32';
+    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.beginPath();
+    ctx.roundRect(centerX - footW / 2, footY - footH / 2, footW, footH, sc(3));
+    ctx.fill();
+    ctx.stroke();
+    
+    // 5. Broth inside bowl rim
+    ctx.fillStyle = '#d9822b';
+    ctx.strokeStyle = '#e6a756';
+    ctx.lineWidth = Math.max(1, sc(2));
+    ctx.beginPath();
+    ctx.ellipse(centerX, rimY + rimH / 2, bowlW / 2 - sc(6), rimH / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Golden broth highlights
+    ctx.fillStyle = '#f1c40f';
+    ctx.beginPath();
+    ctx.ellipse(centerX - sc(40), rimY + sc(8), sc(6), sc(3), 0, 0, Math.PI * 2);
+    ctx.ellipse(centerX + sc(28), rimY + sc(11), sc(7), sc(3.5), 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Wavy ramen noodles
+    ctx.strokeStyle = '#f5d77f';
+    ctx.lineWidth = Math.max(1, sc(2));
+    for (const nyOff of [sc(8), sc(15)]) {
+      ctx.beginPath();
+      for (let x = bowlX1 + sc(45); x <= bowlX2 - sc(45); x += sc(6)) {
+        const y = rimY + nyOff + Math.sin(x / sc(10)) * sc(2.5);
+        if (x === bowlX1 + sc(45)) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    
+    // Nori seaweed sheet (crispy dark sheet on right rim)
+    ctx.fillStyle = '#1e272e';
+    ctx.strokeStyle = '#2f3640';
+    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.beginPath();
+    ctx.moveTo(bowlX2 - sc(55), rimY - sc(22));
+    ctx.lineTo(bowlX2 - sc(25), rimY - sc(32));
+    ctx.lineTo(bowlX2 - sc(15), rimY + sc(10));
+    ctx.lineTo(bowlX2 - sc(45), rimY + sc(18));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    // Narutomaki (🍥 fish cake with pink swirl on left rim)
+    const narutoCx = bowlX1 + sc(48);
+    const narutoCy = rimY + sc(8);
+    const narutoR = sc(16);
+    
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#f5f6fa';
+    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.beginPath();
+    ctx.arc(narutoCx, narutoCy, narutoR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    
+    // Pink swirl
+    ctx.strokeStyle = '#e84393';
+    ctx.lineWidth = Math.max(1, sc(3));
+    ctx.beginPath();
+    for (let deg = 0; deg <= 540; deg += 15) {
+      const rad = (deg * Math.PI) / 180;
+      const rDist = (deg / 540) * (narutoR - sc(4));
+      const sx = narutoCx + Math.cos(rad) * rDist;
+      const sy = narutoCy + Math.sin(rad) * rDist;
+      if (deg === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    
+    // Traditional decorative rim band (Cinnabar red + Gold)
+    ctx.strokeStyle = '#c0392b';
+    ctx.lineWidth = Math.max(2, sc(5));
+    ctx.beginPath();
+    ctx.ellipse(centerX, rimY + rimH / 2, bowlW / 2, rimH / 2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    ctx.strokeStyle = '#e6a756';
+    ctx.lineWidth = Math.max(1, sc(2));
+    ctx.beginPath();
+    ctx.ellipse(centerX, rimY + rimH / 2, bowlW / 2 - sc(3), rimH / 2 - sc(1.5), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    
     return out;
   }
 
@@ -4718,105 +4930,215 @@ export function applyTextFrame(
   // 40. vinyl_record
   if (textStyle === 'vinyl_record') {
     const sleeveW = qrW + pad * 4;
-    const recordExt = Math.floor(qrW / 2) + sc(20);
-    const newW = sleeveW + recordExt;
+    const rr = Math.floor(qrH * 0.52);
+    const sr = Math.floor(rr * 0.30);
+    
+    const sx1 = pad;
+    const sy1 = pad;
+    const sx2 = sleeveW - pad;
+    
+    // Position vinyl center so label is fully outside the sleeve
+    const rx = sx2 + sr + sc(18);
+    const newW = rx + rr + pad;
+    
     const maxLabelW = sleeveW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
     const labelH = fontSize + pad * 2;
     const newH = qrH + pad * 4 + labelH;
-
+    const sy2 = newH - pad;
+    
+    // Vertical alignment: center the QR, notch, and vinyl disc together
+    const qrX = sx1 + Math.floor((sx2 - sx1 - qrW) / 2);
+    const qrY = sy1 + Math.floor((sy2 - sy1 - labelH - qrH) / 2);
+    const ry = qrY + Math.floor(qrH / 2);
+    
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
-
-    // 1. Vinyl record peeking out on right
-    const rx = sleeveW + sc(10);
-    const ry = pad + Math.floor(qrH / 2) + sc(10);
-    const rr = Math.floor(qrH / 2) + sc(20);
-
-    ctx.fillStyle = '#111111';
+    
+    // Determine sleeve background: match config.bgColor, or fallback to '#ffffff'
+    const sleeveBg = (config.bgColor && config.bgColor !== 'transparent') ? config.bgColor : '#ffffff';
+    
+    // 1. Draw Vinyl Record (peeking out on the right)
+    // Soft shadow under the vinyl disc
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = sc(12);
+    ctx.shadowOffsetX = sc(3);
+    ctx.shadowOffsetY = sc(3);
+    
+    // Main vinyl disc (deep obsidian black)
+    ctx.fillStyle = '#111114';
     ctx.beginPath();
     ctx.arc(rx, ry, rr, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.strokeStyle = '#333333';
+    ctx.restore();
+    
+    // Outer rim highlight
+    ctx.strokeStyle = '#36363e';
     ctx.lineWidth = Math.max(1, sc(2));
-    for (let offset = sc(12); offset < rr - sc(15); offset += sc(12)) {
+    ctx.beginPath();
+    ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    ctx.strokeStyle = '#222228';
+    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.beginPath();
+    ctx.arc(rx, ry, rr - sc(3), 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Micro sound grooves with realistic song-track gaps
+    const deadWax = sr + sc(16);
+    const step = Math.max(3, sc(6));
+    const trackGap1 = Math.floor(rr * 0.72);
+    const trackGap2 = Math.floor(rr * 0.52);
+    
+    for (let r = rr - sc(8); r > deadWax; r -= step) {
+      if (Math.abs(r - trackGap1) < sc(4) || Math.abs(r - trackGap2) < sc(4)) {
+        continue;
+      }
+      ctx.strokeStyle = (Math.floor(r / step) % 2 === 0) ? '#2c2c34' : '#1a1a20';
+      ctx.lineWidth = Math.max(1, sc(1));
       ctx.beginPath();
-      ctx.arc(rx, ry, rr - offset, 0, Math.PI * 2);
+      ctx.arc(rx, ry, r, 0, Math.PI * 2);
       ctx.stroke();
     }
-
-    const sr = Math.floor(rr / 3);
+    
+    // Dead wax / run-out zone
+    ctx.strokeStyle = '#22222a';
+    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.beginPath();
+    ctx.arc(rx, ry, deadWax, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Spiral lead-in groove
+    ctx.strokeStyle = '#2a2a34';
+    ctx.beginPath();
+    ctx.arc(rx, ry, deadWax - sc(4), 0.3, Math.PI * 1.2);
+    ctx.stroke();
+    
+    // Center record label (sticker)
     ctx.fillStyle = frameColor;
     ctx.beginPath();
     ctx.arc(rx, ry, sr, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath(); ctx.arc(rx, ry, Math.max(1, sc(6)), 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // 2. Sleeve
-    const sx1 = pad;
-    const sy1 = pad;
-    const sx2 = sleeveW - pad;
-    const sy2 = newH - pad;
-
-    ctx.fillStyle = '#ffffff';
+    
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.lineWidth = Math.max(1, sc(1.5));
     ctx.beginPath();
-    ctx.roundRect(sx1, sy1, sx2 - sx1, sy2 - sy1, sc(15));
+    ctx.arc(rx, ry, sr - sc(6), 0, Math.PI * 2);
+    ctx.stroke();
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.beginPath();
+    ctx.arc(rx, ry, sr - sc(12), 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Center spindle hole with silver grommet ring
+    const spindleR = Math.max(2, sc(5));
+    const grommetR = spindleR + Math.max(1, sc(2));
+    ctx.fillStyle = '#c0c0c8';
+    ctx.beginPath();
+    ctx.arc(rx, ry, grommetR, 0, Math.PI * 2);
     ctx.fill();
-
+    
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.arc(rx, ry, spindleR, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // 2. Draw Record Sleeve
+    const sRad = sc(16);
+    const notchW = sc(22);
+    const notchH = sc(38);
+    
+    const drawSleevePath = (pathCtx: any, inset = 0) => {
+      const x1 = sx1 + inset;
+      const y1 = sy1 + inset;
+      const x2 = sx2 - inset;
+      const y2 = sy2 - inset;
+      const r = Math.max(2, sRad - inset);
+      const nw = Math.max(4, notchW - inset);
+      const nh = Math.max(6, notchH - inset);
+      
+      pathCtx.beginPath();
+      pathCtx.moveTo(x1 + r, y1);
+      pathCtx.lineTo(x2 - r, y1);
+      pathCtx.quadraticCurveTo(x2, y1, x2, y1 + r);
+      // Down to notch top
+      pathCtx.lineTo(x2, ry - nh);
+      // Curve inward to the left for thumb notch
+      pathCtx.bezierCurveTo(x2 - nw * 1.3, ry - nh * 0.6, x2 - nw * 1.3, ry + nh * 0.6, x2, ry + nh);
+      // Down to bottom-right
+      pathCtx.lineTo(x2, y2 - r);
+      pathCtx.quadraticCurveTo(x2, y2, x2 - r, y2);
+      // Left to bottom-left
+      pathCtx.lineTo(x1 + r, y2);
+      pathCtx.quadraticCurveTo(x1, y2, x1, y2 - r);
+      // Up to top-left
+      pathCtx.lineTo(x1, y1 + r);
+      pathCtx.quadraticCurveTo(x1, y1, x1 + r, y1);
+      pathCtx.closePath();
+    };
+    
+    // Fill sleeve body with sleeveBg and subtle shadow on the vinyl
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+    ctx.shadowBlur = sc(10);
+    ctx.shadowOffsetX = sc(2);
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = sleeveBg;
+    drawSleevePath(ctx, 0);
+    ctx.fill();
+    ctx.restore();
+    
+    // Sleeve border
     if (borderThickness > 0) {
       ctx.strokeStyle = frameColor;
       ctx.lineWidth = borderThickness;
-      ctx.beginPath();
-      ctx.roundRect(
-        sx1 + borderThickness / 2,
-        sy1 + borderThickness / 2,
-        sx2 - sx1 - borderThickness,
-        sy2 - sy1 - borderThickness,
-        sc(15)
-      );
+      drawSleevePath(ctx, borderThickness / 2);
       ctx.stroke();
     }
-
-    // Cutout notch on right edge
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.ellipse(sx2, (sy1 + sy2) / 2, sc(25), sc(40), 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
-      ctx.beginPath();
-      ctx.ellipse(sx2, (sy1 + sy2) / 2, sc(25), sc(40), 0, Math.PI / 2, (3 * Math.PI) / 2);
-      ctx.stroke();
-    }
-
-    const qrX = sx1 + Math.floor((sx2 - sx1 - qrW) / 2);
-    const qrY = sy1 + Math.floor((sy2 - sy1 - labelH - qrH) / 2) + sc(10);
+    
+    // 3. Draw QR code centered in sleeve
     ctx.drawImage(baseCanvas, qrX, qrY);
-
-    const lblY1 = sy2 - labelH;
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(sx1 + borderThickness, lblY1, sx2 - sx1 - borderThickness * 2, labelH, sc(10));
-    ctx.fill();
-
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, (sx1 + sx2) / 2, lblY1 + labelH / 2);
+    
+    // 4. Sleeve text label at bottom
+    if (text) {
+      const lblY1 = sy2 - labelH;
+      const botR = Math.max(0, sRad - borderThickness);
+      
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(
+          sx1 + borderThickness,
+          lblY1,
+          sx2 - sx1 - borderThickness * 2,
+          sy2 - borderThickness - lblY1,
+          [sc(4), sc(4), botR, botR]
+        );
+      } else {
+        ctx.rect(
+          sx1 + borderThickness,
+          lblY1,
+          sx2 - sx1 - borderThickness * 2,
+          sy2 - borderThickness - lblY1
+        );
+      }
+      ctx.fill();
+      
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, (sx1 + sx2) / 2, lblY1 + (sy2 - borderThickness - lblY1) / 2);
+    }
+    
     return out;
   }
 
