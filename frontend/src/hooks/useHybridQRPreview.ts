@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import type { QRSettings } from "@/types/qr";
 import { renderQRFromSettings } from "@/engines/clientQR";
@@ -27,6 +27,12 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
   const [isClientRendering, setIsClientRendering] = useState<boolean>(true);
   const [renderTimeMs, setRenderTimeMs] = useState<number>(0);
   const renderSeqRef = useRef<number>(0);
+
+  // Exclude animation-only fields from triggering expensive 800px static PNG re-renders
+  const staticRenderSig = useMemo(() => {
+    const { animation_style: _s, animation_speed: _sp, ...staticPart } = settings;
+    return JSON.stringify(staticPart);
+  }, [settings]);
 
   // Debounced settings for server fallback if needed
   const debouncedSettings = useSmartQRSettingsDebounce(settings, 150);
@@ -82,7 +88,7 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
           setIsClientRendering(false);
         }
       });
-  }, [settings]);
+  }, [staticRenderSig]);
 
   // Compute final state
   const isClientRendered = !clientError && Boolean(clientImageUrl);

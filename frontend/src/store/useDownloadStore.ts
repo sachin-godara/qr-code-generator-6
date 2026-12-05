@@ -3,7 +3,7 @@ import { create } from 'zustand';
 interface DownloadState {
   batchFormat: string;
   batchSize: string;
-  downloadFormat: "PNG" | "SVG" | "PDF";
+  downloadFormat: "PNG" | "SVG" | "PDF" | "GIF";
   downloadSize: number;
   noStretching: boolean;
   customFilename: string;
@@ -15,7 +15,7 @@ interface DownloadState {
 
   setBatchFormat: (val: string) => void;
   setBatchSize: (val: string) => void;
-  setDownloadFormat: (val: "PNG" | "SVG" | "PDF") => void;
+  setDownloadFormat: (val: "PNG" | "SVG" | "PDF" | "GIF") => void;
   setDownloadSize: (val: number) => void;
   setNoStretching: (val: boolean) => void;
   setCustomFilename: (val: string) => void;

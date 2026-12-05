@@ -662,7 +662,68 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
             else:
                 draw.line([(curr_x, curr_y), (curr_x + t - 1, curr_y)], fill=eye_rgb + (255,), width=1)
                 draw.line([(curr_x + W - t, curr_y), (curr_x + W - 1, curr_y)], fill=eye_rgb + (255,), width=1)
-                
+    elif eye_frame_style == "basketball":
+        cx, cy = px + 3.5 * s, py + 3.5 * s
+        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
+        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
+        # Subtle exterior seam notches without breaking continuous ring integrity
+        notch = max(1, int(round(0.13 * s)))
+        draw.line([(cx, py + 0.08*s), (cx, py + 0.45*s)], fill=bg + (255,), width=notch)
+        draw.line([(cx, py + 6.55*s), (cx, py + 6.92*s)], fill=bg + (255,), width=notch)
+        draw.line([(px + 0.08*s, cy), (px + 0.45*s, cy)], fill=bg + (255,), width=notch)
+        draw.line([(px + 6.55*s, cy), (px + 6.92*s, cy)], fill=bg + (255,), width=notch)
+    elif eye_frame_style == "soccer_ball":
+        cx, cy = px + 3.5 * s, py + 3.5 * s
+        pts_out = [
+            (cx + 3.5 * s * math.cos(i * math.pi / 5 - math.pi / 10),
+             cy + 3.5 * s * math.sin(i * math.pi / 5 - math.pi / 10))
+            for i in range(10)
+        ]
+        pts_in = [
+            (cx + 2.45 * s * math.cos(i * math.pi / 5 - math.pi / 10),
+             cy + 2.45 * s * math.sin(i * math.pi / 5 - math.pi / 10))
+            for i in range(10)
+        ]
+        draw.polygon(pts_out, fill=eye_rgb + (255,))
+        draw.polygon(pts_in, fill=bg + (255,))
+        seam_w = max(1, int(round(0.15 * s)))
+        for i in range(0, 10, 2):
+            ang = i * math.pi / 5 - math.pi / 10
+            draw.line([
+                (cx + 2.55 * s * math.cos(ang), cy + 2.55 * s * math.sin(ang)),
+                (cx + 3.45 * s * math.cos(ang), cy + 3.45 * s * math.sin(ang)),
+            ], fill=bg + (255,), width=seam_w)
+    elif eye_frame_style == "vinyl_disc":
+        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
+        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
+        groove_w = max(1, int(round(0.14 * s)))
+        draw.ellipse(
+            [px + 0.42*s, py + 0.42*s, px + 6.58*s - 1, py + 6.58*s - 1],
+            outline=bg + (255,),
+            width=groove_w,
+        )
+    elif eye_frame_style == "compass_rose":
+        cx, cy = px + 3.5 * s, py + 3.5 * s
+        draw.ellipse([px + 0.15*s, py + 0.15*s, px + 6.85*s - 1, py + 6.85*s - 1], fill=eye_rgb + (255,))
+        tick_r = 0.45 * s
+        draw.polygon([(cx, py), (cx - tick_r, py + 0.8*s), (cx + tick_r, py + 0.8*s)], fill=eye_rgb + (255,))
+        draw.polygon([(cx, py + 7*s), (cx - tick_r, py + 6.2*s), (cx + tick_r, py + 6.2*s)], fill=eye_rgb + (255,))
+        draw.polygon([(px, cy), (px + 0.8*s, cy - tick_r), (px + 0.8*s, cy + tick_r)], fill=eye_rgb + (255,))
+        draw.polygon([(px + 7*s, cy), (px + 6.2*s, cy - tick_r), (px + 6.2*s, cy + tick_r)], fill=eye_rgb + (255,))
+        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
+    elif eye_frame_style == "target_crosshair":
+        cx, cy = px + 3.5 * s, py + 3.5 * s
+        draw.rounded_rectangle([px + 0.15*s, py + 0.15*s, px + 6.85*s - 1, py + 6.85*s - 1], radius=int(1.6 * s), outline=eye_rgb + (255,), width=max(1, int(round(0.95 * s))))
+        gap = max(1, int(round(0.32 * s)))
+        draw.rectangle([cx - gap, py, cx + gap, py + 0.45*s], fill=bg + (255,))
+        draw.rectangle([cx - gap, py + 6.55*s, cx + gap, py + 7*s], fill=bg + (255,))
+        draw.rectangle([px, cy - gap, px + 0.45*s, cy + gap], fill=bg + (255,))
+        draw.rectangle([px + 6.55*s, cy - gap, px + 7*s, cy + gap], fill=bg + (255,))
+    elif eye_frame_style == "coffee_bean_eye":
+        draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(2.4 * s), fill=eye_rgb + (255,))
+        draw.rounded_rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], radius=int(1.6 * s), fill=bg + (255,))
+        rim_w = max(1, int(round(0.14 * s)))
+        draw.arc([px + 0.38*s, py + 0.38*s, px + 6.62*s - 1, py + 6.62*s - 1], start=210, end=330, fill=bg + (255,), width=rim_w)
     else:
         # Default square
         draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], outline=eye_rgb + (255,), width=s)

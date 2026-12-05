@@ -82,7 +82,7 @@ def remove_qr_background(img, back_color):
     bg_rgb = hex_to_rgb(back_color) if str(back_color).startswith('#') else (255, 255, 255)
     return make_color_transparent(img, bg_rgb, tolerance=10)
 
-def generate_preset_logo(name, color=(0, 0, 0)):
+def generate_preset_logo(name, color=(0, 0, 0), size=200, secondary_color=None):
     asset_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "preset_logos"))
     svg_path = os.path.join(asset_dir, f"{name.lower()}.svg")
     
@@ -95,6 +95,9 @@ def generate_preset_logo(name, color=(0, 0, 0)):
             
         hex_color = "#{:02x}{:02x}{:02x}".format(*color)
         svg_content = svg_content.replace('currentColor', hex_color)
+        if secondary_color is not None and name.lower() == "amazon":
+            sec_hex = "#{:02x}{:02x}{:02x}".format(*secondary_color)
+            svg_content = svg_content.replace('#FF9900', sec_hex).replace('#ff9900', sec_hex)
         
         doc = fitz.open("svg", svg_content.encode('utf-8'))
         page = doc[0]
@@ -102,12 +105,14 @@ def generate_preset_logo(name, color=(0, 0, 0)):
         rect = page.rect
         svg_w = rect.width if rect.width > 0 else 24.0
         svg_h = rect.height if rect.height > 0 else 24.0
-        mat = fitz.Matrix(200.0 / svg_w, 200.0 / svg_h)
+        target = max(32, int(size))
+        scale = min(float(target) / svg_w, float(target) / svg_h)
+        mat = fitz.Matrix(scale, scale)
         pix = page.get_pixmap(matrix=mat, alpha=True)
         img = Image.frombytes("RGBA", [pix.width, pix.height], pix.samples)
         
-        out_img = Image.new("RGBA", (200, 200), (255, 255, 255, 0))
-        offset = ((200 - img.width) // 2, (200 - img.height) // 2)
+        out_img = Image.new("RGBA", (target, target), (255, 255, 255, 0))
+        offset = ((target - img.width) // 2, (target - img.height) // 2)
         out_img.paste(img, offset, img)
         return out_img
     except Exception as e:

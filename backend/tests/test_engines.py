@@ -32,6 +32,8 @@ def test_eye_frames_and_eyeballs_rendering():
     # Test outer frame
     draw_eye_frame(draw, 10, 10, 10, "octagon", (0, 0, 0), (255, 255, 255))
     draw_eye_frame(draw, 100, 10, 10, "star", (255, 0, 0), (255, 255, 255))
+    draw_eye_frame(draw, 190, 10, 10, "leaf", (0, 0, 0), (255, 255, 255))
+    draw_eye_frame(draw, 190, 100, 10, "leaf_opposite", (0, 0, 0), (255, 255, 255))
     
     # Test inner eyeball
     draw_eyeball(draw, 30, 30, 10, 10, 10, "diamond", (0, 0, 0), (255, 255, 255))

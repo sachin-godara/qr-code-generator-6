@@ -1,7 +1,28 @@
 export type ContentType = 
   | "url" | "text" | "phone" | "sms" | "whatsapp" | "email" | "vcard" 
   | "wifi" | "location" | "event" | "upi" | "crypto" | "paypal" 
-  | "appstore" | "googleplay" | "social" | "batch";
+  | "appstore" | "googleplay" | "social" | "google_review" | "batch";
+
+export type SilhouetteStyle =
+  | "none"
+  | "thumbs_up"
+  | "coffee_cup"
+  | "wildflower_scatter"
+  | "paw_print"
+  | "home_roof"
+  | "heart_bloom"
+  | "tshirt_tag"
+  | "crown_crest";
+
+export type AnimationStyle =
+  | "none"
+  | "equalizer_pulse"
+  | "orbiting_seal"
+  | "liquid_shimmer"
+  | "heartbeat_pulse"
+  | "cyber_glitch";
+
+export type AnimationSpeed = "slow" | "normal" | "fast";
 
 export interface QRSettings {
   // Content
@@ -12,6 +33,43 @@ export interface QRSettings {
   bg_image?: string | null;
   bg_blend_mode?: "normal" | "multiply" | "screen" | "overlay" | "soft_light";
   bg_image_opacity?: number;
+  halftone_mode?:
+    | "none"
+    | "smooth"
+    | "mosaic"
+    | "variable_dots"
+    | "liquid_fluid"
+    | "glass_mosaic"
+    | "duotone_etch";
+  halftone_preset?:
+    | "none"
+    | "wifi_waves"
+    | "map_pin"
+    | "prism_orbit"
+    | "heart_pulse"
+    | "star_burst"
+    | "play_crimson"
+    | "vinyl_groove"
+    | "botanical_mist"
+    | string;
+  halftone_mask_type?: "preset" | "logo" | "monogram" | "upload";
+  halftone_logo_name?: string;
+  halftone_monogram_text?: string;
+  halftone_monogram_font?: string;
+  halftone_mask_style?: "soft_card" | "bold_badge" | "clean_glyph" | "contour_echo" | "sticker_pop" | "silhouette_glow" | "etched_aura";
+  halftone_mask_color_mode?: "brand" | "custom" | "match_dots";
+  halftone_mask_color?: string;
+  halftone_core_ratio?: number;
+  halftone_pip_shape?: "circle" | "rounded" | "square" | "diamond" | "plus";
+  halftone_adaptive?: boolean;
+  halftone_protect_alignment?: boolean;
+  halftone_min_version?: number;
+  halftone_mosaic_gap?: number;
+  halftone_emblem_clarity?: "textured" | "soft_ghost" | "clean_cutout";
+  halftone_bleed_quiet_zone?: boolean;
+  halftone_art_blur?: number;
+  halftone_art_contrast?: number;
+  halftone_vignette?: number;
   dots_color: string;
   dots_color_end: string;
   bg_color: string;
@@ -67,6 +125,13 @@ export interface QRSettings {
   frame_radius: number;
   frame_border: number;
   font_name: string;
+
+  // Silhouette Camouflage (Shape-Morph)
+  silhouette_style?: SilhouetteStyle;
+  silhouette_color_mode?: "match_dots" | "custom" | "match_frame";
+  silhouette_color?: string;
+  silhouette_outline?: boolean;
+  silhouette_density?: number;
   
   // Advanced
   error_correction: "L" | "M" | "Q" | "H";
@@ -82,6 +147,11 @@ export interface QRSettings {
   canvas_border_color: string;
   canvas_border_radius: number;
   invert_colors: boolean;
+  effect_risograph?: boolean;
+
+  // Animation (Option D — Kinetic / GIF)
+  animation_style?: AnimationStyle;
+  animation_speed?: AnimationSpeed;
 }
 
 export const defaultSettings: QRSettings = {
@@ -94,6 +164,26 @@ export const defaultSettings: QRSettings = {
   bg_image: null,
   bg_blend_mode: "normal",
   bg_image_opacity: 100,
+  halftone_mode: "none",
+  halftone_preset: "none",
+  halftone_mask_type: "preset",
+  halftone_logo_name: "",
+  halftone_monogram_text: "",
+  halftone_monogram_font: "Outfit (Modern)",
+  halftone_mask_style: "soft_card",
+  halftone_mask_color_mode: "brand",
+  halftone_mask_color: "#6366f1",
+  halftone_core_ratio: 0.38,
+  halftone_pip_shape: "circle",
+  halftone_adaptive: true,
+  halftone_protect_alignment: true,
+  halftone_min_version: 0,
+  halftone_mosaic_gap: 0.06,
+  halftone_emblem_clarity: "textured",
+  halftone_bleed_quiet_zone: false,
+  halftone_art_blur: 0,
+  halftone_art_contrast: 100,
+  halftone_vignette: 0,
   gradient_type: "Solid Color",
   dots_style: "square",
   link_eyes: true,
@@ -123,6 +213,11 @@ export const defaultSettings: QRSettings = {
   frame_radius: 25,
   frame_border: 15,
   font_name: "Outfit (Modern)",
+  silhouette_style: "none",
+  silhouette_color_mode: "match_dots",
+  silhouette_color: "#2563eb",
+  silhouette_outline: true,
+  silhouette_density: 0.48,
   error_correction: "H",
   quiet_zone: 4,
   box_size: 10,
@@ -133,5 +228,8 @@ export const defaultSettings: QRSettings = {
   canvas_border_width: 0,
   canvas_border_color: "#18181b",
   canvas_border_radius: 16,
-  invert_colors: false
+  invert_colors: false,
+  effect_risograph: false,
+  animation_style: "none",
+  animation_speed: "normal",
 };

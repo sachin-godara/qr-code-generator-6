@@ -18,7 +18,7 @@ export type DotDrawerFn = (
 ) => void;
 
 /**
- * EXACT 42 OFFICIAL DOT STYLES
+ * OFFICIAL DOT STYLES
  * Ordered 1:1 with frontend/src/data/options.ts DOT_STYLES
  */
 export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
@@ -832,5 +832,205 @@ export const DOT_DRAWER_REGISTRY: Record<string, DotDrawerFn> = {
     if (n.s) ctx.fillRect(x + bMin, y + cMax, bW, size - cMax);
     if (n.e) ctx.fillRect(x + cMax, y + bMin, size - cMax, bW);
     if (n.w) ctx.fillRect(x, y + bMin, cMin, bW);
+  },
+
+  // 43. love_gifts — Parity-alternating mini hearts and tied gift boxes
+  love_gifts: (ctx, x, y, size) => {
+    const col = Math.round(x / Math.max(1, size));
+    const row = Math.round(y / Math.max(1, size));
+    const parity = (col + row) & 1;
+
+    if (parity === 0) {
+      // Parametric heart centered inside module cell
+      ctx.beginPath();
+      const steps = 32;
+      for (let i = 0; i < steps; i++) {
+        const t = (2 * Math.PI * i) / steps;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const px = x + size * 0.5 + (hx / 18) * (size * 0.46);
+        const py = y + size * 0.54 + (hy / 18) * (size * 0.44);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Wrapped gift box with bow loops and ribbon negative cross
+      const r = Math.max(1, size / 12);
+      ctx.beginPath();
+      ctx.roundRect(x + size * 0.14, y + size * 0.30, size * 0.72, size * 0.60, r);
+      ctx.roundRect(x + size * 0.10, y + size * 0.24, size * 0.80, size * 0.18, r * 0.8);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(x + size * 0.36, y + size * 0.17, size * 0.12, size * 0.09, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + size * 0.64, y + size * 0.17, size * 0.12, size * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      const rib = Math.max(1, size * 0.09);
+      ctx.fillRect(x + size * 0.50 - rib * 0.5, y + size * 0.24, rib, size * 0.66);
+      ctx.fillRect(x + size * 0.10, y + size * 0.40, size * 0.80, rib);
+      ctx.restore();
+    }
+  },
+
+  // 44. music_notes — Alternating single & beamed dual eighth notes
+  music_notes: (ctx, x, y, size) => {
+    const col = Math.round(x / Math.max(1, size));
+    const row = Math.round(y / Math.max(1, size));
+    const parity = (col + row) & 1;
+
+    if (parity === 0) {
+      ctx.beginPath();
+      ctx.ellipse(x + size * 0.40, y + size * 0.69, size * 0.24, size * 0.19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x + size * 0.46, y + size * 0.12, size * 0.18, size * 0.58);
+      ctx.beginPath();
+      ctx.moveTo(x + size * 0.48, y + size * 0.12);
+      ctx.lineTo(x + size * 0.88, y + size * 0.26);
+      ctx.lineTo(x + size * 0.88, y + size * 0.42);
+      ctx.lineTo(x + size * 0.48, y + size * 0.28);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(x + size * 0.27, y + size * 0.71, size * 0.19, size * 0.17, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + size * 0.73, y + size * 0.63, size * 0.19, size * 0.17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x + size * 0.30, y + size * 0.16, size * 0.16, size * 0.56);
+      ctx.fillRect(x + size * 0.76, y + size * 0.10, size * 0.16, size * 0.54);
+      ctx.beginPath();
+      ctx.moveTo(x + size * 0.30, y + size * 0.14);
+      ctx.lineTo(x + size * 0.92, y + size * 0.08);
+      ctx.lineTo(x + size * 0.92, y + size * 0.26);
+      ctx.lineTo(x + size * 0.30, y + size * 0.32);
+      ctx.closePath();
+      ctx.fill();
+    }
+  },
+
+  // 45. binary_bits — Crisp digital 0 & 1 matrix glyphs
+  binary_bits: (ctx, x, y, size) => {
+    const col = Math.round(x / Math.max(1, size));
+    const row = Math.round(y / Math.max(1, size));
+    const bit = (col * 3 + row * 5) & 1;
+
+    if (bit === 0) {
+      ctx.beginPath();
+      ctx.roundRect(x + size * 0.10, y + size * 0.08, size * 0.80, size * 0.84, size * 0.32);
+      ctx.fill();
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.roundRect(x + size * 0.36, y + size * 0.30, size * 0.28, size * 0.40, size * 0.12);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.fillRect(x + size * 0.36, y + size * 0.08, size * 0.30, size * 0.84);
+      ctx.beginPath();
+      ctx.moveTo(x + size * 0.18, y + size * 0.28);
+      ctx.lineTo(x + size * 0.50, y + size * 0.08);
+      ctx.lineTo(x + size * 0.50, y + size * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(x + size * 0.18, y + size * 0.72, size * 0.64, size * 0.20);
+    }
+  },
+
+  // 46. crypto_glyphs — Faceted diamond & hex hash nodes
+  crypto_glyphs: (ctx, x, y, size) => {
+    const col = Math.round(x / Math.max(1, size));
+    const row = Math.round(y / Math.max(1, size));
+    const parity = (col + row) & 1;
+
+    if (parity === 0) {
+      ctx.beginPath();
+      ctx.moveTo(x + size * 0.50, y + size * 0.04);
+      ctx.lineTo(x + size * 0.94, y + size * 0.38);
+      ctx.lineTo(x + size * 0.50, y + size * 0.96);
+      ctx.lineTo(x + size * 0.06, y + size * 0.38);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillRect(x + size * 0.16, y + size * 0.35, size * 0.68, Math.max(1, size * 0.06));
+      ctx.restore();
+    } else {
+      const cx = x + size * 0.5;
+      const cy = y + size * 0.5;
+      const r = size * 0.46;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3 - Math.PI / 2;
+        const px = cx + r * Math.cos(ang);
+        const py = cy + r * Math.sin(ang);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      const ir = size * 0.14;
+      ctx.fillRect(cx - ir, cy - ir, ir * 2, ir * 2);
+      ctx.restore();
+    }
+  },
+
+  // 47. isometric_3d — Extruded 3D isometric cube with top & shaded faces
+  isometric_3d: (ctx, x, y, size) => {
+    const topX = x + size * 0.50, topY = y + size * 0.03;
+    const trX = x + size * 0.94, trY = y + size * 0.27;
+    const brX = x + size * 0.94, brY = y + size * 0.74;
+    const botX = x + size * 0.50, botY = y + size * 0.97;
+    const blX = x + size * 0.06, blY = y + size * 0.74;
+    const tlX = x + size * 0.06, tlY = y + size * 0.27;
+    const cx = x + size * 0.50, cy = y + size * 0.49;
+
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(trX, trY);
+    ctx.lineTo(brX, brY);
+    ctx.lineTo(botX, botY);
+    ctx.lineTo(blX, blY);
+    ctx.lineTo(tlX, tlY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tonal top/right facet shading + crisp bevel ridge
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.20)';
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(trX, trY);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(tlX, tlY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(trX, trY);
+    ctx.lineTo(brX, brY);
+    ctx.lineTo(botX, botY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = Math.max(0.8, size * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(tlX, tlY);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(trX, trY);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(botX, botY);
+    ctx.stroke();
+    ctx.restore();
   }
 };

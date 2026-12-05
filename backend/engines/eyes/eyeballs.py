@@ -367,6 +367,89 @@ def draw_eyeball(draw, ebx, eby, px, py, s, eyeball_style, eyeball_rgb, bg, img=
         p3 = (ebx + 3*s - 1 - offset, eby + 3*s - 1)
         p4 = (ebx, eby + 3*s - 1)
         draw.polygon([p1, p2, p3, p4], fill=eyeball_rgb + (255,))
+    elif eyeball_style == "basketball":
+        cx, cy = ebx + 1.5 * s, eby + 1.5 * s
+        draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
+        seam_w = max(1, int(round(0.11 * s)))
+        # Crisp fine basketball seams keeping >88% solid finder core under optical blur
+        draw.line([(ebx + 0.18*s, cy), (ebx + 2.82*s, cy)], fill=bg + (255,), width=seam_w)
+        draw.line([(cx, eby + 0.18*s), (cx, eby + 2.82*s)], fill=bg + (255,), width=seam_w)
+        draw.arc([ebx - 1.10*s, eby + 0.25*s, ebx + 1.10*s, eby + 2.75*s], start=300, end=60, fill=bg + (255,), width=seam_w)
+        draw.arc([ebx + 1.90*s, eby + 0.25*s, ebx + 4.10*s, eby + 2.75*s], start=120, end=240, fill=bg + (255,), width=seam_w)
+    elif eyeball_style == "soccer_ball":
+        cx, cy = ebx + 1.5 * s, eby + 1.5 * s
+        draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
+        seam_w = max(1, int(round(0.18 * s)))
+        r_p = 0.62 * s
+        p_pts = []
+        for i in range(5):
+            ang = i * (2 * math.pi / 5) - math.pi / 2
+            px_p = cx + r_p * math.cos(ang)
+            py_p = cy + r_p * math.sin(ang)
+            p_pts.append((px_p, py_p))
+            draw.line([(px_p, py_p), (cx + 1.45*s*math.cos(ang), cy + 1.45*s*math.sin(ang))], fill=bg + (255,), width=seam_w)
+        p_pts.append(p_pts[0])
+        draw.line(p_pts, fill=bg + (255,), width=seam_w)
+    elif eyeball_style == "vinyl_disc":
+        cx, cy = ebx + 1.5 * s, eby + 1.5 * s
+        draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
+        ring_w = max(1, int(round(0.16 * s)))
+        draw.ellipse([cx - 1.05*s, cy - 1.05*s, cx + 1.05*s, cy + 1.05*s], outline=bg + (255,), width=ring_w)
+        draw.ellipse([cx - 0.58*s, cy - 0.58*s, cx + 0.58*s, cy + 0.58*s], outline=bg + (255,), width=ring_w)
+        spindle_r = 0.22 * s
+        draw.ellipse([cx - spindle_r, cy - spindle_r, cx + spindle_r, cy + spindle_r], fill=bg + (255,))
+    elif eyeball_style == "compass_rose":
+        cx, cy = ebx + 1.5 * s, eby + 1.5 * s
+        # Solid circular hub + bold 4-point nautical compass star
+        hub_r = 1.05 * s
+        draw.ellipse([cx - hub_r, cy - hub_r, cx + hub_r, cy + hub_r], fill=eyeball_rgb + (255,))
+        r_out = 1.52 * s
+        r_mid = 0.88 * s
+        pts = [
+            (cx, cy - r_out), (cx + r_mid * 0.65, cy - r_mid * 0.65),
+            (cx + r_out, cy), (cx + r_mid * 0.65, cy + r_mid * 0.65),
+            (cx, cy + r_out), (cx - r_mid * 0.65, cy + r_mid * 0.65),
+            (cx - r_out, cy), (cx - r_mid * 0.65, cy - r_mid * 0.65),
+        ]
+        draw.polygon(pts, fill=eyeball_rgb + (255,))
+        # Crisp cardinal bezel ticks keeping central finder hub solid
+        tick_w = max(1, int(round(0.14 * s)))
+        for sign_x, sign_y in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+            draw.line([
+                (cx + sign_x * 0.72 * s, cy + sign_y * 0.72 * s),
+                (cx + sign_x * 1.12 * s, cy + sign_y * 1.12 * s),
+            ], fill=bg + (255,), width=tick_w)
+    elif eyeball_style == "target_crosshair":
+        cx, cy = ebx + 1.5 * s, eby + 1.5 * s
+        ring_w = max(1, int(round(0.42 * s)))
+        draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], outline=eyeball_rgb + (255,), width=ring_w)
+        core_r = 0.68 * s
+        draw.ellipse([cx - core_r, cy - core_r, cx + core_r, cy + core_r], fill=eyeball_rgb + (255,))
+        tick_w = max(1, int(round(0.22 * s)))
+        draw.line([(cx, eby), (cx, cy - 0.82*s)], fill=bg + (255,), width=tick_w)
+        draw.line([(cx, cy + 0.82*s), (cx, eby + 3*s)], fill=bg + (255,), width=tick_w)
+        draw.line([(ebx, cy), (cx - 0.82*s, cy)], fill=bg + (255,), width=tick_w)
+        draw.line([(cx + 0.82*s, cy), (ebx + 3*s, cy)], fill=bg + (255,), width=tick_w)
+    elif eyeball_style == "coffee_bean_eye":
+        cx, cy = ebx + 1.5 * s, eby + 1.5 * s
+        # Tilted organic espresso bean oval
+        pts = []
+        ang0 = math.radians(-28)
+        ca, sa = math.cos(ang0), math.sin(ang0)
+        rx, ry = 1.48 * s, 1.15 * s
+        for i in range(36):
+            th = i * 2 * math.pi / 36
+            lx, ly = rx * math.cos(th), ry * math.sin(th)
+            pts.append((cx + lx*ca - ly*sa, cy + lx*sa + ly*ca))
+        draw.polygon(pts, fill=eyeball_rgb + (255,))
+        # Signature S-curve bean cleft rotated identically
+        cleft = []
+        for i in range(17):
+            t = -1.0 + 2.0 * (i / 16.0)
+            lx = t * 1.12 * s
+            ly = 0.22 * s * math.sin(t * math.pi)
+            cleft.append((cx + lx*ca - ly*sa, cy + lx*sa + ly*ca))
+        draw.line(cleft, fill=bg + (255,), width=max(1, int(round(0.24 * s))))
     elif eyeball_style == "none":
         pass
     else:

@@ -26,6 +26,9 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
   const { handleDownloadCustom, handleCopyToClipboard, handleBatchDownload, hasComplexStyling } = useDownloadHandlers();
 
   const showResolutionSelector = downloadFormat !== "SVG" && downloadFormat !== "PDF";
+  const isGifFormat = downloadFormat === "GIF";
+  const effectiveGifSize = Math.min(1024, Math.max(320, downloadSize || 560));
+  const isAnimatedSetting = Boolean(settings.animation_style && settings.animation_style !== "none");
 
   if (settings.contentType === "batch") {
     return (
@@ -123,15 +126,22 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
 
       <div className="space-y-3">
         <div className="text-sm font-semibold text-on-surface block">{t("studio.download.selectFormat", {}, "1. Select Format")}</div>
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {[
             { id: "PNG", icon: "image" },
             { id: "SVG", icon: "polyline" },
             { id: "PDF", icon: "picture_as_pdf" },
+            { id: "GIF", icon: "gif_box" },
           ].map((fmt) => (
             <button
               key={fmt.id}
-              onClick={() => setDownloadFormat(fmt.id as any)}
+              type="button"
+              onClick={() => {
+                setDownloadFormat(fmt.id as any);
+                if (fmt.id === "GIF" && (!downloadSize || downloadSize > 1024)) {
+                  setDownloadSize(560);
+                }
+              }}
               className={`p-3 sm:p-4 rounded-xl border flex flex-col items-center text-center transition-all duration-200 ${downloadFormat === fmt.id
                 ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
                 : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
@@ -142,6 +152,23 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
             </button>
           ))}
         </div>
+        {isAnimatedSetting && downloadFormat !== "GIF" && (
+          <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs">
+            <span className="font-medium text-on-surface">
+              {t("studio.download.animatedHint", {}, "Kinetic motion is active — export as GIF to keep animation.")}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setDownloadFormat("GIF");
+                if (!downloadSize || downloadSize > 1024) setDownloadSize(560);
+              }}
+              className="shrink-0 px-3 py-1.5 rounded-lg bg-primary text-white font-bold hover:brightness-110 transition-all"
+            >
+              {t("studio.download.switchToGifBtn", {}, "Use GIF")}
+            </button>
+          </div>
+        )}
       </div>
 
       {showResolutionSelector && (
@@ -151,32 +178,42 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
               {t("studio.download.outputResolution", {}, "2. Output Resolution")}
             </div>
             <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
-              {downloadSize} x {downloadSize} px
+              {isGifFormat ? `${effectiveGifSize} x ${effectiveGifSize} px` : `${downloadSize} x ${downloadSize} px`}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {[
-              { size: 512, label: "512px" },
-              { size: 1024, label: "1024px" },
-              { size: 2048, label: "2048px" },
-              { size: 4096, label: "4K (4096px)" },
-              { size: 8192, label: "8K (8192px)" },
-            ].map((opt) => (
+            {(isGifFormat
+              ? [
+                  { size: 480, label: "480px" },
+                  { size: 560, label: "560px" },
+                  { size: 720, label: "720px" },
+                  { size: 1024, label: "1024px" },
+                ]
+              : [
+                  { size: 512, label: "512px" },
+                  { size: 1024, label: "1024px" },
+                  { size: 2048, label: "2048px" },
+                  { size: 4096, label: "4K (4096px)" },
+                  { size: 8192, label: "8K (8192px)" },
+                ]
+            ).map((opt) => {
+              const activeRes = isGifFormat ? effectiveGifSize === opt.size : downloadSize === opt.size;
+              return (
               <button
                 key={opt.size}
                 type="button"
                 onClick={() => setDownloadSize(opt.size)}
                 className={`flex-1 min-w-[60px] py-2.5 px-1 rounded-xl border text-[10px] sm:text-xs font-bold transition-all ${
-                  downloadSize === opt.size
+                  activeRes
                     ? "bg-primary/10 text-primary border-primary shadow-sm"
                     : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
                 }`}
               >
                 {opt.label}
               </button>
-            ))}
+            );})}
           </div>
-          {downloadSize >= 4096 && (
+          {!isGifFormat && downloadSize >= 4096 && (
             <div className="flex items-start gap-2 text-amber-700 bg-amber-50 px-3 py-2.5 rounded-lg border border-amber-200 mt-3">
               <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">info</span>
               <span className="text-xs font-medium leading-relaxed">
@@ -227,6 +264,20 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
           </div>
           <p>
             {t("studio.download.pdfDetails", {}, "Outputs as a 300 DPI print-ready document with a clean background canvas.")}
+          </p>
+        </div>
+      )}
+
+      {downloadFormat === "GIF" && (
+        <div className="bg-primary/5 rounded-2xl p-4 border border-primary/20 space-y-2 text-xs text-on-surface-variant leading-relaxed">
+          <div className="flex items-center gap-2 font-bold text-primary text-sm">
+            <span className="material-symbols-outlined text-[18px]">gif_box</span>
+            {t("studio.download.gifTitle", {}, "Looping GIF89a Animated QR (20 Frames)")}
+          </div>
+          <p>
+            {isAnimatedSetting
+              ? t("studio.download.gifDetails", {}, "Encodes 20 seamless frames with crisp vector edges and scannable contrast lock on every frame.")
+              : t("studio.download.gifDefaultNotice", {}, "No motion effect selected yet — exporting GIF will automatically apply Liquid Shimmer.")}
           </p>
         </div>
       )}
@@ -288,11 +339,13 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
             <>
               <span className="material-symbols-outlined text-2xl">download</span>
               <span>
-                {downloadFormat === "PNG" 
-                  ? `${t("studio.download.downloadPng", {}, "Download PNG")} (${downloadSize}px)` 
-                  : downloadFormat === "SVG" 
-                    ? t("studio.download.downloadSvg", {}, "Download SVG") 
-                    : t("studio.download.downloadPdf", {}, "Download PDF")
+                {downloadFormat === "PNG"
+                  ? `${t("studio.download.downloadPng", {}, "Download PNG")} (${downloadSize}px)`
+                  : downloadFormat === "GIF"
+                    ? `${t("studio.download.downloadGif", {}, "Download GIF")} (${effectiveGifSize}px)`
+                    : downloadFormat === "SVG"
+                      ? t("studio.download.downloadSvg", {}, "Download SVG")
+                      : t("studio.download.downloadPdf", {}, "Download PDF")
                 }
               </span>
             </>

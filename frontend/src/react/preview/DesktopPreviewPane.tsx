@@ -1,9 +1,10 @@
-import { type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { Loader2 } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { useTranslation } from "@/i18n/useTranslation";
+import { QRPreviewDisplay } from "./QRPreviewDisplay";
 
 interface DesktopPreviewPaneProps {
   previewRef: RefObject<HTMLDivElement | null>;
@@ -21,6 +22,7 @@ interface DesktopPreviewPaneProps {
   handleShare: () => void;
   renderTimeMs?: number;
   isClientRendered?: boolean;
+  forcePaused?: boolean;
 }
 
 export function DesktopPreviewPane({
@@ -38,16 +40,23 @@ export function DesktopPreviewPane({
   handleFullscreen,
   handleShare,
   renderTimeMs,
-  isClientRendered
+  isClientRendered,
+  forcePaused = false,
 }: DesktopPreviewPaneProps) {
   const { t } = useTranslation();
   const { settings } = useQRStore();
   const { downloadFormat, downloadSize, isDownloading } = useDownloadStore();
   const { handleDownloadCustom } = useDownloadHandlers();
+  const [isAnimPaused, setIsAnimPaused] = useState(false);
 
+  const isAnimated = Boolean(settings.animation_style && settings.animation_style !== "none");
   let targetResolution = `${downloadSize}x${downloadSize}`;
   if (downloadFormat === "SVG") targetResolution = "Vector (SVG)";
   else if (downloadFormat === "PDF") targetResolution = "Print (PDF)";
+  else if (downloadFormat === "GIF") {
+    const gSize = Math.min(1024, Math.max(320, downloadSize || 560));
+    targetResolution = `Animated GIF (${gSize}px)`;
+  }
 
   // Compute approximate print size at 300 DPI
   const printSizeCm = downloadFormat === "PNG" ? ((downloadSize / 300) * 2.54).toFixed(1) : null;
@@ -69,6 +78,19 @@ export function DesktopPreviewPane({
         <div className="flex justify-between items-center">
           <div className="text-sm font-semibold text-on-surface">{t("studio.preview.livePreview") || "Live Preview"}</div>
           <div className="flex items-center gap-2">
+            {isAnimated && (
+              <button
+                type="button"
+                onClick={() => setIsAnimPaused((p) => !p)}
+                className="px-2.5 py-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors"
+                title={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
+              >
+                <span className="material-symbols-outlined text-[13px]">
+                  {isAnimPaused ? "play_arrow" : "pause"}
+                </span>
+                <span>{t("studio.animation.liveGifBadge", {}, "LIVE GIF")}</span>
+              </button>
+            )}
             <span className="px-2 py-1 bg-surface-container text-on-surface-variant text-[10px] font-medium rounded-full flex items-center gap-1.5 tracking-wider uppercase">
               <span className="pulse-dot"></span>
               {isClientRendered && renderTimeMs !== undefined && renderTimeMs > 0
@@ -118,9 +140,10 @@ export function DesktopPreviewPane({
             className={`relative z-10 transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${zoomLevel === 1 && !isLoading && !isFetching ? 'group-hover:scale-[1.06]' : ''}`}
             style={{ transform: `scale(${zoomLevel})` }}
           >
-            <img
-              src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}
+            <QRPreviewDisplay
+              imageUrl={imageUrl}
               alt="QR Code Preview"
+              isPaused={isAnimPaused || forcePaused}
               className={`w-full aspect-square max-w-[300px] max-h-[300px] xl:max-w-[320px] xl:max-h-[320px] object-contain mx-auto transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
             />
 

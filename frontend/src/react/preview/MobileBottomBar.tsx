@@ -5,6 +5,7 @@ import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { useTranslation } from "@/i18n/useTranslation";
+import { QRPreviewDisplay } from "./QRPreviewDisplay";
 
 interface MobileBottomBarProps {
   isLoading: boolean;
@@ -15,6 +16,7 @@ interface MobileBottomBarProps {
   mobileMainTab: 'content' | 'design' | 'logo' | 'more' | 'download';
   setMobileMainTab: (tab: 'content' | 'design' | 'logo' | 'more' | 'download') => void;
   showMiniPreview: boolean;
+  isClientRendered?: boolean;
 }
 
 export function MobileBottomBar({
@@ -25,7 +27,8 @@ export function MobileBottomBar({
   handleFullscreen,
   mobileMainTab,
   setMobileMainTab,
-  showMiniPreview
+  showMiniPreview,
+  isClientRendered
 }: MobileBottomBarProps) {
   const { t } = useTranslation();
   const { undo, redo, resetSettings, history, historyIndex } = useQRStore();
@@ -71,7 +74,7 @@ export function MobileBottomBar({
                 role="button"
                 tabIndex={0}
               >
-                {(isLoading || isFetching) && !isError && (
+                {(isLoading || isFetching) && !isError && !isClientRendered && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[2px] z-10 rounded-2xl">
                     <Loader2 className="animate-spin text-primary w-6 h-6" />
                   </div>
@@ -81,10 +84,10 @@ export function MobileBottomBar({
                     <span className="material-symbols-outlined text-2xl">wifi_off</span>
                   </div>
                 )}
-                <img 
-                  src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"} 
-                  alt="QR Preview" 
-                  className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`} 
+                <QRPreviewDisplay
+                  imageUrl={imageUrl}
+                  alt="QR Preview"
+                  className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
                 />
                 <div className="absolute inset-0 bg-black/10 opacity-0 group-active:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-20 rounded-2xl">
                   <span className="material-symbols-outlined text-black drop-shadow-sm text-3xl">open_in_full</span>
@@ -128,15 +131,15 @@ export function MobileBottomBar({
             className="w-full flex items-center justify-center gap-3 px-4 py-2 touch-press active:bg-surface-container-low transition-colors"
           >
             <div className="w-10 h-10 shrink-0 bg-white rounded-lg border border-outline-variant/60 p-0.5 flex items-center justify-center shadow-sm overflow-hidden relative">
-              {(isLoading || isFetching) && !isError && (
+              {(isLoading || isFetching) && !isError && !isClientRendered && (
                 <div className="absolute inset-0 flex items-center justify-center bg-white/60 z-10">
                   <Loader2 className="animate-spin text-primary w-4 h-4" />
                 </div>
               )}
-              <img 
-                src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"} 
-                alt="QR" 
-                className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`} 
+              <QRPreviewDisplay
+                imageUrl={imageUrl}
+                alt="QR"
+                className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
               />
             </div>
             <span className="text-xs font-bold text-on-surface-variant">{t("studio.preview.showPreview") || "Tap to show preview"}</span>

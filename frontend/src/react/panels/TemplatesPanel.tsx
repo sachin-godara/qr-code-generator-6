@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useQRStore } from "@/store/useQRStore";
+import { useDownloadStore } from "@/store/useDownloadStore";
 import { PRESET_TEMPLATES } from "@/data/templates";
 import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -8,10 +9,12 @@ import { useTranslation } from "@/i18n/useTranslation";
 export function TemplatesPanel() {
   const { t } = useTranslation();
   const { settings, applyTemplate } = useQRStore();
+  const { downloadFormat, downloadSize, setDownloadFormat, setDownloadSize } = useDownloadStore();
   const [activeTemplateCategory, setActiveTemplateCategory] = useState<string>("All");
 
   const TEMPLATE_CATEGORIES = [
     { id: "All", name: t("studio.templateCategories.all") || "All", icon: "apps" },
+    { id: "Animated GIF", name: t("studio.templateCategories.gif", {}, "GIF"), icon: "gif_box" },
     { id: "WiFi", name: t("studio.templateCategories.wifi") || "Wi-Fi", icon: "wifi" },
     { id: "Business", name: t("studio.templateCategories.business") || "Business", icon: "business_center" },
     { id: "Marketing", name: t("studio.templateCategories.marketing") || "Marketing", icon: "campaign" },
@@ -67,11 +70,20 @@ export function TemplatesPanel() {
               key={template.name}
               title={template.name}
               isSelected={isSelected}
-              onClick={() => applyTemplate(template.settings)}
+              onClick={() => {
+                applyTemplate(template.settings);
+                const tplAnim = template.settings.animation_style;
+                if (tplAnim && tplAnim !== "none") {
+                  if (downloadFormat !== "GIF") setDownloadFormat("GIF");
+                  if (!downloadSize || downloadSize > 1024) setDownloadSize(560);
+                } else if (template.name === "None" && downloadFormat === "GIF") {
+                  setDownloadFormat("PNG");
+                }
+              }}
             >
               <div className="relative w-full h-full group/template">
                 <img
-                  src={`/previews/templates/${cleanName}.png?v=5`}
+                  src={`/previews/templates/${cleanName}.png?v=8`}
                   alt={`${template.name} QR code template`}
                   loading="lazy"
                   width={120}
@@ -79,6 +91,11 @@ export function TemplatesPanel() {
                   className="w-full h-full object-contain p-2.5 transition-transform duration-300 group-hover/template:scale-[1.03]"
                   style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.12))" }}
                 />
+                {template.settings.animation_style && template.settings.animation_style !== "none" && (
+                  <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-primary text-white text-[9px] font-extrabold tracking-wider shadow-sm">
+                    GIF
+                  </span>
+                )}
                 {/* Overlay dots for primary colors */}
                 <div className="absolute bottom-1 right-1 flex gap-0.5 bg-white/90 backdrop-blur-[2px] p-0.5 rounded-full shadow-sm border border-outline-variant/30 opacity-80 group-hover/template:opacity-100 transition-opacity">
                   <span

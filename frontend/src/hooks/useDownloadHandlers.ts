@@ -1,5 +1,5 @@
 import { canvasToBlob } from '@/engines/clientQR/canvasFactory';
-import { exportHighResQR } from '@/services/qrExportService';
+import { exportHighResQR, exportAnimatedGIF } from '@/services/qrExportService';
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useToast } from "@/hooks/useToast";
@@ -17,6 +17,7 @@ export function useDownloadHandlers() {
   const { t } = useTranslation();
 
   const hasComplexStyling = (
+    (Boolean(settings.silhouette_style) && settings.silhouette_style !== "none") ||
     settings.frame_style !== "none" ||
     settings.text_style !== "none" ||
     settings.dots_style !== "square" ||
@@ -26,7 +27,11 @@ export function useDownloadHandlers() {
     (settings.preset_logo && settings.preset_logo !== "None") ||
     Boolean(settings.logo_image) ||
     Boolean(settings.bg_image) ||
+    (Boolean(settings.halftone_mode) && settings.halftone_mode !== "none") ||
+    (Boolean(settings.halftone_preset) && settings.halftone_preset !== "none") ||
     Boolean(settings.invert_colors) ||
+    Boolean(settings.effect_risograph) ||
+    (Boolean(settings.animation_style) && settings.animation_style !== "none") ||
     settings.effect_shadow !== "none" ||
     (settings.canvas_border_width || 0) > 0
   );
@@ -43,13 +48,45 @@ export function useDownloadHandlers() {
       setIsDownloading(true);
       const resLabel = downloadSize >= 8192 ? "8K (8192px)" : downloadSize >= 4096 ? "4K (4096px)" : downloadSize >= 2048 ? "2K (2048px)" : `${downloadSize}px`;
 
-      const payloadBase = await resolveLogoPayload(settings);
-      const payload = {
-        ...payloadBase,
-        box_size: settings.box_size ?? 10,
-        target_size: downloadSize,
-        no_stretching: noStretching
-      };
+      // Animated GIF Export via Worker (Pure-TS GIF89a) with server fallback
+      if (downloadFormat === "GIF") {
+        const gifSize = Math.min(1024, Math.max(320, downloadSize || 560));
+        const gifSettings = {
+          ...settings,
+          animation_style:
+            settings.animation_style && settings.animation_style !== "none"
+              ? settings.animation_style
+              : ("liquid_shimmer" as const),
+        };
+        try {
+          const blob = await exportAnimatedGIF(gifSettings, {
+            targetSize: gifSize,
+            noStretching,
+            onProgress: (percent, stage) => {
+              setToast({
+                message: `GIF (${gifSize}px): ${stage} (${percent}%)`,
+                icon: "gif_box",
+                persistent: true,
+              });
+            },
+          });
+
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = getEffectiveFilename("gif");
+            a.click();
+            URL.revokeObjectURL(url);
+            setDownloadSuccess(true);
+            setToast({ message: `Downloaded ${gifSize}px as GIF`, icon: "download_done", duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          }
+        } catch (gifErr) {
+          console.warn('[Download] Client GIF encoding failed, falling back to server:', gifErr);
+        }
+      }
 
       // Fast Non-Blocking Web Worker Client PNG Download (up to 8K / 8192px)
       if (downloadFormat === "PNG" && downloadSize <= 8192) {
@@ -124,12 +161,26 @@ export function useDownloadHandlers() {
 
       let endpoint = `${API_BASE}/api/generator/generate`;
       let ext = "png";
+      const payloadBase = await resolveLogoPayload(settings);
+      const payload = {
+        ...payloadBase,
+        box_size: settings.box_size ?? 10,
+        target_size: downloadSize,
+        no_stretching: noStretching
+      };
       if (downloadFormat === "SVG") {
         endpoint = `${API_BASE}/api/generator/generate/svg`;
         ext = "svg";
       } else if (downloadFormat === "PDF") {
         endpoint = `${API_BASE}/api/generator/generate/pdf`;
         ext = "pdf";
+      } else if (downloadFormat === "GIF") {
+        endpoint = `${API_BASE}/api/generator/generate/gif`;
+        ext = "gif";
+        payload.target_size = Math.min(1024, Math.max(320, downloadSize || 560));
+        if (!payload.animation_style || payload.animation_style === "none") {
+          payload.animation_style = "liquid_shimmer";
+        }
       }
 
       const response = await fetch(endpoint, {

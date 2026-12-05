@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQRStore } from "@/store/useQRStore";
+import { useDownloadStore } from "@/store/useDownloadStore";
 import { Slider } from "@/components/ui/Slider";
+import { ANIMATION_STYLES } from "@/data/options";
 import { type QRSettings } from "@/types/qr";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -16,8 +18,21 @@ const GRADIENT_PRESETS = [
 export function EffectsPanel() {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
+  const { downloadFormat, downloadSize, setDownloadFormat, setDownloadSize } = useDownloadStore();
   const [showCustomGradient, setShowCustomGradient] = useState(false);
   const [showCustomShadow, setShowCustomShadow] = useState(false);
+
+  const activeAnimation = settings.animation_style || "none";
+  const animSpeed = settings.animation_speed || "normal";
+
+  const animationMeta: Record<string, { icon: string; name: string }> = {
+    none: { icon: "block", name: t("studio.animation.none", {}, "Static") },
+    equalizer_pulse: { icon: "equalizer", name: t("studio.animation.equalizerPulse", {}, "Equalizer Pulse") },
+    orbiting_seal: { icon: "motion_photos_on", name: t("studio.animation.orbitingSeal", {}, "Orbiting Seal") },
+    liquid_shimmer: { icon: "water_drop", name: t("studio.animation.liquidShimmer", {}, "Liquid Shimmer") },
+    heartbeat_pulse: { icon: "favorite", name: t("studio.animation.heartbeatPulse", {}, "Heartbeat Pulse") },
+    cyber_glitch: { icon: "bolt", name: t("studio.animation.cyberGlitch", {}, "Cyber Glitch") },
+  };
 
   const effectsGradientOptions: Array<{ label: string; value: QRSettings['gradient_type']; icon: string }> = [
     { label: t("studio.effects.solid", {}, "Solid (No Effect)"), value: "Solid Color", icon: "format_color_fill" },
@@ -34,6 +49,88 @@ export function EffectsPanel() {
       <div>
         <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.effects.title", {}, "Visual Effects & Finishing")}</h3>
       </div>
+
+      {/* Kinetic Motion & Animated GIF (Option D) */}
+      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-sm font-bold text-on-surface flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[20px]">gif_box</span>
+            {t("studio.animation.sectionTitle", {}, "Kinetic Motion & Animated GIF")}
+          </div>
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+            {activeAnimation !== "none"
+              ? t("studio.animation.liveGifBadge", {}, "LIVE GIF")
+              : t("studio.animation.staticBadge", {}, "Static")}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {ANIMATION_STYLES.map((style) => {
+            const meta = animationMeta[style] || { icon: "animation", name: style };
+            const isSelected = activeAnimation === style;
+            return (
+              <button
+                key={style}
+                type="button"
+                onClick={() => {
+                  updateSettings({ animation_style: style as any });
+                  if (style !== "none") {
+                    if (downloadFormat !== "GIF") setDownloadFormat("GIF");
+                    if (!downloadSize || downloadSize > 1024) setDownloadSize(560);
+                  }
+                }}
+                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition-all ${
+                  isSelected
+                    ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
+                    : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]">{meta.icon}</span>
+                <span className="text-xs leading-tight">{meta.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeAnimation !== "none" && (
+          <div className="space-y-2.5 pt-2 border-t border-outline-variant/50">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-on-surface">
+                {t("studio.animation.speedLabel", {}, "Motion Cadence")}
+              </span>
+              {downloadFormat === "GIF" && (
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  {t("studio.animation.gifExportReady", {}, "GIF export selected")}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
+              {(
+                [
+                  ["slow", t("studio.animation.speedSlow", {}, "Slow (1.5s)")],
+                  ["normal", t("studio.animation.speedNormal", {}, "Smooth (1.0s)")],
+                  ["fast", t("studio.animation.speedFast", {}, "Fast (0.7s)")],
+                ] as const
+              ).map(([spd, label]) => (
+                <button
+                  key={spd}
+                  type="button"
+                  onClick={() => updateSettings({ animation_speed: spd })}
+                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
+                    animSpeed === spd
+                      ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
+                      : "text-on-surface-variant hover:text-on-surface"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Invert Colors Toggle */}
 
       {/* Module Color Gradient Effect */}
       <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
@@ -172,6 +269,30 @@ export function EffectsPanel() {
         >
           <span
             className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.invert_colors ? "translate-x-6" : "translate-x-1"
+              }`}
+          />
+        </button>
+      </div>
+
+      {/* Risograph CMYK Print Finish */}
+      <div className="flex items-center justify-between gap-3 p-4 bg-surface-container-low rounded-xl border border-outline-variant">
+        <div className="space-y-0.5">
+          <div className="text-sm font-bold text-on-surface flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
+            <span>{t("studio.effects.risographTitle", {}, "Risograph CMYK Print Shift")}</span>
+          </div>
+          <p className="text-xs text-on-surface-variant">
+            {t("studio.effects.risographDesc", {}, "Layers offset cyan & magenta ink echoes behind crisp high-contrast modules.")}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => updateSettings({ effect_risograph: !settings.effect_risograph })}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.effect_risograph ? "bg-primary" : "bg-on-surface-variant/30"
+            }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.effect_risograph ? "translate-x-6" : "translate-x-1"
               }`}
           />
         </button>

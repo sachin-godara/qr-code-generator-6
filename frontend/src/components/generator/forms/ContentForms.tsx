@@ -545,3 +545,72 @@ export const SocialForm = () => {
     </div>
   );
 };
+
+/**
+ * Resolves a pasted Google Place ID (ChIJ...) or full Google/g.page review URL
+ * into a ready-to-scan review URL.
+ */
+export function buildGoogleReviewUrl(rawInput: string): string {
+  const trimmed = (rawInput || "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  const cleanId = trimmed.replace(/^placeid:/i, "").trim();
+  if (!cleanId) return "";
+  return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(cleanId)}`;
+}
+
+export const GoogleReviewForm = () => {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useQRStore();
+
+  const extractDisplayValue = (url: string) => {
+    const match = (url || "").match(/search\.google\.com\/local\/writereview\?placeid=([^&]+)/i);
+    if (match) {
+      try {
+        return decodeURIComponent(match[1]);
+      } catch {
+        return match[1];
+      }
+    }
+    return url || "";
+  };
+
+  const [inputVal, setInputVal] = useState(() => extractDisplayValue(settings.contentData));
+
+  useEffect(() => {
+    const resolved = buildGoogleReviewUrl(inputVal);
+    if (resolved !== settings.contentData) {
+      updateSettings({ contentData: resolved });
+    }
+  }, [inputVal]);
+
+  const resolvedUrl = buildGoogleReviewUrl(inputVal);
+
+  return (
+    <div className="space-y-3">
+      <Input
+        label={t("studio.forms.googleReview.inputLabel", {}, "Google Place ID or Review Link")}
+        placeholder={t("studio.forms.googleReview.placeholder", {}, "ChIJN1t_tDeuEmsRUsoyG83frY4 or https://g.page/r/...")}
+        value={inputVal}
+        onChange={(e: any) => setInputVal(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        {t(
+          "studio.forms.googleReview.hint",
+          {},
+          "Paste a Google Place ID (starts with ChIJ...) to build a direct 5-star review link, or paste your full Google Business review URL."
+        )}
+      </p>
+      {resolvedUrl && (
+        <div className="p-2.5 rounded-lg bg-muted/50 border border-border text-xs break-all">
+          <span className="font-semibold text-foreground mr-1.5">
+            {t("studio.forms.googleReview.resolvedLabel", {}, "Target URL:")}
+          </span>
+          <span className="font-mono text-primary">{resolvedUrl}</span>
+        </div>
+      )}
+    </div>
+  );
+};

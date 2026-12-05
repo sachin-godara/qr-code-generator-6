@@ -116,6 +116,10 @@ export async function downloadQR(settings: QRSettings, format: string, size: num
   } else if (format === "PDF") {
     endpoint = `${API_BASE}/api/generator/generate/pdf`;
     ext = "pdf";
+  } else if (format === "GIF") {
+    endpoint = `${API_BASE}/api/generator/generate/gif`;
+    ext = "gif";
+    finalPayload.target_size = Math.min(1024, Math.max(320, size || 560));
   }
 
   const response = await fetch(endpoint, {
@@ -223,4 +227,28 @@ export async function scanQRImageBackend(file: File): Promise<string> {
     }
     throw err;
   }
+}
+
+export interface HalftoneVerifyResponse {
+  decoded: boolean;
+  recommended_core_ratio: number;
+  contrast_ok: boolean;
+  warnings: string[];
+}
+
+/** Verifies Halftone QR scannability on backend WeChat/PyZbar stack and recommends safe dot core size */
+export async function verifyHalftoneScannability(settings: QRSettings): Promise<HalftoneVerifyResponse> {
+  const payload = await resolveLogoPayload(settings);
+  const response = await fetch(`${API_BASE}/api/generator/halftone/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, box_size: settings.box_size ?? 10 }),
+    signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+  });
+
+  if (!response.ok) {
+    throw new Error("Halftone scannability check failed");
+  }
+
+  return (await response.json()) as HalftoneVerifyResponse;
 }

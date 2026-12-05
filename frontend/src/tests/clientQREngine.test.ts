@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { EYE_FRAME_STYLES } from '@/data/options';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
 import { DOT_DRAWER_REGISTRY } from '@/engines/clientQR/drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from '@/engines/clientQR/eyeRegistry';
@@ -169,9 +172,9 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(result.canvas.width).toBeLessThan(1024);
   });
 
-  it('renders all 42 dot patterns cleanly without error', () => {
+  it('renders all 47 dot patterns cleanly without error', () => {
     const dotKeys = Object.keys(DOT_DRAWER_REGISTRY);
-    expect(dotKeys.length).toBe(42);
+    expect(dotKeys.length).toBe(47);
 
     for (const dotStyle of dotKeys) {
       const config = getBaseConfig({ dotStyle, targetSize: 256 });
@@ -179,11 +182,11 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     }
   });
 
-  it('renders all 31 eye frames and 28 eyeballs cleanly without error', () => {
+  it('renders all 38 eye frames and 34 eyeballs cleanly without error', () => {
     const frameKeys = Object.keys(EYE_FRAME_REGISTRY);
     const ballKeys = Object.keys(EYEBALL_REGISTRY);
-    expect(frameKeys.length).toBe(31);
-    expect(ballKeys.length).toBe(28);
+    expect(frameKeys.length).toBe(38);
+    expect(ballKeys.length).toBe(34);
 
     for (const eyeFrameStyle of frameKeys) {
       const config = getBaseConfig({ eyeFrameStyle, targetSize: 256 });
@@ -194,6 +197,39 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
       const config = getBaseConfig({ eyeballStyle, targetSize: 256 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
+  });
+
+  it('includes leaf eye frame with registry, preview asset, 5-locale parity, and mirrored radii vs leaf_opposite', () => {
+    expect(EYE_FRAME_STYLES).toContain('leaf');
+    expect(EYE_FRAME_STYLES).toContain('leaf_opposite');
+
+    const publicDir = path.resolve(process.cwd(), 'public', 'previews', 'eye_frames');
+    const localesDir = path.resolve(process.cwd(), 'src', 'i18n', 'locales');
+    const localeDicts = ['en', 'es', 'de', 'pt', 'tr'].map((loc) =>
+      JSON.parse(fs.readFileSync(path.join(localesDir, `${loc}.json`), 'utf8'))
+    );
+
+    for (const style of EYE_FRAME_STYLES) {
+      expect(typeof EYE_FRAME_REGISTRY[style]).toBe('function');
+      expect(fs.existsSync(path.join(publicDir, `${style}.png`))).toBe(true);
+      for (const dict of localeDicts) {
+        expect(dict.studio.styleNames[style]).toBeTruthy();
+      }
+    }
+
+    const roundRectCalls: unknown[][] = [];
+    const mockCtx = {
+      fillStyle: '',
+      beginPath: vi.fn(),
+      roundRect: vi.fn((...args: unknown[]) => roundRectCalls.push(args)),
+      fill: vi.fn(),
+    } as unknown as CanvasRenderingContext2D;
+
+    EYE_FRAME_REGISTRY.leaf(mockCtx, 10, 10, 12, '#000000', '#ffffff');
+    expect(roundRectCalls).toEqual([
+      [10, 10, 84, 84, [0, 18, 0, 18]],
+      [22, 22, 60, 60, [0, 6, 0, 6]],
+    ]);
   });
 
   it('renders layout frames and text styles including phone_frame, brackets, chat_bubble, floating_pill', () => {

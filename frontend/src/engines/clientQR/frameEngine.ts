@@ -1,4 +1,5 @@
 import { createCanvas, type AnyCanvas } from './canvasFactory';
+import { applyCommercialFrame, COMMERCIAL_TEXT_STYLES } from './commercialFrames';
 import type { CanvasQRConfig } from './types';
 
 /**
@@ -2214,6 +2215,9 @@ export function applyTextFrame(
   const textStyle = config.textStyle || 'none';
   if (textStyle === 'none') {
     return baseCanvas;
+  }
+  if (COMMERCIAL_TEXT_STYLES.has(textStyle.trim().toLowerCase())) {
+    return applyCommercialFrame(baseCanvas, config);
   }
   const text = config.frameText !== undefined ? config.frameText : 'SCAN ME';
 

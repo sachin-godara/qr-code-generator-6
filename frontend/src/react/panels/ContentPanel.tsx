@@ -5,7 +5,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import {
   UrlForm, TextForm, PhoneForm, SmsForm, WhatsAppForm, EmailForm, VCardForm,
   WifiForm, LocationForm, EventForm, UpiForm, CryptoForm, PaypalForm,
-  AppStoreForm, GooglePlayForm, SocialForm
+  AppStoreForm, GooglePlayForm, SocialForm, GoogleReviewForm
 } from "@/components/generator/forms/ContentForms";
 
 const contentCategoryDefs = [
@@ -60,9 +60,10 @@ const contentCategoryDefs = [
     title: "Apps & Social",
     icon: "apps",
     items: [
-      { id: "appstore",   labelKey: "appstore",   label: "App Store",   icon: "apps",       popular: false },
-      { id: "googleplay", labelKey: "googleplay", label: "Google Play", icon: "play_arrow", popular: false },
-      { id: "social",     labelKey: "social",     label: "Social",      icon: "share",      popular: false },
+      { id: "appstore",      labelKey: "appstore",      label: "App Store",     icon: "apps",       popular: false },
+      { id: "googleplay",    labelKey: "googleplay",    label: "Google Play",   icon: "play_arrow", popular: false },
+      { id: "social",        labelKey: "social",        label: "Social",        icon: "share",      popular: false },
+      { id: "google_review", labelKey: "googleReview",  label: "Google Review", icon: "star_rate",  popular: true },
     ]
   },
   {
@@ -233,6 +234,7 @@ export function ContentPanel() {
         {settings.contentType === "appstore" && <AppStoreForm />}
         {settings.contentType === "googleplay" && <GooglePlayForm />}
         {settings.contentType === "social" && <SocialForm />}
+        {settings.contentType === "google_review" && <GoogleReviewForm />}
 
         {settings.contentType === "batch" && (
           <div className="space-y-4">

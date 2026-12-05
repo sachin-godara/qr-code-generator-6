@@ -12,13 +12,16 @@ from fastapi.responses import StreamingResponse, Response
 from pydantic import BaseModel, Field
 
 from services.scan_service import deep_scan_qr
+from engines.halftone import verify_and_tune_halftone
 
 from services.qr_service import (
     generate_qr_image,
     generate_qr_svg,
     generate_qr_pdf,
+    generate_qr_gif,
     get_frame_preview,
     get_text_frame_preview,
+    get_silhouette_preview,
 )
 
 logger = logging.getLogger(__name__)
@@ -72,6 +75,16 @@ class QRRequest(BaseModel):
     frame_border: int = Field(15, ge=0, le=100)
     top_text: str = Field("SCAN ME", max_length=100)
     font_name: str = Field("Outfit-Bold.ttf", max_length=100)
+
+    # Silhouette Camouflage (Shape-Morph)
+    silhouette_style: str = Field(
+        "none",
+        pattern="^(none|thumbs_up|coffee_cup|wildflower_scatter|paw_print|home_roof|heart_bloom|tshirt_tag|crown_crest)$"
+    )
+    silhouette_color_mode: str = Field("match_dots", pattern="^(match_dots|custom|match_frame)$")
+    silhouette_color: str = Field("#2563eb", max_length=50)
+    silhouette_outline: bool = True
+    silhouette_density: float = Field(0.48, ge=0.25, le=0.70)
     
     # Gradient styling
     gradient_type: str = Field("Solid Color", max_length=50)
@@ -97,12 +110,49 @@ class QRRequest(BaseModel):
     canvas_border_color: str = Field("#000000", max_length=50)
     canvas_border_radius: int = Field(16, ge=0, le=200)
     invert_colors: bool = False
+    effect_risograph: bool = False
+
+    # Animation (Option D — Kinetic / GIF)
+    animation_style: str = Field(
+        "none",
+        pattern="^(none|equalizer_pulse|orbiting_seal|liquid_shimmer|heartbeat_pulse|cyber_glitch)$",
+    )
+    animation_speed: str = Field("normal", pattern="^(slow|normal|fast)$")
 
     box_size: int = Field(10, ge=1, le=30)
     error_correction: str = Field("H", max_length=5)
     quiet_zone: int = Field(4, ge=0, le=20)
     target_size: Optional[int] = Field(None, ge=10, le=8192)
     no_stretching: bool = False
+
+    # Halftone QR Art Engine
+    halftone_mode: str = Field(
+        "none",
+        pattern="^(none|smooth|mosaic|variable_dots|liquid_fluid|glass_mosaic|duotone_etch)$",
+    )
+    halftone_preset: str = Field("none", max_length=50)
+    halftone_mask_type: str = Field("preset", pattern="^(preset|logo|monogram|upload)$")
+    halftone_logo_name: str = Field("", max_length=50)
+    halftone_monogram_text: str = Field("", max_length=12)
+    halftone_monogram_font: str = Field("Outfit (Modern)", max_length=100)
+    halftone_mask_style: str = Field(
+        "soft_card",
+        pattern="^(soft_card|bold_badge|clean_glyph|contour_echo|sticker_pop|silhouette_glow|etched_aura)$",
+    )
+    halftone_mask_color_mode: str = Field("brand", pattern="^(brand|custom|match_dots)$")
+    halftone_mask_color: str = Field("#6366f1", max_length=50)
+    halftone_core_ratio: float = Field(0.38, ge=0.25, le=0.65)
+    halftone_pip_shape: str = Field("circle", pattern="^(circle|rounded|square|diamond|plus)$")
+    halftone_adaptive: bool = True
+    halftone_protect_alignment: bool = True
+    halftone_min_version: int = Field(0, ge=0, le=40)
+    halftone_mosaic_gap: float = Field(0.06, ge=0.0, le=0.25)
+    halftone_auto_tune: bool = False
+    halftone_emblem_clarity: str = Field("textured", pattern="^(textured|soft_ghost|clean_cutout)$")
+    halftone_bleed_quiet_zone: bool = False
+    halftone_art_blur: float = Field(0.0, ge=0.0, le=10.0)
+    halftone_art_contrast: int = Field(100, ge=50, le=150)
+    halftone_vignette: int = Field(0, ge=0, le=100)
     
     model_config = {"extra": "ignore"}
 
@@ -150,6 +200,46 @@ async def generate_pdf(payload: QRRequest, request: Request):
         logger.exception("Failed to generate QR PDF")
         raise HTTPException(status_code=500, detail="Failed to generate PDF QR code")
 
+
+@router.post("/generate/gif")
+@limiter.limit("30/minute")
+async def generate_gif(payload: QRRequest, request: Request):
+    try:
+        gif_bytes = await run_in_threadpool(generate_qr_gif, payload.data, payload.model_dump())
+        content = gif_bytes.getvalue() if hasattr(gif_bytes, 'getvalue') else gif_bytes
+        return Response(
+            content=content,
+            media_type="image/gif",
+            headers={
+                "Cache-Control": "public, max-age=86400, stale-while-revalidate=3600",
+                "X-Frame-Count": "20",
+            },
+        )
+    except Exception:
+        logger.exception("Failed to generate QR GIF")
+        raise HTTPException(status_code=500, detail="Failed to generate GIF QR code")
+
+@router.post("/halftone/verify")
+@limiter.limit("30/minute")
+async def verify_halftone(payload: QRRequest, request: Request):
+    try:
+        params = payload.model_dump()
+        params["halftone_auto_tune"] = False
+        if params.get("halftone_mode", "none") == "none":
+            params["halftone_mode"] = "smooth"
+        if not params.get("target_size"):
+            params["target_size"] = 600
+        result = await run_in_threadpool(
+            verify_and_tune_halftone,
+            payload.data,
+            params,
+            generate_qr_image,
+        )
+        return result
+    except Exception:
+        logger.exception("Halftone scannability verification failed")
+        raise HTTPException(status_code=500, detail="Failed to verify halftone QR scannability")
+
 @router.get("/preview/frame/{style}")
 @limiter.limit("200/minute")
 async def get_frame_thumbnail(style: str, request: Request):
@@ -177,6 +267,20 @@ async def get_text_frame_thumbnail(style: str, request: Request):
     except Exception as e:
         logger.exception(f"Failed to render text frame thumbnail for style {style}")
         raise HTTPException(status_code=500, detail="Failed to render text frame preview")
+
+@router.get("/preview/silhouette/{style}")
+@limiter.limit("200/minute")
+async def get_silhouette_thumbnail(style: str, request: Request):
+    try:
+        img_bytes = await run_in_threadpool(get_silhouette_preview, style)
+        return Response(
+            content=img_bytes,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=604800, immutable"}
+        )
+    except Exception:
+        logger.exception(f"Failed to render silhouette thumbnail for style {style}")
+        raise HTTPException(status_code=500, detail="Failed to render silhouette preview")
 
 class BatchItem(BaseModel):
     data: str = Field(..., max_length=4000)

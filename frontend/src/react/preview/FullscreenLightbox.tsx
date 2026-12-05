@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useTranslation } from "@/i18n/useTranslation";
+import { QRPreviewDisplay } from "./QRPreviewDisplay";
 
 interface FullscreenLightboxProps {
   isFullscreen: boolean;
@@ -21,6 +22,7 @@ interface FullscreenLightboxProps {
   setInitialZoom: (zoom: number) => void;
   lastTap: number;
   setLastTap: (time: number) => void;
+  isClientRendered?: boolean;
 }
 
 export function FullscreenLightbox({
@@ -41,7 +43,8 @@ export function FullscreenLightbox({
   initialZoom,
   setInitialZoom,
   lastTap,
-  setLastTap
+  setLastTap,
+  isClientRendered
 }: FullscreenLightboxProps) {
   const { t } = useTranslation();
   const { settings } = useQRStore();
@@ -119,10 +122,10 @@ export function FullscreenLightbox({
         </button>
 
         <div style={{ transform: `scale(${zoomLevel})` }} className="relative">
-          <img
-            src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}
+          <QRPreviewDisplay
+            imageUrl={imageUrl}
             alt="Expanded QR Preview"
-            className={`w-64 h-64 sm:w-80 sm:h-80 md:w-[420px] md:h-[420px] object-contain ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
+            className={`w-64 sm:w-80 md:w-[420px] max-h-[65vh] aspect-square object-contain ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
             style={settings.bg_transparent ? {
               backgroundImage: "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
               backgroundSize: "16px 16px",
@@ -143,7 +146,7 @@ export function FullscreenLightbox({
             </div>
           )}
 
-          {((isLoading || isFetching) && !isError) && (
+          {((isLoading || isFetching) && !isError && !isClientRendered) && (
             <div className="absolute inset-0 rounded-2xl overflow-hidden backdrop-blur-[4px] bg-white/40 flex flex-col items-center justify-center transition-opacity duration-300 delay-150">
               <Loader2 className="animate-spin text-primary w-12 h-12 relative z-10 mb-3" />
               <span className="text-sm font-semibold text-primary">{t("studio.preview.generating") || "Generating..."}</span>

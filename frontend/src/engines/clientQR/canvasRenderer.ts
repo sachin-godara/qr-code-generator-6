@@ -4,6 +4,13 @@ import { generateQRMatrix, isFinderEyeModule, clearLogoAreaModules } from './qrM
 import { DOT_DRAWER_REGISTRY, type ModuleNeighbors } from './drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from './eyeRegistry';
 import { applyLayoutFrame, applyTextFrame } from './frameEngine';
+import { applySilhouetteFrame } from './silhouetteEngine';
+import { ACTIVE_HALFTONE_MODES, type HalftoneActiveMode, renderHalftoneMatrix } from './halftone';
+import {
+  applyRisographEffect,
+  prepareAnimationCache,
+  renderAnimatedFrameFromCache,
+} from './animationEngine';
 
 export interface RenderResult {
   canvas: AnyCanvas;
@@ -15,16 +22,32 @@ export interface RenderResult {
 export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const t0 = performance.now();
 
-  // 1. Matrix generation (pure math, < 1ms)
-  const { modules, modulesCount } = generateQRMatrix(config.data, config.errorCorrection);
+  const rawHtMode = (config.halftoneMode || 'none').toLowerCase();
+  const rawHtPreset = config.halftonePreset || 'none';
+  const hasMaskArt =
+    (config.halftoneMaskType === 'logo' && Boolean(config.halftoneLogoName?.trim()) && config.halftoneLogoName !== 'None') ||
+    (config.halftoneMaskType === 'monogram' && Boolean(config.halftoneMonogramText?.trim()));
+  const activeModes = ACTIVE_HALFTONE_MODES as readonly string[];
+  const effectiveHalftoneMode: 'none' | HalftoneActiveMode = activeModes.includes(rawHtMode)
+    ? (rawHtMode as HalftoneActiveMode)
+    : rawHtMode === 'none' && (rawHtPreset !== 'none' || hasMaskArt)
+      ? 'smooth'
+      : 'none';
+  const isHalftone = effectiveHalftoneMode !== 'none';
+  const minVer = isHalftone ? (config.halftoneMinVersion || 0) : 0;
 
-  // 2. Clear center modules if logo exists
-  if (config.logoImage) {
+  // 1. Matrix generation (pure math, < 1ms)
+  const { modules, modulesCount } = generateQRMatrix(config.data, config.errorCorrection, minVer);
+
+  // 2. Clear center modules if logo exists (halftone path skips pips cleanly without mutating modules to 0)
+  if (config.logoImage && !isHalftone) {
     clearLogoAreaModules(modules, modulesCount, config.logoSizeRatio || 0.18, 0.5);
   }
 
   // 1. Determine whether frames or canvas effects are active
+  const hasSilhouette = Boolean(config.silhouetteStyle && config.silhouetteStyle !== 'none');
   const hasFrames = Boolean(
+    hasSilhouette ||
     (config.frameStyle && config.frameStyle !== 'none') ||
     (config.textStyle && config.textStyle !== 'none')
   );
@@ -69,6 +92,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
         targetSize: undefined,
         scaleFactor: 1,
         boxSize: baseBoxSize,
+        animationPhase: undefined,
       });
       const baseW = baseMeasure.canvas.width;
       const baseH = baseMeasure.canvas.height;
@@ -111,10 +135,10 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const rawQrSize = (modulesCount + qz * 2) * s;
 
   // Primary QR Canvas
-  const qrCanvas = createCanvas(rawQrSize, rawQrSize);
+  let qrCanvas = createCanvas(rawQrSize, rawQrSize);
   qrCanvas.width = rawQrSize;
   qrCanvas.height = rawQrSize;
-  const ctx = qrCanvas.getContext('2d', { willReadFrequently: true }) as any;
+  let ctx = qrCanvas.getContext('2d', { willReadFrequently: true }) as any;
   if (!ctx) throw new Error('Could not create 2D canvas context');
 
   // Background
@@ -123,111 +147,124 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     ctx.fillRect(0, 0, rawQrSize, rawQrSize);
   }
 
-  // Background Image (Aspect-preserving cover-fit with opacity)
-  if (config.bgImage) {
-    const bgImg = config.bgImage;
-    const imgW = (bgImg as any).width || (bgImg as any).naturalWidth || 0;
-    const imgH = (bgImg as any).height || (bgImg as any).naturalHeight || 0;
-    if (imgW > 0 && imgH > 0) {
+  // Background Image OR Halftone QR Matrix
+  if (isHalftone) {
+    renderHalftoneMatrix(
+      ctx,
+      modules,
+      modulesCount,
+      config,
+      s,
+      qz,
+      effectiveHalftoneMode as HalftoneActiveMode
+    );
+  } else {
+    // Background Image (Aspect-preserving cover-fit with opacity)
+    if (config.bgImage) {
+      const bgImg = config.bgImage;
+      const imgW = (bgImg as any).width || (bgImg as any).naturalWidth || 0;
+      const imgH = (bgImg as any).height || (bgImg as any).naturalHeight || 0;
+      if (imgW > 0 && imgH > 0) {
+        ctx.save();
+        const opacity = (config.bgImageOpacity ?? 100) / 100;
+        ctx.globalAlpha = Math.max(0, Math.min(1, opacity));
+
+        const scale = Math.max(rawQrSize / imgW, rawQrSize / imgH);
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const dx = (rawQrSize - drawW) / 2;
+        const dy = (rawQrSize - drawH) / 2;
+
+        ctx.drawImage(bgImg, dx, dy, drawW, drawH);
+        ctx.restore();
+      }
+    }
+
+    // Gradient or solid color for dots
+    let dotFillStyle: string | CanvasGradient = config.dotsColor || '#000000';
+    if (config.gradientType && config.gradientType !== 'solid' && config.dotsColorEnd) {
+      const end = config.dotsColorEnd;
+      if (config.gradientType === 'linear-v') {
+        const grad = ctx.createLinearGradient(0, 0, 0, rawQrSize);
+        grad.addColorStop(0, config.dotsColor);
+        grad.addColorStop(1, end);
+        dotFillStyle = grad;
+      } else if (config.gradientType === 'linear-h') {
+        const grad = ctx.createLinearGradient(0, 0, rawQrSize, 0);
+        grad.addColorStop(0, config.dotsColor);
+        grad.addColorStop(1, end);
+        dotFillStyle = grad;
+      } else if (config.gradientType === 'radial') {
+        const cx = rawQrSize / 2;
+        const cy = rawQrSize / 2;
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rawQrSize / 2);
+        grad.addColorStop(0, config.dotsColor);
+        grad.addColorStop(1, end);
+        dotFillStyle = grad;
+      } else if (config.gradientType === 'diagonal-tl-br') {
+        const grad = ctx.createLinearGradient(0, 0, rawQrSize, rawQrSize);
+        grad.addColorStop(0, config.dotsColor);
+        grad.addColorStop(1, end);
+        dotFillStyle = grad;
+      } else if (config.gradientType === 'diagonal-tr-bl') {
+        const grad = ctx.createLinearGradient(rawQrSize, 0, 0, rawQrSize);
+        grad.addColorStop(0, config.dotsColor);
+        grad.addColorStop(1, end);
+        dotFillStyle = grad;
+      }
+    }
+
+    ctx.fillStyle = dotFillStyle;
+    ctx.strokeStyle = dotFillStyle;
+
+    // Dot Drawer selection
+    const drawer = DOT_DRAWER_REGISTRY[config.dotStyle] || DOT_DRAWER_REGISTRY.square;
+
+    // Blend mode mapping for dots when background image is present
+    const BLEND_OP_MAP: Record<string, string> = {
+      normal: 'source-over',
+      multiply: 'multiply',
+      screen: 'screen',
+      overlay: 'overlay',
+      soft_light: 'soft-light',
+    };
+    const activeBlendMode = (config.bgImage && config.bgBlendMode)
+      ? (BLEND_OP_MAP[config.bgBlendMode] || 'source-over')
+      : 'source-over';
+
+    if (activeBlendMode !== 'source-over') {
       ctx.save();
-      const opacity = (config.bgImageOpacity ?? 100) / 100;
-      ctx.globalAlpha = Math.max(0, Math.min(1, opacity));
+      ctx.globalCompositeOperation = activeBlendMode;
+    }
 
-      const scale = Math.max(rawQrSize / imgW, rawQrSize / imgH);
-      const drawW = imgW * scale;
-      const drawH = imgH * scale;
-      const dx = (rawQrSize - drawW) / 2;
-      const dy = (rawQrSize - drawH) / 2;
+    // 3. Draw Dots (modules)
+    for (let r = 0; r < modulesCount; r++) {
+      for (let c = 0; c < modulesCount; c++) {
+        if (!modules[r][c]) continue;
+        // Skip finder pattern 7x7 zones (drawn separately)
+        if (isFinderEyeModule(r, c, modulesCount)) continue;
 
-      ctx.drawImage(bgImg, dx, dy, drawW, drawH);
+        const px = (c + qz) * s;
+        const py = (r + qz) * s;
+
+        const neighbors: ModuleNeighbors = {
+          n: r > 0 && modules[r - 1][c],
+          s: r < modulesCount - 1 && modules[r + 1][c],
+          e: c < modulesCount - 1 && modules[r][c + 1],
+          w: c > 0 && modules[r][c - 1],
+          nw: r > 0 && c > 0 && modules[r - 1][c - 1],
+          ne: r > 0 && c < modulesCount - 1 && modules[r - 1][c + 1],
+          sw: r < modulesCount - 1 && c > 0 && modules[r + 1][c - 1],
+          se: r < modulesCount - 1 && c < modulesCount - 1 && modules[r + 1][c + 1]
+        };
+
+        drawer(ctx, px, py, s, neighbors);
+      }
+    }
+
+    if (activeBlendMode !== 'source-over') {
       ctx.restore();
     }
-  }
-
-  // Gradient or solid color for dots
-  let dotFillStyle: string | CanvasGradient = config.dotsColor || '#000000';
-  if (config.gradientType && config.gradientType !== 'solid' && config.dotsColorEnd) {
-    const end = config.dotsColorEnd;
-    if (config.gradientType === 'linear-v') {
-      const grad = ctx.createLinearGradient(0, 0, 0, rawQrSize);
-      grad.addColorStop(0, config.dotsColor);
-      grad.addColorStop(1, end);
-      dotFillStyle = grad;
-    } else if (config.gradientType === 'linear-h') {
-      const grad = ctx.createLinearGradient(0, 0, rawQrSize, 0);
-      grad.addColorStop(0, config.dotsColor);
-      grad.addColorStop(1, end);
-      dotFillStyle = grad;
-    } else if (config.gradientType === 'radial') {
-      const cx = rawQrSize / 2;
-      const cy = rawQrSize / 2;
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rawQrSize / 2);
-      grad.addColorStop(0, config.dotsColor);
-      grad.addColorStop(1, end);
-      dotFillStyle = grad;
-    } else if (config.gradientType === 'diagonal-tl-br') {
-      const grad = ctx.createLinearGradient(0, 0, rawQrSize, rawQrSize);
-      grad.addColorStop(0, config.dotsColor);
-      grad.addColorStop(1, end);
-      dotFillStyle = grad;
-    } else if (config.gradientType === 'diagonal-tr-bl') {
-      const grad = ctx.createLinearGradient(rawQrSize, 0, 0, rawQrSize);
-      grad.addColorStop(0, config.dotsColor);
-      grad.addColorStop(1, end);
-      dotFillStyle = grad;
-    }
-  }
-
-  ctx.fillStyle = dotFillStyle;
-  ctx.strokeStyle = dotFillStyle;
-
-  // Dot Drawer selection
-  const drawer = DOT_DRAWER_REGISTRY[config.dotStyle] || DOT_DRAWER_REGISTRY.square;
-
-  // Blend mode mapping for dots when background image is present
-  const BLEND_OP_MAP: Record<string, string> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    soft_light: 'soft-light',
-  };
-  const activeBlendMode = (config.bgImage && config.bgBlendMode)
-    ? (BLEND_OP_MAP[config.bgBlendMode] || 'source-over')
-    : 'source-over';
-
-  if (activeBlendMode !== 'source-over') {
-    ctx.save();
-    ctx.globalCompositeOperation = activeBlendMode;
-  }
-
-  // 3. Draw Dots (modules)
-  for (let r = 0; r < modulesCount; r++) {
-    for (let c = 0; c < modulesCount; c++) {
-      if (!modules[r][c]) continue;
-      // Skip finder pattern 7x7 zones (drawn separately)
-      if (isFinderEyeModule(r, c, modulesCount)) continue;
-
-      const px = (c + qz) * s;
-      const py = (r + qz) * s;
-
-      const neighbors: ModuleNeighbors = {
-        n: r > 0 && modules[r - 1][c],
-        s: r < modulesCount - 1 && modules[r + 1][c],
-        e: c < modulesCount - 1 && modules[r][c + 1],
-        w: c > 0 && modules[r][c - 1],
-        nw: r > 0 && c > 0 && modules[r - 1][c - 1],
-        ne: r > 0 && c < modulesCount - 1 && modules[r - 1][c + 1],
-        sw: r < modulesCount - 1 && c > 0 && modules[r + 1][c - 1],
-        se: r < modulesCount - 1 && c < modulesCount - 1 && modules[r + 1][c + 1]
-      };
-
-      drawer(ctx, px, py, s, neighbors);
-    }
-  }
-
-  if (activeBlendMode !== 'source-over') {
-    ctx.restore();
   }
 
   // 4. Draw Custom Eyes (TL, TR, BL)
@@ -282,6 +319,12 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     ballDrawer(ctx, corner.px + 2 * s, corner.py + 2 * s, s, corner.ballColor, bgCol, corner.px, corner.py);
   }
 
+  // 4b. Risograph CMYK Misregistration Print Finish (applied before center logo so logo stays sharp)
+  if (renderConfig.effectRisograph && !isHalftone) {
+    qrCanvas = applyRisographEffect(qrCanvas, bgCol, s, Boolean(config.bgTransparent));
+    ctx = qrCanvas.getContext('2d', { willReadFrequently: true }) as any;
+  }
+
   // 5. Draw Logo
   if (config.logoImage) {
     const logo = config.logoImage;
@@ -318,9 +361,11 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     ctx.drawImage(logo, lx, ly, baseW, baseH);
   }
 
-  // 6. Apply Layout Frame & Text Banner Frame (if specified)
+  // 6. Apply Silhouette Camouflage OR Layout Frame & Text Banner Frame
   let framedCanvas = qrCanvas;
-  if (config.frameStyle && config.frameStyle !== 'none') {
+  if (hasSilhouette) {
+    framedCanvas = applySilhouetteFrame(framedCanvas, renderConfig, modulesCount, s);
+  } else if (config.frameStyle && config.frameStyle !== 'none') {
     framedCanvas = applyLayoutFrame(framedCanvas, renderConfig);
   }
   if (config.textStyle && config.textStyle !== 'none') {
@@ -456,6 +501,16 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
         }
       }
     }
+  }
+
+  // 9. Apply Option D Animation frame compositor if explicit animationPhase is requested
+  if (
+    typeof config.animationPhase === 'number' &&
+    config.animationStyle &&
+    config.animationStyle !== 'none'
+  ) {
+    const animCache = prepareAnimationCache(finalCanvas, renderConfig);
+    finalCanvas = renderAnimatedFrameFromCache(animCache, config.animationPhase);
   }
 
   const renderTimeMs = performance.now() - t0;

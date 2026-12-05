@@ -130,12 +130,19 @@ def deep_scan_qr(file_bytes: bytes) -> str:
     Returns the decoded text, or raises an Exception if all passes fail.
     """
     try:
-        # 1. Decode raw bytes into matrix
+        # 1. Decode raw bytes into matrix (preserving alpha so transparent PNGs composite onto light paper instead of turning black)
         nparr = np.frombuffer(file_bytes, np.uint8)
-        raw_img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        raw_img = cv2.imdecode(nparr, cv2.IMREAD_UNCHANGED)
         
         if raw_img is None:
             raise ValueError("Could not decode image bytes into a valid image matrix.")
+
+        if len(raw_img.shape) == 3 and raw_img.shape[2] == 4:
+            alpha = (raw_img[:, :, 3:4].astype(np.float32)) / 255.0
+            bgr = raw_img[:, :, :3].astype(np.float32)
+            raw_img = np.clip(bgr * alpha + 255.0 * (1.0 - alpha), 0, 255).astype(np.uint8)
+        elif len(raw_img.shape) == 2:
+            raw_img = cv2.cvtColor(raw_img, cv2.COLOR_GRAY2BGR)
             
         # Prevent memory exhaustion & CPU latency stalls by bounding working resolution to 1000px
         h_img, w_img = raw_img.shape[:2]

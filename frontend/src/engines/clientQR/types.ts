@@ -18,6 +18,36 @@ export interface CanvasQRConfig {
   bgBlendMode?: 'normal' | 'multiply' | 'screen' | 'overlay' | 'soft_light';
   invertColors?: boolean;
 
+  // Halftone QR Art Engine
+  halftoneMode?:
+    | 'none'
+    | 'smooth'
+    | 'mosaic'
+    | 'variable_dots'
+    | 'liquid_fluid'
+    | 'glass_mosaic'
+    | 'duotone_etch';
+  halftonePreset?: string;
+  halftoneMaskType?: 'preset' | 'logo' | 'monogram' | 'upload';
+  halftoneLogoName?: string;
+  halftoneMonogramText?: string;
+  halftoneMonogramFont?: string;
+  halftoneMaskStyle?: 'soft_card' | 'bold_badge' | 'clean_glyph' | 'contour_echo' | 'sticker_pop' | 'silhouette_glow' | 'etched_aura';
+  halftoneMaskColorMode?: 'brand' | 'custom' | 'match_dots';
+  halftoneMaskColor?: string;
+  halftoneMaskImage?: HTMLImageElement | ImageBitmap | null;
+  halftoneCoreRatio?: number;
+  halftonePipShape?: 'circle' | 'rounded' | 'square' | 'diamond' | 'plus';
+  halftoneAdaptive?: boolean;
+  halftoneProtectAlignment?: boolean;
+  halftoneMinVersion?: number;
+  halftoneMosaicGap?: number;
+  halftoneEmblemClarity?: 'textured' | 'soft_ghost' | 'clean_cutout';
+  halftoneBleedQuietZone?: boolean;
+  halftoneArtBlur?: number;
+  halftoneArtContrast?: number;
+  halftoneVignette?: number;
+
   // Eyes styling
   linkEyes?: boolean;
   eyeFrameStyle: string;
@@ -52,6 +82,12 @@ export interface CanvasQRConfig {
   outerBorderColor: string;
   shadowEffect: 'none' | 'soft' | 'elevated' | 'neon';
   shadowColor: string;
+  effectRisograph?: boolean;
+
+  // Animation (Option D — Kinetic / GIF)
+  animationStyle?: 'none' | 'equalizer_pulse' | 'orbiting_seal' | 'liquid_shimmer' | 'heartbeat_pulse' | 'cyber_glitch';
+  animationSpeed?: 'slow' | 'normal' | 'fast';
+  animationPhase?: number; // 0.0 <= phase < 1.0
 
   // Layout Frame Settings
   frameStyle?: string;
@@ -59,6 +95,13 @@ export interface CanvasQRConfig {
   framePadding?: number;
   frameRadius?: number;
   frameBorder?: number;
+
+  // Silhouette Camouflage Settings
+  silhouetteStyle?: string;
+  silhouetteColorMode?: 'match_dots' | 'custom' | 'match_frame';
+  silhouetteColor?: string;
+  silhouetteOutline?: boolean;
+  silhouetteDensity?: number;
 
   // Text Banner Frame Settings
   textStyle?: string;

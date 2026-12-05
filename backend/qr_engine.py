@@ -4,6 +4,7 @@ import math
 import re
 # numpy is imported lazily inside functions that need it to save ~30MB at startup
 import random
+from typing import Tuple
 
 from engines.core.utils import hex_to_rgb
 from engines.core.noise import (
@@ -37,6 +38,50 @@ import os
 
 
 from engines.dots import MODULE_DRAWER_REGISTRY
+from engines.halftone import (
+    build_qr_with_min_version,
+    render_halftone_qr,
+)
+
+def apply_risograph_effect(img: Image.Image, bg: Tuple[int, int, int], box_size: int, bg_transparent: bool = False) -> Image.Image:
+    """Renders offset translucent Cyan & Magenta CMYK print misregistration layers under solid QR modules."""
+    import numpy as np
+
+    dx = max(2, int(round(box_size * 0.20)))
+    dy = max(2, int(round(box_size * 0.14)))
+    w, h = img.size
+    arr = np.asarray(img.convert("RGBA"))
+
+    if bg_transparent:
+        mask = arr[:, :, 3] > 32
+    else:
+        bg_arr = np.array(bg, dtype=np.int16).reshape((1, 1, 3))
+        diff = np.abs(arr[:, :, :3].astype(np.int16) - bg_arr).max(axis=2)
+        mask = diff > 24
+
+    mask_u8 = (mask.astype(np.uint8) * 148)
+    mask_img = Image.fromarray(mask_u8, mode="L")
+
+    cyan_layer = Image.new("RGBA", (w, h), (0, 229, 255, 0))
+    cyan_patch = Image.new("RGBA", (w, h), (0, 229, 255, 255))
+    cyan_patch.putalpha(mask_img)
+    cyan_layer.paste(cyan_patch, (-dx, -dy), cyan_patch)
+
+    magenta_layer = Image.new("RGBA", (w, h), (255, 42, 133, 0))
+    magenta_patch = Image.new("RGBA", (w, h), (255, 42, 133, 255))
+    magenta_patch.putalpha(mask_img)
+    magenta_layer.paste(magenta_patch, (dx, dy), magenta_patch)
+
+    fg_arr = arr.copy()
+    fg_arr[~mask, 3] = 0
+    fg_only = Image.fromarray(fg_arr, mode="RGBA")
+
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0) if bg_transparent else bg + (255,))
+    out = Image.alpha_composite(out, cyan_layer)
+    out = Image.alpha_composite(out, magenta_layer)
+    out = Image.alpha_composite(out, fg_only)
+    return out
+
 
 def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_style="square", logo_image=None, box_size=30, eye_color=None, eyeball_color=None, eye_frame_style=None, eyeball_style=None, remove_logo_bg=False, logo_bg_color="#ffffff", logo_bg_tolerance=30, logo_clear_size=0.5, gradient_type="Solid Color", fill_color_end="#000000", preset_logo="None", preset_logo_color=None, logo_card_shape="None", logo_card_padding=10, logo_size_ratio=0.18, error_correction="H", quiet_zone=4, bg_transparent=False, params=None):
     if params is None:
@@ -50,79 +95,126 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
         brand_color = PRESET_LOGO_BRAND_COLORS.get(preset_logo.lower())
         color_to_use = preset_logo_color if preset_logo_color else (brand_color if brand_color else fill_color)
         logo_image = generate_preset_logo(preset_logo, hex_to_rgb(color_to_use))
-        
-    # Map error correction level string to qrcode constant
-    _ec_map = {
-        "L": qrcode.constants.ERROR_CORRECT_L,
-        "M": qrcode.constants.ERROR_CORRECT_M,
-        "Q": qrcode.constants.ERROR_CORRECT_Q,
-        "H": qrcode.constants.ERROR_CORRECT_H,
-    }
-    ec_level = _ec_map.get(error_correction, qrcode.constants.ERROR_CORRECT_H)
 
-    qr = qrcode.QRCode(
-        error_correction=ec_level,
-        box_size=box_size,
-        border=quiet_zone,
+    halftone_mode = str(params.get("halftone_mode", "none") or "none").lower()
+    halftone_preset = str(params.get("halftone_preset", "none") or "none").lower()
+    halftone_mask_type = str(params.get("halftone_mask_type", "preset") or "preset").lower()
+    halftone_logo_name = str(params.get("halftone_logo_name", "") or "").strip()
+    halftone_monogram_text = str(params.get("halftone_monogram_text", "") or "").strip()
+    has_mask_art = (
+        (halftone_mask_type == "logo" and halftone_logo_name and halftone_logo_name.lower() != "none")
+        or (halftone_mask_type == "monogram" and bool(halftone_monogram_text))
     )
-    qr.add_data(data)
-    qr.make(fit=True)
+    if halftone_mode == "none" and (halftone_preset != "none" or has_mask_art):
+        halftone_mode = "smooth"
+    active_ht_modes = (
+        "smooth",
+        "mosaic",
+        "variable_dots",
+        "liquid_fluid",
+        "glass_mosaic",
+        "duotone_etch",
+    )
+    is_halftone = halftone_mode in active_ht_modes
+    min_version = int(params.get("halftone_min_version", 0) or 0) if is_halftone else 0
 
-    # Clear modules under the logo to prevent dots showing through
-    if has_logo and logo_clear_size >= 0:
-        modules_count = len(qr.modules)
-        cx = (modules_count - 1) / 2.0
-        cy = (modules_count - 1) / 2.0
-        
-        # The logo is scaled to logo_size_ratio of the total image width
-        logo_module_width = (modules_count + 8) * logo_size_ratio
-        
-        # We clear a circular area based on L2 distance squared
-        clear_radius = (logo_module_width / 2.0) + logo_clear_size
-        clear_radius_sq = clear_radius * clear_radius
-        
-        for y in range(modules_count):
-            dy = y - cy
-            dy_sq = dy * dy
-            for x in range(modules_count):
-                dx = x - cx
-                
-                if dx*dx + dy_sq < clear_radius_sq:
-                    # Do not clear the corner eyes
-                    if not (x < 8 and y < 8) and not (x > modules_count - 9 and y < 8) and not (x < 8 and y > modules_count - 9):
-                        qr.modules[y][x] = False
+    qr = build_qr_with_min_version(
+        data=data,
+        error_correction=error_correction,
+        box_size=box_size,
+        quiet_zone=quiet_zone,
+        min_version=min_version,
+    )
 
-    drawer_class = MODULE_DRAWER_REGISTRY.get(dot_style, SquareModuleDrawer)
-    drawer = drawer_class()
-    
     fg = hex_to_rgb(fill_color) if str(fill_color).startswith('#') else (0, 0, 0)
     bg = hex_to_rgb(back_color) if str(back_color).startswith('#') else (255, 255, 255)
-    
-    if gradient_type == "Solid Color" or not fill_color_end or fill_color_end == fill_color:
-        fg_end = fg
-    elif fill_color_end == "#000000" and fill_color.lower() in ["#ffffff", "#fff"]:
-        fg_end = fg
-    else:
-        fg_end = hex_to_rgb(fill_color_end) if str(fill_color_end).startswith('#') else fg
 
-    if gradient_type in ["Vertical Gradient", "Linear Vertical"]:
-        color_mask = VerticalGradiantColorMask(back_color=bg, top_color=fg, bottom_color=fg_end)
-    elif gradient_type in ["Horizontal Gradient", "Linear Horizontal"]:
-        color_mask = HorizontalGradiantColorMask(back_color=bg, left_color=fg, right_color=fg_end)
-    elif gradient_type in ["Radial Gradient", "Radial Center"]:
-        color_mask = RadialGradiantColorMask(back_color=bg, center_color=fg, edge_color=fg_end)
-    elif gradient_type in ["Diagonal (TL to BR)", "Diagonal Gradient"]:
-        color_mask = DiagonalGradiantColorMask(back_color=bg, start_color=fg, end_color=fg_end, direction="TL_BR")
-    elif gradient_type in ["Diagonal (TR to BL)"]:
-        color_mask = DiagonalGradiantColorMask(back_color=bg, start_color=fg, end_color=fg_end, direction="TR_BL")
+    if is_halftone:
+        img = render_halftone_qr(
+            modules=qr.modules,
+            box_size=box_size,
+            quiet_zone=quiet_zone,
+            fill_color=fill_color,
+            back_color=back_color,
+            bg_transparent=bg_transparent,
+            bg_image=params.get("bg_image"),
+            bg_image_opacity=params.get("bg_image_opacity", 100),
+            halftone_mode=halftone_mode,
+            halftone_preset=halftone_preset,
+            core_ratio=params.get("halftone_core_ratio", 0.38),
+            pip_shape=params.get("halftone_pip_shape", "circle"),
+            adaptive=params.get("halftone_adaptive", True),
+            protect_alignment=params.get("halftone_protect_alignment", True),
+            mosaic_gap=params.get("halftone_mosaic_gap", 0.06),
+            has_logo=has_logo,
+            logo_size_ratio=logo_size_ratio,
+            logo_clear_size=logo_clear_size,
+            halftone_mask_type=halftone_mask_type,
+            halftone_logo_name=halftone_logo_name,
+            halftone_monogram_text=halftone_monogram_text,
+            halftone_monogram_font=str(params.get("halftone_monogram_font", "Outfit (Modern)") or "Outfit (Modern)"),
+            halftone_mask_style=str(params.get("halftone_mask_style", "soft_card") or "soft_card"),
+            halftone_mask_color_mode=str(params.get("halftone_mask_color_mode", "brand") or "brand"),
+            halftone_mask_color=str(params.get("halftone_mask_color", "#6366f1") or "#6366f1"),
+            emblem_clarity=str(params.get("halftone_emblem_clarity", "textured") or "textured"),
+            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone", False)),
+            art_blur=float(params.get("halftone_art_blur", 0.0) or 0.0),
+            art_contrast=float(params.get("halftone_art_contrast", 100.0) if params.get("halftone_art_contrast") is not None else 100.0),
+            vignette=float(params.get("halftone_vignette", 0.0) or 0.0),
+        )
     else:
-        color_mask = SolidFillColorMask(back_color=bg, front_color=fg)
+        # Clear modules under the logo to prevent dots showing through
+        if has_logo and logo_clear_size >= 0:
+            modules_count = len(qr.modules)
+            cx = (modules_count - 1) / 2.0
+            cy = (modules_count - 1) / 2.0
+            
+            # The logo is scaled to logo_size_ratio of the total image width
+            logo_module_width = (modules_count + 8) * logo_size_ratio
+            
+            # We clear a circular area based on L2 distance squared
+            clear_radius = (logo_module_width / 2.0) + logo_clear_size
+            clear_radius_sq = clear_radius * clear_radius
+            
+            for y in range(modules_count):
+                dy = y - cy
+                dy_sq = dy * dy
+                for x in range(modules_count):
+                    dx = x - cx
+                    
+                    if dx*dx + dy_sq < clear_radius_sq:
+                        # Do not clear the corner eyes
+                        if not (x < 8 and y < 8) and not (x > modules_count - 9 and y < 8) and not (x < 8 and y > modules_count - 9):
+                            qr.modules[y][x] = False
 
-    img = qr.make_image(
-        image_factory=CustomStyledPilImage,
-        module_drawer=drawer,
-        color_mask=color_mask,
-    ).convert("RGBA")
+        drawer_class = MODULE_DRAWER_REGISTRY.get(dot_style, SquareModuleDrawer)
+        drawer = drawer_class()
+        
+        if gradient_type == "Solid Color" or not fill_color_end or fill_color_end == fill_color:
+            fg_end = fg
+        elif fill_color_end == "#000000" and fill_color.lower() in ["#ffffff", "#fff"]:
+            fg_end = fg
+        else:
+            fg_end = hex_to_rgb(fill_color_end) if str(fill_color_end).startswith('#') else fg
+
+        if gradient_type in ["Vertical Gradient", "Linear Vertical"]:
+            color_mask = VerticalGradiantColorMask(back_color=bg, top_color=fg, bottom_color=fg_end)
+        elif gradient_type in ["Horizontal Gradient", "Linear Horizontal"]:
+            color_mask = HorizontalGradiantColorMask(back_color=bg, left_color=fg, right_color=fg_end)
+        elif gradient_type in ["Radial Gradient", "Radial Center"]:
+            color_mask = RadialGradiantColorMask(back_color=bg, center_color=fg, edge_color=fg_end)
+        elif gradient_type in ["Diagonal (TL to BR)", "Diagonal Gradient"]:
+            color_mask = DiagonalGradiantColorMask(back_color=bg, start_color=fg, end_color=fg_end, direction="TL_BR")
+        elif gradient_type in ["Diagonal (TR to BL)"]:
+            color_mask = DiagonalGradiantColorMask(back_color=bg, start_color=fg, end_color=fg_end, direction="TR_BL")
+        else:
+            color_mask = SolidFillColorMask(back_color=bg, front_color=fg)
+
+        img = qr.make_image(
+            image_factory=CustomStyledPilImage,
+            module_drawer=drawer,
+            color_mask=color_mask,
+        ).convert("RGBA")
     
     # Custom Eyes
     # The eyes are 7x7 modules at top-left, top-right, and bottom-left.
@@ -194,19 +286,32 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
         current_eye_rgb = eye_rgb
         current_eyeball_rgb = eyeball_rgb
 
-        # Erase existing eye
-        draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], fill=bg + (255,))
-        
-        # Draw outer frame
-        draw_eye_frame(draw, px, py, s, current_eye_frame_style, current_eye_rgb, bg, img=img)
+        if is_halftone and bg_transparent:
+            eye_patch = Image.new("RGBA", (7 * s, 7 * s), bg + (255,))
+            patch_draw = ImageDraw.Draw(eye_patch)
+            draw_eye_frame(patch_draw, 0, 0, s, current_eye_frame_style, current_eye_rgb, bg, img=eye_patch)
+            draw_eyeball(patch_draw, 2 * s, 2 * s, 0, 0, s, current_eyeball_style, current_eyeball_rgb, bg, img=eye_patch)
+            eye_patch = remove_qr_background(eye_patch, back_color)
+            draw.rectangle([px, py, px + 7 * s - 1, py + 7 * s - 1], fill=bg + (0,))
+            img.paste(eye_patch, (px, py), eye_patch)
+            eye_patch.close()
+        else:
+            # Erase existing eye
+            draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], fill=bg + (255,))
+            
+            # Draw outer frame
+            draw_eye_frame(draw, px, py, s, current_eye_frame_style, current_eye_rgb, bg, img=img)
 
-        # Draw inner eyeball
-        ebx = px + 2*s
-        eby = py + 2*s
-        draw_eyeball(draw, ebx, eby, px, py, s, current_eyeball_style, current_eyeball_rgb, bg, img=img)
+            # Draw inner eyeball
+            ebx = px + 2*s
+            eby = py + 2*s
+            draw_eyeball(draw, ebx, eby, px, py, s, current_eyeball_style, current_eyeball_rgb, bg, img=img)
 
-    if bg_transparent:
+    if bg_transparent and not is_halftone:
         img = remove_qr_background(img, back_color)
+
+    if params.get("effect_risograph", False) and not is_halftone:
+        img = apply_risograph_effect(img, bg=bg, box_size=s, bg_transparent=bg_transparent)
 
     if logo_image:
         img = apply_logo_overlay(

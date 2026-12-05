@@ -525,6 +525,7 @@ function App() {
                 handleShare={handleShare}
                 renderTimeMs={renderTimeMs}
                 isClientRendered={isClientRendered}
+                forcePaused={isFullscreen}
               />
             </div>
             
@@ -537,6 +538,7 @@ function App() {
               mobileMainTab={mobileMainTab}
               setMobileMainTab={handleMobileTabChange}
               showMiniPreview={showMiniPreview}
+              isClientRendered={isClientRendered}
             />
             {/* The Mobile Content area follows underneath the sticky header */}
             <div className="lg:hidden p-4 sm:p-5 pb-24 sm:pb-28 bg-surface-container-lowest min-h-[50vh] relative z-0">
@@ -700,6 +702,7 @@ function App() {
         setInitialZoom={setInitialZoom}
         lastTap={lastTap}
         setLastTap={setLastTap}
+        isClientRendered={isClientRendered}
       />
       
       {toast && (

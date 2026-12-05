@@ -2,6 +2,7 @@ import type { QRSettings } from '@/types/qr';
 import { renderQRToCanvas, type RenderResult } from './canvasRenderer';
 import { resolveLogoPayload } from '@/services/qrApi';
 import { buildCanvasQRConfig } from './configBuilder';
+import { ensureClientFontLoaded, rasterizeLogoHalftoneMaskDataUrl } from './halftoneMaskRasterizer';
 
 export * from './types';
 export * from './qrMatrix';
@@ -10,6 +11,9 @@ export * from './eyeRegistry';
 export * from './frameEngine';
 export * from './canvasRenderer';
 export * from './previewGenerator';
+export * from './halftone';
+export * from './animationEngine';
+export * from './gifEncoder';
 // Re-export pure config helpers (also used by qrExportWorker — must stay React-free)
 export { buildCanvasQRConfig, invertHex, GRADIENT_MAP, CARD_SHAPE_MAP } from './configBuilder';
 
@@ -37,10 +41,10 @@ export function loadImageAsync(src: string): Promise<HTMLImageElement> {
  * Main client-side rendering entry point:
  * Takes QRSettings and returns high-speed Canvas 2D render result (<2ms).
  */
-export async function renderQRFromSettings(
+export async function resolveClientCanvasConfig(
   settings: QRSettings,
   options?: { targetSize?: number; noStretching?: boolean }
-): Promise<RenderResult> {
+) {
   // 1. Resolve preset logo or custom uploaded logo
   let logoImg: HTMLImageElement | null = null;
   const hasLogo = (settings.preset_logo && settings.preset_logo !== 'None') || Boolean(settings.logo_image);
@@ -56,7 +60,7 @@ export async function renderQRFromSettings(
     }
   }
 
-  // 2. Resolve background canvas image
+  // 2. Resolve background canvas image or halftone logo/monogram mask
   let bgImg: HTMLImageElement | null = null;
   if (settings.bg_image) {
     try {
@@ -66,12 +70,56 @@ export async function renderQRFromSettings(
     }
   }
 
-  const config = buildCanvasQRConfig(settings, {
+  let halftoneMaskImg: HTMLImageElement | null = null;
+  if (
+    settings.halftone_mask_type === 'logo' &&
+    settings.halftone_logo_name &&
+    settings.halftone_logo_name !== 'None'
+  ) {
+    try {
+      const prelimConfig = buildCanvasQRConfig(settings);
+      const maskUrl = await rasterizeLogoHalftoneMaskDataUrl({
+        logoName: settings.halftone_logo_name,
+        style: settings.halftone_mask_style,
+        colorMode: settings.halftone_mask_color_mode,
+        customColor: settings.halftone_mask_color,
+        dotsColor: prelimConfig.dotsColor,
+        backColor: prelimConfig.bgColor,
+        size: Math.min(1024, Math.max(400, options?.targetSize || 600)),
+      });
+      if (maskUrl) {
+        halftoneMaskImg = await loadImageAsync(maskUrl);
+      }
+    } catch (err) {
+      console.warn('[clientQR] Halftone logo mask loading failed:', err);
+    }
+  } else if (
+    settings.halftone_mask_type === 'monogram' &&
+    settings.halftone_monogram_text?.trim()
+  ) {
+    await ensureClientFontLoaded(settings.halftone_monogram_font || settings.font_name);
+  }
+
+  if (
+    settings.animation_style === 'orbiting_seal' ||
+    (settings.text_style && settings.text_style !== 'none')
+  ) {
+    await ensureClientFontLoaded(settings.font_name);
+  }
+
+  return buildCanvasQRConfig(settings, {
     logoImage: logoImg,
     bgImage: bgImg,
+    halftoneMaskImage: halftoneMaskImg,
     targetSize: options?.targetSize,
     noStretching: options?.noStretching,
   });
+}
 
+export async function renderQRFromSettings(
+  settings: QRSettings,
+  options?: { targetSize?: number; noStretching?: boolean }
+): Promise<RenderResult> {
+  const config = await resolveClientCanvasConfig(settings, options);
   return renderQRToCanvas(config);
 }

@@ -2,14 +2,16 @@ import type { QRSettings } from '@/types/qr';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
 import { canvasToBlob } from '@/engines/clientQR/canvasFactory';
 import { buildCanvasQRConfig } from '@/engines/clientQR/configBuilder';
+import { generateGifBytesFromBase } from '@/engines/clientQR/animationEngine';
 
 export interface ExportWorkerRequest {
   jobId: string;
-  type: 'RENDER_EXPORT';
+  type: 'RENDER_EXPORT' | 'RENDER_GIF_EXPORT';
   settings: QRSettings;
   targetSize: number;
   noStretching?: boolean;
   logoDataUrl?: string | null;
+  halftoneMaskDataUrl?: string | null;
 }
 
 export type ExportWorkerResponse =
@@ -48,8 +50,8 @@ async function ensureWorkerFontLoaded(fontName: string): Promise<void> {
 }
 
 self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
-  const { jobId, type, settings, targetSize, noStretching, logoDataUrl } = e.data;
-  if (type !== 'RENDER_EXPORT') return;
+  const { jobId, type, settings, targetSize, noStretching, logoDataUrl, halftoneMaskDataUrl } = e.data;
+  if (type !== 'RENDER_EXPORT' && type !== 'RENDER_GIF_EXPORT') return;
 
   try {
     self.postMessage({
@@ -73,6 +75,12 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
         stage: `Loading frame typography (${effectiveFont})...`,
       } as ExportWorkerResponse);
       await ensureWorkerFontLoaded(effectiveFont);
+    }
+
+    // Load monogram font in Worker if Halftone Monogram mask is active
+    if (settings.halftone_mask_type === 'monogram' && settings.halftone_monogram_text?.trim()) {
+      const monoFont = settings.halftone_monogram_font || effectiveFont;
+      await ensureWorkerFontLoaded(monoFont);
     }
 
     // 1. Decode logo bitmap if present
@@ -99,6 +107,18 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       }
     }
 
+    // 2b. Decode halftone logo mask bitmap if present
+    let halftoneMaskImage: ImageBitmap | null = null;
+    if (halftoneMaskDataUrl) {
+      try {
+        const resp = await fetch(halftoneMaskDataUrl);
+        const blob = await resp.blob();
+        halftoneMaskImage = await createImageBitmap(blob);
+      } catch (err) {
+        console.warn('[qrExportWorker] Could not decode halftone logo mask bitmap:', err);
+      }
+    }
+
     self.postMessage({
       jobId,
       type: 'PROGRESS',
@@ -110,6 +130,7 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
     const config = buildCanvasQRConfig(settings, {
       logoImage,
       bgImage,
+      halftoneMaskImage,
       targetSize,
       noStretching,
     });
@@ -121,8 +142,30 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       stage: `Applying geometric eye styles & layout framing...`,
     } as ExportWorkerResponse);
 
-    // 3. Render directly onto OffscreenCanvas
+    // 3. Render base high-res QR directly onto OffscreenCanvas
     const result = renderQRToCanvas(config);
+
+    if (type === 'RENDER_GIF_EXPORT') {
+      const gifBytes = generateGifBytesFromBase(result.canvas, config, {
+        numFrames: 20,
+        onProgress: (percent, stage) => {
+          self.postMessage({
+            jobId,
+            type: 'PROGRESS',
+            percent,
+            stage,
+          } as ExportWorkerResponse);
+        },
+      });
+      const blob = new Blob([gifBytes.buffer as ArrayBuffer], { type: 'image/gif' });
+      self.postMessage({
+        jobId,
+        type: 'SUCCESS',
+        blob,
+        targetSize,
+      } as ExportWorkerResponse);
+      return;
+    }
 
     self.postMessage({
       jobId,
@@ -148,4 +191,3 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
     } as ExportWorkerResponse);
   }
 };
-

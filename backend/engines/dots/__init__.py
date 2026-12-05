@@ -15,7 +15,9 @@ from engines.dots.custom_drawers import (
     HorizontalSlashModuleDrawer, VerticalSlashModuleDrawer, TriangleMosaicModuleDrawer,
     MoonCrescentModuleDrawer, LiquidDropModuleDrawer, ScallopedModuleDrawer, SteppedModuleDrawer,
     SwallowtailModuleDrawer, ShieldConnectModuleDrawer, LeafConnectModuleDrawer,
-    CircuitBridgeModuleDrawer, BlockBridgeModuleDrawer
+    CircuitBridgeModuleDrawer, BlockBridgeModuleDrawer,
+    LoveGiftsModuleDrawer, MusicNotesModuleDrawer, BinaryBitsModuleDrawer,
+    CryptoGlyphsModuleDrawer, Isometric3DModuleDrawer,
 )
 
 MODULE_DRAWER_REGISTRY = {
@@ -72,4 +74,9 @@ MODULE_DRAWER_REGISTRY = {
     "leaf_connect": LeafConnectModuleDrawer,
     "circuit_bridge": CircuitBridgeModuleDrawer,
     "block_bridge": BlockBridgeModuleDrawer,
+    "love_gifts": LoveGiftsModuleDrawer,
+    "music_notes": MusicNotesModuleDrawer,
+    "binary_bits": BinaryBitsModuleDrawer,
+    "crypto_glyphs": CryptoGlyphsModuleDrawer,
+    "isometric_3d": Isometric3DModuleDrawer,
 }

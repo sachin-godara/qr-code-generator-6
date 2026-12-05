@@ -3,6 +3,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 from engines.core.utils import hex_to_rgb
+from engines.frames.commercial_frames import COMMERCIAL_TEXT_STYLES, apply_commercial_frame
 
 FONT_REGISTRY = {
     "Outfit (Modern)": "Outfit-Bold.ttf",
@@ -1328,6 +1329,22 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
                 f = ImageFont.load_default()
         bbox = dummy_draw.textbbox((0, 0), txt, font=f)
         return f, bbox[2] - bbox[0], bbox[3] - bbox[1]
+
+    if text_template in COMMERCIAL_TEXT_STYLES:
+        return apply_commercial_frame(
+            qr_img=qr_img,
+            text_template=text_template,
+            frame_color=frame_color,
+            text=text,
+            text_color=text_color,
+            text_size=text_size,
+            padding=padding,
+            corner_radius=corner_radius,
+            border_thickness=border_thickness,
+            font_name=font_name,
+            scale_factor=scale_factor,
+            get_fitted_font=get_fitted_font,
+        )
 
     def render_clean_text(txt, font_obj, fill_color, angle=0):
         if not txt or font_obj is None:

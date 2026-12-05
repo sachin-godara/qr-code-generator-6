@@ -44,6 +44,12 @@ export const DOT_STYLES = [
   "leaf_connect",
   "circuit_bridge",
   "block_bridge",
+  // Glyph-Matrix & 3D Print Shaders
+  "love_gifts",
+  "music_notes",
+  "binary_bits",
+  "crypto_glyphs",
+  "isometric_3d",
 ];
 export const EYE_FRAME_STYLES = [
   // Normal
@@ -51,6 +57,7 @@ export const EYE_FRAME_STYLES = [
   "rounded",
   "octagon",
   // Intermediate
+  "leaf",
   "perfect_leaf_tl",
   "perfect_leaf_tr",
   "dynamic_swept",
@@ -80,6 +87,13 @@ export const EYE_FRAME_STYLES = [
   "superellipse_square",
   "flower_of_life",
   "perspective_warped",
+  // Themed Motif Finder Eyes
+  "basketball",
+  "soccer_ball",
+  "vinyl_disc",
+  "compass_rose",
+  "target_crosshair",
+  "coffee_bean_eye",
 ];
 export const EYEBALL_STYLES = [
   // Normal
@@ -113,6 +127,13 @@ export const EYEBALL_STYLES = [
   "clover",
   "heart",
   "pinched_square",
+  // Themed Motif Eyeballs
+  "basketball",
+  "soccer_ball",
+  "vinyl_disc",
+  "compass_rose",
+  "target_crosshair",
+  "coffee_bean_eye",
 ];
 export const FRAME_STYLES = [
   "none",
@@ -202,7 +223,34 @@ export const TEXT_STYLES = [
   "tea_pot",
   "hot_soup_bowl",
   "floating_pill",
+  "google_review_card",
+  "unbox_shipping_box",
+  "kraft_hang_tag",
+  "satin_ribbon_box",
+  "sticky_note_taped",
+  "latte_art_cup",
 ];
+
+export const SILHOUETTE_STYLES = [
+  "none",
+  "thumbs_up",
+  "coffee_cup",
+  "wildflower_scatter",
+  "paw_print",
+  "home_roof",
+  "heart_bloom",
+  "tshirt_tag",
+  "crown_crest",
+] as const;
+
+export const ANIMATION_STYLES = [
+  "none",
+  "equalizer_pulse",
+  "orbiting_seal",
+  "liquid_shimmer",
+  "heartbeat_pulse",
+  "cyber_glitch",
+] as const;
 
 export const FONT_STYLES = [
   "Outfit (Modern)",

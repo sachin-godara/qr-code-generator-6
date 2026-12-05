@@ -14,6 +14,38 @@ from PIL import Image, ImageDraw, ImageFilter
 Image.MAX_IMAGE_PIXELS = 250_000_000
 from qr_engine import generate_styled_qr, generate_svg_qr, hex_to_rgb
 from frame_engine import apply_layout_frame, apply_text_frame
+from engines.frames.silhouette import apply_silhouette_frame
+from engines.animation import render_animated_qr_gif, resolve_gif_bg_hex
+from engines.halftone import (
+    build_qr_with_min_version,
+    generate_halftone_mosaic_svg,
+    verify_and_tune_halftone,
+)
+
+
+ACTIVE_HALFTONE_MODES = (
+    "smooth",
+    "mosaic",
+    "variable_dots",
+    "liquid_fluid",
+    "glass_mosaic",
+    "duotone_etch",
+)
+
+
+def _effective_halftone_mode(p: dict) -> str:
+    mode = str(p.get("halftone_mode", "none") or "none").lower()
+    preset = str(p.get("halftone_preset", "none") or "none").lower()
+    mask_type = str(p.get("halftone_mask_type", "preset") or "preset").lower()
+    logo_name = str(p.get("halftone_logo_name", "") or "").strip()
+    monogram_text = str(p.get("halftone_monogram_text", "") or "").strip()
+    has_mask_art = (
+        (mask_type == "logo" and bool(logo_name) and logo_name.lower() != "none")
+        or (mask_type == "monogram" and bool(monogram_text))
+    )
+    if mode == "none" and (preset != "none" or has_mask_art):
+        return "smooth"
+    return mode if mode in ACTIVE_HALFTONE_MODES else "none"
 
 class SimpleLRUCache:
     """Thread-safe in-memory LRU cache for rendered QR binaries."""
@@ -43,11 +75,12 @@ class SimpleLRUCache:
 
 _qr_image_cache = SimpleLRUCache(maxsize=1024)
 _qr_svg_cache = SimpleLRUCache(maxsize=1024)
+_qr_gif_cache = SimpleLRUCache(maxsize=256)
 
 def _compute_cache_key(data: str, params: dict, prefix: str = "img") -> str:
     clean_params = {}
     for k, v in params.items():
-        if k == "logo_image":
+        if k in ("logo_image", "bg_image"):
             if isinstance(v, Image.Image):
                 img_hash = hashlib.md5(v.tobytes()).hexdigest()
                 clean_params[k] = f"pil_{v.size}_{v.mode}_{img_hash}"
@@ -182,6 +215,13 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
     Generates a QR code image based on the provided parameters.
     Utilizes an in-memory LRU cache to return cached byte buffers instantly.
     """
+    params = dict(params or {})
+    ht_mode = _effective_halftone_mode(params)
+    if params.get("halftone_auto_tune", False) and ht_mode != "none":
+        tuned = verify_and_tune_halftone(data, {**params, "halftone_auto_tune": False}, generate_qr_image)
+        params["halftone_core_ratio"] = tuned["recommended_core_ratio"]
+        params["halftone_auto_tune"] = False
+
     cache_key = _compute_cache_key(data, params, prefix="img")
     cached_bytes = _qr_image_cache.get(cache_key)
     if cached_bytes is not None:
@@ -249,6 +289,9 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             eyeball_col = eye_col
 
     def _build_image(p: dict) -> Image.Image:
+        p_ht_mode = _effective_halftone_mode(p)
+        p_is_halftone = p_ht_mode in ACTIVE_HALFTONE_MODES
+
         # 1. Generate base styled QR
         base_qr = generate_styled_qr(
             data=data,
@@ -274,12 +317,12 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             logo_bg_tolerance=p.get("logo_bg_tolerance", 30),
             error_correction=p.get("error_correction", "H"),
             quiet_zone=p.get("quiet_zone", 4),
-            bg_transparent=True if p.get("bg_image") else p.get("bg_transparent", False),
+            bg_transparent=(p.get("bg_transparent", False) if p_is_halftone else (True if p.get("bg_image") else p.get("bg_transparent", False))),
             params=p,
         )
         
-        # 2. Apply Background Image Overlay (Option A - Pillow Blending)
-        if p.get("bg_image"):
+        # 2. Apply Background Image Overlay (Option A - Pillow Blending, skipped when Halftone renders bg_image directly)
+        if p.get("bg_image") and not p_is_halftone:
             try:
                 from PIL import ImageEnhance, ImageChops
                 
@@ -352,8 +395,34 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             except Exception as e:
                 logger.warning(f"Error applying background image: {e}")
 
-        # 3. Apply Layout Frame
-        if p.get("frame_style") and p.get("frame_style") != "none":
+        # 3. Apply Silhouette Camouflage Frame OR Layout Frame
+        sil_style = str(p.get("silhouette_style", "none") or "none").lower()
+        if sil_style != "none":
+            s_px = max(1, int(p.get("box_size", 10) or 10))
+            qz_val = int(p.get("quiet_zone", 4) if p.get("quiet_zone") is not None else 4)
+            est_modules = max(21, int(round(base_qr.width / float(s_px))) - 2 * qz_val)
+            sil_color = str(p.get("silhouette_color", "#2563eb") or "#2563eb")
+            if params.get("invert_colors", False):
+                sil_color = invert_hex(sil_color)
+            base_qr = apply_silhouette_frame(
+                base_qr,
+                silhouette_style=sil_style,
+                modules_count=est_modules,
+                box_size=s_px,
+                quiet_zone=qz_val,
+                dot_style=p.get("dots_style", "square"),
+                dots_color=fill_color,
+                dots_color_end=fill_color_end,
+                gradient_type=p.get("gradient_type", "Solid Color"),
+                bg_color=back_color,
+                bg_transparent=p.get("bg_transparent", False),
+                frame_color=p.get("frame_color", "#18181b"),
+                silhouette_color_mode=p.get("silhouette_color_mode", "match_dots"),
+                silhouette_color=sil_color,
+                silhouette_outline=bool(p.get("silhouette_outline", True)),
+                silhouette_density=float(p.get("silhouette_density", 0.48)),
+            )
+        elif p.get("frame_style") and p.get("frame_style") != "none":
             base_qr = apply_layout_frame(
                 base_qr,
                 layout_template=p.get("frame_style"),
@@ -392,6 +461,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
         no_stretching = params.get("no_stretching", False)
         
         has_complex_frames = (
+            (str(params.get("silhouette_style", "none") or "none").lower() != "none") or
             (params.get("frame_style") and params.get("frame_style") != "none") or
             (params.get("text_style") and params.get("text_style") != "none") or
             params.get("canvas_border_width", 0) > 0 or
@@ -403,22 +473,14 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             original_box_size = 10
 
         if not has_complex_frames:
-            import qrcode
-
-            _ec_map = {
-                "L": qrcode.constants.ERROR_CORRECT_L,
-                "M": qrcode.constants.ERROR_CORRECT_M,
-                "Q": qrcode.constants.ERROR_CORRECT_Q,
-                "H": qrcode.constants.ERROR_CORRECT_H,
-            }
-            ec_level = _ec_map.get(params.get("error_correction", "H"), qrcode.constants.ERROR_CORRECT_H)
-            q_est = qrcode.QRCode(
-                error_correction=ec_level,
+            min_ver = int(params.get("halftone_min_version", 0) or 0) if ht_mode != "none" else 0
+            q_est = build_qr_with_min_version(
+                data=data,
+                error_correction=params.get("error_correction", "H"),
                 box_size=original_box_size,
-                border=params.get("quiet_zone", 4),
+                quiet_zone=params.get("quiet_zone", 4),
+                min_version=min_ver,
             )
-            q_est.add_data(data)
-            q_est.make(fit=True)
             modules_count = len(q_est.modules) + 2 * params.get("quiet_zone", 4)
             if modules_count > 0:
                 if no_stretching:
@@ -474,21 +536,14 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             params["scale_factor"] = scale_factor
 
             if no_stretching:
-                import qrcode
-                _ec_map = {
-                    "L": qrcode.constants.ERROR_CORRECT_L,
-                    "M": qrcode.constants.ERROR_CORRECT_M,
-                    "Q": qrcode.constants.ERROR_CORRECT_Q,
-                    "H": qrcode.constants.ERROR_CORRECT_H,
-                }
-                ec_level = _ec_map.get(params.get("error_correction", "H"), qrcode.constants.ERROR_CORRECT_H)
-                q_est = qrcode.QRCode(
-                    error_correction=ec_level,
+                min_ver = int(params.get("halftone_min_version", 0) or 0) if ht_mode != "none" else 0
+                q_est = build_qr_with_min_version(
+                    data=data,
+                    error_correction=params.get("error_correction", "H"),
                     box_size=original_box_size,
-                    border=params.get("quiet_zone", 4),
+                    quiet_zone=params.get("quiet_zone", 4),
+                    min_version=min_ver,
                 )
-                q_est.add_data(data)
-                q_est.make(fit=True)
                 modules_count = len(q_est.modules) + 2 * params.get("quiet_zone", 4)
                 base_raw_qr_size = modules_count * original_box_size
                 available_for_qr = max(modules_count, int(round(base_raw_qr_size * scale_factor)))
@@ -568,7 +623,93 @@ def generate_qr_svg(data: str, params: dict) -> bytes:
     if cached_svg is not None:
         return cached_svg
 
+    ht_mode = _effective_halftone_mode(params)
+    ht_preset = str(params.get("halftone_preset", "none") or "none").lower()
+    ht_mask_type = str(params.get("halftone_mask_type", "preset") or "preset").lower()
+    ht_logo_name = str(params.get("halftone_logo_name", "") or "").strip()
+    ht_monogram_text = str(params.get("halftone_monogram_text", "") or "").strip()
+    has_vector_mask_art = (
+        (ht_mask_type == "logo" and bool(ht_logo_name) and ht_logo_name.lower() != "none")
+        or (ht_mask_type == "monogram" and bool(ht_monogram_text))
+        or (ht_preset != "none" and not params.get("bg_image"))
+    )
+
+    can_emit_vector_mosaic = (
+        ht_mode in ("mosaic", "glass_mosaic")
+        and has_vector_mask_art
+        and (ht_mask_type in ("logo", "monogram") or not params.get("bg_image"))
+        and str(params.get("silhouette_style", "none") or "none").lower() == "none"
+        and params.get("frame_style", "none") == "none"
+        and params.get("text_style", "none") == "none"
+        and params.get("preset_logo", "None") == "None"
+        and not params.get("custom_logo")
+        and not params.get("logo_image")
+        and params.get("effect_glow", "none") == "none"
+        and params.get("effect_shadow", "none") == "none"
+        and params.get("canvas_border_width", 0) == 0
+        and params.get("link_eyes", True)
+        and params.get("eye_frame_style", "square") in ("square", "rounded")
+        and params.get("eyeball_style", "square") in ("square", "rounded", "circle")
+    )
+
+    if can_emit_vector_mosaic:
+        fill_color = params.get("dots_color", "#000000")
+        back_color = params.get("bg_color", "#ffffff")
+        eye_col = params.get("eye_color", fill_color)
+        eyeball_col = params.get("eyeball_color", eye_col)
+        if params.get("invert_colors", False):
+            orig_fill = fill_color
+            fill_color, back_color = back_color, fill_color
+            eye_col = fill_color if (eye_col == orig_fill or not params.get("eye_color")) else eye_col
+            eyeball_col = eye_col if (eyeball_col == orig_fill or eyeball_col == eye_col or not params.get("eyeball_color")) else eyeball_col
+
+        qr_vec = build_qr_with_min_version(
+            data=data,
+            error_correction=params.get("error_correction", "H"),
+            box_size=params.get("box_size", 10),
+            quiet_zone=params.get("quiet_zone", 4),
+            min_version=int(params.get("halftone_min_version", 0) or 0),
+        )
+        svg_bytes = generate_halftone_mosaic_svg(
+            modules=qr_vec.modules,
+            box_size=params.get("box_size", 10),
+            quiet_zone=params.get("quiet_zone", 4),
+            fill_color=fill_color,
+            back_color=back_color,
+            bg_transparent=params.get("bg_transparent", False),
+            halftone_preset=ht_preset,
+            core_ratio=params.get("halftone_core_ratio", 0.38),
+            pip_shape=params.get("halftone_pip_shape", "circle"),
+            adaptive=params.get("halftone_adaptive", True),
+            protect_alignment=params.get("halftone_protect_alignment", True),
+            mosaic_gap=params.get("halftone_mosaic_gap", 0.06),
+            eye_color=eye_col,
+            eyeball_color=eyeball_col,
+            eye_frame_style=params.get("eye_frame_style", "square"),
+            eyeball_style=params.get("eyeball_style", "square"),
+            canvas_radius=params.get("canvas_radius", 0),
+            halftone_mask_type=ht_mask_type,
+            halftone_logo_name=ht_logo_name,
+            halftone_monogram_text=ht_monogram_text,
+            halftone_monogram_font=str(params.get("halftone_monogram_font", "Outfit (Modern)") or "Outfit (Modern)"),
+            halftone_mask_style=str(params.get("halftone_mask_style", "soft_card") or "soft_card"),
+            halftone_mask_color_mode=str(params.get("halftone_mask_color_mode", "brand") or "brand"),
+            halftone_mask_color=str(params.get("halftone_mask_color", "#6366f1") or "#6366f1"),
+            halftone_mode=ht_mode,
+            emblem_clarity=str(params.get("halftone_emblem_clarity", "textured") or "textured"),
+            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone", False)),
+            art_blur=float(params.get("halftone_art_blur", 0.0) or 0.0),
+            art_contrast=float(params.get("halftone_art_contrast", 100.0) if params.get("halftone_art_contrast") is not None else 100.0),
+            vignette=float(params.get("halftone_vignette", 0.0) or 0.0),
+        )
+        _qr_svg_cache.set(cache_key, svg_bytes)
+        return svg_bytes
+
     has_complex_styling = (
+        ht_mode != "none" or
+        ht_preset != "none" or
+        has_vector_mask_art or
+        str(params.get("silhouette_style", "none") or "none").lower() != "none" or
         params.get("frame_style", "none") != "none" or
         params.get("text_style", "none") != "none" or
         params.get("dots_style", "square") != "square" or
@@ -580,6 +721,7 @@ def generate_qr_svg(data: str, params: dict) -> bytes:
         bool(params.get("logo_image")) or
         bool(params.get("bg_image")) or
         bool(params.get("invert_colors", False)) or
+        bool(params.get("effect_risograph", False)) or
         params.get("effect_glow", "none") != "none" or
         params.get("effect_shadow", "none") != "none" or
         params.get("canvas_border_width", 0) > 0
@@ -625,6 +767,46 @@ def generate_qr_pdf(data: str, params: dict) -> io.BytesIO:
     pdf_io.seek(0)
     return pdf_io
 
+
+def generate_qr_gif(data: str, params: dict) -> io.BytesIO:
+    """Generates a cached looping animated GIF89a QR payload (Option D)."""
+    gif_params = dict(params)
+    raw_target = gif_params.get("target_size")
+    norm_size = min(1024, max(280, int(raw_target))) if raw_target else 560
+    gif_params["target_size"] = norm_size
+    if str(gif_params.get("animation_style", "none") or "none").lower() == "none":
+        gif_params["animation_style"] = "liquid_shimmer"
+    if gif_params.get("bg_transparent"):
+        safe_bg = resolve_gif_bg_hex(
+            str(gif_params.get("dots_color", "#000000") or "#000000"),
+            str(gif_params.get("bg_color", "#ffffff") or "#ffffff"),
+            has_transparent_bg=True,
+            invert=bool(gif_params.get("invert_colors", False)),
+        )
+        if safe_bg.lower() != str(gif_params.get("bg_color", "#ffffff") or "#ffffff").lower():
+            if gif_params.get("invert_colors", False):
+                gif_params["dots_color"] = str(gif_params.get("bg_color", "#ffffff") or "#ffffff")
+                gif_params["invert_colors"] = False
+            gif_params["bg_color"] = safe_bg
+            gif_params["bg_transparent"] = False
+
+    cache_key = _compute_cache_key(data, gif_params, prefix="gif")
+    cached_gif = _qr_gif_cache.get(cache_key)
+    if cached_gif is not None:
+        return io.BytesIO(cached_gif)
+
+    base_png_io = generate_qr_image(data, gif_params)
+    with Image.open(base_png_io) as opened:
+        base_rgba = opened.convert("RGBA")
+        gif_io = render_animated_qr_gif(base_rgba, gif_params, num_frames=20)
+        base_rgba.close()
+
+    raw_bytes = gif_io.getvalue()
+    _qr_gif_cache.set(cache_key, raw_bytes)
+    gif_io.seek(0)
+    return gif_io
+
+
 @lru_cache(maxsize=128)
 def get_frame_preview(frame_style: str) -> bytes:
     """Generates a cached preview image for a frame style."""
@@ -636,6 +818,25 @@ def get_frame_preview(frame_style: str) -> bytes:
         "frame_padding": 20,
         "frame_radius": 15,
         "frame_border": 10
+    }
+    png_io = generate_qr_image("PREVIEW", params)
+    return png_io.getvalue()
+
+@lru_cache(maxsize=64)
+def get_silhouette_preview(silhouette_style: str) -> bytes:
+    """Generates a cached preview image for a silhouette camouflage style."""
+    params = {
+        "dots_color": "#0050cb",
+        "dots_style": "rounded",
+        "eye_frame_style": "rounded",
+        "eyeball_style": "squircle",
+        "eye_color": "#0050cb",
+        "eyeball_color": "#0050cb",
+        "bg_color": "#ffffff",
+        "silhouette_style": silhouette_style,
+        "silhouette_color_mode": "match_dots",
+        "silhouette_outline": True,
+        "target_size": 200,
     }
     png_io = generate_qr_image("PREVIEW", params)
     return png_io.getvalue()

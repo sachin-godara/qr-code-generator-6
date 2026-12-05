@@ -1,7 +1,7 @@
 import { useQRStore } from "@/store/useQRStore";
 import { Slider } from "@/components/ui/Slider";
 import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
-import { FRAME_STYLES, TEXT_STYLES } from "@/data/options";
+import { FRAME_STYLES, TEXT_STYLES, SILHOUETTE_STYLES } from "@/data/options";
 import { PremiumFontSelect } from "@/components/ui/PremiumFontSelect";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -34,17 +34,158 @@ export function FramesPanel() {
     "FOLLOW US"
   ];
 
+  const activeSilhouette = settings.silhouette_style || "none";
+  const hasSilhouette = activeSilhouette !== "none";
+  const silColorMode = settings.silhouette_color_mode || "match_dots";
+  const silDensityPct = Math.round((settings.silhouette_density ?? 0.48) * 100);
+
   return (
     <div className="bg-white rounded-xl border border-outline-variant space-y-6 p-6">
+      {/* Silhouette Camouflage (Shape-Morph) Section */}
       <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="section-label block">{t("studio.silhouettes.sectionTitle", {}, "Shape-Morph Silhouettes")}</div>
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+            {t("studio.silhouettes.badge", {}, "Camouflage Fill")}
+          </span>
+        </div>
+        <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
+          {SILHOUETTE_STYLES.map((style) => (
+            <div key={style} className="w-[88px] sm:w-[98px] shrink-0 snap-start p-0.5">
+              <StylePreviewCard
+                title={style}
+                isSelected={activeSilhouette === style}
+                onClick={() =>
+                  updateSettings({
+                    silhouette_style: style as any,
+                    ...(style !== "none" ? { frame_style: "none" } : {}),
+                  })
+                }
+              >
+                <img
+                  src={`/previews/silhouettes/${style}.png?v=1`}
+                  alt={`${style.replace(/_/g, " ")} silhouette frame`}
+                  loading="lazy"
+                  width={64}
+                  height={64}
+                  className="w-[74%] h-[74%] object-contain"
+                  style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.12))" }}
+                />
+              </StylePreviewCard>
+            </div>
+          ))}
+        </div>
+
+        {hasSilhouette && (
+          <div className="space-y-4 p-4 rounded-xl bg-surface-container-low/70 border border-outline-variant/60">
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-on-surface">
+                {t("studio.silhouettes.colorMode", {}, "Outer Dot Palette")}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
+                {(
+                  [
+                    ["match_dots", t("studio.silhouettes.paletteMatchDots", {}, "Match Dots")],
+                    ["custom", t("studio.silhouettes.paletteCustom", {}, "Custom Color")],
+                    ["match_frame", t("studio.silhouettes.paletteMatchFrame", {}, "Frame Color")],
+                  ] as const
+                ).map(([modeId, modeLabel]) => (
+                  <button
+                    key={modeId}
+                    type="button"
+                    onClick={() => updateSettings({ silhouette_color_mode: modeId })}
+                    className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
+                      silColorMode === modeId
+                        ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
+                        : "text-on-surface-variant hover:text-on-surface"
+                    }`}
+                  >
+                    {modeLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {silColorMode === "custom" && (
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-xs font-semibold text-on-surface">
+                  {t("studio.silhouettes.customColor", {}, "Silhouette Accent")}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    name="silhouette_accent_color"
+                    aria-label={t("studio.silhouettes.customColor", {}, "Silhouette Accent")}
+                    type="color"
+                    value={settings.silhouette_color || "#2563eb"}
+                    onChange={(e) => updateSettings({ silhouette_color: e.target.value })}
+                    className="w-9 h-9 rounded-lg cursor-pointer border border-outline-variant"
+                  />
+                  <span className="text-xs font-mono text-on-surface-variant uppercase">
+                    {settings.silhouette_color || "#2563eb"}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-on-surface">
+                  {t("studio.silhouettes.outlineToggle", {}, "Outer Contour Outline")}
+                </div>
+                <div className="text-[11px] text-on-surface-variant">
+                  {t("studio.silhouettes.outlineHint", {}, "Crisp vector stroke defining the outer silhouette boundary")}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.silhouette_outline ?? true}
+                onClick={() => updateSettings({ silhouette_outline: !(settings.silhouette_outline ?? true) })}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  (settings.silhouette_outline ?? true) ? "bg-primary" : "bg-outline-variant"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+                    (settings.silhouette_outline ?? true) ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center">
+                <div className="text-xs font-semibold text-on-surface">
+                  {t("studio.silhouettes.density", {}, "Camouflage Dot Density")}
+                </div>
+                <span className="text-xs font-mono text-on-surface-variant">{silDensityPct}%</span>
+              </div>
+              <Slider
+                min="25"
+                max="70"
+                step="1"
+                value={silDensityPct}
+                onChange={(val) => updateSettings({ silhouette_density: Number(val) / 100 })}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-3 pt-4 border-t border-outline-variant/30">
         <div className="section-label block mb-1">{t("studio.frames.frameStyle") || "Layout Frame Style"}</div>
         <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
           {FRAME_STYLES.map((style) => (
             <div key={style} className="w-[88px] sm:w-[98px] shrink-0 snap-start p-0.5">
               <StylePreviewCard
                 title={style}
-                isSelected={settings.frame_style === style}
-                onClick={() => updateSettings({ frame_style: style as any })}
+                isSelected={!hasSilhouette && settings.frame_style === style}
+                onClick={() =>
+                  updateSettings({
+                    frame_style: style as any,
+                    ...(style !== "none" ? { silhouette_style: "none" } : {}),
+                  })
+                }
               >
                 <img src={`/previews/frames/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} layout frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
               </StylePreviewCard>

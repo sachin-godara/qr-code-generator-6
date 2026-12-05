@@ -81,7 +81,7 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
   // 2. Dot Style Penalty
   const dotStyle = settings.dots_style || "square";
   const safeDots = ["square", "rounded", "circle", "classy"];
-  const moderateDots = ["diamond", "hexagon", "octagon", "gapped"];
+  const moderateDots = ["diamond", "hexagon", "octagon", "gapped", "isometric_3d", "love_gifts", "music_notes", "binary_bits", "crypto_glyphs"];
   const riskyDots = ["star", "heart", "plus", "vertical_bars", "horizontal_bars"];
   
   if (!safeDots.includes(dotStyle) && !moderateDots.includes(dotStyle) && !riskyDots.includes(dotStyle)) {
@@ -99,7 +99,18 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
   const frameStyle = settings.eye_frame_style || "square";
   const ballStyle = settings.eyeball_style || "square";
   
-  const safeEyes = ["square", "rounded", "octagon", "squircle"];
+  const safeEyes = [
+    "square",
+    "rounded",
+    "octagon",
+    "squircle",
+    "basketball",
+    "soccer_ball",
+    "vinyl_disc",
+    "compass_rose",
+    "target_crosshair",
+    "coffee_bean_eye",
+  ];
   if (!safeEyes.includes(frameStyle)) {
     score -= 10;
     issues.push(`Complex eye frames can confuse scanners looking for standard square alignment markers.`);
@@ -111,15 +122,68 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
 
   // 4. Logo & Error Correction Check
   const hasLogo = (settings.preset_logo && settings.preset_logo !== "None") || !!settings.logo_image;
-  if (hasLogo) {
+  const hasMaskArt =
+    (settings.halftone_mask_type === "logo" && Boolean(settings.halftone_logo_name?.trim()) && settings.halftone_logo_name !== "None") ||
+    (settings.halftone_mask_type === "monogram" && Boolean(settings.halftone_monogram_text?.trim()));
+  const isHalftone =
+    (Boolean(settings.halftone_mode) && settings.halftone_mode !== "none") ||
+    (Boolean(settings.halftone_preset) && settings.halftone_preset !== "none") ||
+    hasMaskArt;
+
+  if (hasLogo || isHalftone) {
     const errorCorrection = settings.error_correction || "H";
     if (errorCorrection === "L") {
       score -= 30;
-      issues.push("Adding a logo requires higher Error Correction. Level 'L' is too weak.");
+      issues.push(
+        isHalftone
+          ? "Halftone art requires Error Correction 'Q' or 'H' for reliable decoding."
+          : "Adding a logo requires higher Error Correction. Level 'L' is too weak."
+      );
     } else if (errorCorrection === "M") {
       score -= 15;
-      issues.push("Adding a logo normally requires Error Correction 'Q' or 'H'.");
+      issues.push(
+        isHalftone
+          ? "Halftone art works best with Error Correction 'Q' or 'H'."
+          : "Adding a logo normally requires Error Correction 'Q' or 'H'."
+      );
     }
+  }
+
+  // 5. Halftone-specific safety checks
+  if (isHalftone) {
+    const coreRatio = settings.halftone_core_ratio ?? 0.38;
+    if (coreRatio < 0.33) {
+      score -= 10;
+      issues.push("Halftone dot core size below 33% may reduce scan reliability on detailed photos.");
+    }
+    if (settings.halftone_protect_alignment === false) {
+      score -= 12;
+      issues.push("Disabling alignment marker protection can slow camera focus on dense codes.");
+    }
+    if (settings.halftone_emblem_clarity === "clean_cutout" && (settings.error_correction || "H") === "M") {
+      score -= 8;
+      issues.push("Clean center cutout omits center data modules — use Error Correction H for maximum resilience.");
+    }
+    if (settings.halftone_bleed_quiet_zone && (settings.quiet_zone ?? 4) < 3) {
+      score -= 8;
+      issues.push("Quiet-zone artwork bleed works best with a quiet zone of at least 3 modules.");
+    }
+  }
+
+  // 6. Silhouette Camouflage quiet-zone moat check
+  const hasSilhouette = Boolean(settings.silhouette_style && settings.silhouette_style !== "none");
+  if (hasSilhouette) {
+    const qz = settings.quiet_zone ?? 4;
+    if (qz < 3) {
+      score -= 10;
+      issues.push("Silhouette camouflage works best with a quiet zone of at least 3 modules to isolate outer dots.");
+    }
+  }
+
+  // 7. Kinetic GIF & Risograph contrast guard
+  if (settings.animation_style && settings.animation_style !== "none" && minContrast < 4.5) {
+    score -= 10;
+    issues.push("Animated QR styles decode fastest when contrast exceeds 4.5:1.");
   }
 
   // Cap score between 0 and 100

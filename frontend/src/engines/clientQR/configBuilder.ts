@@ -112,6 +112,29 @@ export function buildCanvasQRConfig(
     bgBlendMode: settings.bg_blend_mode || 'normal',
     invertColors: settings.invert_colors ?? false,
 
+    // Halftone QR Art Engine
+    halftoneMode: settings.halftone_mode || 'none',
+    halftonePreset: settings.halftone_preset || 'none',
+    halftoneMaskType: settings.halftone_mask_type || 'preset',
+    halftoneLogoName: settings.halftone_logo_name || '',
+    halftoneMonogramText: settings.halftone_monogram_text || '',
+    halftoneMonogramFont: settings.halftone_monogram_font || 'Outfit (Modern)',
+    halftoneMaskStyle: settings.halftone_mask_style || 'soft_card',
+    halftoneMaskColorMode: settings.halftone_mask_color_mode || 'brand',
+    halftoneMaskColor: settings.halftone_mask_color || '#6366f1',
+    halftoneMaskImage: null,
+    halftoneCoreRatio: settings.halftone_core_ratio ?? 0.38,
+    halftonePipShape: settings.halftone_pip_shape || 'circle',
+    halftoneAdaptive: settings.halftone_adaptive ?? true,
+    halftoneProtectAlignment: settings.halftone_protect_alignment ?? true,
+    halftoneMinVersion: settings.halftone_min_version ?? 0,
+    halftoneMosaicGap: settings.halftone_mosaic_gap ?? 0.06,
+    halftoneEmblemClarity: settings.halftone_emblem_clarity || 'textured',
+    halftoneBleedQuietZone: settings.halftone_bleed_quiet_zone ?? false,
+    halftoneArtBlur: settings.halftone_art_blur ?? 0,
+    halftoneArtContrast: settings.halftone_art_contrast ?? 100,
+    halftoneVignette: settings.halftone_vignette ?? 0,
+
     // Eyes
     linkEyes: settings.link_eyes ?? true,
     eyeFrameStyle: settings.eye_frame_style || 'square',
@@ -144,6 +167,11 @@ export function buildCanvasQRConfig(
     outerBorderColor: settings.canvas_border_color || '#000000',
     shadowEffect: (settings.effect_shadow as any) || 'none',
     shadowColor: settings.effect_shadow_color || 'rgba(0, 0, 0, 0.2)',
+    effectRisograph: settings.effect_risograph ?? false,
+
+    // Animation (Option D — Kinetic / GIF)
+    animationStyle: settings.animation_style || 'none',
+    animationSpeed: settings.animation_speed || 'normal',
 
     // Layout frames
     frameStyle: settings.frame_style || 'none',
@@ -151,6 +179,15 @@ export function buildCanvasQRConfig(
     framePadding: settings.frame_padding ?? 32,
     frameRadius: settings.frame_radius ?? 24,
     frameBorder: settings.frame_border ?? 4,
+
+    // Silhouette Camouflage (Shape-Morph)
+    silhouetteStyle: settings.silhouette_style || 'none',
+    silhouetteColorMode: settings.silhouette_color_mode || 'match_dots',
+    silhouetteColor: settings.invert_colors && settings.silhouette_color
+      ? invertHex(settings.silhouette_color)
+      : (settings.silhouette_color || '#2563eb'),
+    silhouetteOutline: settings.silhouette_outline ?? true,
+    silhouetteDensity: settings.silhouette_density ?? 0.48,
 
     // Text frames
     textStyle: settings.text_style || 'none',

@@ -1233,3 +1233,207 @@ class BlockBridgeModuleDrawer(StyledPilQRModuleDrawer):
         if not is_active: return
         img = self.images[(bool(is_active.N), bool(is_active.E), bool(is_active.S), bool(is_active.W))]
         self.img._img.paste(img, (box[0][0], box[0][1]))
+
+
+def _parity_from_box(box, box_size: int) -> int:
+    col = box[0][0] // max(1, box_size)
+    row = box[0][1] // max(1, box_size)
+    return (col + row) & 1
+
+
+class LoveGiftsModuleDrawer(StyledPilQRModuleDrawer):
+    """Alternating mini hearts and wrapped gift boxes per module parity."""
+    def initialize(self, *args, **kwargs):
+        super().initialize(*args, **kwargs)
+        self.box_size = self.img.box_size
+        self.fake_size = self.box_size * ANTIALIASING_FACTOR
+        self.variants = [self._render_heart(), self._render_gift()]
+
+    def _render_heart(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        pts = []
+        for i in range(40):
+            t = 2.0 * math.pi * (i / 40.0)
+            hx = 16.0 * (math.sin(t) ** 3)
+            hy = -(13.0 * math.cos(t) - 5.0 * math.cos(2 * t) - 2.0 * math.cos(3 * t) - math.cos(4 * t))
+            px = S * 0.5 + (hx / 18.0) * (S * 0.46)
+            py = S * 0.54 + (hy / 18.0) * (S * 0.44)
+            pts.append((px, py))
+        draw.polygon(pts, fill=self.img.paint_color)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def _render_gift(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        fg = self.img.paint_color
+        bg = self.img.color_mask.back_color
+        # Crisp gift box body
+        draw.rounded_rectangle([S * 0.14, S * 0.30, S * 0.86, S * 0.90], radius=max(1, S // 12), fill=fg)
+        # Lid slightly proud on sides
+        draw.rounded_rectangle([S * 0.10, S * 0.24, S * 0.90, S * 0.42], radius=max(1, S // 14), fill=fg)
+        # Twin bow loops on top
+        draw.ellipse([S * 0.24, S * 0.08, S * 0.48, S * 0.26], fill=fg)
+        draw.ellipse([S * 0.52, S * 0.08, S * 0.76, S * 0.26], fill=fg)
+        # Clean thin negative ribbon cross
+        rib = max(1, int(round(S * 0.09)))
+        draw.rectangle([S * 0.50 - rib * 0.5, S * 0.24, S * 0.50 + rib * 0.5, S * 0.90], fill=bg)
+        draw.rectangle([S * 0.10, S * 0.40, S * 0.90, S * 0.40 + rib], fill=bg)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def drawrect(self, box, is_active: bool):
+        if not is_active:
+            return
+        idx = _parity_from_box(box, self.box_size)
+        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
+
+
+class MusicNotesModuleDrawer(StyledPilQRModuleDrawer):
+    """Alternating crisp single and beamed dual music note glyph modules."""
+    def initialize(self, *args, **kwargs):
+        super().initialize(*args, **kwargs)
+        self.box_size = self.img.box_size
+        self.fake_size = self.box_size * ANTIALIASING_FACTOR
+        self.variants = [self._render_single(), self._render_beamed()]
+
+    def _render_single(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        fg = self.img.paint_color
+        draw.ellipse([S * 0.16, S * 0.50, S * 0.64, S * 0.88], fill=fg)
+        draw.rectangle([S * 0.46, S * 0.12, S * 0.64, S * 0.70], fill=fg)
+        draw.polygon([(S * 0.48, S * 0.12), (S * 0.88, S * 0.26), (S * 0.88, S * 0.42), (S * 0.48, S * 0.28)], fill=fg)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def _render_beamed(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        fg = self.img.paint_color
+        # Left & right noteheads
+        draw.ellipse([S * 0.08, S * 0.54, S * 0.46, S * 0.88], fill=fg)
+        draw.ellipse([S * 0.54, S * 0.46, S * 0.92, S * 0.80], fill=fg)
+        # Stems
+        draw.rectangle([S * 0.30, S * 0.16, S * 0.46, S * 0.72], fill=fg)
+        draw.rectangle([S * 0.76, S * 0.10, S * 0.92, S * 0.64], fill=fg)
+        # Top slanted beam
+        draw.polygon([(S * 0.30, S * 0.14), (S * 0.92, S * 0.08), (S * 0.92, S * 0.26), (S * 0.30, S * 0.32)], fill=fg)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def drawrect(self, box, is_active: bool):
+        if not is_active:
+            return
+        idx = _parity_from_box(box, self.box_size)
+        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
+
+
+class BinaryBitsModuleDrawer(StyledPilQRModuleDrawer):
+    """High-contrast geometric 0 and 1 digital matrix modules."""
+    def initialize(self, *args, **kwargs):
+        super().initialize(*args, **kwargs)
+        self.box_size = self.img.box_size
+        self.fake_size = self.box_size * ANTIALIASING_FACTOR
+        self.variants = [self._render_zero(), self._render_one()]
+
+    def _render_zero(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        draw.rounded_rectangle([S * 0.10, S * 0.08, S * 0.90, S * 0.92], radius=max(1, int(S * 0.32)), fill=self.img.paint_color)
+        draw.rounded_rectangle([S * 0.36, S * 0.30, S * 0.64, S * 0.70], radius=max(1, int(S * 0.12)), fill=self.img.color_mask.back_color)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def _render_one(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        fg = self.img.paint_color
+        draw.rectangle([S * 0.36, S * 0.08, S * 0.66, S * 0.92], fill=fg)
+        draw.polygon([(S * 0.18, S * 0.28), (S * 0.50, S * 0.08), (S * 0.50, S * 0.28)], fill=fg)
+        draw.rectangle([S * 0.18, S * 0.72, S * 0.82, S * 0.92], fill=fg)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def drawrect(self, box, is_active: bool):
+        if not is_active:
+            return
+        col = box[0][0] // max(1, self.box_size)
+        row = box[0][1] // max(1, self.box_size)
+        idx = ((col * 3 + row * 5) & 1)
+        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
+
+
+class CryptoGlyphsModuleDrawer(StyledPilQRModuleDrawer):
+    """Faceted blockchain diamond and hex hash node modules."""
+    def initialize(self, *args, **kwargs):
+        super().initialize(*args, **kwargs)
+        self.box_size = self.img.box_size
+        self.fake_size = self.box_size * ANTIALIASING_FACTOR
+        self.variants = [self._render_diamond_node(), self._render_hex_node()]
+
+    def _render_diamond_node(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        pts = [(S * 0.50, S * 0.04), (S * 0.94, S * 0.38), (S * 0.50, S * 0.96), (S * 0.06, S * 0.38)]
+        draw.polygon(pts, fill=self.img.paint_color)
+        draw.line([(S * 0.14, S * 0.38), (S * 0.86, S * 0.38)], fill=self.img.color_mask.back_color, width=max(1, int(S * 0.06)))
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def _render_hex_node(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        cx, cy = S * 0.5, S * 0.5
+        r = S * 0.46
+        pts = [(cx + r * math.cos(i * math.pi / 3 - math.pi / 2), cy + r * math.sin(i * math.pi / 3 - math.pi / 2)) for i in range(6)]
+        draw.polygon(pts, fill=self.img.paint_color)
+        inner_r = S * 0.14
+        draw.rectangle([cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r], fill=self.img.color_mask.back_color)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def drawrect(self, box, is_active: bool):
+        if not is_active:
+            return
+        idx = _parity_from_box(box, self.box_size)
+        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
+
+
+class Isometric3DModuleDrawer(StyledPilQRModuleDrawer):
+    """Extruded 3D isometric cube modules with sharp bevel ridge and shaded right facet."""
+    def initialize(self, *args, **kwargs):
+        super().initialize(*args, **kwargs)
+        self.box_size = self.img.box_size
+        self.fake_size = self.box_size * ANTIALIASING_FACTOR
+        self.img_module = self._render_cube()
+
+    def _render_cube(self):
+        S = self.fake_size
+        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        fg = self.img.paint_color
+        bg = self.img.color_mask.back_color
+        # Bold isometric cube silhouette preserving strong footprint
+        top_pt = (S * 0.50, S * 0.03)
+        tr_pt = (S * 0.94, S * 0.27)
+        br_pt = (S * 0.94, S * 0.74)
+        bot_pt = (S * 0.50, S * 0.97)
+        bl_pt = (S * 0.06, S * 0.74)
+        tl_pt = (S * 0.06, S * 0.27)
+        center = (S * 0.50, S * 0.49)
+        draw.polygon([top_pt, tr_pt, br_pt, bot_pt, bl_pt, tl_pt], fill=fg)
+        # Subtle micro-bevel ridge along upper/front edges
+        seam_w = max(1, int(round(S * 0.065)))
+        draw.line([tl_pt, center, tr_pt], fill=bg, width=seam_w)
+        draw.line([center, bot_pt], fill=bg, width=seam_w)
+        # Architectural facet hatch ticks inside right shaded face
+        for t in (0.36, 0.56, 0.76):
+            y_off = S * (0.30 + t * 0.36)
+            draw.line([(S * 0.62, y_off), (S * 0.86, y_off - S * 0.09)], fill=bg, width=max(1, int(S * 0.045)))
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def drawrect(self, box, is_active: bool):
+        if is_active:
+            self.img._img.paste(self.img_module, (box[0][0], box[0][1]))

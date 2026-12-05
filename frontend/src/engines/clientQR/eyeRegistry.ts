@@ -65,7 +65,7 @@ function makeEyeballSharpCorner(
 }
 
 /**
- * EXACT 31 OFFICIAL EYE FRAMES
+ * EXACT 38 OFFICIAL EYE FRAMES
  * Ordered 1:1 with frontend/src/data/options.ts EYE_FRAME_STYLES
  */
 export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
@@ -122,6 +122,20 @@ export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
     ctx.lineTo(ix1, iy2 - dIn);
     ctx.lineTo(ix1, iy1 + dIn);
     ctx.closePath();
+    ctx.fill();
+  },
+
+  // leaf
+  leaf: (ctx, px, py, s, eyeColor, bgColor) => {
+    const r = s * 1.5;
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.roundRect(px, py, 7 * s, 7 * s, [0, r, 0, r]);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, [0, Math.max(0, r - s), 0, Math.max(0, r - s)]);
     ctx.fill();
   },
 
@@ -715,6 +729,154 @@ export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+  },
+
+  // 32. basketball
+  basketball: (ctx, px, py, s, eyeColor, bgColor) => {
+    const cx = px + 3.5 * s;
+    const cy = py + 3.5 * s;
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    const nw = Math.max(1, 0.13 * s);
+    ctx.fillRect(cx - nw / 2, py + 0.08 * s, nw, 0.37 * s);
+    ctx.fillRect(cx - nw / 2, py + 6.55 * s, nw, 0.37 * s);
+    ctx.fillRect(px + 0.08 * s, cy - nw / 2, 0.37 * s, nw);
+    ctx.fillRect(px + 6.55 * s, cy - nw / 2, 0.37 * s, nw);
+  },
+
+  // 33. soccer_ball
+  soccer_ball: (ctx, px, py, s, eyeColor, bgColor) => {
+    const cx = px + 3.5 * s;
+    const cy = py + 3.5 * s;
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI) / 5 - Math.PI / 10;
+      const rx = cx + 3.5 * s * Math.cos(ang);
+      const ry = cy + 3.5 * s * Math.sin(ang);
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI) / 5 - Math.PI / 10;
+      const rx = cx + 2.45 * s * Math.cos(ang);
+      const ry = cy + 2.45 * s * Math.sin(ang);
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.15 * s);
+    for (let i = 0; i < 10; i += 2) {
+      const ang = (i * Math.PI) / 5 - Math.PI / 10;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2.55 * s * Math.cos(ang), cy + 2.55 * s * Math.sin(ang));
+      ctx.lineTo(cx + 3.45 * s * Math.cos(ang), cy + 3.45 * s * Math.sin(ang));
+      ctx.stroke();
+    }
+  },
+
+  // 34. vinyl_disc
+  vinyl_disc: (ctx, px, py, s, eyeColor, bgColor) => {
+    const cx = px + 3.5 * s;
+    const cy = py + 3.5 * s;
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.14 * s);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.08 * s, 0, Math.PI * 2);
+    ctx.stroke();
+  },
+
+  // 35. compass_rose
+  compass_rose: (ctx, px, py, s, eyeColor, bgColor) => {
+    const cx = px + 3.5 * s;
+    const cy = py + 3.5 * s;
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.35 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tr = 0.45 * s;
+    const drawTip = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x3, y3);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawTip(cx, py, cx - tr, py + 0.8 * s, cx + tr, py + 0.8 * s);
+    drawTip(cx, py + 7 * s, cx - tr, py + 6.2 * s, cx + tr, py + 6.2 * s);
+    drawTip(px, cy, px + 0.8 * s, cy - tr, px + 0.8 * s, cy + tr);
+    drawTip(px + 7 * s, cy, px + 6.2 * s, cy - tr, px + 6.2 * s, cy + tr);
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 36. target_crosshair
+  target_crosshair: (ctx, px, py, s, eyeColor, bgColor) => {
+    const cx = px + 3.5 * s;
+    const cy = py + 3.5 * s;
+    const bw = Math.max(1, 0.95 * s);
+    ctx.strokeStyle = eyeColor;
+    ctx.lineWidth = bw;
+    ctx.beginPath();
+    ctx.roundRect(px + bw * 0.5, py + bw * 0.5, 7 * s - bw, 7 * s - bw, 1.45 * s);
+    ctx.stroke();
+
+    const gap = Math.max(1, 0.32 * s);
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(cx - gap, py, gap * 2, 0.45 * s);
+    ctx.fillRect(cx - gap, py + 6.55 * s, gap * 2, 0.45 * s);
+    ctx.fillRect(px, cy - gap, 0.45 * s, gap * 2);
+    ctx.fillRect(px + 6.55 * s, cy - gap, 0.45 * s, gap * 2);
+  },
+
+  // 37. coffee_bean_eye
+  coffee_bean_eye: (ctx, px, py, s, eyeColor, bgColor) => {
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.roundRect(px, py, 7 * s, 7 * s, 2.4 * s);
+    ctx.fill();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, 1.6 * s);
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.14 * s);
+    ctx.beginPath();
+    ctx.arc(px + 3.5 * s, py + 3.5 * s, 3.12 * s, Math.PI * 1.16, Math.PI * 1.84);
+    ctx.stroke();
   }
 };
 
@@ -1137,5 +1299,182 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     ctx.arc(ebx, eby + 3 * s, bite, 0, Math.PI * 2);
     ctx.arc(ebx + 3 * s, eby + 3 * s, bite, 0, Math.PI * 2);
     ctx.fill();
+  },
+
+  // 29. basketball
+  basketball: (ctx, ebx, eby, s, color, bgColor) => {
+    const cx = ebx + 1.5 * s;
+    const cy = eby + 1.5 * s;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.48 * s, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.11 * s);
+    ctx.beginPath();
+    ctx.moveTo(ebx + 0.18 * s, cy);
+    ctx.lineTo(ebx + 2.82 * s, cy);
+    ctx.moveTo(cx, eby + 0.18 * s);
+    ctx.lineTo(cx, eby + 2.82 * s);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ebx - 0.10 * s, cy, 1.15 * s, -0.4 * Math.PI, 0.4 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ebx + 3.10 * s, cy, 1.15 * s, 0.6 * Math.PI, 1.4 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  // 30. soccer_ball
+  soccer_ball: (ctx, ebx, eby, s, color, bgColor) => {
+    const cx = ebx + 1.5 * s;
+    const cy = eby + 1.5 * s;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.18 * s);
+    const rp = 0.62 * s;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+      const px = cx + rp * Math.cos(ang);
+      const py = cy + rp * Math.sin(ang);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + rp * Math.cos(ang), cy + rp * Math.sin(ang));
+      ctx.lineTo(cx + 1.46 * s * Math.cos(ang), cy + 1.46 * s * Math.sin(ang));
+      ctx.stroke();
+    }
+  },
+
+  // 31. vinyl_disc
+  vinyl_disc: (ctx, ebx, eby, s, color, bgColor) => {
+    const cx = ebx + 1.5 * s;
+    const cy = eby + 1.5 * s;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.16 * s);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.05 * s, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 0.58 * s, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 0.22 * s, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  // 32. compass_rose
+  compass_rose: (ctx, ebx, eby, s, color, bgColor) => {
+    const cx = ebx + 1.5 * s;
+    const cy = eby + 1.5 * s;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.05 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    const rOut = 1.52 * s;
+    const rMid = 0.88 * s;
+    const pts: [number, number][] = [
+      [cx, cy - rOut], [cx + rMid * 0.65, cy - rMid * 0.65],
+      [cx + rOut, cy], [cx + rMid * 0.65, cy + rMid * 0.65],
+      [cx, cy + rOut], [cx - rMid * 0.65, cy + rMid * 0.65],
+      [cx - rOut, cy], [cx - rMid * 0.65, cy - rMid * 0.65],
+    ];
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.14 * s);
+    for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + sx * 0.72 * s, cy + sy * 0.72 * s);
+      ctx.lineTo(cx + sx * 1.12 * s, cy + sy * 1.12 * s);
+      ctx.stroke();
+    }
+  },
+
+  // 33. target_crosshair
+  target_crosshair: (ctx, ebx, eby, s, color, bgColor) => {
+    const cx = ebx + 1.5 * s;
+    const cy = eby + 1.5 * s;
+    const rw = Math.max(1, 0.42 * s);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = rw;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.5 * s - rw * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 0.68 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.22 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx, eby);
+    ctx.lineTo(cx, cy - 0.82 * s);
+    ctx.moveTo(cx, cy + 0.82 * s);
+    ctx.lineTo(cx, eby + 3 * s);
+    ctx.moveTo(ebx, cy);
+    ctx.lineTo(cx - 0.82 * s, cy);
+    ctx.moveTo(cx + 0.82 * s, cy);
+    ctx.lineTo(ebx + 3 * s, cy);
+    ctx.stroke();
+  },
+
+  // 34. coffee_bean_eye
+  coffee_bean_eye: (ctx, ebx, eby, s, color, bgColor) => {
+    const cx = ebx + 1.5 * s;
+    const cy = eby + 1.5 * s;
+    const ang0 = (-28 * Math.PI) / 180;
+    const ca = Math.cos(ang0);
+    const sa = Math.sin(ang0);
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 1.48 * s, 1.15 * s, ang0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = bgColor;
+    ctx.lineWidth = Math.max(1, 0.24 * s);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 16; i++) {
+      const t = -1 + 2 * (i / 16);
+      const lx = t * 1.12 * s;
+      const ly = 0.22 * s * Math.sin(t * Math.PI);
+      const px = cx + lx * ca - ly * sa;
+      const py = cy + lx * sa + ly * ca;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
   }
 };
