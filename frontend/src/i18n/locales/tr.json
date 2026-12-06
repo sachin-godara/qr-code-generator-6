@@ -7,7 +7,7 @@
     "scanQR": "QR Kod Tara",
     "selectLanguage": "Dil seçin",
     "language": "Dil",
-    "brandTagline": "40+ stil · %100 ücretsiz kayıtsız"
+    "brandTagline": "Ücretsiz QR Oluşturucu · Kayıtsız"
   },
   "studio": {
     "tabs": {
@@ -26,25 +26,28 @@
       "design": "Tasarım",
       "logo": "Logo",
       "more": "Daha Fazla",
-      "download": "İndir"
+      "download": "İndir",
+      "style": "Stil",
+      "frame": "Çerçeve",
+      "save": "Kaydet"
     },
     "tabHeadlines": {
-      "content_title": "Ne kodlamak istersiniz?",
-      "content_sub": "Bir içerik türü seçin ve verilerinizi girin.",
-      "templates_title": "Bir Stil Şablonu Seçin",
-      "templates_sub": "Her kullanım durumu için tek tıkla hazır ayarlar.",
-      "design_title": "QR Tasarımınızı Özelleştirin",
-      "design_sub": "Noktalar, gözler, renkler, degradeler — kendinize özel yapın.",
-      "logo_title": "Marka Logonuzu Ekleyin",
-      "logo_sub": "Özel bir logo yükleyin veya hazır bir simge seçin.",
-      "frames_title": "Metin Çerçeveleri Uygulayın",
-      "frames_sub": "QR kodunuzun etrafına bir etiket veya harekete geçirici mesaj ekleyin.",
-      "effects_title": "Görsel Efektler Ekleyin",
-      "effects_sub": "Gölgeler, parıltılar ve tuval süslemeleri.",
-      "advanced_title": "Gelişmiş Ayarlar",
-      "advanced_sub": "Hata düzeltme, sessiz alan ve tuval ince ayarları.",
-      "download_title": "QR Kodunuzu Dışa Aktarın",
-      "download_sub": "Formatı, çözünürlüğü seçin ve indirin."
+      "content_title": "QR kodunuz ne açsın?",
+      "content_sub": "Aşağıdan bir tür seçip bilgilerinizi girin — kodunuz anında güncellenir.",
+      "templates_title": "Bir Şablon Seçin",
+      "templates_sub": "Tek tıkla uygulayabileceğiniz hazır tasarımlar.",
+      "design_title": "Stil ve Renkler",
+      "design_sub": "Hızlı bir görünüm seçin veya renk ve noktaları özelleştirin.",
+      "logo_title": "Logo Ekleyin (İsteğe Bağlı)",
+      "logo_sub": "Kendi logonuzu yükleyin veya popüler bir simge seçin.",
+      "frames_title": "Çerçeve ve Etiket (İsteğe Bağlı)",
+      "frames_sub": "Kodunuzun etrafına 'Beni Tara' etiketi veya çerçeve ekleyin.",
+      "effects_title": "Görsel Efektler ve Hareket",
+      "effects_sub": "Degradeler, gölgeler, yuvarlak köşeler ve hareketli GIF'ler.",
+      "advanced_title": "Fotoğraf Sanatı ve Baskı Ayarları",
+      "advanced_sub": "Arka plan görseli ekleyin ve tarama dayanıklılığını ayarlayın.",
+      "download_title": "Kaydet ve İndir",
+      "download_sub": "Dosya formatını seçin ve ücretsiz indirin."
     },
     "buttons": {
       "continueTo": "{tab} Sekmesine Devam Et",
@@ -68,7 +71,7 @@
       "customization": "Özelleştirme",
       "personalize": "QR kodunuzu kişiselleştirin",
       "step": "Adım {current} / {total}",
-      "trustPill": "%100 Ücretsiz · Kayıt Yok · Süresiz Statik Kodlar",
+      "trustPill": "%100 Ücretsiz · Kayıt Yok · Süresiz",
       "permanentStatic": "Süresiz (Statik)",
       "offlineMessage": "Çevrimdışısınız. Bağlantı kurulana kadar QR kod güncellemeleri duraklatıldı.",
       "enterContent": "İçeriğinizi girin",
@@ -129,6 +132,19 @@
         "social": "Sosyal Ağlar",
         "batch": "Toplu CSV",
         "googleReview": "Google Yorum"
+      },
+      "popularTitle": "Popüler QR Türleri",
+      "moreTypes": "Diğer türler ({count})",
+      "lessTypes": "Ekstra türleri gizle",
+      "clearInput": "Temizle",
+      "hints": {
+        "url": "Herhangi bir web bağlantısı yapıştırın — QR kodunuz sağda otomatik güncellenir.",
+        "text": "Tarandığında gösterilecek kısa bir mesaj veya not yazın.",
+        "wifi": "Misafirlerin tek dokunuşla bağlanması için Wi-Fi adını ve şifresini girin.",
+        "vcard": "Doğrudan telefon rehberine kaydedilen dijital kartvizit oluşturun.",
+        "whatsapp": "Tarandıktan hemen sonra sizinle WhatsApp sohbeti başlatmalarını sağlayın.",
+        "email": "Hızlı mesaj almak için e-posta adresini ve konuyu önceden doldurun.",
+        "default": "Aşağıdaki bilgileri doldurun — kodunuz yazarken canlı güncellenir."
       }
     },
     "forms": {
@@ -195,7 +211,14 @@
         "lngLabel": "Boylam (Longitude)",
         "lngPlaceholder": "28.9784",
         "searchLabel": "Konum Ara",
-        "searchPlaceholder": "Şehir, mekan veya adres..."
+        "searchPlaceholder": "Şehir, mekan veya adres...",
+        "useMyLocation": "Mevcut Konumumu Kullan",
+        "gettingLocation": "Konum alınıyor...",
+        "errGeneric": "Konum alınamadı.",
+        "errDenied": "Konum izni reddedildi.",
+        "errUnavailable": "Konum şu anda kullanılamıyor.",
+        "errTimeout": "Konum isteği zaman aşımına uğradı.",
+        "errUnsupported": "Tarayıcınız konum özelliğini desteklemiyor."
       },
       "event": {
         "title": "Etkinlik Başlığı",
@@ -225,6 +248,24 @@
         "placeholder": "ChIJN1t_tDeuEmsRUsoyG83frY4 veya https://g.page/r/...",
         "hint": "Doğrudan 5 yıldızlı yorum bağlantısı için bir Google Place ID (ChIJ... ile başlar) veya Google İşletme Profili bağlantınızı yapıştırın.",
         "resolvedLabel": "Hedef URL:"
+      },
+      "upi": {
+        "vpaLabel": "UPI Kimliği (VPA)",
+        "vpaPlaceholder": "isim@upi",
+        "nameLabel": "Alıcı Adı",
+        "namePlaceholder": "Ahmet Yılmaz",
+        "amountLabel": "Tutar (İsteğe Bağlı, INR)"
+      },
+      "appstore": {
+        "label": "App Store URL"
+      },
+      "googleplay": {
+        "label": "Google Play URL"
+      },
+      "social": {
+        "platformLabel": "Platform",
+        "handleLabel": "Kullanıcı Adı",
+        "handlePlaceholder": "kullaniciadi"
       }
     },
     "design": {
@@ -253,7 +294,26 @@
       "cornerTR": "Sağ Üst",
       "cornerBL": "Sol Alt",
       "eyeFrameColor": "Göz Çerçevesi Rengi",
-      "eyeballColor": "Göz Bebeği Rengi"
+      "eyeballColor": "Göz Bebeği Rengi",
+      "starterPresets": "Hızlı Başlangıç Stilleri",
+      "browseAllTemplates": "Tüm {count} şablona göz at",
+      "presets": {
+        "classic": "Klasik",
+        "modernBlue": "Okyanus Mavisi",
+        "emerald": "Taze Yeşil",
+        "sunset": "Gün Batımı",
+        "darkCard": "Koyu Kart",
+        "softRounded": "Yumuşak"
+      },
+      "colorMode": "Renk Stili",
+      "popularShapes": "Nokta Şekli",
+      "popularCorners": "Köşe Stili",
+      "showAllShapes": "Tüm {dots} nokta ve {eyes} köşe stilini göster",
+      "hideExtraShapes": "Yalnızca popüler şekilleri göster",
+      "advancedCorners": "Her köşeyi ayrı özelleştir",
+      "resetColors": "Renkleri sıfırla",
+      "scrollLeft": "Sola kaydır",
+      "scrollRight": "Sağa kaydır"
     },
     "logo": {
       "uploadCustom": "Özel Logo Yükle",
@@ -267,7 +327,26 @@
       "logoSize": "Logo Boyutu",
       "padding": "Rozet Boşluğu (Padding)",
       "clearance": "Nokta Temizleme Alanı",
-      "logoColor": "Simge Rengi"
+      "logoColor": "Simge Rengi",
+      "customLoaded": "Özel Logo Yüklendi",
+      "clickReplace": "Değiştirmek için tıklayın veya sürükleyin",
+      "removeUploaded": "Yüklenen logoyu kaldır",
+      "iconStyle": "Simge Stili",
+      "presetColor": "Simge Rengi",
+      "defaultBrand": "Marka Rengi",
+      "customColor": "Özel",
+      "pickCustomColor": "Özel Simge Rengi Seç",
+      "fineTuneTitle": "Boşluk ve arka plan kaldırma ince ayarları",
+      "overlapNone": "Üst Üste",
+      "tightZero": "Sıkı (0)",
+      "dotsUnit": "{val} nokta",
+      "clearanceHint": "Noktaların logoyu sıkıştırmaması için çevresine boşluk ekler.",
+      "testScanHint": "İpucu: Telefon kamerasıyla test taraması yapın",
+      "colorToRemove": "Kaldırılacak Renk",
+      "colorTolerance": "Renk Toleransı",
+      "noIconsMatch": "\"{query}\" ile eşleşen simge yok",
+      "clearFilters": "Filtreleri temizle",
+      "squareShort": "Kare"
     },
     "frames": {
       "frameStyle": "Çerçeve Tasarımı",
@@ -275,7 +354,17 @@
       "frameText": "Harekete Geçirici Mesaj Metni",
       "fontFamily": "Yazı Tipi (Font)",
       "frameColor": "Çerçeve Rengi",
-      "textColor": "Metin Rengi"
+      "textColor": "Metin Rengi",
+      "popularFrames": "Etiket Stili",
+      "textStyleTitle": "Etiket ve Rozet Stili",
+      "layoutFrameTitle": "Kenarlık ve Çerçeve",
+      "framePadding": "Çerçeve Dolgusu",
+      "cornerRadius": "Köşe Yuvarlaklığı",
+      "borderThickness": "Kenarlık Kalınlığı",
+      "textSize": "Etiket Yazı Boyutu",
+      "showAllFrames": "Tüm {frames} çerçeve, {texts} etiket ve silüetleri göster",
+      "hideExtraFrames": "Yalnızca popüler etiket çerçevelerini göster",
+      "typographyOptions": "Yazı tipi ve çerçeve renkleri"
     },
     "effects": {
       "shadow": "Gölge Efekti",
@@ -324,7 +413,8 @@
       "blendOverlay": "Kaplama",
       "blendSoftLight": "Yumuşak Işık",
       "risographTitle": "Risograph CMYK Baskı Kayması",
-      "risographDesc": "Net yüksek kontrastlı modüllerin arkasına kaydırılmış camgöbeği ve macenta katmanı ekler."
+      "risographDesc": "Net yüksek kontrastlı modüllerin arkasına kaydırılmış camgöbeği ve macenta katmanı ekler.",
+      "advancedToggle": "Diğer bitişler (Ters Çevir, Risograph, Kenarlıklar)"
     },
     "advanced": {
       "errorCorrection": "Hata Düzeltme Seviyesi",
@@ -491,7 +581,20 @@
       "switchToGifBtn": "GIF Kullan",
       "gifTitle": "Döngülü GIF89a Animasyonlu QR (20 Kare)",
       "gifDetails": "Her karede net vektör kenarları ve taranabilir kontrast koruyan 20 akıcı kare üretir.",
-      "gifDefaultNotice": "Henüz efekt seçilmedi — GIF indirirken otomatik Sıvı Parıltı uygulanır."
+      "gifDefaultNotice": "Henüz efekt seçilmedi — GIF indirirken otomatik Sıvı Parıltı uygulanır.",
+      "pngShort": "Web & Sosyal",
+      "svgShort": "Net Baskı",
+      "pdfShort": "Baskı Belgesi",
+      "gifShort": "Hareketli",
+      "resSmall": "Küçük (512px)",
+      "resStandard": "Standart (1024px)",
+      "resLarge": "Büyük (2048px)",
+      "res4k": "Baskı 4K",
+      "res8k": "Ultra 8K",
+      "exportOptions": "Gelişmiş dışa aktarma seçenekleri",
+      "scannabilityWarningTitle": "Tarama Kontrolü",
+      "friendlyTipTitle": "Kısa İpucu",
+      "friendlyTipDesc": "Baskıdan önce indirdiğiniz QR kodu telefon kameranızla bir kez test edin."
     },
     "preview": {
       "livePreview": "Canlı Önizleme",
@@ -520,7 +623,13 @@
       "contrastRatio": "Kontrast Oranı",
       "contrastGood": "Mükemmel Kontrast",
       "contrastWarning": "Düşük Kontrast - Taranması Zor Olabilir",
-      "scanWithPhone": "Test etmek için telefonla tarayın"
+      "scanWithPhone": "Test etmek için telefonla tarayın",
+      "scannableReady": "Kolay taranır",
+      "scannableCheck": "Kontrastı kontrol et",
+      "scannableLow": "Düşük kontrast",
+      "tapToExpand": "Yakınlaştırmak veya indirmek için dokunun",
+      "quickFormat": "Format",
+      "expand": "Önizlemeyi büyüt"
     },
     "styleNames": {
       "square": "Kare",
@@ -704,7 +813,21 @@
       "vinyl_disc": "Plak Disk",
       "compass_rose": "Pusula Gülü",
       "target_crosshair": "Hedef Nişangah",
-      "coffee_bean_eye": "Kahve Çekirdeği"
+      "coffee_bean_eye": "Kahve Çekirdeği",
+      "gift_box": "Hediye Kutusu",
+      "wifi_beacon": "Wi-Fi Sinyali",
+      "camera_shutter": "Kamera",
+      "shield_badge": "Kalkan Rozet",
+      "cloud_burst": "Bulut",
+      "map_pin_drop": "Konum Pini",
+      "cat_head": "Kedi",
+      "butterfly_bloom": "Kelebek",
+      "botanical_leaf": "Botanik Yaprak",
+      "boba_cup": "Boba Bardağı",
+      "apple_crest": "Elma",
+      "flame_spark": "Alev",
+      "rocket_launch": "Roket",
+      "diamond_gem": "Elmas"
     },
     "templateNames": {
       "None": "Standart Sade",
@@ -841,7 +964,21 @@
       "Orbiting Scan Seal GIF": "Dönen Mühür GIF",
       "Court MVP Slam QR": "Basketbol MVP",
       "Love Gifts Riso Zine": "Kalp Hediye Riso",
-      "Vinyl Record Shimmer": "Plak Parıltı GIF"
+      "Vinyl Record Shimmer": "Plak Parıltı GIF",
+      "Open House Roof Morph": "Ev Çatısı Morph",
+      "Love Heart Bloom Morph": "Çiçekli Kalp Morph",
+      "Apparel Tag Morph": "Giyim Etiketi Morph",
+      "Royal Crown VIP Morph": "Kraliyet Tacı VIP Morph",
+      "Holiday Gift Box Morph": "Hediye Kutusu Morph",
+      "Boutique Tote Bag Morph": "Butik Çanta Morph",
+      "Direct Chat Bubble Morph": "Sohbet Balonu Morph",
+      "Guest WiFi Beacon Morph": "Misafir Wi-Fi Morph",
+      "Verified Shield Pass Morph": "Doğrulanmış Kalkan Morph",
+      "Location Pin Map Morph": "Konum Pini Morph",
+      "Boba Milk Tea Morph": "Boba Çayı Morph",
+      "Botanical Eco Leaf Morph": "Botanik Yaprak Morph",
+      "Cat Cafe Club Morph": "Kedi Kafe Morph",
+      "Heart Morph Pulse GIF": "Kalp Atışı Morph GIF"
     },
     "ctaSuggestions": [
       "BENİ TARA",
@@ -862,7 +999,30 @@
       "customColor": "Silüet Vurgusu",
       "outlineToggle": "Dış Çerçeve Çizgisi",
       "outlineHint": "Silüetin dış sınırını netleştiren vektör çizgisi",
-      "density": "Kamuflaj Nokta Yoğunluğu"
+      "density": "Kamuflaj Nokta Yoğunluğu",
+      "catAll": "Tümü",
+      "catSocial": "Sosyal",
+      "catFood": "Yiyecek & İçecek",
+      "catRetail": "Mağaza",
+      "catNature": "Doğa",
+      "catPlaces": "Mekanlar",
+      "catBadges": "Rozetler",
+      "expandAll": "Tümünü göster ({count})",
+      "collapseStrip": "Kompakt şerit",
+      "surfaceMode": "Kart Yüzeyi",
+      "surfaceClean": "Temiz",
+      "surfaceTinted": "Tonlu",
+      "surfaceSticker": "Çıkartma",
+      "fauxScale": "Dış Nokta Ölçeği",
+      "scaleAuto": "Oto",
+      "scaleFine": "İnce",
+      "scaleBold": "Kalın",
+      "outlineWeight": "Kenar Kalınlığı",
+      "weightThin": "İnce",
+      "weightMedium": "Orta",
+      "weightBold": "Kalın",
+      "outlineNotAvailable": "Yumuşak geçişli silüet (kenarlıksız)",
+      "ctaCompatibleHint": "Tam çerçeveler silüeti değiştirir; hap ve kurdele CTA'lar şekillerle uyumlu çalışır."
     },
     "animation": {
       "sectionTitle": "Hareketli Efektler ve Animasyonlu GIF",
@@ -881,6 +1041,15 @@
       "speedFast": "Hızlı (0.7sn)",
       "pause": "Hareketi Duraklat",
       "resume": "Hareketi Sürdür"
+    },
+    "mode": {
+      "simple": "Basit",
+      "pro": "Pro Stüdyo",
+      "simpleDesc": "Yalnızca temel adımlar",
+      "proDesc": "121 şablon, efekt ve sanat",
+      "proToolsSection": "Pro Araçlar",
+      "switchToPro": "Degrade, gölge, fotoğraf sanatı veya 121 şablon mu gerekiyor?",
+      "unlockProBtn": "Pro Stüdyoyu Aç"
     }
   },
   "blog": {
@@ -1289,7 +1458,48 @@
     "faq": {
       "badge": "Sorularınız mı Var?"
     },
-    "howToHeading": "5 Adımda Özel QR Kod Nasıl Oluşturulur"
+    "howToHeading": "5 Adımda Özel QR Kod Nasıl Oluşturulur",
+    "welcome": {
+      "badge": "%100 Ücretsiz · Hesap Gerekmez",
+      "title": "Saniyeler İçinde Özel QR Kod Oluşturun",
+      "subtitle": "Bağlantınızı veya Wi-Fi bilgilerinizi ekleyin, logonuzu yerleştirin ve PNG, SVG veya PDF indirin."
+    },
+    "simpleTrust": {
+      "freeTitle": "Sonsuza Dek %100 Ücretsiz",
+      "freeDesc": "Filigran, abonelik veya sınır yok",
+      "noSignupTitle": "Hesap Gerekmez",
+      "noSignupDesc": "Hemen oluşturun ve indirin",
+      "privateTitle": "Tarayıcınızda Gizli",
+      "privateDesc": "Bağlantılarınız ve şifreleriniz cihazınızda kalır",
+      "foreverTitle": "Asla Süresi Dolmaz",
+      "foreverDesc": "Statik QR kodları sonsuza kadar çalışır"
+    },
+    "simpleSteps": {
+      "badge": "3 Kolay Adım",
+      "title": "QR Kodunuzu Nasıl Oluşturursunuz",
+      "step1Title": "1. Bağlantı veya Bilgi Ekleyin",
+      "step1Desc": "Web adresi, Wi-Fi ağı, kartvizit veya metin girin. Önizleme anında güncellenir.",
+      "step2Title": "2. Özelleştirin (İsteğe Bağlı)",
+      "step2Desc": "Hazır bir renk seçin, logonuzu ekleyin veya 'Beni Tara' etiketi yerleştirin.",
+      "step3Title": "3. İndirin ve Tarayın",
+      "step3Desc": "PNG, SVG veya PDF olarak ücretsiz kaydedin — kayıt veya filigran yok."
+    },
+    "popularFormatsTitle": "Oluşturabileceğiniz Popüler QR Kodları",
+    "popularFormatsSub": "Doğrudan ilgili formla başlamak için bir türe tıklayın.",
+    "extraFormatsLabel": "Ayrıca destekler:",
+    "simpleFeatures": {
+      "badge": "Netlik İçin Tasarlandı",
+      "title": "Karmaşa Olmadan İhtiyacınız Olan Her Şey",
+      "sub": "Basit modda saniyeler içinde başlayın veya yaratıcı efektler için Pro Stüdyoyu açın.",
+      "card1Title": "Logonuzu Güvenle Ekleyin",
+      "card1Desc": "Logonuzu yükleyin veya telefonların kolayca taraması için otomatik boşluklu 46 simgeden seçin.",
+      "card2Title": "Baskı ve Web Formatları",
+      "card2Desc": "Ekranlar için net PNG'ler veya broşür, menü ve ambalajlar için vektörel SVG ve PDF indirin.",
+      "card3Title": "Net 'Beni Tara' Etiketleri",
+      "card3Desc": "İnsanların ne taradığını bilmesi için temiz çerçeveler ve etiketler ekleyin.",
+      "card4Title": "Dahili QR Kod Tarayıcı",
+      "card4Desc": "Herhangi bir QR kodunu test edin veya ekran görüntülerini tarayıcınızda gizlice okuyun."
+    }
   },
   "howToUse": {
     "heroBadge": "Adım Adım Rehber",

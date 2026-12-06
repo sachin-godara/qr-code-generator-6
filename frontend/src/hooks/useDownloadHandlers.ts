@@ -16,25 +16,60 @@ export function useDownloadHandlers() {
   const { setToast } = useToast();
   const { t } = useTranslation();
 
-  const hasComplexStyling = (
-    (Boolean(settings.silhouette_style) && settings.silhouette_style !== "none") ||
-    settings.frame_style !== "none" ||
-    settings.text_style !== "none" ||
-    settings.dots_style !== "square" ||
-    settings.eye_frame_style !== "square" ||
-    settings.eyeball_style !== "square" ||
-    settings.gradient_type !== "Solid Color" ||
-    (settings.preset_logo && settings.preset_logo !== "None") ||
-    Boolean(settings.logo_image) ||
-    Boolean(settings.bg_image) ||
-    (Boolean(settings.halftone_mode) && settings.halftone_mode !== "none") ||
-    (Boolean(settings.halftone_preset) && settings.halftone_preset !== "none") ||
-    Boolean(settings.invert_colors) ||
-    Boolean(settings.effect_risograph) ||
-    (Boolean(settings.animation_style) && settings.animation_style !== "none") ||
-    settings.effect_shadow !== "none" ||
-    (settings.canvas_border_width || 0) > 0
-  );
+  const VECTOR_SIL_DOTS = new Set([
+    "square", "gapped", "circle", "rounded", "diamond", "hexagon", "octagon",
+    "squircle", "plus", "rounded_plus", "vertical_bars", "horizontal_bars",
+    "star", "heart", "sheared", "minimal_dots",
+  ]);
+  const VECTOR_SIL_EYES = new Set([
+    "square", "rounded", "octagon", "circle", "squircle", "diamond", "hexagon",
+    "corner_brackets", "double_ring", "dotted_circle", "leaf", "leaf_opposite",
+    "shield", "shield_opposite", "droplet", "droplet_tl", "droplet_tr",
+    "droplet_bl", "droplet_br", "left_rounded", "right_rounded", "solid_square_circle_cut",
+  ]);
+  const VECTOR_SIL_BALLS = new Set([
+    "square", "rounded", "circle", "diamond", "hexagon", "octagon", "squircle",
+    "notched_ring", "target_bullseye", "corner_brackets", "plus", "rhombus", "heart",
+    "leaf", "leaf_opposite", "shield", "shield_opposite", "droplet", "droplet_tl",
+    "droplet_tr", "droplet_bl", "droplet_br", "left_rounded", "right_rounded",
+  ]);
+
+  const hasSilhouette = Boolean(settings.silhouette_style) && settings.silhouette_style !== "none";
+  const isPureVectorSilhouette =
+    hasSilhouette &&
+    (!settings.halftone_mode || settings.halftone_mode === "none") &&
+    (!settings.halftone_preset || settings.halftone_preset === "none") &&
+    settings.frame_style === "none" &&
+    settings.text_style === "none" &&
+    (!settings.preset_logo || settings.preset_logo === "None") &&
+    !settings.logo_image &&
+    !settings.bg_image &&
+    !settings.effect_risograph &&
+    settings.effect_shadow === "none" &&
+    (settings.canvas_border_width || 0) === 0 &&
+    VECTOR_SIL_DOTS.has(settings.dots_style || "square") &&
+    VECTOR_SIL_EYES.has(settings.eye_frame_style || "square") &&
+    VECTOR_SIL_BALLS.has(settings.eyeball_style || "square");
+
+  const hasComplexStyling =
+    !isPureVectorSilhouette &&
+    (hasSilhouette ||
+      settings.frame_style !== "none" ||
+      settings.text_style !== "none" ||
+      settings.dots_style !== "square" ||
+      settings.eye_frame_style !== "square" ||
+      settings.eyeball_style !== "square" ||
+      settings.gradient_type !== "Solid Color" ||
+      (settings.preset_logo && settings.preset_logo !== "None") ||
+      Boolean(settings.logo_image) ||
+      Boolean(settings.bg_image) ||
+      (Boolean(settings.halftone_mode) && settings.halftone_mode !== "none") ||
+      (Boolean(settings.halftone_preset) && settings.halftone_preset !== "none") ||
+      Boolean(settings.invert_colors) ||
+      Boolean(settings.effect_risograph) ||
+      (Boolean(settings.animation_style) && settings.animation_style !== "none") ||
+      settings.effect_shadow !== "none" ||
+      (settings.canvas_border_width || 0) > 0);
 
   const getEffectiveFilename = (ext: string) => {
     const raw = customFilename.trim() || `GenerateCustomQR-${settings.contentType}`;

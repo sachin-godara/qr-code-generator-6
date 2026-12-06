@@ -7,7 +7,7 @@
     "scanQR": "Escanear Código QR",
     "selectLanguage": "Seleccionar idioma",
     "language": "Idioma",
-    "brandTagline": "40+ estilos · 100% gratis sin registro"
+    "brandTagline": "Creador QR Gratis · Sin registro"
   },
   "studio": {
     "tabs": {
@@ -26,25 +26,28 @@
       "design": "Diseño",
       "logo": "Logotipo",
       "more": "Más",
-      "download": "Descargar"
+      "download": "Descargar",
+      "style": "Estilo",
+      "frame": "Marco",
+      "save": "Guardar"
     },
     "tabHeadlines": {
-      "content_title": "¿Qué te gustaría codificar?",
-      "content_sub": "Elige un tipo de contenido e introduce tus datos.",
-      "templates_title": "Elige una Plantilla de Estilo",
-      "templates_sub": "Diseños predeterminados para cualquier uso con un solo clic.",
-      "design_title": "Personaliza tu Diseño QR",
-      "design_sub": "Puntos, ojos, colores, degradados: hazlo único.",
-      "logo_title": "Añade el Logotipo de tu Marca",
-      "logo_sub": "Sube un logo personalizado o elige un icono predeterminado.",
-      "frames_title": "Aplica Marcos de Texto",
-      "frames_sub": "Añade una llamada a la acción alrededor de tu código QR.",
-      "effects_title": "Añade Efectos Visuales",
-      "effects_sub": "Sombras, resplandores y decoraciones de fondo.",
-      "advanced_title": "Ajustes Avanzados",
-      "advanced_sub": "Nivel de corrección de errores, zona de silencio y ajustes finos.",
-      "download_title": "Exporta tu Código QR",
-      "download_sub": "Elige el formato, la resolución y descarga gratis."
+      "content_title": "¿Qué debe abrir tu código QR?",
+      "content_sub": "Elige un tipo abajo e introduce tus datos: el código se actualiza al instante.",
+      "templates_title": "Elige una Plantilla",
+      "templates_sub": "Diseños listos para aplicar con un solo clic.",
+      "design_title": "Estilo y Colores",
+      "design_sub": "Elige un estilo rápido o personaliza colores y formas.",
+      "logo_title": "Añade tu Logotipo (Opcional)",
+      "logo_sub": "Sube tu logo o elige un icono popular en el centro.",
+      "frames_title": "Marco y Etiqueta (Opcional)",
+      "frames_sub": "Añade un aviso 'Escanéame' o un borde alrededor del código.",
+      "effects_title": "Efectos Visuales y Movimiento",
+      "effects_sub": "Degradados, sombras, bordes redondeados y GIF animados.",
+      "advanced_title": "Arte Fotográfico y Ajustes",
+      "advanced_sub": "Combina imágenes de fondo y ajusta la resistencia de escaneo.",
+      "download_title": "Guardar y Descargar",
+      "download_sub": "Elige el formato y descarga gratis sin marca de agua."
     },
     "buttons": {
       "continueTo": "Continuar a {tab}",
@@ -68,7 +71,7 @@
       "customization": "Personalización",
       "personalize": "Personaliza tu código QR",
       "step": "Paso {current} / {total}",
-      "trustPill": "100% Gratis · Sin Registro · Códigos Permanentes",
+      "trustPill": "100% Gratis · Sin Registro · No Caduca",
       "permanentStatic": "Permanente (Estático)",
       "offlineMessage": "Estás sin conexión. Las actualizaciones del código QR están en pausa hasta que se restablezca la conexión.",
       "enterContent": "Introduce tu contenido",
@@ -129,6 +132,19 @@
         "social": "Redes Sociales",
         "batch": "Lote CSV",
         "googleReview": "Reseña Google"
+      },
+      "popularTitle": "Tipos Populares",
+      "moreTypes": "Más tipos ({count})",
+      "lessTypes": "Ocultar extras",
+      "clearInput": "Limpiar",
+      "hints": {
+        "url": "Pega cualquier enlace web — tu código QR se actualizará al instante.",
+        "text": "Escribe cualquier mensaje corto o nota para mostrar al escanear.",
+        "wifi": "Introduce el nombre y clave de tu Wi-Fi para conectar en un toque.",
+        "vcard": "Crea una tarjeta de contacto digital para guardar en la agenda.",
+        "whatsapp": "Permite iniciar un chat de WhatsApp contigo tras escanear.",
+        "email": "Predefine correo y asunto para que te escriban rápido.",
+        "default": "Completa los campos abajo — tu código QR se actualiza en vivo."
       }
     },
     "forms": {
@@ -195,7 +211,14 @@
         "lngLabel": "Longitud",
         "lngPlaceholder": "-3.7038",
         "searchLabel": "Buscar Ubicación",
-        "searchPlaceholder": "Ciudad, lugar o dirección..."
+        "searchPlaceholder": "Ciudad, lugar o dirección...",
+        "useMyLocation": "Usar mi ubicación actual",
+        "gettingLocation": "Obteniendo ubicación...",
+        "errGeneric": "No se pudo obtener tu ubicación.",
+        "errDenied": "Permiso de ubicación denegado.",
+        "errUnavailable": "Ubicación no disponible.",
+        "errTimeout": "Tiempo de espera agotado.",
+        "errUnsupported": "Tu navegador no admite geolocalización."
       },
       "event": {
         "title": "Título del Evento",
@@ -225,6 +248,24 @@
         "placeholder": "ChIJN1t_tDeuEmsRUsoyG83frY4 o https://g.page/r/...",
         "hint": "Pega un Place ID de Google (empieza con ChIJ...) para crear el enlace directo de reseña 5 estrellas, o pega tu enlace de Google Business.",
         "resolvedLabel": "URL destino:"
+      },
+      "upi": {
+        "vpaLabel": "ID UPI (VPA)",
+        "vpaPlaceholder": "nombre@upi",
+        "nameLabel": "Nombre del Beneficiario",
+        "namePlaceholder": "Juan Pérez",
+        "amountLabel": "Importe (Opcional, INR)"
+      },
+      "appstore": {
+        "label": "URL de App Store"
+      },
+      "googleplay": {
+        "label": "URL de Google Play"
+      },
+      "social": {
+        "platformLabel": "Plataforma",
+        "handleLabel": "Usuario",
+        "handlePlaceholder": "usuario"
       }
     },
     "design": {
@@ -253,7 +294,26 @@
       "cornerTR": "Superior Derecha",
       "cornerBL": "Inferior Izquierda",
       "eyeFrameColor": "Color del Marco de Esquina",
-      "eyeballColor": "Color del Centro de Esquina"
+      "eyeballColor": "Color del Centro de Esquina",
+      "starterPresets": "Estilos Rápidos",
+      "browseAllTemplates": "Ver las {count} plantillas",
+      "presets": {
+        "classic": "Clásico",
+        "modernBlue": "Azul Océano",
+        "emerald": "Verde Fresco",
+        "sunset": "Atardecer",
+        "darkCard": "Oscuro",
+        "softRounded": "Suave"
+      },
+      "colorMode": "Estilo de Color",
+      "popularShapes": "Forma de Puntos",
+      "popularCorners": "Estilo de Esquinas",
+      "showAllShapes": "Ver los {dots} puntos y {eyes} estilos de esquina",
+      "hideExtraShapes": "Solo formas populares",
+      "advancedCorners": "Personalizar cada esquina por separado",
+      "resetColors": "Restablecer colores",
+      "scrollLeft": "Desplazar a la izquierda",
+      "scrollRight": "Desplazar a la derecha"
     },
     "logo": {
       "uploadCustom": "Subir Logo Propio",
@@ -267,7 +327,26 @@
       "logoSize": "Tamaño del Logo",
       "padding": "Relleno del Contenedor",
       "clearance": "Zona de Respiro de Puntos",
-      "logoColor": "Color del Icono"
+      "logoColor": "Color del Icono",
+      "customLoaded": "Logo Subido",
+      "clickReplace": "Haz clic o arrastra para cambiar",
+      "removeUploaded": "Eliminar logo subido",
+      "iconStyle": "Estilo del Icono",
+      "presetColor": "Color del Icono",
+      "defaultBrand": "Color de Marca",
+      "customColor": "Personalizado",
+      "pickCustomColor": "Elegir Color del Icono",
+      "fineTuneTitle": "Ajustar espacio y quitar fondo",
+      "overlapNone": "Superpuesto",
+      "tightZero": "Ajustado (0)",
+      "dotsUnit": "{val} puntos",
+      "clearanceHint": "Añade espacio limpio alrededor del logo para facilitar el escaneo.",
+      "testScanHint": "Consejo: Haz una prueba de escaneo",
+      "colorToRemove": "Color a Eliminar",
+      "colorTolerance": "Tolerancia",
+      "noIconsMatch": "No hay iconos para \"{query}\"",
+      "clearFilters": "Limpiar filtros",
+      "squareShort": "Cuadrado"
     },
     "frames": {
       "frameStyle": "Diseño de Marco",
@@ -275,7 +354,17 @@
       "frameText": "Texto de Llamada a la Acción",
       "fontFamily": "Tipografía de Texto",
       "frameColor": "Color del Marco",
-      "textColor": "Color del Texto"
+      "textColor": "Color del Texto",
+      "popularFrames": "Estilo de Etiqueta",
+      "textStyleTitle": "Estilo de Etiqueta y Texto",
+      "layoutFrameTitle": "Borde y Forma del Marco",
+      "framePadding": "Relleno del Marco",
+      "cornerRadius": "Redondeo de Esquinas",
+      "borderThickness": "Grosor del Borde",
+      "textSize": "Tamaño del Texto",
+      "showAllFrames": "Explorar {frames} marcos, {texts} etiquetas y siluetas",
+      "hideExtraFrames": "Solo etiquetas populares",
+      "typographyOptions": "Tipografía y colores del marco"
     },
     "effects": {
       "shadow": "Efecto de Sombra",
@@ -324,7 +413,8 @@
       "blendOverlay": "Superponer",
       "blendSoftLight": "Luz suave",
       "risographTitle": "Impresión Risograph CMYK",
-      "risographDesc": "Añade tintas cian y magenta desplazadas bajo módulos de alto contraste."
+      "risographDesc": "Añade tintas cian y magenta desplazadas bajo módulos de alto contraste.",
+      "advancedToggle": "Más acabados (Invertir, Risografía, Bordes)"
     },
     "advanced": {
       "errorCorrection": "Nivel de Corrección de Errores",
@@ -491,7 +581,20 @@
       "switchToGifBtn": "Usar GIF",
       "gifTitle": "QR Animado GIF89a en Bucle (20 Cuadros)",
       "gifDetails": "Codifica 20 cuadros fluidos con bordes nítidos y contraste escaneable en cada fotograma.",
-      "gifDefaultNotice": "Sin efecto seleccionado: al exportar GIF se aplicará Brillo Líquido automáticamente."
+      "gifDefaultNotice": "Sin efecto seleccionado: al exportar GIF se aplicará Brillo Líquido automáticamente.",
+      "pngShort": "Web y Redes",
+      "svgShort": "Impresión Nítida",
+      "pdfShort": "Documento PDF",
+      "gifShort": "Animado",
+      "resSmall": "Pequeño (512px)",
+      "resStandard": "Estándar (1024px)",
+      "resLarge": "Grande (2048px)",
+      "res4k": "Impresión 4K",
+      "res8k": "Ultra 8K",
+      "exportOptions": "Opciones avanzadas de exportación",
+      "scannabilityWarningTitle": "Control de Escaneo",
+      "friendlyTipTitle": "Consejo Rápido",
+      "friendlyTipDesc": "Escanea tu código QR una vez con tu teléfono antes de imprimir en cantidad."
     },
     "preview": {
       "livePreview": "Vista Previa en Vivo",
@@ -520,7 +623,13 @@
       "contrastRatio": "Ratio de Contraste",
       "contrastGood": "Excelente Contraste",
       "contrastWarning": "Contraste Bajo: Podría costar escanear",
-      "scanWithPhone": "Escanea con tu teléfono para probar"
+      "scanWithPhone": "Escanea con tu teléfono para probar",
+      "scannableReady": "Fácil de escanear",
+      "scannableCheck": "Revisar contraste",
+      "scannableLow": "Contraste bajo",
+      "tapToExpand": "Toca para ampliar o descargar",
+      "quickFormat": "Formato",
+      "expand": "Ampliar vista previa"
     },
     "styleNames": {
       "square": "Cuadrado",
@@ -704,7 +813,21 @@
       "vinyl_disc": "Disco Vinilo",
       "compass_rose": "Brújula",
       "target_crosshair": "Mira Precisión",
-      "coffee_bean_eye": "Grano de Café"
+      "coffee_bean_eye": "Grano de Café",
+      "gift_box": "Caja de Regalo",
+      "wifi_beacon": "Señal Wi-Fi",
+      "camera_shutter": "Cámara",
+      "shield_badge": "Escudo",
+      "cloud_burst": "Nube",
+      "map_pin_drop": "Pin de Mapa",
+      "cat_head": "Gatito",
+      "butterfly_bloom": "Mariposa",
+      "botanical_leaf": "Hoja Botánica",
+      "boba_cup": "Vaso Boba",
+      "apple_crest": "Manzana",
+      "flame_spark": "Llama",
+      "rocket_launch": "Cohete",
+      "diamond_gem": "Diamante"
     },
     "templateNames": {
       "None": "Estándar Clásico",
@@ -841,7 +964,21 @@
       "Orbiting Scan Seal GIF": "Sello Orbital GIF",
       "Court MVP Slam QR": "MVP Baloncesto",
       "Love Gifts Riso Zine": "Riso Amor y Regalos",
-      "Vinyl Record Shimmer": "Vinilo Brillante GIF"
+      "Vinyl Record Shimmer": "Vinilo Brillante GIF",
+      "Open House Roof Morph": "Casa Abierta Techo Morph",
+      "Love Heart Bloom Morph": "Corazón Floral Morph",
+      "Apparel Tag Morph": "Etiqueta Ropa Morph",
+      "Royal Crown VIP Morph": "Corona Real VIP Morph",
+      "Holiday Gift Box Morph": "Caja Regalo Morph",
+      "Boutique Tote Bag Morph": "Bolsa Boutique Morph",
+      "Direct Chat Bubble Morph": "Burbuja Chat Morph",
+      "Guest WiFi Beacon Morph": "Wi-Fi Señal Morph",
+      "Verified Shield Pass Morph": "Escudo Verificado Morph",
+      "Location Pin Map Morph": "Pin de Ubicación Morph",
+      "Boba Milk Tea Morph": "Té Boba Morph",
+      "Botanical Eco Leaf Morph": "Hoja Ecológica Morph",
+      "Cat Cafe Club Morph": "Club Café Gatos Morph",
+      "Heart Morph Pulse GIF": "Pulso Corazón Morph GIF"
     },
     "ctaSuggestions": [
       "ESCANÉAME",
@@ -862,7 +999,30 @@
       "customColor": "Color de Silueta",
       "outlineToggle": "Contorno Exterior",
       "outlineHint": "Trazo vectorial nítido que delimita la silueta exterior",
-      "density": "Densidad de Puntos"
+      "density": "Densidad de Puntos",
+      "catAll": "Todas",
+      "catSocial": "Social",
+      "catFood": "Comida",
+      "catRetail": "Tiendas",
+      "catNature": "Naturaleza",
+      "catPlaces": "Lugares",
+      "catBadges": "Insignias",
+      "expandAll": "Ver todas ({count})",
+      "collapseStrip": "Vista compacta",
+      "surfaceMode": "Superficie",
+      "surfaceClean": "Limpio",
+      "surfaceTinted": "Tintado",
+      "surfaceSticker": "Pegatina",
+      "fauxScale": "Escala de puntos",
+      "scaleAuto": "Auto",
+      "scaleFine": "Fino",
+      "scaleBold": "Grueso",
+      "outlineWeight": "Grosor del borde",
+      "weightThin": "Fino",
+      "weightMedium": "Medio",
+      "weightBold": "Grueso",
+      "outlineNotAvailable": "Silueta difuminada suave (sin borde)",
+      "ctaCompatibleHint": "Los marcos completos reemplazan la silueta; las píldoras y cintas funcionan con ellas."
     },
     "animation": {
       "sectionTitle": "Movimiento Cinético y GIF Animado",
@@ -881,6 +1041,15 @@
       "speedFast": "Rápido (0.7s)",
       "pause": "Pausar Movimiento",
       "resume": "Reanudar Movimiento"
+    },
+    "mode": {
+      "simple": "Simple",
+      "pro": "Estudio Pro",
+      "simpleDesc": "Solo pasos esenciales",
+      "proDesc": "121 plantillas, efectos y arte",
+      "proToolsSection": "Herramientas Pro",
+      "switchToPro": "¿Quieres degradados, sombras, arte o las 121 plantillas?",
+      "unlockProBtn": "Abrir Estudio Pro"
     }
   },
   "blog": {
@@ -1289,7 +1458,48 @@
     "faq": {
       "badge": "¿Tienes Dudas?"
     },
-    "howToHeading": "Cómo Crear un Código QR Personalizado en 5 Pasos"
+    "howToHeading": "Cómo Crear un Código QR Personalizado en 5 Pasos",
+    "welcome": {
+      "badge": "100% Gratis · Sin Cuenta",
+      "title": "Crea tu Código QR en Segundos",
+      "subtitle": "Añade tu enlace o Wi-Fi, coloca tu logotipo y descarga en PNG, SVG o PDF."
+    },
+    "simpleTrust": {
+      "freeTitle": "100% Gratis Siempre",
+      "freeDesc": "Sin marcas de agua ni suscripciones",
+      "noSignupTitle": "Sin Registro",
+      "noSignupDesc": "Crea y descarga al instante",
+      "privateTitle": "Privado en tu Navegador",
+      "privateDesc": "Tus datos no salen de tu dispositivo",
+      "foreverTitle": "Nunca Caduca",
+      "foreverDesc": "Códigos estáticos permanentes"
+    },
+    "simpleSteps": {
+      "badge": "3 Pasos Sencillos",
+      "title": "Cómo Crear tu Código QR",
+      "step1Title": "1. Añade tu Enlace o Datos",
+      "step1Desc": "Pega una URL, red Wi-Fi, contacto o texto. La vista previa se actualiza al instante.",
+      "step2Title": "2. Personaliza (Opcional)",
+      "step2Desc": "Elige un estilo rápido, añade tu logo o una etiqueta 'Escanéame'.",
+      "step3Title": "3. Descarga y Escanea",
+      "step3Desc": "Guarda en PNG, SVG o PDF gratis, sin marcas de agua ni cuentas."
+    },
+    "popularFormatsTitle": "Códigos QR Populares que Puedes Crear",
+    "popularFormatsSub": "Haz clic en cualquier opción para empezar con su formulario.",
+    "extraFormatsLabel": "También compatible:",
+    "simpleFeatures": {
+      "badge": "Diseñado para la Claridad",
+      "title": "Todo lo que Necesitas, Sin Complicaciones",
+      "sub": "Empieza en segundos en modo simple o abre Estudio Pro para efectos avanzados.",
+      "card1Title": "Inserta tu Logo con Seguridad",
+      "card1Desc": "Sube tu logotipo o elige entre 46 iconos con espaciado automático para escanear sin fallos.",
+      "card2Title": "Formatos Web y de Imprenta",
+      "card2Desc": "Descarga PNG nítidos para pantallas o vectores SVG y PDF para folletos y carteles.",
+      "card3Title": "Etiquetas Claras 'Escanéame'",
+      "card3Desc": "Añade marcos limpios con texto para invitar a escanear tu código.",
+      "card4Title": "Escáner QR Integrado",
+      "card4Desc": "Prueba cualquier código o lee capturas de pantalla directamente en tu navegador."
+    }
   },
   "howToUse": {
     "heroBadge": "Guía Paso a Paso",

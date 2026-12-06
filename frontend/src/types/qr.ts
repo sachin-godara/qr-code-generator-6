@@ -12,7 +12,23 @@ export type SilhouetteStyle =
   | "home_roof"
   | "heart_bloom"
   | "tshirt_tag"
-  | "crown_crest";
+  | "crown_crest"
+  | "gift_box"
+  | "shopping_bag"
+  | "speech_bubble"
+  | "wifi_beacon"
+  | "camera_shutter"
+  | "shield_badge"
+  | "cloud_burst"
+  | "map_pin_drop"
+  | "cat_head"
+  | "butterfly_bloom"
+  | "botanical_leaf"
+  | "boba_cup"
+  | "apple_crest"
+  | "flame_spark"
+  | "rocket_launch"
+  | "diamond_gem";
 
 export type AnimationStyle =
   | "none"
@@ -132,6 +148,9 @@ export interface QRSettings {
   silhouette_color?: string;
   silhouette_outline?: boolean;
   silhouette_density?: number;
+  silhouette_surface?: "clean" | "tinted" | "sticker";
+  silhouette_faux_scale?: "auto" | "fine" | "bold";
+  silhouette_outline_weight?: "thin" | "medium" | "bold";
   
   // Advanced
   error_correction: "L" | "M" | "Q" | "H";
@@ -218,6 +237,9 @@ export const defaultSettings: QRSettings = {
   silhouette_color: "#2563eb",
   silhouette_outline: true,
   silhouette_density: 0.48,
+  silhouette_surface: "clean",
+  silhouette_faux_scale: "auto",
+  silhouette_outline_weight: "medium",
   error_correction: "H",
   quiet_zone: 4,
   box_size: 10,

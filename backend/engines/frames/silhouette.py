@@ -2,19 +2,22 @@
 Silhouette Camouflage ("Shape-Morph") Frame Engine.
 
 Renders the valid QR matrix + protected quiet-zone moat securely inside
-an iconic Bezier contour (Thumbs-Up, Coffee Cup, Wildflower Scatter,
-Paw Print, House Roof, Heart Bloom, T-Shirt, Crown Crest) while filling the
-surrounding silhouette area with grid-aligned decorative faux QR modules
-matching the active dot drawer and gradient palette.
+an iconic Bezier contour while filling the surrounding silhouette area with
+grid-aligned decorative faux QR modules matching the active dot drawer and
+gradient palette, plus pure SVG vector export and contour-hugging shadows.
 """
 
 from __future__ import annotations
 
+import colorsys
+import json
 import math
-from typing import Any, Dict, List, Optional, Tuple
+from pathlib import Path
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from qrcode.image.styles.moduledrawers import SquareModuleDrawer
 from qrcode.main import ActiveWithNeighbors
 
@@ -28,6 +31,25 @@ from engines.dots import MODULE_DRAWER_REGISTRY
 #   ("C", cx1, cy1, cx2, cy2, x, y)
 #   ("Z",)
 ContourCmd = Tuple[Any, ...]
+
+_MANIFEST_PATH = Path(__file__).resolve().parents[2] / "assets" / "silhouettes_manifest.json"
+
+_OVERFLOW_DOT_STYLES = frozenset({
+    "isometric_3d",
+    "love_gifts",
+    "music_notes",
+    "leaf_connect",
+    "circuit_bridge",
+    "shield_connect",
+    "pipe_connect",
+    "block_bridge",
+})
+
+_OUTLINE_WEIGHT_MULT = {
+    "thin": 0.65,
+    "medium": 1.0,
+    "bold": 1.45,
+}
 
 
 def _ellipse_bezier_cmds(
@@ -99,193 +121,37 @@ def _floral_cloud_cmds(cx: float = 0.5, cy: float = 0.5) -> List[ContourCmd]:
     return cmds
 
 
-SILHOUETTE_SPECS: Dict[str, Dict[str, Any]] = {
-    "thumbs_up": {
-        "aspect_ratio": 1.0,
-        "qr_slot": {"cx": 0.605, "cy": 0.62, "size_ratio": 0.43},
-        "default_color": "#2563eb",
-        "stroke_factor": 0.018,
-        "outline_by_default": True,
-        "contour_paths": [
-            # Wrist / sleeve cuff on the left
-            _rounded_rect_cmds(0.055, 0.39, 0.185, 0.495, 0.048),
-            # Hand belly + raised thumb + curled right knuckles
-            [
-                ("M", 0.285, 0.41),
-                ("C", 0.285, 0.365, 0.34, 0.34, 0.385, 0.285),
-                ("C", 0.425, 0.23, 0.45, 0.12, 0.485, 0.07),
-                ("C", 0.515, 0.035, 0.59, 0.048, 0.60, 0.125),
-                ("C", 0.608, 0.195, 0.585, 0.275, 0.595, 0.325),
-                ("C", 0.602, 0.342, 0.635, 0.34, 0.695, 0.34),
-                ("L", 0.855, 0.34),
-                ("C", 0.918, 0.34, 0.955, 0.385, 0.95, 0.45),
-                ("C", 0.946, 0.52, 0.948, 0.72, 0.935, 0.80),
-                ("C", 0.922, 0.865, 0.872, 0.905, 0.80, 0.905),
-                ("L", 0.36, 0.905),
-                ("C", 0.31, 0.905, 0.285, 0.87, 0.285, 0.825),
-                ("Z",),
-            ],
-        ],
-    },
-    "coffee_cup": {
-        "aspect_ratio": 1.04,
-        "qr_slot": {"cx": 0.50, "cy": 0.625, "size_ratio": 0.45},
-        "default_color": "#78350f",
-        "stroke_factor": 0.017,
-        "outline_by_default": True,
-        "contour_paths": [
-            # Tapered takeaway cup body
-            [
-                ("M", 0.135, 0.275),
-                ("L", 0.865, 0.275),
-                ("L", 0.79, 0.95),
-                ("C", 0.784, 0.985, 0.745, 1.00, 0.70, 1.00),
-                ("L", 0.30, 1.00),
-                ("C", 0.255, 1.00, 0.216, 0.985, 0.21, 0.95),
-                ("Z",),
-            ],
-        ],
-    },
-    "wildflower_scatter": {
-        "aspect_ratio": 1.0,
-        "qr_slot": {"cx": 0.50, "cy": 0.50, "size_ratio": 0.54},
-        "default_color": "#7c3aed",
-        "stroke_factor": 0.008,
-        "outline_by_default": False,
-        "radial_fade": True,
-        "contour_paths": [_floral_cloud_cmds(0.5, 0.5)],
-    },
-    "paw_print": {
-        "aspect_ratio": 1.02,
-        "qr_slot": {"cx": 0.50, "cy": 0.68, "size_ratio": 0.42},
-        "default_color": "#0f766e",
-        "stroke_factor": 0.016,
-        "outline_by_default": True,
-        "contour_paths": [
-            # Central cushioned metacarpal pad
-            [
-                ("M", 0.50, 0.395),
-                ("C", 0.68, 0.395, 0.865, 0.55, 0.865, 0.73),
-                ("C", 0.865, 0.898, 0.745, 0.975, 0.615, 0.96),
-                ("C", 0.555, 0.952, 0.525, 0.935, 0.50, 0.935),
-                ("C", 0.475, 0.935, 0.445, 0.952, 0.385, 0.96),
-                ("C", 0.255, 0.975, 0.135, 0.898, 0.135, 0.73),
-                ("C", 0.135, 0.55, 0.32, 0.395, 0.50, 0.395),
-                ("Z",),
-            ],
-            _ellipse_bezier_cmds(0.145, 0.34, 0.098, 0.132, -22.0),
-            _ellipse_bezier_cmds(0.365, 0.18, 0.102, 0.140, -8.0),
-            _ellipse_bezier_cmds(0.635, 0.18, 0.102, 0.140, 8.0),
-            _ellipse_bezier_cmds(0.855, 0.34, 0.098, 0.132, 22.0),
-        ],
-    },
-    "home_roof": {
-        "aspect_ratio": 1.04,
-        "qr_slot": {"cx": 0.50, "cy": 0.655, "size_ratio": 0.45},
-        "default_color": "#0369a1",
-        "stroke_factor": 0.017,
-        "outline_by_default": True,
-        "contour_paths": [
-            [
-                ("M", 0.50, 0.06),
-                ("L", 0.70, 0.22),
-                ("L", 0.70, 0.115),
-                ("L", 0.825, 0.115),
-                ("L", 0.825, 0.315),
-                ("L", 0.95, 0.415),
-                ("L", 0.915, 0.465),
-                ("L", 0.855, 0.465),
-                ("L", 0.855, 0.945),
-                ("C", 0.855, 0.975, 0.83, 0.995, 0.80, 0.995),
-                ("L", 0.20, 0.995),
-                ("C", 0.17, 0.995, 0.145, 0.975, 0.145, 0.945),
-                ("L", 0.145, 0.465),
-                ("L", 0.085, 0.465),
-                ("L", 0.05, 0.415),
-                ("Z",),
-            ],
-        ],
-    },
-    "heart_bloom": {
-        "aspect_ratio": 0.98,
-        "qr_slot": {"cx": 0.50, "cy": 0.455, "size_ratio": 0.43},
-        "default_color": "#e11d48",
-        "stroke_factor": 0.017,
-        "outline_by_default": True,
-        "contour_paths": [
-            [
-                ("M", 0.50, 0.93),
-                ("C", 0.20, 0.78, 0.04, 0.56, 0.04, 0.33),
-                ("C", 0.04, 0.14, 0.20, 0.04, 0.36, 0.07),
-                ("C", 0.44, 0.088, 0.485, 0.145, 0.50, 0.185),
-                ("C", 0.515, 0.145, 0.56, 0.088, 0.64, 0.07),
-                ("C", 0.80, 0.04, 0.96, 0.14, 0.96, 0.33),
-                ("C", 0.96, 0.56, 0.80, 0.78, 0.50, 0.93),
-                ("Z",),
-            ],
-        ],
-    },
-    "tshirt_tag": {
-        "aspect_ratio": 0.98,
-        "qr_slot": {"cx": 0.50, "cy": 0.585, "size_ratio": 0.43},
-        "default_color": "#4338ca",
-        "stroke_factor": 0.017,
-        "outline_by_default": True,
-        "contour_paths": [
-            [
-                ("M", 0.36, 0.09),
-                ("C", 0.41, 0.175, 0.59, 0.175, 0.64, 0.09),
-                ("L", 0.80, 0.145),
-                ("C", 0.84, 0.16, 0.915, 0.245, 0.965, 0.355),
-                ("L", 0.875, 0.50),
-                ("L", 0.785, 0.445),
-                ("L", 0.785, 0.90),
-                ("C", 0.785, 0.925, 0.765, 0.94, 0.74, 0.94),
-                ("L", 0.26, 0.94),
-                ("C", 0.235, 0.94, 0.215, 0.925, 0.215, 0.90),
-                ("L", 0.215, 0.445),
-                ("L", 0.125, 0.50),
-                ("L", 0.035, 0.355),
-                ("C", 0.085, 0.245, 0.16, 0.16, 0.20, 0.145),
-                ("Z",),
-            ],
-        ],
-    },
-    "crown_crest": {
-        "aspect_ratio": 1.0,
-        "qr_slot": {"cx": 0.50, "cy": 0.60, "size_ratio": 0.435},
-        "default_color": "#b45309",
-        "stroke_factor": 0.017,
-        "outline_by_default": True,
-        "contour_paths": [
-            [
-                ("M", 0.16, 0.885),
-                ("L", 0.07, 0.23),
-                ("C", 0.068, 0.185, 0.115, 0.165, 0.145, 0.195),
-                ("L", 0.305, 0.35),
-                ("L", 0.47, 0.12),
-                ("C", 0.488, 0.095, 0.512, 0.095, 0.53, 0.12),
-                ("L", 0.695, 0.35),
-                ("L", 0.855, 0.195),
-                ("C", 0.885, 0.165, 0.932, 0.185, 0.93, 0.23),
-                ("L", 0.84, 0.885),
-                ("C", 0.70, 0.945, 0.30, 0.945, 0.16, 0.885),
-                ("Z",),
-            ],
-        ],
-    },
-}
+def _load_silhouette_specs() -> Dict[str, Dict[str, Any]]:
+    """Load canonical silhouette specs from backend/assets/silhouettes_manifest.json."""
+    with _MANIFEST_PATH.open("r", encoding="utf-8") as fh:
+        raw = json.load(fh)
+    specs: Dict[str, Dict[str, Any]] = {}
+    for sid, entry in raw.items():
+        spec = dict(entry)
+        spec["contour_paths"] = [
+            [tuple(cmd) for cmd in path] for path in entry.get("contour_paths", [])
+        ]
+        specs[sid] = spec
+    return specs
+
+
+SILHOUETTE_SPECS: Dict[str, Dict[str, Any]] = _load_silhouette_specs()
+
+
+def reload_silhouette_specs() -> Dict[str, Dict[str, Any]]:
+    """Reload SILHOUETTE_SPECS from disk (useful after manifest sync in tests)."""
+    SILHOUETTE_SPECS.clear()
+    SILHOUETTE_SPECS.update(_load_silhouette_specs())
+    return SILHOUETTE_SPECS
 
 
 def _flatten_contour_cmds(
-    cmds: List[ContourCmd], width: int, height: int, curve_steps: int = 28
+    cmds: Sequence[ContourCmd], width: float, height: float, curve_steps: int = 24
 ) -> List[Tuple[float, float]]:
     """Evaluate normalized Bezier commands into pixel-space polygon vertices."""
     pts: List[Tuple[float, float]] = []
     cur_x, cur_y = 0.0, 0.0
     start_x, start_y = 0.0, 0.0
-    # X scales with width; normalized Y lives in [0..aspect_ratio], so Y also scales by width
-    # when canvas_h == round(canvas_w * aspect_ratio). Using min ensures exact aspect fit.
     scale = float(width)
 
     for cmd in cmds:
@@ -320,6 +186,60 @@ def _flatten_contour_cmds(
             if pts and (abs(cur_x - start_x) > 0.5 or abs(cur_y - start_y) > 0.5):
                 pts.append((start_x, start_y))
     return pts
+
+
+def _points_in_polygon_batch(
+    px: np.ndarray, py: np.ndarray, poly: Sequence[Tuple[float, float]]
+) -> np.ndarray:
+    """Vectorized ray-casting check matching JS pointInPolygon over flattened 1D arrays."""
+    n = len(poly)
+    if n < 3:
+        return np.zeros(px.shape, dtype=bool)
+    arr = np.asarray(poly, dtype=np.float32)
+    x1 = arr[:, 0]
+    y1 = arr[:, 1]
+    x2 = np.roll(x1, 1)
+    y2 = np.roll(y1, 1)
+    dy = y2 - y1
+    dy = np.where(np.abs(dy) < 1e-9, 1e-9, dy)
+
+    px_c = px[:, None]
+    py_c = py[:, None]
+    cond_y = (y1[None, :] > py_c) != (y2[None, :] > py_c)
+    x_int = ((x2[None, :] - x1[None, :]) * (py_c - y1[None, :])) / dy[None, :] + x1[None, :]
+    crossings = np.sum(cond_y & (px_c < x_int), axis=1)
+    return (crossings % 2) == 1
+
+
+def _inset_inside_contours_mask(
+    cx_grid: np.ndarray,
+    cy_grid: np.ndarray,
+    inset: float,
+    polygons: Sequence[Sequence[Tuple[float, float]]],
+) -> np.ndarray:
+    """Return boolean mask (rows, cols) matching TS 5-point isInsetInsideContours."""
+    shape = cx_grid.shape
+    fx = cx_grid.ravel().astype(np.float32)
+    fy = cy_grid.ravel().astype(np.float32)
+
+    if inset > 0.5:
+        probes = [
+            (fx, fy),
+            (fx - inset, fy),
+            (fx + inset, fy),
+            (fx, fy - inset),
+            (fx, fy + inset),
+        ]
+    else:
+        probes = [(fx, fy)]
+
+    all_ok = np.ones(fx.shape, dtype=bool)
+    for px, py in probes:
+        in_any = np.zeros(fx.shape, dtype=bool)
+        for poly in polygons:
+            in_any |= _points_in_polygon_batch(px, py, poly)
+        all_ok &= in_any
+    return all_ok.reshape(shape)
 
 
 def _cell_hash(dr: int, dc: int, seed: int = 1337) -> float:
@@ -369,6 +289,75 @@ def _compute_gradient_rgb_array(
     return out
 
 
+def _blend_rgb(c1: Tuple[int, int, int], c2: Tuple[int, int, int], t: float) -> Tuple[int, int, int]:
+    t = max(0.0, min(1.0, float(t)))
+    return (
+        int(round(c1[0] * (1.0 - t) + c2[0] * t)),
+        int(round(c1[1] * (1.0 - t) + c2[1] * t)),
+        int(round(c1[2] * (1.0 - t) + c2[2] * t)),
+    )
+
+
+def _derive_floral_palette(
+    fg_start: Tuple[int, int, int],
+    fg_end: Tuple[int, int, int],
+    back_rgb: Tuple[int, int, int],
+    color_mode: str,
+) -> Tuple[Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int]]:
+    """Derive blossom-core, mini-heart, and leaf colors harmonized with active palette."""
+    is_default_violet = (
+        abs(fg_start[0] - 124) <= 18
+        and abs(fg_start[1] - 58) <= 18
+        and abs(fg_start[2] - 237) <= 18
+        and color_mode == "match_dots"
+        and (back_rgb[0] + back_rgb[1] + back_rgb[2]) / 3.0 > 180
+    )
+    if is_default_violet:
+        return (244, 63, 94), (236, 72, 153), (16, 185, 129)
+
+    r, g, b = fg_start[0] / 255.0, fg_start[1] / 255.0, fg_start[2] / 255.0
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    bg_lum = (0.299 * back_rgb[0] + 0.587 * back_rgb[1] + 0.114 * back_rgb[2]) / 255.0
+
+    def hsv_rgb(hh: float, ss: float, vv: float) -> Tuple[int, int, int]:
+        cr, cg, cb = colorsys.hsv_to_rgb(hh % 1.0, max(0.0, min(1.0, ss)), max(0.0, min(1.0, vv)))
+        return (int(round(cr * 255)), int(round(cg * 255)), int(round(cb * 255)))
+
+    if s < 0.12:
+        # Monochrome or inverted grayscale palette: harmonize cleanly
+        target_v = 0.85 if bg_lum < 0.45 else 0.32
+        return (
+            _blend_rgb(fg_start, fg_end, 0.5),
+            hsv_rgb(0.94, 0.45, target_v),
+            hsv_rgb(0.42, 0.40, target_v),
+        )
+
+    core = fg_end if fg_end != fg_start else hsv_rgb(h + 0.08, max(0.55, s), max(0.55, v))
+    heart = hsv_rgb(h - 0.07, max(0.55, s * 0.95), min(0.92, max(0.45, v)))
+    leaf = hsv_rgb(h + 0.32, max(0.48, s * 0.85), max(0.45, min(0.85, v)))
+    return core, heart, leaf
+
+
+def _parse_shadow_rgb(shadow_color: str, effect_shadow: str) -> Tuple[int, int, int]:
+    """Parse hex or rgb/rgba shadow string safely."""
+    s_color = str(shadow_color or "").strip()
+    if s_color.startswith("#"):
+        clean_hex = s_color.lstrip("#")[:6]
+        if len(clean_hex) == 6 and all(c in "0123456789abcdefABCDEF" for c in clean_hex):
+            return hex_to_rgb("#" + clean_hex)
+    elif s_color.startswith("rgb"):
+        try:
+            parts = s_color.split("(")[1].split(")")[0].split(",")
+            return (
+                max(0, min(255, int(float(parts[0].strip())))),
+                max(0, min(255, int(float(parts[1].strip())))),
+                max(0, min(255, int(float(parts[2].strip())))),
+            )
+        except Exception:
+            pass
+    return (0, 102, 255) if effect_shadow == "neon" else (0, 0, 0)
+
+
 class _MockFauxColorMask:
     def __init__(self, back_color: Tuple[int, int, int, int]):
         self.back_color = back_color
@@ -392,14 +381,16 @@ def _render_faux_modules_layer(
     gradient_type: str,
     fg_start: Tuple[int, int, int],
     fg_end: Tuple[int, int, int],
-    silhouette_style: str,
+    cell_motif: Optional[str],
     cx_grid: int,
     cy_grid: int,
+    color_mode: str,
+    back_rgb: Tuple[int, int, int],
 ) -> Image.Image:
     """Render faux QR modules over transparent canvas reusing MODULE_DRAWER_REGISTRY."""
     rows, cols = faux_grid.shape
-    w = cols * box_size
-    h = rows * box_size
+    w = max(1, cols * box_size)
+    h = max(1, rows * box_size)
 
     mock = _MockFauxQRImage(w, h, box_size)
     drawer_cls = MODULE_DRAWER_REGISTRY.get(dot_style, SquareModuleDrawer)
@@ -418,7 +409,7 @@ def _render_faux_modules_layer(
                 continue
             dr = r - cy_grid
             dc = c - cx_grid
-            if silhouette_style == "wildflower_scatter":
+            if cell_motif == "floral":
                 floral_roll = _cell_hash(dr, dc, seed=9091)
                 if floral_roll < 0.30:
                     floral_cells.append((r, c, floral_roll))
@@ -451,15 +442,15 @@ def _render_faux_modules_layer(
     layer = Image.fromarray(out_arr, mode="RGBA")
 
     if floral_cells:
+        core_rgb, heart_rgb, leaf_rgb = _derive_floral_palette(fg_start, fg_end, back_rgb, color_mode)
         fdraw = ImageDraw.Draw(layer)
         s = float(box_size)
         for r, c, roll in floral_cells:
             cx = (c + 0.5) * s
             cy = (r + 0.5) * s
             if roll < 0.16:
-                # 5-petal mini wildflower blossom
-                petal_r = max(2.0, s * 0.26)
-                ring_r = max(2.0, s * 0.30)
+                petal_r = max(1.8, s * 0.25)
+                ring_r = max(1.8, s * 0.28)
                 for p in range(5):
                     ang = p * (2.0 * math.pi / 5.0) - math.pi / 2.0
                     px = cx + ring_r * math.cos(ang)
@@ -471,20 +462,18 @@ def _render_faux_modules_layer(
                 core_r = max(1.2, s * 0.16)
                 fdraw.ellipse(
                     [cx - core_r, cy - core_r, cx + core_r, cy + core_r],
-                    fill=(244, 63, 94, 245),
+                    fill=core_rgb + (245,),
                 )
             elif roll < 0.24:
-                # Mini heart accent
                 hr = max(1.6, s * 0.22)
                 top_y = cy - s * 0.10
-                fdraw.ellipse([cx - 2 * hr, top_y - hr, cx, top_y + hr], fill=(236, 72, 153, 235))
-                fdraw.ellipse([cx, top_y - hr, cx + 2 * hr, top_y + hr], fill=(236, 72, 153, 235))
+                fdraw.ellipse([cx - 2 * hr, top_y - hr, cx, top_y + hr], fill=heart_rgb + (235,))
+                fdraw.ellipse([cx, top_y - hr, cx + 2 * hr, top_y + hr], fill=heart_rgb + (235,))
                 fdraw.polygon(
                     [(cx - 2 * hr, top_y + 0.2 * hr), (cx + 2 * hr, top_y + 0.2 * hr), (cx, cy + s * 0.40)],
-                    fill=(236, 72, 153, 235),
+                    fill=heart_rgb + (235,),
                 )
             else:
-                # Delicate tilted botanical leaf pair
                 lpts = _flatten_contour_cmds(
                     _ellipse_bezier_cmds(0.5, 0.5, 0.22, 0.42, 35.0),
                     max(4, int(s)),
@@ -492,102 +481,172 @@ def _render_faux_modules_layer(
                     curve_steps=10,
                 )
                 shifted = [(px - s * 0.5 + cx, py - s * 0.5 + cy) for px, py in lpts]
-                fdraw.polygon(shifted, fill=(16, 185, 129, 225))
+                fdraw.polygon(shifted, fill=leaf_rgb + (225,))
 
     return layer
 
 
-def _draw_silhouette_accents(
-    canvas: Image.Image,
-    style: str,
-    width: int,
+def _resolve_role_rgba(
+    role: Optional[str],
     accent_rgb: Tuple[int, int, int],
     card_bg_rgb: Tuple[int, int, int],
+    alpha: float = 1.0,
+) -> Optional[Tuple[int, int, int, int]]:
+    if not role:
+        return None
+    a = max(0, min(255, int(round(alpha * 255))))
+    if role == "accent":
+        return accent_rgb + (a,)
+    if role == "accent_dark":
+        return tuple(max(0, c - 28) for c in accent_rgb) + (a,)
+    if role == "accent_light":
+        return _blend_rgb(accent_rgb, (255, 255, 255), 0.35) + (a,)
+    if role == "highlight":
+        return (255, 255, 255, a)
+    if role == "card_bg":
+        return card_bg_rgb + (a,)
+    return accent_rgb + (a,)
+
+
+def _draw_silhouette_accents(
+    canvas: Image.Image,
+    accents: Sequence[Dict[str, Any]],
+    width: int,
+    height: int,
+    accent_rgb: Tuple[int, int, int],
+    card_bg_rgb: Tuple[int, int, int],
+    offset_x: int = 0,
+    offset_y: int = 0,
 ) -> None:
-    """Draw signature structural silhouette props outside the QR quiet zone."""
-    draw = ImageDraw.Draw(canvas)
-    w = float(width)
+    """Draw structural silhouette props at 2x supersampling outside the QR quiet zone."""
+    if not accents:
+        return
 
-    if style == "coffee_cup":
-        # Two-tier kraft / espresso takeaway cup lid sitting directly above cup rim (y <= 0.275)
-        lid_rgb = accent_rgb
-        lid_dark = tuple(max(0, c - 28) for c in lid_rgb)
-        # Sip tab
-        draw.rounded_rectangle(
-            [w * 0.24, w * 0.082, w * 0.37, w * 0.135],
-            radius=max(2, int(w * 0.015)),
-            fill=lid_dark + (255,),
-        )
-        # Upper dome tier
-        draw.rounded_rectangle(
-            [w * 0.145, w * 0.12, w * 0.855, w * 0.21],
-            radius=max(2, int(w * 0.025)),
-            fill=lid_rgb + (255,),
-        )
-        # Lower collar rim
-        draw.rounded_rectangle(
-            [w * 0.095, w * 0.195, w * 0.905, w * 0.278],
-            radius=max(2, int(w * 0.028)),
-            fill=lid_dark + (255,),
-            outline=card_bg_rgb + (255,),
-            width=max(1, int(round(w * 0.008))),
-        )
-        # Highlight stripe on collar
-        draw.rounded_rectangle(
-            [w * 0.135, w * 0.215, w * 0.865, w * 0.232],
-            radius=max(1, int(w * 0.008)),
-            fill=(255, 255, 255, 70),
-        )
+    ss = 2 if max(width, height) <= 2048 else 1
+    w = float(width * ss)
+    layer = Image.new("RGBA", (width * ss, height * ss), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
 
-        # Floating roasted coffee beans outside cup wings
-        beans = [
-            (0.085, 0.72, 0.044, 0.030, -28.0),
-            (0.925, 0.62, 0.042, 0.029, 25.0),
-            (0.89, 0.86, 0.036, 0.025, -18.0),
-        ]
-        for bx, by, rx, ry, ang in beans:
-            pts = _flatten_contour_cmds(_ellipse_bezier_cmds(bx, by, rx, ry, ang), width, width, curve_steps=16)
-            draw.polygon(pts, fill=lid_rgb + (255,))
-            rad = math.radians(ang)
-            sx = math.cos(rad) * rx * 0.65 * w
-            sy = math.sin(rad) * rx * 0.65 * w
-            draw.line(
-                [(bx * w - sx, by * w - sy), (bx * w + sx, by * w + sy)],
-                fill=card_bg_rgb + (255,),
-                width=max(1, int(round(w * 0.009))),
+    for acc in accents:
+        atype = acc.get("type")
+        alpha = float(acc.get("alpha", 1.0))
+        fill_col = _resolve_role_rgba(acc.get("fill_role"), accent_rgb, card_bg_rgb, alpha)
+        outline_col = _resolve_role_rgba(acc.get("outline_role"), accent_rgb, card_bg_rgb, 1.0)
+        stroke_col = _resolve_role_rgba(acc.get("stroke_role"), accent_rgb, card_bg_rgb, alpha)
+        stroke_w = max(1, int(round(w * float(acc.get("stroke_factor", 0.008)))))
+
+        if atype == "rounded_rect":
+            x0 = acc["x"] * w
+            y0 = acc["y"] * w
+            x1 = (acc["x"] + acc["w"]) * w
+            y1 = (acc["y"] + acc["h"]) * w
+            rad = max(2, int(round(acc.get("r", 0.015) * w)))
+            draw.rounded_rectangle(
+                [x0, y0, x1, y1],
+                radius=rad,
+                fill=fill_col,
+                outline=outline_col,
+                width=stroke_w if outline_col else 0,
             )
-
-    elif style == "tshirt_tag":
-        # Crisp crewneck rib arc snugly parallel to neck curve
-        stroke_w = max(2, int(round(w * 0.012)))
-        rib_pts = _flatten_contour_cmds(
-            [("M", 0.36, 0.118), ("C", 0.41, 0.203, 0.59, 0.203, 0.64, 0.118)],
-            width,
-            width,
-            curve_steps=20,
-        )
-        draw.line(rib_pts, fill=accent_rgb + (230,), width=stroke_w, joint="curve")
-
-    elif style == "home_roof":
-        # Chimney cap bar highlight
-        draw.rounded_rectangle(
-            [w * 0.692, w * 0.105, w * 0.835, w * 0.145],
-            radius=max(1, int(w * 0.01)),
-            fill=accent_rgb + (255,),
-        )
-
-    elif style == "crown_crest":
-        # Glowing jewel orbs crowning each peak
-        gem_r = max(3.0, w * 0.025)
-        peaks = [(0.11, 0.162), (0.50, 0.088), (0.89, 0.162)]
-        for px, py in peaks:
-            cx, cy = px * w, py * w
+        elif atype == "ellipse":
+            pts = _flatten_contour_cmds(
+                _ellipse_bezier_cmds(acc["cx"], acc["cy"], acc["rx"], acc["ry"], acc.get("angle", 0.0)),
+                width * ss,
+                height * ss,
+                curve_steps=18,
+            )
+            if fill_col:
+                draw.polygon(pts, fill=fill_col)
+            if outline_col:
+                draw.line(pts + [pts[0]], fill=outline_col, width=stroke_w, joint="curve")
+        elif atype == "circle":
+            cx, cy, rad = acc["cx"] * w, acc["cy"] * w, max(2.0, acc["r"] * w)
             draw.ellipse(
-                [cx - gem_r, cy - gem_r, cx + gem_r, cy + gem_r],
-                fill=accent_rgb + (255,),
-                outline=card_bg_rgb + (255,),
-                width=max(1, int(round(w * 0.007))),
+                [cx - rad, cy - rad, cx + rad, cy + rad],
+                fill=fill_col,
+                outline=outline_col,
+                width=stroke_w if outline_col else 0,
             )
+        elif atype == "line":
+            draw.line(
+                [(acc["x1"] * w, acc["y1"] * w), (acc["x2"] * w, acc["y2"] * w)],
+                fill=stroke_col,
+                width=stroke_w,
+            )
+        elif atype == "stroke_path":
+            pts = _flatten_contour_cmds(acc["cmds"], width * ss, height * ss, curve_steps=20)
+            draw.line(pts, fill=stroke_col, width=stroke_w, joint="curve")
+        elif atype == "fill_path":
+            pts = _flatten_contour_cmds(acc["cmds"], width * ss, height * ss, curve_steps=20)
+            if fill_col:
+                draw.polygon(pts, fill=fill_col)
+            if outline_col:
+                draw.line(pts, fill=outline_col, width=stroke_w, joint="curve")
+
+    if ss > 1:
+        layer = layer.resize((width, height), Image.Resampling.LANCZOS)
+    canvas.paste(layer, (offset_x, offset_y), layer)
+
+
+def _compute_contour_shadow_padding(
+    canvas_w: int,
+    canvas_h: int,
+    effect_shadow: str,
+    bg_transparent: bool,
+    canvas_border_width: int,
+) -> Tuple[int, int, int, int]:
+    """Return (blur_r, offset_y, margin_x, margin_y) when silhouette casts contour shadow."""
+    if bg_transparent or canvas_border_width > 0 or effect_shadow == "none":
+        return 0, 0, 0, 0
+    scale = max(canvas_w, canvas_h) / 300.0
+    raw_blur = (25 if effect_shadow == "soft" else (35 if effect_shadow == "elevated" else 30)) * scale
+    blur_r = max(1, min(140, int(raw_blur)))
+    raw_offset = (12 if effect_shadow == "elevated" else (6 if effect_shadow == "soft" else 0)) * scale
+    offset_y = max(0, min(70, int(raw_offset)))
+    margin_x = int(round(blur_r * 1.6))
+    margin_y = int(round(blur_r * 1.6)) + offset_y
+    return blur_r, offset_y, margin_x, margin_y
+
+
+def _resolve_faux_step(modules_count: int, faux_scale: str) -> int:
+    mode = (faux_scale or "auto").strip().lower()
+    if mode == "bold":
+        return 2
+    if mode == "fine":
+        return 1
+    if modules_count >= 73:
+        return 3
+    if modules_count >= 41:
+        return 2
+    return 1
+
+
+def _resolve_palette(
+    spec: Dict[str, Any],
+    dots_color: str,
+    dots_color_end: str,
+    gradient_type: str,
+    bg_color: str,
+    frame_color: str,
+    silhouette_color_mode: str,
+    silhouette_color: str,
+) -> Tuple[Tuple[int, int, int], Tuple[int, int, int], str, Tuple[int, int, int], Tuple[int, int, int]]:
+    dots_rgb = hex_to_rgb(dots_color) if str(dots_color).startswith("#") else (0, 0, 0)
+    dots_end_rgb = (
+        hex_to_rgb(dots_color_end)
+        if str(dots_color_end).startswith("#") and gradient_type != "Solid Color"
+        else dots_rgb
+    )
+    custom_rgb = hex_to_rgb(silhouette_color) if str(silhouette_color).startswith("#") else hex_to_rgb(spec["default_color"])
+    frame_rgb = hex_to_rgb(frame_color) if str(frame_color).startswith("#") else dots_rgb
+    back_rgb = hex_to_rgb(bg_color) if str(bg_color).startswith("#") else (255, 255, 255)
+
+    c_mode = (silhouette_color_mode or "match_dots").lower()
+    if c_mode == "custom":
+        return custom_rgb, custom_rgb, "Solid Color", custom_rgb, back_rgb
+    if c_mode == "match_frame":
+        return frame_rgb, frame_rgb, "Solid Color", frame_rgb, back_rgb
+    return dots_rgb, dots_end_rgb, gradient_type, dots_rgb, back_rgb
 
 
 def apply_silhouette_frame(
@@ -607,6 +666,12 @@ def apply_silhouette_frame(
     silhouette_color: str = "#2563eb",
     silhouette_outline: bool = True,
     silhouette_density: float = 0.48,
+    silhouette_surface: str = "clean",
+    silhouette_faux_scale: str = "auto",
+    silhouette_outline_weight: str = "medium",
+    effect_shadow: str = "none",
+    effect_shadow_color: str = "rgba(0,0,0,0.2)",
+    canvas_border_width: int = 0,
 ) -> Image.Image:
     """Wrap qr_img inside a Silhouette Camouflage contour filled with matching faux modules."""
     style = (silhouette_style or "none").strip().lower()
@@ -614,20 +679,18 @@ def apply_silhouette_frame(
         return qr_img
 
     spec = SILHOUETTE_SPECS[style]
-    s = max(2, int(box_size))
+    s = max(1, int(box_size))
     qr_rgba = qr_img.convert("RGBA") if qr_img.mode != "RGBA" else qr_img
     qr_w, qr_h = qr_rgba.size
 
     slot = spec["qr_slot"]
     aspect = float(spec.get("aspect_ratio", 1.0))
 
-    # Snap outer canvas & QR position strictly to multiples of box_size (s)
-    # so every outer faux module aligns seamlessly onto the real QR module grid.
     raw_canvas_w = max(qr_w / slot["size_ratio"], qr_w + s * 8)
     cols = max(modules_count + 2 * quiet_zone + 8, int(round(raw_canvas_w / s)))
     if (cols - (modules_count + 2 * quiet_zone)) % 2 != 0 and abs(slot["cx"] - 0.5) < 0.01:
         cols += 1
-    rows = max(cols, int(round((cols * aspect))))
+    rows = max(cols, int(round(cols * aspect)))
 
     canvas_w = cols * s
     canvas_h = rows * s
@@ -641,35 +704,26 @@ def apply_silhouette_frame(
     qr_x = qr_col * s
     qr_y = qr_row * s
 
-    # Resolve palette colors cleanly
-    dots_rgb = hex_to_rgb(dots_color) if str(dots_color).startswith("#") else (0, 0, 0)
-    dots_end_rgb = (
-        hex_to_rgb(dots_color_end)
-        if str(dots_color_end).startswith("#") and gradient_type != "Solid Color"
-        else dots_rgb
+    faux_start, faux_end, faux_grad, outline_rgb, back_rgb = _resolve_palette(
+        spec, dots_color, dots_color_end, gradient_type, bg_color, frame_color,
+        silhouette_color_mode, silhouette_color,
     )
-    custom_rgb = hex_to_rgb(silhouette_color) if str(silhouette_color).startswith("#") else hex_to_rgb(spec["default_color"])
-    frame_rgb = hex_to_rgb(frame_color) if str(frame_color).startswith("#") else dots_rgb
-    back_rgb = hex_to_rgb(bg_color) if str(bg_color).startswith("#") else (255, 255, 255)
+    surface = (silhouette_surface or "clean").strip().lower()
+    weight_mult = _OUTLINE_WEIGHT_MULT.get((silhouette_outline_weight or "medium").lower(), 1.0)
+    stroke_w = max(2, int(round(canvas_w * float(spec.get("stroke_factor", 0.017)) * weight_mult)))
 
-    c_mode = (silhouette_color_mode or "match_dots").lower()
-    if c_mode == "custom":
-        faux_start = custom_rgb
-        faux_end = custom_rgb
-        faux_grad = "Solid Color"
-        outline_rgb = custom_rgb
-    elif c_mode == "match_frame":
-        faux_start = frame_rgb
-        faux_end = frame_rgb
-        faux_grad = "Solid Color"
-        outline_rgb = frame_rgb
-    else:  # match_dots
-        faux_start = dots_rgb
-        faux_end = dots_end_rgb
-        faux_grad = gradient_type
-        outline_rgb = dots_rgb
+    # Sticker die-cut mode adds outer halo margin around contour
+    sticker_pad = max(4, int(round(stroke_w * 2.2))) if surface == "sticker" else 0
+    blur_r, shadow_off_y, shadow_mx, shadow_my = _compute_contour_shadow_padding(
+        canvas_w, canvas_h, effect_shadow, bg_transparent, canvas_border_width
+    )
+    pad_x = max(sticker_pad, shadow_mx)
+    pad_top = max(sticker_pad, shadow_my - shadow_off_y)
+    pad_bot = max(sticker_pad, shadow_my)
+    total_w = canvas_w + pad_x * 2
+    total_h = canvas_h + pad_top + pad_bot
 
-    # Build antialiased contour fill mask + slightly inset module clip mask
+    # Build antialiased contour fill mask + unified 5-point faux grid mask
     fill_mask = Image.new("L", (canvas_w, canvas_h), 0)
     fill_draw = ImageDraw.Draw(fill_mask)
     polygons: List[List[Tuple[float, float]]] = []
@@ -678,83 +732,174 @@ def apply_silhouette_frame(
         polygons.append(poly)
         fill_draw.polygon(poly, fill=255)
 
-    stroke_w = max(2, int(round(canvas_w * float(spec.get("stroke_factor", 0.017)))))
-    inset_margin = stroke_w + max(2, s // 2)
-
-    # Erode contour lightly by drawing black stroke over mask edge so faux dots stay crisp inside outline
-    inner_clip_mask = fill_mask.copy()
-    inner_draw = ImageDraw.Draw(inner_clip_mask)
-    for poly in polygons:
-        inner_draw.line(poly, fill=0, width=inset_margin * 2)
-
-    # Sample cell centers against inner_clip_mask and exclude protected quiet-zone moat
-    inner_arr = np.array(inner_clip_mask)
+    cell_motif = spec.get("cell_motif")
+    is_overflow_drawer = dot_style in _OVERFLOW_DOT_STYLES or cell_motif == "floral"
     data_col0 = qr_col + quiet_zone
     data_row0 = qr_row + quiet_zone
-    effective_moat = max(3, int(quiet_zone))
-    moat_c0 = data_col0 - effective_moat
-    moat_c1 = data_col0 + modules_count + effective_moat
-    moat_r0 = data_row0 - effective_moat
-    moat_r1 = data_row0 + modules_count + effective_moat
+    effective_moat = max(4 if (is_overflow_drawer or bg_transparent) else 3, int(quiet_zone))
+    moat_x0 = (data_col0 - effective_moat) * s
+    moat_x1 = (data_col0 + modules_count + effective_moat) * s
+    moat_y0 = (data_row0 - effective_moat) * s
+    moat_y1 = (data_row0 + modules_count + effective_moat) * s
+
+    faux_step = _resolve_faux_step(modules_count, silhouette_faux_scale)
+    s_faux = s * faux_step
+    inset_margin = stroke_w + max(2, s_faux // 2)
+
+    c_off = qr_col % faux_step
+    r_off = qr_row % faux_step
+    scols = max(1, (cols - c_off) // faux_step)
+    srows = max(1, (rows - r_off) // faux_step)
+
+    sc_idx = np.arange(scols, dtype=np.float32)
+    sr_idx = np.arange(srows, dtype=np.float32)
+    grid_cx = c_off * s + (sc_idx[None, :] + 0.5) * s_faux
+    grid_cy = r_off * s + (sr_idx[:, None] + 0.5) * s_faux
+    grid_cx = np.broadcast_to(grid_cx, (srows, scols))
+    grid_cy = np.broadcast_to(grid_cy, (srows, scols))
+
+    inside_mask = _inset_inside_contours_mask(grid_cx, grid_cy, inset_margin, polygons)
 
     density = max(0.25, min(0.70, float(silhouette_density)))
     radial_fade = bool(spec.get("radial_fade", False))
-    cx_grid = int(round(cols * slot["cx"]))
-    cy_grid = int(round(rows * slot["cy"]))
-    max_rad = max(6.0, float(max(cols, rows)) * 0.48)
+    cx_super = int(round((cols * slot["cx"] - c_off) / faux_step))
+    cy_super = int(round((rows * slot["cy"] - r_off) / faux_step))
+    max_rad = max(6.0, float(max(scols, srows)) * 0.48)
 
-    faux_grid = np.zeros((rows, cols), dtype=bool)
-    for r in range(rows):
-        py_c = min(canvas_h - 1, int((r + 0.5) * s))
-        for c in range(cols):
-            if moat_r0 <= r < moat_r1 and moat_c0 <= c < moat_c1:
+    faux_grid = np.zeros((srows, scols), dtype=bool)
+    for sr in range(srows):
+        py0 = r_off * s + sr * s_faux
+        py1 = py0 + s_faux
+        for sc in range(scols):
+            if not inside_mask[sr, sc]:
                 continue
-            px_c = min(canvas_w - 1, int((c + 0.5) * s))
-            if inner_arr[py_c, px_c] < 128:
+            px0 = c_off * s + sc * s_faux
+            px1 = px0 + s_faux
+            if px1 > moat_x0 and px0 < moat_x1 and py1 > moat_y0 and py0 < moat_y1:
                 continue
 
-            dr = r - cy_grid
-            dc = c - cx_grid
+            dr = sr - cy_super
+            dc = sc - cx_super
             thresh = density
             if radial_fade:
                 dist_norm = math.hypot(dr, dc) / max_rad
                 thresh = density * max(0.32, 1.05 - 0.55 * dist_norm)
 
             if _cell_hash(dr, dc) < thresh:
-                faux_grid[r, c] = True
+                faux_grid[sr, sc] = True
 
-    # Composite final silhouette card (solid/transparent outer canvas + contour card fill)
     outer_bg = (0, 0, 0, 0) if bg_transparent else (back_rgb + (255,))
-    out = Image.new("RGBA", (canvas_w, canvas_h), outer_bg)
+    out = Image.new("RGBA", (total_w, total_h), outer_bg)
 
-    if not spec.get("radial_fade", False) or not bg_transparent:
+    # 1. Optional contour-hugging drop shadow / neon glow
+    if blur_r > 0:
+        shadow_rgb = _parse_shadow_rgb(effect_shadow_color, effect_shadow)
+        s_alpha = 105 if effect_shadow == "soft" else (170 if effect_shadow == "elevated" else 220)
+        shadow_shape = Image.new("L", (canvas_w, canvas_h), 0)
+        if sticker_pad > 0:
+            s_draw = ImageDraw.Draw(shadow_shape)
+            for poly in polygons:
+                s_draw.polygon(poly, fill=s_alpha)
+                s_draw.line(poly, fill=s_alpha, width=sticker_pad * 2, joint="curve")
+        else:
+            shadow_shape.paste(s_alpha, mask=fill_mask)
+
+        down = max(1, min(4, int(max(canvas_w, canvas_h) / 350)))
+        sw = max(1, total_w // down)
+        sh = max(1, total_h // down)
+        sc_w = max(1, canvas_w // down)
+        sc_h = max(1, canvas_h // down)
+        small_mask = shadow_shape.resize((sc_w, sc_h), Image.Resampling.BILINEAR)
+        small_canvas = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+        small_patch = Image.new("RGBA", (sc_w, sc_h), shadow_rgb + (255,))
+        small_canvas.paste(
+            small_patch,
+            (pad_x // down, (pad_top + shadow_off_y) // down),
+            small_mask,
+        )
+        small_canvas = small_canvas.filter(ImageFilter.GaussianBlur(max(1, blur_r // down)))
+        blurred = small_canvas.resize((total_w, total_h), Image.Resampling.BILINEAR)
+        out = Image.alpha_composite(out, blurred)
+
+    # 2. Optional die-cut sticker outer halo
+    if surface == "sticker":
+        bg_lum = (0.299 * back_rgb[0] + 0.587 * back_rgb[1] + 0.114 * back_rgb[2]) / 255.0
+        halo_rgb = (255, 255, 255) if (bg_transparent or bg_lum < 0.45) else (255, 255, 255)
+        ss_st = 2 if max(total_w, total_h) <= 2048 else 1
+        halo_mask = Image.new("L", (total_w * ss_st, total_h * ss_st), 0)
+        hdraw = ImageDraw.Draw(halo_mask)
+        for cmds in spec["contour_paths"]:
+            hpoly = [
+                (px + pad_x * ss_st, py + pad_top * ss_st)
+                for px, py in _flatten_contour_cmds(cmds, canvas_w * ss_st, canvas_h * ss_st)
+            ]
+            hdraw.polygon(hpoly, fill=255)
+            hdraw.line(hpoly, fill=255, width=sticker_pad * 2 * ss_st, joint="curve")
+        if ss_st > 1:
+            halo_mask = halo_mask.resize((total_w, total_h), Image.Resampling.LANCZOS)
+        halo_patch = Image.new("RGBA", (total_w, total_h), halo_rgb + (255,))
+        out.paste(halo_patch, (0, 0), halo_mask)
+        if not bg_transparent and bg_lum >= 0.85:
+            # Subtle hairline ring so white die-cut sticker reads on white backgrounds
+            rim_mask = Image.new("L", (total_w, total_h), 0)
+            rdraw = ImageDraw.Draw(rim_mask)
+            for cmds in spec["contour_paths"]:
+                rpoly = [(px + pad_x, py + pad_top) for px, py in _flatten_contour_cmds(cmds, canvas_w, canvas_h)]
+                rdraw.line(rpoly, fill=80, width=sticker_pad * 2 + 2, joint="curve")
+            out.paste(Image.new("RGBA", (total_w, total_h), _blend_rgb(back_rgb, outline_rgb, 0.3) + (255,)), (0, 0), rim_mask)
+            out.paste(halo_patch, (0, 0), halo_mask)
+
+    # 3. Silhouette card interior fill (clean vs tinted)
+    bg_lum = (0.299 * back_rgb[0] + 0.587 * back_rgb[1] + 0.114 * back_rgb[2]) / 255.0
+    if surface == "tinted":
+        card_fill_rgb = _blend_rgb(back_rgb, outline_rgb, 0.18 if bg_lum < 0.45 else 0.11)
+        card_fill = Image.new("RGBA", (canvas_w, canvas_h), card_fill_rgb + (255,))
+        out.paste(card_fill, (pad_x, pad_top), fill_mask)
+    elif not spec.get("radial_fade", False) or not bg_transparent:
+        card_fill_rgb = back_rgb
         card_fill = Image.new("RGBA", (canvas_w, canvas_h), back_rgb + (255,))
-        out.paste(card_fill, (0, 0), fill_mask)
+        out.paste(card_fill, (pad_x, pad_top), fill_mask)
+    else:
+        card_fill_rgb = back_rgb
 
+    # 4. Render faux QR modules strictly clipped inside fill_mask
     faux_layer = _render_faux_modules_layer(
         faux_grid=faux_grid,
-        box_size=s,
+        box_size=s_faux,
         dot_style=dot_style,
         gradient_type=faux_grad,
         fg_start=faux_start,
         fg_end=faux_end,
-        silhouette_style=style,
-        cx_grid=cx_grid,
-        cy_grid=cy_grid,
+        cell_motif=cell_motif,
+        cx_grid=cx_super,
+        cy_grid=cy_super,
+        color_mode=(silhouette_color_mode or "match_dots").lower(),
+        back_rgb=back_rgb,
     )
-    # Mask faux_layer strictly inside fill_mask
-    fl_arr = np.array(faux_layer)
+    faux_full = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
+    faux_full.paste(faux_layer, (c_off * s, r_off * s), faux_layer)
+    fl_arr = np.array(faux_full)
     fm_arr = np.array(fill_mask)
     fl_arr[..., 3] = np.minimum(fl_arr[..., 3], fm_arr)
     faux_clipped = Image.fromarray(fl_arr, mode="RGBA")
-    out.paste(faux_clipped, (0, 0), faux_clipped)
+    out.paste(faux_clipped, (pad_x, pad_top), faux_clipped)
 
-    # Paste real QR cleanly inside quiet-zone pocket
+    # 5. Clean quiet-zone pocket for tinted surface (preserving 100% QR contrast)
+    if surface == "tinted" and not bg_transparent:
+        pocket_draw = ImageDraw.Draw(out)
+        pocket_r = max(2, int(round(s * 0.85)))
+        pocket_draw.rounded_rectangle(
+            [pad_x + qr_x, pad_top + qr_y, pad_x + qr_x + qr_cells * s - 1, pad_top + qr_y + qr_cells * s - 1],
+            radius=pocket_r,
+            fill=back_rgb + (255,),
+        )
+
+    # 6. Paste real QR cleanly inside quiet-zone pocket
     if qr_rgba.size != (qr_cells * s, qr_cells * s):
         qr_rgba = qr_rgba.resize((qr_cells * s, qr_cells * s), Image.Resampling.NEAREST)
-    out.paste(qr_rgba, (qr_x, qr_y), qr_rgba)
+    out.paste(qr_rgba, (pad_x + qr_x, pad_top + qr_y), qr_rgba)
 
-    # Draw crisp anti-aliased contour outline (2x supersampled when canvas <= 2048px)
+    # 7. Crisp 2x supersampled contour outline
     if silhouette_outline and spec.get("outline_by_default", True):
         ss = 2 if max(canvas_w, canvas_h) <= 2048 else 1
         stroke_layer = Image.new("L", (canvas_w * ss, canvas_h * ss), 0)
@@ -765,8 +910,17 @@ def apply_silhouette_frame(
         if ss > 1:
             stroke_layer = stroke_layer.resize((canvas_w, canvas_h), Image.Resampling.LANCZOS)
         stroke_color_patch = Image.new("RGBA", (canvas_w, canvas_h), outline_rgb + (255,))
-        out.paste(stroke_color_patch, (0, 0), stroke_layer)
+        out.paste(stroke_color_patch, (pad_x, pad_top), stroke_layer)
 
-    # Draw silhouette structural accents (lid, coffee beans, roof gable, crown gems)
-    _draw_silhouette_accents(out, style, canvas_w, outline_rgb, back_rgb)
+    # 8. Draw 2x supersampled structural accents
+    _draw_silhouette_accents(
+        out,
+        spec.get("accents", ()),
+        canvas_w,
+        canvas_h,
+        outline_rgb,
+        card_fill_rgb if surface == "tinted" else back_rgb,
+        offset_x=pad_x,
+        offset_y=pad_top,
+    )
     return out

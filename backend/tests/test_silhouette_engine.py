@@ -1,4 +1,8 @@
 import io
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -8,11 +12,16 @@ from main import app
 from engines.frames.silhouette import SILHOUETTE_SPECS, apply_silhouette_frame
 from services.qr_service import (
     _compute_cache_key,
+    generate_qr_gif,
     generate_qr_image,
     generate_qr_svg,
     get_silhouette_preview,
 )
 from services.scan_service import deep_scan_qr
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+PREVIEW_DIR = ROOT_DIR / "frontend" / "public" / "previews" / "silhouettes"
 
 
 client = TestClient(app)
@@ -159,3 +168,200 @@ def test_silhouette_cache_keys_and_svg_pdf_routes():
     resp_prev = client.get("/api/generator/preview/silhouette/thumbs_up")
     assert resp_prev.status_code == 200
     assert resp_prev.headers["content-type"] == "image/png"
+
+
+def test_silhouette_manifest_parity_and_static_previews():
+    assert len(SILHOUETTE_SPECS) == 24
+    backend_manifest = json.loads(
+        (ROOT_DIR / "backend" / "assets" / "silhouettes_manifest.json").read_text(encoding="utf-8")
+    )
+    frontend_manifest = json.loads(
+        (ROOT_DIR / "frontend" / "src" / "engines" / "clientQR" / "silhouetteManifest.json").read_text(encoding="utf-8")
+    )
+    assert backend_manifest == frontend_manifest
+    assert set(backend_manifest.keys()) == set(SILHOUETTE_SPECS.keys())
+
+    assert (PREVIEW_DIR / "none.png").exists()
+    for sid in SILHOUETTE_SPECS:
+        prev_file = PREVIEW_DIR / f"{sid}.png"
+        assert prev_file.exists(), f"Missing silhouette preview: {prev_file}"
+        with Image.open(prev_file) as im:
+            assert im.size == (200, 200)
+            assert im.mode == "RGBA"
+
+
+@pytest.mark.parametrize(
+    "silhouette_style",
+    [
+        "gift_box",
+        "shopping_bag",
+        "speech_bubble",
+        "wifi_beacon",
+        "camera_shutter",
+        "shield_badge",
+        "cloud_burst",
+        "map_pin_drop",
+        "cat_head",
+        "butterfly_bloom",
+        "botanical_leaf",
+        "boba_cup",
+        "apple_crest",
+        "flame_spark",
+        "rocket_launch",
+        "diamond_gem",
+    ],
+)
+def test_wave_silhouettes_render_decode_and_vector_svg(silhouette_style):
+    payload = "https://example.com/wave-shape"
+    raw = generate_qr_image(
+        payload,
+        {
+            "silhouette_style": silhouette_style,
+            "dots_style": "rounded",
+            "dots_color": "#0f172a",
+            "bg_color": "#ffffff",
+            "silhouette_surface": "tinted",
+            "target_size": 520,
+        },
+    ).getvalue()
+    assert deep_scan_qr(raw) == payload
+
+    svg_text = generate_qr_svg(
+        payload,
+        {
+            "silhouette_style": silhouette_style,
+            "dots_style": "rounded",
+            "dots_color": "#0f172a",
+            "bg_color": "#ffffff",
+        },
+    ).decode("utf-8")
+    assert "data:image/png;base64" not in svg_text
+    assert "<clipPath" in svg_text
+    assert "<path" in svg_text
+    ET.fromstring(svg_text)
+
+
+def test_silhouette_surfaces_weights_transparent_box_size_1_and_shadow():
+    payload = "https://example.com/silhouette-pro"
+
+    # Transparent background + default canvas_radius=16 must preserve outer corner transparency
+    trans_bytes = generate_qr_image(
+        payload,
+        {
+            "silhouette_style": "gift_box",
+            "dots_color": "#0f172a",
+            "bg_color": "#ffffff",
+            "bg_transparent": True,
+            "canvas_radius": 16,
+            "silhouette_faux_scale": "bold",
+            "silhouette_outline_weight": "bold",
+        },
+    ).getvalue()
+    with Image.open(io.BytesIO(trans_bytes)) as im:
+        assert im.mode == "RGBA"
+        assert im.getpixel((0, 0))[3] == 0
+        assert im.getpixel((im.width - 1, im.height - 1))[3] == 0
+
+    # Sticker surface + contour drop shadow + bold outline decodes cleanly
+    sticker_bytes = generate_qr_image(
+        payload,
+        {
+            "silhouette_style": "shield_badge",
+            "silhouette_surface": "sticker",
+            "silhouette_outline_weight": "bold",
+            "effect_shadow": "elevated",
+            "dots_style": "rounded",
+            "dots_color": "#1e3a8a",
+            "target_size": 520,
+        },
+    ).getvalue()
+    assert deep_scan_qr(sticker_bytes) == payload
+
+    # box_size=1 edge case must not divide by zero
+    tiny_base = Image.new("RGBA", (37, 37), (255, 255, 255, 255))
+    tiny_out = apply_silhouette_frame(tiny_base, silhouette_style="heart_bloom", modules_count=29, box_size=1, quiet_zone=4)
+    assert tiny_out.width > 37 and tiny_out.height > 37
+
+    # Bitmap fallback in SVG when Risograph is enabled
+    riso_svg = generate_qr_svg(
+        payload,
+        {"silhouette_style": "boba_cup", "effect_risograph": True},
+    ).decode("utf-8")
+    assert "data:image/png;base64" in riso_svg
+
+
+def test_silhouette_snug_cta_and_heartbeat_gif_and_api_validation():
+    payload = "https://example.com/kinetic-silhouette"
+
+    # Snug floating_pill height on heart_bloom (< bottom tip height without tuck)
+    without_cta = Image.open(
+        generate_qr_image(payload, {"silhouette_style": "heart_bloom", "dots_color": "#9f1239", "box_size": 8})
+    )
+    with_pill = Image.open(
+        generate_qr_image(
+            payload,
+            {
+                "silhouette_style": "heart_bloom",
+                "dots_color": "#9f1239",
+                "box_size": 8,
+                "text_style": "floating_pill",
+                "frame_text": "SCAN ME",
+                "frame_color": "#be123c",
+            },
+        )
+    )
+    assert with_pill.width == without_cta.width
+    assert with_pill.height > without_cta.height
+    assert deep_scan_qr(
+        generate_qr_image(
+            payload,
+            {
+                "silhouette_style": "heart_bloom",
+                "dots_color": "#9f1239",
+                "text_style": "floating_pill",
+                "frame_text": "SCAN ME",
+                "frame_color": "#be123c",
+                "target_size": 520,
+            },
+        ).getvalue()
+    ) == payload
+
+    # Kinetic heartbeat_pulse GIF traces silhouette contour & decodes on frames
+    gif_io = generate_qr_gif(
+        payload,
+        {
+            "silhouette_style": "heart_bloom",
+            "silhouette_color_mode": "custom",
+            "silhouette_color": "#e11d48",
+            "animation_style": "heartbeat_pulse",
+            "dots_color": "#9f1239",
+            "target_size": 460,
+        },
+    )
+    with Image.open(gif_io) as gif:
+        assert gif.format == "GIF"
+        assert getattr(gif, "n_frames", 1) == 20
+        gif.seek(10)
+        buf = io.BytesIO()
+        gif.convert("RGB").save(buf, format="PNG")
+        assert deep_scan_qr(buf.getvalue()) == payload
+
+    # API route validation accepts new shapes + rejects invalid silhouette_style
+    ok_resp = client.post(
+        "/api/generator/generate",
+        json={
+            "data": payload,
+            "silhouette_style": "boba_cup",
+            "silhouette_surface": "sticker",
+            "silhouette_faux_scale": "bold",
+            "silhouette_outline_weight": "bold",
+        },
+    )
+    assert ok_resp.status_code == 200
+    assert ok_resp.headers["content-type"] == "image/png"
+
+    bad_resp = client.post(
+        "/api/generator/generate",
+        json={"data": payload, "silhouette_style": "nonexistent_shape_xyz"},
+    )
+    assert bad_resp.status_code == 422

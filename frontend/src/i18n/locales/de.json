@@ -7,7 +7,7 @@
     "scanQR": "QR-Code scannen",
     "selectLanguage": "Sprache wählen",
     "language": "Sprache",
-    "brandTagline": "40+ Stile · 100% kostenlos ohne Anmeldung"
+    "brandTagline": "Gratis QR-Maker · Ohne Anmeldung"
   },
   "studio": {
     "tabs": {
@@ -26,25 +26,28 @@
       "design": "Design",
       "logo": "Logo",
       "more": "Mehr",
-      "download": "Download"
+      "download": "Download",
+      "style": "Stil",
+      "frame": "Rahmen",
+      "save": "Speichern"
     },
     "tabHeadlines": {
-      "content_title": "Was möchten Sie codieren?",
-      "content_sub": "Wählen Sie einen Inhaltstyp und geben Sie Ihre Daten ein.",
-      "templates_title": "Wählen Sie eine Stilvorlage",
-      "templates_sub": "1-Klick-Vorlagen für jeden Einsatzzweck.",
-      "design_title": "Passen Sie Ihr QR-Design an",
-      "design_sub": "Punkte, Ecken, Farben, Verläufe: gestalten Sie Ihren Stil.",
-      "logo_title": "Fügen Sie Ihr Markenlogo hinzu",
-      "logo_sub": "Laden Sie ein Logo hoch oder wählen Sie ein Markensymbol.",
-      "frames_title": "Textrahmen anwenden",
-      "frames_sub": "Fügen Sie einen Call-to-Action-Rahmen um Ihren QR-Code ein.",
-      "effects_title": "Visuelle Effekte hinzufügen",
-      "effects_sub": "Schatten, Neon-Leuchten und Hintergrund-Dekorationen.",
-      "advanced_title": "Erweiterte Einstellungen",
-      "advanced_sub": "Fehlerkorrektur-Level, Ruhezone und Feineinstellungen.",
-      "download_title": "QR-Code exportieren",
-      "download_sub": "Format und Auflösung wählen und kostenlos herunterladen."
+      "content_title": "Was soll Ihr QR-Code öffnen?",
+      "content_sub": "Wählen Sie unten einen Typ und geben Sie Ihre Daten ein — die Vorschau aktualisiert sofort.",
+      "templates_title": "Vorlage wählen",
+      "templates_sub": "Fertige Designs mit einem Klick anwenden.",
+      "design_title": "Stil & Farben",
+      "design_sub": "Wählen Sie einen Schnell-Stil oder passen Sie Farben und Punkte an.",
+      "logo_title": "Logo hinzufügen (Optional)",
+      "logo_sub": "Laden Sie Ihr Logo hoch oder wählen Sie ein bekanntes Symbol.",
+      "frames_title": "Rahmen & Text (Optional)",
+      "frames_sub": "Fügen Sie einen 'Scan Me'-Hinweis oder Rahmen um Ihren Code hinzu.",
+      "effects_title": "Effekte & Bewegung",
+      "effects_sub": "Farbverläufe, Schatten, runde Ecken und animierte GIFs.",
+      "advanced_title": "Foto-Kunst & Druck-Optionen",
+      "advanced_sub": "Hintergrundbilder einbinden und Scan-Sicherheit optimieren.",
+      "download_title": "Speichern & Herunterladen",
+      "download_sub": "Format wählen und kostenlos ohne Wasserzeichen laden."
     },
     "buttons": {
       "continueTo": "Weiter zu {tab}",
@@ -129,6 +132,19 @@
         "social": "Social Media",
         "batch": "Stapel-CSV",
         "googleReview": "Google Bewertung"
+      },
+      "popularTitle": "Beliebte QR-Typen",
+      "moreTypes": "Weitere Typen ({count})",
+      "lessTypes": "Weniger anzeigen",
+      "clearInput": "Leeren",
+      "hints": {
+        "url": "Beliebigen Weblink einfügen — der QR-Code aktualisiert sich sofort rechts.",
+        "text": "Kurze Nachricht oder Notiz eingeben, die beim Scannen angezeigt wird.",
+        "wifi": "WLAN-Name und Passwort eingeben, damit Gäste per Scan verbinden.",
+        "vcard": "Digitale Visitenkarte erstellen, die direkt im Adressbuch landet.",
+        "whatsapp": "Ermöglicht einen WhatsApp-Chat direkt nach dem Scannen.",
+        "email": "Empfänger und Betreff vorausfüllen für schnelle Nachrichten.",
+        "default": "Daten unten eingeben — die QR-Vorschau aktualisiert live."
       }
     },
     "forms": {
@@ -195,7 +211,14 @@
         "lngLabel": "Längengrad",
         "lngPlaceholder": "13.4050",
         "searchLabel": "Standort suchen",
-        "searchPlaceholder": "Stadt, Adresse oder Ort suchen..."
+        "searchPlaceholder": "Stadt, Adresse oder Ort suchen...",
+        "useMyLocation": "Aktuellen Standort verwenden",
+        "gettingLocation": "Standort wird ermittelt...",
+        "errGeneric": "Standort konnte nicht ermittelt werden.",
+        "errDenied": "Standortberechtigung verweigert.",
+        "errUnavailable": "Standort derzeit nicht verfügbar.",
+        "errTimeout": "Zeitüberschreitung bei Standortabfrage.",
+        "errUnsupported": "Standortbestimmung wird vom Browser nicht unterstützt."
       },
       "event": {
         "title": "Veranstaltungstitel",
@@ -225,6 +248,24 @@
         "placeholder": "ChIJN1t_tDeuEmsRUsoyG83frY4 oder https://g.page/r/...",
         "hint": "Füge eine Google Place ID (beginnt mit ChIJ...) für einen direkten 5-Sterne-Link ein oder deine vollständige Google-Unternehmens-URL.",
         "resolvedLabel": "Ziel-URL:"
+      },
+      "upi": {
+        "vpaLabel": "UPI-ID (VPA)",
+        "vpaPlaceholder": "name@upi",
+        "nameLabel": "Empfängername",
+        "namePlaceholder": "Max Mustermann",
+        "amountLabel": "Betrag (Optional, INR)"
+      },
+      "appstore": {
+        "label": "App Store URL"
+      },
+      "googleplay": {
+        "label": "Google Play URL"
+      },
+      "social": {
+        "platformLabel": "Plattform",
+        "handleLabel": "Benutzername",
+        "handlePlaceholder": "benutzername"
       }
     },
     "design": {
@@ -253,7 +294,26 @@
       "cornerTR": "Oben Rechts",
       "cornerBL": "Unten Links",
       "eyeFrameColor": "Eckenrahmen-Farbe",
-      "eyeballColor": "Eckenpunkt-Farbe"
+      "eyeballColor": "Eckenpunkt-Farbe",
+      "starterPresets": "Schnell-Stile",
+      "browseAllTemplates": "Alle {count} Vorlagen ansehen",
+      "presets": {
+        "classic": "Klassisch",
+        "modernBlue": "Ozeanblau",
+        "emerald": "Smaragd",
+        "sunset": "Sonnenuntergang",
+        "darkCard": "Dunkel",
+        "softRounded": "Sanft"
+      },
+      "colorMode": "Farbstil",
+      "popularShapes": "Punktform",
+      "popularCorners": "Eckenstil",
+      "showAllShapes": "Alle {dots} Punktformen & {eyes} Eckenstile zeigen",
+      "hideExtraShapes": "Nur beliebte Formen zeigen",
+      "advancedCorners": "Jede Ecke einzeln anpassen",
+      "resetColors": "Farben zurücksetzen",
+      "scrollLeft": "Nach links scrollen",
+      "scrollRight": "Nach rechts scrollen"
     },
     "logo": {
       "uploadCustom": "Eigenes Logo hochladen",
@@ -267,7 +327,26 @@
       "logoSize": "Logo-Größe",
       "padding": "Logo-Abstand (Padding)",
       "clearance": "Punktfreie Schutzzone",
-      "logoColor": "Symbol-Farbe"
+      "logoColor": "Symbol-Farbe",
+      "customLoaded": "Eigenes Logo geladen",
+      "clickReplace": "Klicken oder ziehen zum Ersetzen",
+      "removeUploaded": "Logo entfernen",
+      "iconStyle": "Symbol-Stil",
+      "presetColor": "Symbol-Farbe",
+      "defaultBrand": "Markenfarbe",
+      "customColor": "Eigene Farbe",
+      "pickCustomColor": "Eigene Symbolfarbe wählen",
+      "fineTuneTitle": "Abstand & Hintergrund-Entfernung anpassen",
+      "overlapNone": "Überlappend",
+      "tightZero": "Eng (0)",
+      "dotsUnit": "{val} Punkte",
+      "clearanceHint": "Schafft freien Raum um das Logo für zuverlässiges Scannen.",
+      "testScanHint": "Tipp: Kurz mit dem Handy testen",
+      "colorToRemove": "Zu entfernende Farbe",
+      "colorTolerance": "Farbtoleranz",
+      "noIconsMatch": "Keine Symbole für \"{query}\"",
+      "clearFilters": "Filter zurücksetzen",
+      "squareShort": "Quadrat"
     },
     "frames": {
       "frameStyle": "Rahmendesign",
@@ -275,7 +354,17 @@
       "frameText": "Call-to-Action Text",
       "fontFamily": "Schriftart",
       "frameColor": "Rahmenfarbe",
-      "textColor": "Textfarbe"
+      "textColor": "Textfarbe",
+      "popularFrames": "Hinweis-Etikett",
+      "textStyleTitle": "Etikett- & Textstil",
+      "layoutFrameTitle": "Rahmen- & Randstil",
+      "framePadding": "Rahmen-Abstand",
+      "cornerRadius": "Eckenrundung",
+      "borderThickness": "Rahmenstärke",
+      "textSize": "Textgröße",
+      "showAllFrames": "Alle {frames} Rahmen, {texts} Etiketten & Silhouetten zeigen",
+      "hideExtraFrames": "Nur beliebte Hinweis-Rahmen zeigen",
+      "typographyOptions": "Schriftart & Rahmenfarben"
     },
     "effects": {
       "shadow": "Schatteneffekt",
@@ -324,7 +413,8 @@
       "blendOverlay": "Ineinanderkopieren",
       "blendSoftLight": "Weiches Licht",
       "risographTitle": "Risograph CMYK-Druckversatz",
-      "risographDesc": "Legt Cyan- und Magenta-Druckebenen versetzt hinter scharfe QR-Module."
+      "risographDesc": "Legt Cyan- und Magenta-Druckebenen versetzt hinter scharfe QR-Module.",
+      "advancedToggle": "Weitere Finishes (Invertieren, Risographie, Ränder)"
     },
     "advanced": {
       "errorCorrection": "Fehlerkorrektur-Level",
@@ -491,7 +581,20 @@
       "switchToGifBtn": "GIF wählen",
       "gifTitle": "Endlos-GIF89a QR-Animation (20 Bilder)",
       "gifDetails": "Erzeugt 20 nahtlose Einzelbilder mit scharfen Kanten und voller Scan-Sicherheit.",
-      "gifDefaultNotice": "Noch kein Effekt gewählt — GIF-Export nutzt automatisch Flüssig-Schimmer."
+      "gifDefaultNotice": "Noch kein Effekt gewählt — GIF-Export nutzt automatisch Flüssig-Schimmer.",
+      "pngShort": "Web & Social",
+      "svgShort": "Scharfer Druck",
+      "pdfShort": "Druckdokument",
+      "gifShort": "Animiert",
+      "resSmall": "Klein (512px)",
+      "resStandard": "Standard (1024px)",
+      "resLarge": "Groß (2048px)",
+      "res4k": "Druck 4K",
+      "res8k": "Ultra 8K",
+      "exportOptions": "Erweiterte Export-Optionen",
+      "scannabilityWarningTitle": "Scan-Hinweis",
+      "friendlyTipTitle": "Kurzer Tipp",
+      "friendlyTipDesc": "Scannen Sie Ihren heruntergeladenen QR-Code vor dem Druck einmal mit der Handykamera."
     },
     "preview": {
       "livePreview": "Live-Vorschau",
@@ -520,7 +623,13 @@
       "contrastRatio": "Kontrastverhältnis",
       "contrastGood": "Hervorragender Kontrast",
       "contrastWarning": "Geringer Kontrast: Könnte schwer lesbar sein",
-      "scanWithPhone": "Mit Smartphone-Kamera testen"
+      "scanWithPhone": "Mit Smartphone-Kamera testen",
+      "scannableReady": "Gut scanbar",
+      "scannableCheck": "Kontrast prüfen",
+      "scannableLow": "Wenig Kontrast",
+      "tapToExpand": "Tippen für Zoom oder Download",
+      "quickFormat": "Format",
+      "expand": "Vorschau vergrößern"
     },
     "styleNames": {
       "square": "Quadrat",
@@ -704,7 +813,21 @@
       "vinyl_disc": "Vinyl-Platte",
       "compass_rose": "Kompassrose",
       "target_crosshair": "Fadenkreuz",
-      "coffee_bean_eye": "Kaffeebohne"
+      "coffee_bean_eye": "Kaffeebohne",
+      "gift_box": "Geschenkbox",
+      "wifi_beacon": "WLAN-Signal",
+      "camera_shutter": "Kamera",
+      "shield_badge": "Schutzschild",
+      "cloud_burst": "Wolke",
+      "map_pin_drop": "Standort-Pin",
+      "cat_head": "Katze",
+      "butterfly_bloom": "Schmetterling",
+      "botanical_leaf": "Pflanzenblatt",
+      "boba_cup": "Bubble Tea",
+      "apple_crest": "Apfel",
+      "flame_spark": "Flamme",
+      "rocket_launch": "Rakete",
+      "diamond_gem": "Diamant"
     },
     "templateNames": {
       "None": "Klassisch Schlicht",
@@ -841,7 +964,21 @@
       "Orbiting Scan Seal GIF": "Rotations-Siegel GIF",
       "Court MVP Slam QR": "Court MVP Slam",
       "Love Gifts Riso Zine": "Herz & Geschenk Riso",
-      "Vinyl Record Shimmer": "Vinyl Schimmer GIF"
+      "Vinyl Record Shimmer": "Vinyl Schimmer GIF",
+      "Open House Roof Morph": "Hausdach Immobilien Morph",
+      "Love Heart Bloom Morph": "Blütenherz Morph",
+      "Apparel Tag Morph": "Textil-Etikett Morph",
+      "Royal Crown VIP Morph": "VIP Königskrone Morph",
+      "Holiday Gift Box Morph": "Geschenkbox Fest Morph",
+      "Boutique Tote Bag Morph": "Boutique Tasche Morph",
+      "Direct Chat Bubble Morph": "Direkt-Chat Blase Morph",
+      "Guest WiFi Beacon Morph": "Gäste-WLAN Morph",
+      "Verified Shield Pass Morph": "Prüfsiegel Schild Morph",
+      "Location Pin Map Morph": "Standort-Pin Karte Morph",
+      "Boba Milk Tea Morph": "Bubble Tea Morph",
+      "Botanical Eco Leaf Morph": "Öko-Blatt Morph",
+      "Cat Cafe Club Morph": "Katzencafé Club Morph",
+      "Heart Morph Pulse GIF": "Herzschlag Morph GIF"
     },
     "ctaSuggestions": [
       "JETZT SCANNEN",
@@ -862,7 +999,30 @@
       "customColor": "Silhouetten-Akzent",
       "outlineToggle": "Äußere Konturlinie",
       "outlineHint": "Klare Vektor-Kontur zur Abgrenzung der äußeren Silhouette",
-      "density": "Punkt-Fülldichte"
+      "density": "Punkt-Fülldichte",
+      "catAll": "Alle",
+      "catSocial": "Sozial",
+      "catFood": "Essen & Trinken",
+      "catRetail": "Handel",
+      "catNature": "Natur",
+      "catPlaces": "Orte",
+      "catBadges": "Abzeichen",
+      "expandAll": "Alle ({count}) zeigen",
+      "collapseStrip": "Kompaktleiste",
+      "surfaceMode": "Kartenfläche",
+      "surfaceClean": "Klar",
+      "surfaceTinted": "Getönt",
+      "surfaceSticker": "Sticker",
+      "fauxScale": "Faux-Punktgröße",
+      "scaleAuto": "Auto",
+      "scaleFine": "Fein",
+      "scaleBold": "Kräftig",
+      "outlineWeight": "Konturstärke",
+      "weightThin": "Dünn",
+      "weightMedium": "Mittel",
+      "weightBold": "Dick",
+      "outlineNotAvailable": "Weich auslaufende Silhouette (ohne Rahmen)",
+      "ctaCompatibleHint": "Vollrahmen ersetzen Silhouetten; Pillen- & Banner-CTAs kombinieren sauber."
     },
     "animation": {
       "sectionTitle": "Kinetik & Animiertes GIF",
@@ -881,6 +1041,15 @@
       "speedFast": "Schnell (0.7s)",
       "pause": "Animation pausieren",
       "resume": "Animation fortsetzen"
+    },
+    "mode": {
+      "simple": "Einfach",
+      "pro": "Pro-Studio",
+      "simpleDesc": "Nur die wichtigsten Schritte",
+      "proDesc": "121 Vorlagen, Effekte & Foto-Kunst",
+      "proToolsSection": "Pro-Werkzeuge",
+      "switchToPro": "Verläufe, Schatten, Foto-Kunst oder alle 121 Vorlagen gewünscht?",
+      "unlockProBtn": "Pro-Studio öffnen"
     }
   },
   "blog": {
@@ -1289,7 +1458,48 @@
     "faq": {
       "badge": "Haben Sie Fragen?"
     },
-    "howToHeading": "In 5 Schritten zum individuellen QR-Code"
+    "howToHeading": "In 5 Schritten zum individuellen QR-Code",
+    "welcome": {
+      "badge": "100% Kostenlos · Ohne Konto",
+      "title": "QR-Code in Sekunden erstellen",
+      "subtitle": "Link oder WLAN eingeben, optional Logo hinzufügen und als PNG, SVG oder PDF speichern."
+    },
+    "simpleTrust": {
+      "freeTitle": "Dauerhaft 100% Gratis",
+      "freeDesc": "Keine Wasserzeichen oder Abos",
+      "noSignupTitle": "Ohne Anmeldung",
+      "noSignupDesc": "Sofort erstellen & laden",
+      "privateTitle": "Privat im Browser",
+      "privateDesc": "Daten bleiben auf Ihrem Gerät",
+      "foreverTitle": "Läuft niemals ab",
+      "foreverDesc": "Statische QR-Codes gelten ewig"
+    },
+    "simpleSteps": {
+      "badge": "3 einfache Schritte",
+      "title": "So erstellen Sie Ihren QR-Code",
+      "step1Title": "1. Link oder Daten eingeben",
+      "step1Desc": "Website, WLAN, Kontakt oder Text eingeben — die Vorschau erscheint sofort.",
+      "step2Title": "2. Anpassen (Optional)",
+      "step2Desc": "Farbstil wählen, Logo einfügen oder einen 'Scan Me'-Hinweis ergänzen.",
+      "step3Title": "3. Herunterladen & Testen",
+      "step3Desc": "Kostenlos als PNG, SVG oder PDF speichern — ganz ohne Anmeldung."
+    },
+    "popularFormatsTitle": "Beliebte QR-Code Typen",
+    "popularFormatsSub": "Klicken Sie auf einen Typ, um direkt mit dem passenden Formular zu starten.",
+    "extraFormatsLabel": "Außerdem unterstützt:",
+    "simpleFeatures": {
+      "badge": "Einfach & Klar",
+      "title": "Alles Nötige ohne Überforderung",
+      "sub": "Starten Sie einfach oder wechseln Sie ins Pro-Studio für erweiterte Effekte.",
+      "card1Title": "Logo sicher einbinden",
+      "card1Desc": "Eigenes Logo hochladen oder aus 46 Symbolen wählen — mit automatischem Schutzabstand.",
+      "card2Title": "Perfekt für Web & Druck",
+      "card2Desc": "Scharfe PNGs für Bildschirme oder Vektor-SVG & PDF für Flyer und Plakate.",
+      "card3Title": "Klare 'Scan Me'-Rahmen",
+      "card3Desc": "Fügen Sie verständliche Hinweise hinzu, damit jeder sofort scannt.",
+      "card4Title": "Integrierter QR-Scanner",
+      "card4Desc": "Testen Sie QR-Codes oder Screenshots direkt privat im Browser."
+    }
   },
   "howToUse": {
     "heroBadge": "Schritt-für-Schritt Anleitung",

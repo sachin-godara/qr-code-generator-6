@@ -188,6 +188,9 @@ export function buildCanvasQRConfig(
       : (settings.silhouette_color || '#2563eb'),
     silhouetteOutline: settings.silhouette_outline ?? true,
     silhouetteDensity: settings.silhouette_density ?? 0.48,
+    silhouetteSurface: settings.silhouette_surface || 'clean',
+    silhouetteFauxScale: settings.silhouette_faux_scale || 'auto',
+    silhouetteOutlineWeight: settings.silhouette_outline_weight || 'medium',
 
     // Text frames
     textStyle: settings.text_style || 'none',

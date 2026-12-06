@@ -170,13 +170,32 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
     }
   }
 
-  // 6. Silhouette Camouflage quiet-zone moat check
+  // 6. Silhouette Camouflage scannability & contrast checks
   const hasSilhouette = Boolean(settings.silhouette_style && settings.silhouette_style !== "none");
   if (hasSilhouette) {
     const qz = settings.quiet_zone ?? 4;
     if (qz < 3) {
       score -= 10;
       issues.push("Silhouette camouflage works best with a quiet zone of at least 3 modules to isolate outer dots.");
+    }
+    const silDensity = settings.silhouette_density ?? 0.48;
+    if (silDensity > 0.62 && qz < 4) {
+      score -= 8;
+      issues.push("High silhouette dot density (>62%) with a tight quiet zone can crowd quiet-zone margins.");
+    }
+    if ((settings.error_correction || "H") === "L") {
+      score -= 12;
+      issues.push("Silhouette camouflage works best with Error Correction M, Q, or H to guard outer finder margins.");
+    }
+    if (settings.silhouette_color_mode === "custom" || settings.silhouette_color_mode === "match_frame") {
+      const silHex =
+        settings.silhouette_color_mode === "match_frame"
+          ? settings.frame_color || "#18181b"
+          : settings.silhouette_color || "#2563eb";
+      if (!settings.bg_transparent && getContrastRatio(silHex, bgColor) < 2.2) {
+        score -= 10;
+        issues.push("Custom silhouette color has low contrast against the background and may appear faint.");
+      }
     }
   }
 

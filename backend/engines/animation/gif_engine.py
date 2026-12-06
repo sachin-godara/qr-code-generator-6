@@ -10,11 +10,12 @@ Generates crisp, quantized, infinite-loop GIF89a binaries across 5 animation pre
 """
 import io
 import math
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from engines.core.utils import hex_to_rgb
+from engines.frames.silhouette import SILHOUETTE_SPECS, _flatten_contour_cmds
 from frame_engine import resolve_font_path
 
 ANIMATION_STYLES = (
@@ -403,6 +404,25 @@ def _render_orbit_seal_frames(
     return frames
 
 
+def _resolve_silhouette_gif_rgb(
+    params: dict,
+    fg_rgb: Tuple[int, int, int],
+    invert: bool,
+) -> Optional[Tuple[int, int, int]]:
+    sil_style = str(params.get("silhouette_style", "none") or "none").strip().lower()
+    if not sil_style or sil_style == "none" or sil_style not in SILHOUETTE_SPECS:
+        return None
+    c_mode = str(params.get("silhouette_color_mode", "match_dots") or "match_dots").strip().lower()
+    if c_mode == "custom":
+        raw_hex = str(params.get("silhouette_color") or SILHOUETTE_SPECS[sil_style].get("default_color", "#2563eb"))
+        rgb = _safe_rgb(raw_hex, fg_rgb)
+        return _invert_rgb(rgb) if invert else rgb
+    if c_mode == "match_frame":
+        raw_hex = str(params.get("frame_color") or "#18181b")
+        return _safe_rgb(raw_hex, fg_rgb)
+    return None
+
+
 def _render_liquid_shimmer_frames(
     base_rgba: Image.Image,
     fg_rgb: Tuple[int, int, int],
@@ -413,6 +433,7 @@ def _render_liquid_shimmer_frames(
     has_logo: bool,
     logo_ratio: float,
     num_frames: int,
+    extra_fg_rgb: Optional[Tuple[int, int, int]] = None,
 ) -> List[Image.Image]:
     c1 = _ensure_scannable_tint(fg_rgb, bg_rgb, min_ratio=4.6)
     c2_seed = accent_rgb if accent_rgb != fg_rgb else (14, 165, 233)
@@ -429,6 +450,19 @@ def _render_liquid_shimmer_frames(
                 (fg_rgb[0] + raw_end_rgb[0]) // 2,
                 (fg_rgb[1] + raw_end_rgb[1]) // 2,
                 (fg_rgb[2] + raw_end_rgb[2]) // 2,
+            )
+        )
+    if (
+        extra_fg_rgb is not None
+        and _contrast_ratio(extra_fg_rgb, bg_rgb) >= 1.8
+        and extra_fg_rgb not in fg_refs
+    ):
+        fg_refs.append(extra_fg_rgb)
+        fg_refs.append(
+            (
+                (fg_rgb[0] + extra_fg_rgb[0]) // 2,
+                (fg_rgb[1] + extra_fg_rgb[1]) // 2,
+                (fg_rgb[2] + extra_fg_rgb[2]) // 2,
             )
         )
 
@@ -464,11 +498,22 @@ def _render_heartbeat_frames(
     accent_rgb: Tuple[int, int, int],
     bg_rgb: Tuple[int, int, int],
     num_frames: int,
+    silhouette_style: str = "none",
+    use_contour_echo: bool = False,
 ) -> List[Image.Image]:
     W, H = base_rgba.size
     pad = max(20, int(round(max(W, H) * 0.10)))
     cw, ch = W + 2 * pad, H + 2 * pad
     base_flat = _flatten_on_bg(base_rgba, bg_rgb)
+
+    base_polys: List[List[Tuple[float, float]]] = []
+    if use_contour_echo and silhouette_style in SILHOUETTE_SPECS:
+        contour_paths = SILHOUETTE_SPECS[silhouette_style].get("contour_paths", [])
+        base_polys = [
+            _flatten_contour_cmds(cmds, W, H, curve_steps=20)
+            for cmds in contour_paths
+        ]
+        base_polys = [poly for poly in base_polys if len(poly) >= 3]
 
     frames: List[Image.Image] = []
     for k in range(num_frames):
@@ -491,15 +536,27 @@ def _render_heartbeat_frames(
         rx0, ry0 = inset, inset
         rx1, ry1 = cw - 1 - inset, ch - 1 - inset
         rad = max(8, int(round(max(W, H) * 0.06)))
+        ring_w = max(2, int(round(max(W, H) * 0.012)))
         if ring_alpha > 4:
             overlay = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
             ov_draw = ImageDraw.Draw(overlay)
-            ov_draw.rounded_rectangle(
-                [rx0, ry0, rx1, ry1],
-                radius=rad,
-                outline=accent_rgb + (ring_alpha,),
-                width=max(2, int(round(max(W, H) * 0.012))),
-            )
+            if base_polys:
+                echo_scale = 1.02 + 0.14 * sonar_t
+                for poly in base_polys:
+                    scaled_pts = [
+                        (cw * 0.5 + (px - W * 0.5) * echo_scale, ch * 0.5 + (py - H * 0.5) * echo_scale)
+                        for px, py in poly
+                    ]
+                    if len(scaled_pts) > 2:
+                        scaled_pts.append(scaled_pts[0])
+                        ov_draw.line(scaled_pts, fill=accent_rgb + (ring_alpha,), width=ring_w, joint="curve")
+            else:
+                ov_draw.rounded_rectangle(
+                    [rx0, ry0, rx1, ry1],
+                    radius=rad,
+                    outline=accent_rgb + (ring_alpha,),
+                    width=ring_w,
+                )
             canvas = Image.alpha_composite(canvas, overlay)
             overlay.close()
 
@@ -620,6 +677,17 @@ def generate_animation_frames(
     if has_transparent_bg and _contrast_ratio(fg_rgb, bg_rgb) < 2.5:
         bg_rgb = (15, 23, 42) if _relative_luminance(fg_rgb) >= 0.4 else (255, 255, 255)
 
+    sil_style = str(params.get("silhouette_style", "none") or "none").strip().lower()
+    sil_extra_rgb = _resolve_silhouette_gif_rgb(params, fg_rgb, invert)
+    effect_shadow = str(params.get("effect_shadow", "none") or "none").strip().lower()
+    text_style = str(params.get("text_style", "none") or "none").strip().lower()
+    use_contour_echo = bool(
+        sil_style != "none"
+        and sil_style in SILHOUETTE_SPECS
+        and effect_shadow == "none"
+        and text_style == "none"
+    )
+
     default_accent = (16, 185, 129) if style == "equalizer_pulse" else (6, 182, 212)
     accent_rgb = raw_end_rgb
     if (
@@ -627,7 +695,14 @@ def generate_animation_frames(
         or end_hex.lower() == "#000000"
         or _contrast_ratio(accent_rgb, bg_rgb) < 2.8
     ):
-        accent_rgb = _ensure_scannable_tint(default_accent, bg_rgb, min_ratio=3.0)
+        if (
+            sil_extra_rgb is not None
+            and sil_extra_rgb != fg_rgb
+            and _contrast_ratio(sil_extra_rgb, bg_rgb) >= 2.8
+        ):
+            accent_rgb = sil_extra_rgb
+        else:
+            accent_rgb = _ensure_scannable_tint(default_accent, bg_rgb, min_ratio=3.0)
 
     has_logo = bool(
         (params.get("preset_logo", "None") != "None")
@@ -659,9 +734,18 @@ def generate_animation_frames(
             has_logo,
             logo_ratio,
             num_frames,
+            extra_fg_rgb=sil_extra_rgb,
         )
     if style == "heartbeat_pulse":
-        return _render_heartbeat_frames(base_rgba, fg_rgb, accent_rgb, bg_rgb, num_frames)
+        return _render_heartbeat_frames(
+            base_rgba,
+            fg_rgb,
+            accent_rgb,
+            bg_rgb,
+            num_frames,
+            silhouette_style=sil_style,
+            use_contour_echo=use_contour_echo,
+        )
     if style == "cyber_glitch":
         return _render_cyber_glitch_frames(base_rgba, bg_rgb, has_transparent_bg, num_frames)
     return [_flatten_on_bg(base_rgba, bg_rgb)]

@@ -241,6 +241,22 @@ export const SILHOUETTE_STYLES = [
   "heart_bloom",
   "tshirt_tag",
   "crown_crest",
+  "gift_box",
+  "shopping_bag",
+  "speech_bubble",
+  "wifi_beacon",
+  "camera_shutter",
+  "shield_badge",
+  "cloud_burst",
+  "map_pin_drop",
+  "cat_head",
+  "butterfly_bloom",
+  "botanical_leaf",
+  "boba_cup",
+  "apple_crest",
+  "flame_spark",
+  "rocket_launch",
+  "diamond_gem",
 ] as const;
 
 export const ANIMATION_STYLES = [

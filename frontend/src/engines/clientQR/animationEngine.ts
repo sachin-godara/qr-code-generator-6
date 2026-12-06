@@ -7,6 +7,8 @@
 import { createCanvas, type AnyCanvas } from './canvasFactory';
 import type { CanvasQRConfig } from './types';
 import { encodeGif89a, type GifFrameInput } from './gifEncoder';
+import { SILHOUETTE_SPECS, type ContourCmd } from './silhouetteData';
+import { traceContourCmdsToCtx } from './silhouetteEngine';
 
 export const ANIMATION_SPEED_MS: Record<'slow' | 'normal' | 'fast', number> = {
   slow: 80,
@@ -231,6 +233,7 @@ export interface AnimatedRendererCache {
   magentaSprite?: AnyCanvas;
   fgSprite?: AnyCanvas;
   flatBase?: AnyCanvas;
+  silhouetteContourPaths?: readonly (readonly ContourCmd[])[];
 }
 
 function buildFlatBase(baseCanvas: AnyCanvas, bgRgb: [number, number, number]): AnyCanvas {
@@ -341,13 +344,34 @@ export function prepareAnimationCache(
   if (config.bgTransparent && contrastRatio(fgRgb, bgRgb) < 2.5) {
     bgRgb = relativeLuminance(fgRgb) >= 0.4 ? [15, 23, 42] : [255, 255, 255];
   }
+  const silStyle = (config.silhouetteStyle || 'none').trim().toLowerCase();
+  const silSpec = silStyle !== 'none' ? SILHOUETTE_SPECS[silStyle] : undefined;
+  let silExtraRgb: [number, number, number] | null = null;
+  if (silSpec) {
+    const silMode = (config.silhouetteColorMode || 'match_dots').trim().toLowerCase();
+    if (silMode === 'custom') {
+      silExtraRgb = parseHexRgb(config.silhouetteColor || silSpec.defaultColor, fgRgb);
+    } else if (silMode === 'match_frame') {
+      silExtraRgb = parseHexRgb(config.frameColor || '#18181b', fgRgb);
+    }
+  }
+  const useContourEcho = Boolean(
+    silSpec &&
+      (!config.shadowEffect || config.shadowEffect === 'none') &&
+      (!config.textStyle || config.textStyle === 'none')
+  );
+
   const defaultAccent: [number, number, number] =
     style === 'equalizer_pulse' ? [16, 185, 129] : [6, 182, 212];
   const rawEnd = config.dotsColorEnd || '';
   const rawEndRgb = parseHexRgb(rawEnd, fgRgb);
   let accentRgb =
     !rawEnd || rawEnd.toLowerCase() === (config.dotsColor || '').toLowerCase() || rawEnd.toLowerCase() === '#000000'
-      ? defaultAccent
+      ? (silExtraRgb &&
+        (silExtraRgb[0] !== fgRgb[0] || silExtraRgb[1] !== fgRgb[1] || silExtraRgb[2] !== fgRgb[2]) &&
+        contrastRatio(silExtraRgb, bgRgb) >= 2.8
+          ? silExtraRgb
+          : defaultAccent)
       : parseHexRgb(rawEnd, defaultAccent);
   if (contrastRatio(accentRgb, bgRgb) < 2.8) {
     accentRgb = ensureScannableTint(defaultAccent, bgRgb, 3.0);
@@ -367,6 +391,7 @@ export function prepareAnimationCache(
     hasLogo,
     logoRatio,
     flatBase,
+    silhouetteContourPaths: useContourEcho && silSpec ? silSpec.contourPaths : undefined,
   };
 
   if (style === 'orbiting_seal') {
@@ -404,6 +429,18 @@ export function prepareAnimationCache(
         Math.round((fgRgb[0] + rawEndRgb[0]) / 2),
         Math.round((fgRgb[1] + rawEndRgb[1]) / 2),
         Math.round((fgRgb[2] + rawEndRgb[2]) / 2),
+      ]);
+    }
+    if (
+      silExtraRgb &&
+      (silExtraRgb[0] !== fgRgb[0] || silExtraRgb[1] !== fgRgb[1] || silExtraRgb[2] !== fgRgb[2]) &&
+      contrastRatio(silExtraRgb, bgRgb) >= 1.8
+    ) {
+      fgRefs.push(silExtraRgb);
+      fgRefs.push([
+        Math.round((fgRgb[0] + silExtraRgb[0]) / 2),
+        Math.round((fgRgb[1] + silExtraRgb[1]) / 2),
+        Math.round((fgRgb[2] + silExtraRgb[2]) / 2),
       ]);
     }
     const fCtx = flatBase.getContext('2d', { willReadFrequently: true }) as any;
@@ -605,11 +642,23 @@ export function renderAnimatedFrameFromCache(
     const ringAlpha = Math.max(0, Math.sin(Math.PI * normPhase) * 0.53);
     const inset = Math.round((1 - normPhase) * (pad * 0.85));
     if (ringAlpha > 0.02) {
+      ctx.save();
       ctx.strokeStyle = rgbCss(accentRgb, ringAlpha);
       ctx.lineWidth = Math.max(2, Math.round(Math.max(w, h) * 0.012));
-      ctx.beginPath();
-      ctx.roundRect(inset, inset, cw - 2 * inset, ch - 2 * inset, Math.max(8, Math.round(Math.max(w, h) * 0.06)));
-      ctx.stroke();
+      if (cache.silhouetteContourPaths && cache.silhouetteContourPaths.length > 0) {
+        const echoScale = 1.02 + 0.14 * normPhase;
+        const drawW = w * echoScale;
+        const drawH = h * echoScale;
+        const ox = (cw - drawW) / 2;
+        const oy = (ch - drawH) / 2;
+        traceContourCmdsToCtx(ctx, cache.silhouetteContourPaths, drawW, ox, oy);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(inset, inset, cw - 2 * inset, ch - 2 * inset, Math.max(8, Math.round(Math.max(w, h) * 0.06)));
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     const scale = 0.945 + 0.055 * beat;

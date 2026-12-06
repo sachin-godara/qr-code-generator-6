@@ -364,7 +364,11 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   // 6. Apply Silhouette Camouflage OR Layout Frame & Text Banner Frame
   let framedCanvas = qrCanvas;
   if (hasSilhouette) {
-    framedCanvas = applySilhouetteFrame(framedCanvas, renderConfig, modulesCount, s);
+    const effDotStyle =
+      isHalftone && renderConfig.dotStyle === 'square'
+        ? (renderConfig.halftonePipShape || 'circle')
+        : renderConfig.dotStyle;
+    framedCanvas = applySilhouetteFrame(framedCanvas, renderConfig, modulesCount, s, effDotStyle);
   } else if (config.frameStyle && config.frameStyle !== 'none') {
     framedCanvas = applyLayoutFrame(framedCanvas, renderConfig);
   }
@@ -378,9 +382,14 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const curH = framedCanvas.height;
   const bWidth = renderConfig.outerBorderWidth || 0;
   const radius = renderConfig.canvasRadius || 0;
-  const shadow = renderConfig.shadowEffect || 'none';
+  // Contour shadow already rendered by applySilhouetteFrame when outerBorderWidth === 0
+  const shadow =
+    config.bgTransparent || (hasSilhouette && bWidth === 0)
+      ? 'none'
+      : (renderConfig.shadowEffect || 'none');
+  const skipSilhouetteTransparentClip = Boolean(hasSilhouette && bWidth === 0 && config.bgTransparent);
 
-  if (bWidth > 0 || radius > 0 || shadow !== 'none') {
+  if (!skipSilhouetteTransparentClip && (bWidth > 0 || radius > 0 || shadow !== 'none')) {
     const effectScale = scaleFactor;
     const blur = shadow !== 'none'
       ? Math.round((shadow === 'soft' ? 24 : shadow === 'elevated' ? 36 : 28) * effectScale)
@@ -417,13 +426,15 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
       const cardX = padX;
       const cardY = padY;
 
-      // Always fill base card path so drop shadow casts even when bWidth === 0
-      fxCtx.fillStyle = (bWidth > 0 && config.outerBorderColor)
-        ? config.outerBorderColor
-        : (config.bgColor || '#ffffff');
-      fxCtx.beginPath();
-      fxCtx.roundRect(cardX, cardY, cardW, cardH, borderR);
-      fxCtx.fill();
+      // Only fill base card path when opaque or outer border is explicitly drawn
+      if (!config.bgTransparent || bWidth > 0) {
+        fxCtx.fillStyle = (bWidth > 0 && config.outerBorderColor)
+          ? config.outerBorderColor
+          : (config.bgColor || '#ffffff');
+        fxCtx.beginPath();
+        fxCtx.roundRect(cardX, cardY, cardW, cardH, borderR);
+        fxCtx.fill();
+      }
 
       // Clear shadow before drawing inner content so it doesn't double-cast
       fxCtx.shadowColor = 'transparent';

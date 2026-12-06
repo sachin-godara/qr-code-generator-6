@@ -1,5 +1,6 @@
 import { createCanvas, type AnyCanvas } from './canvasFactory';
 import { applyCommercialFrame, COMMERCIAL_TEXT_STYLES } from './commercialFrames';
+import { SILHOUETTE_SPECS } from './silhouetteData';
 import type { CanvasQRConfig } from './types';
 
 /**
@@ -2235,23 +2236,40 @@ export function applyTextFrame(
 
   // 1. floating_pill
   if (textStyle === 'floating_pill') {
+    const silKey = (config.silhouetteStyle || 'none').trim().toLowerCase();
+    const silSpec = silKey !== 'none' ? SILHOUETTE_SPECS[silKey] : undefined;
+    const hasSil = Boolean(silSpec);
+    const tuckSil = Boolean(hasSil && (!config.shadowEffect || config.shadowEffect === 'none'));
+    const pillH = textSize * 2;
+    const gap = Math.max(4, Math.floor(pad / 3));
+    const outerPad = Math.max(6, Math.floor(pad / 2));
+
     const newW = qrW;
-    const newH = qrH + textSize * 2 + pad * 2;
+    let pillY = qrH + Math.floor(pad / 2);
+    let newH = qrH + pillH + pad * 2;
+    if (tuckSil && silSpec) {
+      const anchorY = Math.round(silSpec.ctaAnchor.bottomY * qrW);
+      pillY = Math.min(qrH + Math.floor(pad / 2), anchorY + gap);
+      newH = Math.max(qrH, pillY + pillH + outerPad);
+    }
+
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
+    if (hasSil && !config.bgTransparent) {
+      ctx.fillStyle = config.bgColor || '#ffffff';
+      ctx.fillRect(0, 0, newW, newH);
+    }
     ctx.drawImage(baseCanvas, 0, 0);
 
     const fontSize = fitFontSize(ctx, text, qrW - 20, textSize, fontName);
     ctx.font = getCanvasFont(fontName, fontSize);
     const tw = ctx.measureText(text).width;
     const pillW = Math.max(Math.floor(qrW / 2), tw + pad * 4);
-    const pillH = textSize * 2;
     const pillX = Math.floor((newW - pillW) / 2);
-    const pillY = qrH + Math.floor(pad / 2);
 
     // Pill shadow
     for (let i = 0; i < 4; i++) {
@@ -6006,21 +6024,39 @@ export function applyTextFrame(
 
   // 53. top_pill
   if (textStyle === 'top_pill') {
+    const silKey = (config.silhouetteStyle || 'none').trim().toLowerCase();
+    const silSpec = silKey !== 'none' ? SILHOUETTE_SPECS[silKey] : undefined;
+    const hasSil = Boolean(silSpec);
+    const tuckSil = Boolean(hasSil && (!config.shadowEffect || config.shadowEffect === 'none'));
     const pillH = textSize * 2;
+    const gap = Math.max(4, Math.floor(pad / 3));
     const newW = qrW;
-    const newH = qrH + pillH + pad * 2;
+    let pillY = Math.floor(pad / 2);
+    let qrOffsetY = pillH + pad * 2;
+    let newH = qrH + pillH + pad * 2;
+    if (tuckSil && silSpec) {
+      const anchorTopY = Math.round(silSpec.ctaAnchor.topY * qrW);
+      pillY = Math.max(4, Math.floor(pad / 2));
+      qrOffsetY = Math.max(0, pillY + pillH + gap - anchorTopY);
+      newH = qrOffsetY + qrH;
+    }
+
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
+    if (hasSil && !config.bgTransparent) {
+      ctx.fillStyle = config.bgColor || '#ffffff';
+      ctx.fillRect(0, 0, newW, newH);
+    }
+
     const fontSize = Math.max(12, Math.floor(textSize * 0.75));
     ctx.font = getCanvasFont(fontName, fontSize);
     const tw = text ? ctx.measureText(text).width : 0;
     const pillW = Math.max(Math.floor(qrW / 2), tw + pad * 4);
     const pillX = Math.floor((newW - pillW) / 2);
-    const pillY = Math.floor(pad / 2);
 
     ctx.save();
     ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
@@ -6039,7 +6075,7 @@ export function applyTextFrame(
       ctx.fillText(text, newW / 2, pillY + pillH / 2);
     }
 
-    ctx.drawImage(baseCanvas, 0, pillH + pad * 2);
+    ctx.drawImage(baseCanvas, 0, qrOffsetY);
     return out;
   }
 

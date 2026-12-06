@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCanvasQRConfig } from '@/engines/clientQR/configBuilder';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
 import { SILHOUETTE_SPECS, silhouetteCellHash } from '@/engines/clientQR/silhouetteData';
+import { SILHOUETTE_STYLES } from '@/data/options';
 import { calculateScannability } from '@/utils/scannability';
 import { defaultSettings, type SilhouetteStyle } from '@/types/qr';
 import { t } from '@/i18n/utils';
@@ -76,6 +77,9 @@ describe('Silhouette Camouflage Engine (Client parity & UI rules)', () => {
       silhouette_color: '#112233',
       silhouette_outline: false,
       silhouette_density: 0.6,
+      silhouette_surface: 'sticker',
+      silhouette_faux_scale: 'bold',
+      silhouette_outline_weight: 'thin',
       invert_colors: true,
     });
     expect(cfg.silhouetteStyle).toBe('thumbs_up');
@@ -83,6 +87,9 @@ describe('Silhouette Camouflage Engine (Client parity & UI rules)', () => {
     expect(cfg.silhouetteColor).toBe('#eeddcc');
     expect(cfg.silhouetteOutline).toBe(false);
     expect(cfg.silhouetteDensity).toBe(0.6);
+    expect(cfg.silhouetteSurface).toBe('sticker');
+    expect(cfg.silhouetteFauxScale).toBe('bold');
+    expect(cfg.silhouetteOutlineWeight).toBe('thin');
   });
 
   it('produces deterministic spatial hashes in [0, 1)', () => {
@@ -95,19 +102,24 @@ describe('Silhouette Camouflage Engine (Client parity & UI rules)', () => {
     expect(h1).not.toBe(h3);
   });
 
-  it('renders all 8 silhouettes plus floating_pill CTA and 4K scaling without errors', () => {
+  it('renders all 24 silhouettes plus surface modes, top_pill CTA and 4K scaling without errors', () => {
     const styles = Object.keys(SILHOUETTE_SPECS) as SilhouetteStyle[];
-    expect(styles.length).toBe(8);
+    expect(styles.length).toBe(24);
+    expect(SILHOUETTE_STYLES.length).toBe(25);
+    expect(SILHOUETTE_STYLES.slice(1)).toEqual(styles);
 
     for (const style of styles) {
       const cfg = buildCanvasQRConfig({
         ...defaultSettings,
         silhouette_style: style,
+        silhouette_surface: 'tinted',
+        silhouette_faux_scale: 'bold',
+        silhouette_outline_weight: 'bold',
         dots_style: 'rounded',
         dots_color: '#2563eb',
         gradient_type: 'Diagonal (TL to BR)',
         dots_color_end: '#7c3aed',
-        text_style: 'floating_pill',
+        text_style: style === 'tshirt_tag' ? 'top_pill' : 'floating_pill',
         frame_text: 'SCAN ME',
         box_size: 10,
       });
@@ -119,7 +131,8 @@ describe('Silhouette Camouflage Engine (Client parity & UI rules)', () => {
     const res4k = renderQRToCanvas({
       ...buildCanvasQRConfig({
         ...defaultSettings,
-        silhouette_style: 'coffee_cup',
+        silhouette_style: 'boba_cup',
+        silhouette_surface: 'sticker',
         dots_style: 'circle',
       }),
       targetSize: 4096,
@@ -128,34 +141,71 @@ describe('Silhouette Camouflage Engine (Client parity & UI rules)', () => {
     expect(Math.max(res4k.canvas.width, res4k.canvas.height)).toBe(4096);
   });
 
-  it('flags scannability warning when quiet_zone < 3 with an active silhouette', () => {
-    const weak = calculateScannability({
+  it('flags scannability warnings for weak quiet_zone, L error correction, dense fill, and faint custom tint', () => {
+    const weakQz = calculateScannability({
       ...defaultSettings,
       silhouette_style: 'paw_print',
       quiet_zone: 1,
     });
-    expect(weak.issues.some((m) => m.toLowerCase().includes('silhouette'))).toBe(true);
-    expect(weak.score).toBeLessThan(100);
+    expect(weakQz.issues.some((m) => m.toLowerCase().includes('silhouette'))).toBe(true);
+    expect(weakQz.score).toBeLessThan(100);
+
+    const lowEc = calculateScannability({
+      ...defaultSettings,
+      silhouette_style: 'shield_badge',
+      error_correction: 'L',
+    });
+    expect(lowEc.issues.some((m) => m.includes('Error Correction'))).toBe(true);
+
+    const lowTint = calculateScannability({
+      ...defaultSettings,
+      silhouette_style: 'gift_box',
+      silhouette_color_mode: 'custom',
+      silhouette_color: '#f8fafc',
+      bg_color: '#ffffff',
+    });
+    expect(lowTint.issues.some((m) => m.toLowerCase().includes('contrast'))).toBe(true);
 
     const safe = calculateScannability({
       ...defaultSettings,
       silhouette_style: 'paw_print',
+      error_correction: 'H',
       quiet_zone: 4,
     });
     expect(safe.issues.some((m) => m.toLowerCase().includes('silhouette'))).toBe(false);
   });
 
-  it('translates silhouette UI keys across all 5 locales without missing fallbacks', () => {
+  it('translates all 24 silhouette styles, new controls, and templates across all 5 locales', () => {
+    const newUiKeys = [
+      'studio.silhouettes.sectionTitle',
+      'studio.silhouettes.catAll',
+      'studio.silhouettes.surfaceMode',
+      'studio.silhouettes.surfaceSticker',
+      'studio.silhouettes.fauxScale',
+      'studio.silhouettes.outlineWeight',
+      'studio.frames.textStyleTitle',
+    ];
     for (const loc of ['en', 'es', 'de', 'pt', 'tr'] as const) {
-      const title = t(loc, 'studio.silhouettes.sectionTitle');
-      expect(title).toBeTruthy();
-      expect(title).not.toBe('studio.silhouettes.sectionTitle');
-      const thumbLabel = t(loc, 'studio.styleNames.thumbs_up');
-      expect(thumbLabel).toBeTruthy();
-      expect(thumbLabel).not.toBe('studio.styleNames.thumbs_up');
-      const tmplLabel = t(loc, 'studio.templateNames.Thumbs Up Social Morph');
-      expect(tmplLabel).toBeTruthy();
-      expect(tmplLabel).not.toBe('studio.templateNames.Thumbs Up Social Morph');
+      for (const key of newUiKeys) {
+        const val = t(loc, key);
+        expect(val).toBeTruthy();
+        expect(val).not.toBe(key);
+      }
+      for (const style of Object.keys(SILHOUETTE_SPECS)) {
+        const styleLabel = t(loc, `studio.styleNames.${style}`);
+        expect(styleLabel).toBeTruthy();
+        expect(styleLabel).not.toBe(`studio.styleNames.${style}`);
+      }
+      for (const tplName of [
+        'Thumbs Up Social Morph',
+        'Open House Roof Morph',
+        'Boba Milk Tea Morph',
+        'Heart Morph Pulse GIF',
+      ]) {
+        const tplLabel = t(loc, `studio.templateNames.${tplName}`);
+        expect(tplLabel).toBeTruthy();
+        expect(tplLabel).not.toBe(`studio.templateNames.${tplName}`);
+      }
     }
   });
 });

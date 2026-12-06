@@ -102,6 +102,9 @@ export interface CanvasQRConfig {
   silhouetteColor?: string;
   silhouetteOutline?: boolean;
   silhouetteDensity?: number;
+  silhouetteSurface?: 'clean' | 'tinted' | 'sticker';
+  silhouetteFauxScale?: 'auto' | 'fine' | 'bold';
+  silhouetteOutlineWeight?: 'thin' | 'medium' | 'bold';
 
   // Text Banner Frame Settings
   textStyle?: string;

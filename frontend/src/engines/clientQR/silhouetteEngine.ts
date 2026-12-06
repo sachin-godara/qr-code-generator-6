@@ -5,13 +5,131 @@ import {
   createEllipseBezierCmds,
   SILHOUETTE_SPECS,
   silhouetteCellHash,
+  type AccentRole,
   type ContourCmd,
+  type SilhouetteAccentSpec,
 } from './silhouetteData';
 import type { CanvasQRConfig } from './types';
 
 type Pt = [number, number];
+type Rgb = [number, number, number];
 
-function flattenContourCmds(cmds: readonly ContourCmd[], width: number, curveSteps = 20): Pt[] {
+const OVERFLOW_DOT_STYLES = new Set([
+  'isometric_3d',
+  'love_gifts',
+  'music_notes',
+  'leaf_connect',
+  'circuit_bridge',
+  'shield_connect',
+  'pipe_connect',
+  'block_bridge',
+]);
+
+const OUTLINE_WEIGHT_MULT: Record<string, number> = {
+  thin: 0.65,
+  medium: 1.0,
+  bold: 1.45,
+};
+
+function blendRgb(c1: Rgb, c2: Rgb, t: number): Rgb {
+  const k = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(c1[0] * (1 - k) + c2[0] * k),
+    Math.round(c1[1] * (1 - k) + c2[1] * k),
+    Math.round(c1[2] * (1 - k) + c2[2] * k),
+  ];
+}
+
+function rgbStr(rgb: Rgb, alpha = 1): string {
+  if (alpha < 0.999) {
+    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+  }
+  return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+}
+
+function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h /= 6;
+    if (h < 0) h += 1;
+  }
+  const s = max === 0 ? 0 : d / max;
+  return [h, s, max];
+}
+
+function hsvToRgb(h: number, s: number, v: number): Rgb {
+  const hh = ((h % 1) + 1) % 1;
+  const ss = Math.max(0, Math.min(1, s));
+  const vv = Math.max(0, Math.min(1, v));
+  const i = Math.floor(hh * 6);
+  const f = hh * 6 - i;
+  const p = vv * (1 - ss);
+  const q = vv * (1 - f * ss);
+  const t = vv * (1 - (1 - f) * ss);
+  let rn = vv;
+  let gn = t;
+  let bn = p;
+  switch (i % 6) {
+    case 1: rn = q; gn = vv; bn = p; break;
+    case 2: rn = p; gn = vv; bn = t; break;
+    case 3: rn = p; gn = q; bn = vv; break;
+    case 4: rn = t; gn = p; bn = vv; break;
+    case 5: rn = vv; gn = p; bn = q; break;
+  }
+  return [Math.round(rn * 255), Math.round(gn * 255), Math.round(bn * 255)];
+}
+
+function deriveFloralPalette(
+  fgStart: Rgb,
+  fgEnd: Rgb,
+  backRgb: Rgb,
+  colorMode: string
+): [Rgb, Rgb, Rgb] {
+  const bgAvg = (backRgb[0] + backRgb[1] + backRgb[2]) / 3;
+  const isDefaultViolet =
+    Math.abs(fgStart[0] - 124) <= 18 &&
+    Math.abs(fgStart[1] - 58) <= 18 &&
+    Math.abs(fgStart[2] - 237) <= 18 &&
+    colorMode === 'match_dots' &&
+    bgAvg > 180;
+
+  if (isDefaultViolet) {
+    return [
+      [244, 63, 94],
+      [236, 72, 153],
+      [16, 185, 129],
+    ];
+  }
+
+  const [h, s, v] = rgbToHsv(fgStart[0], fgStart[1], fgStart[2]);
+  const bgLum = (0.299 * backRgb[0] + 0.587 * backRgb[1] + 0.114 * backRgb[2]) / 255;
+
+  if (s < 0.12) {
+    const targetV = bgLum < 0.45 ? 0.85 : 0.32;
+    return [
+      blendRgb(fgStart, fgEnd, 0.5),
+      hsvToRgb(0.94, 0.45, targetV),
+      hsvToRgb(0.42, 0.4, targetV),
+    ];
+  }
+
+  const sameEnd = fgEnd[0] === fgStart[0] && fgEnd[1] === fgStart[1] && fgEnd[2] === fgStart[2];
+  const core = sameEnd ? hsvToRgb(h + 0.08, Math.max(0.55, s), Math.max(0.55, v)) : fgEnd;
+  const heart = hsvToRgb(h - 0.07, Math.max(0.55, s * 0.95), Math.min(0.92, Math.max(0.45, v)));
+  const leaf = hsvToRgb(h + 0.32, Math.max(0.48, s * 0.85), Math.max(0.45, Math.min(0.85, v)));
+  return [core, heart, leaf];
+}
+
+function flattenContourCmds(cmds: readonly ContourCmd[], width: number, curveSteps = 24): Pt[] {
   const pts: Pt[] = [];
   let curX = 0;
   let curY = 0;
@@ -94,26 +212,28 @@ function isInsetInsideContours(
   return probes.every(([px, py]) => polys.some((poly) => pointInPolygon(px, py, poly)));
 }
 
-function traceContourCmdsToCtx(
+export function traceContourCmdsToCtx(
   ctx: AnyCanvasContext,
   contours: readonly (readonly ContourCmd[])[],
-  width: number
+  width: number,
+  offsetX = 0,
+  offsetY = 0
 ): void {
   ctx.beginPath();
   for (const cmds of contours) {
     for (const cmd of cmds) {
       if (cmd[0] === 'M') {
-        ctx.moveTo(cmd[1] * width, cmd[2] * width);
+        ctx.moveTo(offsetX + cmd[1] * width, offsetY + cmd[2] * width);
       } else if (cmd[0] === 'L') {
-        ctx.lineTo(cmd[1] * width, cmd[2] * width);
+        ctx.lineTo(offsetX + cmd[1] * width, offsetY + cmd[2] * width);
       } else if (cmd[0] === 'C') {
         ctx.bezierCurveTo(
-          cmd[1] * width,
-          cmd[2] * width,
-          cmd[3] * width,
-          cmd[4] * width,
-          cmd[5] * width,
-          cmd[6] * width
+          offsetX + cmd[1] * width,
+          offsetY + cmd[2] * width,
+          offsetX + cmd[3] * width,
+          offsetY + cmd[4] * width,
+          offsetX + cmd[5] * width,
+          offsetY + cmd[6] * width
         );
       } else if (cmd[0] === 'Z') {
         ctx.closePath();
@@ -152,132 +272,189 @@ function createGradientFill(
   return grad;
 }
 
+function resolveRoleColor(
+  role: AccentRole | undefined,
+  accentHex: string,
+  cardBgHex: string,
+  alpha = 1
+): string | null {
+  if (!role) return null;
+  if (role === 'highlight') {
+    return `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+  }
+  if (role === 'card_bg') {
+    const rgb = hexToRgb(cardBgHex);
+    return rgbStr(rgb, alpha);
+  }
+  if (role === 'accent_dark') {
+    if (alpha < 0.999) {
+      const rgb = hexToRgb(accentHex);
+      return rgbStr([Math.max(0, rgb[0] - 28), Math.max(0, rgb[1] - 28), Math.max(0, rgb[2] - 28)], alpha);
+    }
+    return shadeHex(accentHex, -28);
+  }
+  if (role === 'accent_light') {
+    const rgb = blendRgb(hexToRgb(accentHex), [255, 255, 255], 0.35);
+    return rgbStr(rgb, alpha);
+  }
+  const rgb = hexToRgb(accentHex);
+  return rgbStr(rgb, alpha);
+}
+
 function drawSilhouetteAccentsToCtx(
   ctx: AnyCanvasContext,
-  style: string,
+  accents: readonly SilhouetteAccentSpec[],
   width: number,
   accentHex: string,
-  cardBgHex: string
+  cardBgHex: string,
+  offsetX = 0,
+  offsetY = 0
 ): void {
+  if (!accents || accents.length === 0) return;
   const w = width;
-  const accentDark = shadeHex(accentHex, -28);
   ctx.save();
+  ctx.translate(offsetX, offsetY);
 
-  if (style === 'coffee_cup') {
-    // Sip tab
-    ctx.fillStyle = accentDark;
-    ctx.beginPath();
-    if (typeof (ctx as any).roundRect === 'function') {
-      (ctx as any).roundRect(w * 0.24, w * 0.082, w * 0.13, w * 0.053, Math.max(2, w * 0.015));
-    } else {
-      ctx.rect(w * 0.24, w * 0.082, w * 0.13, w * 0.053);
-    }
-    ctx.fill();
+  for (const acc of accents) {
+    const alpha = acc.alpha ?? 1;
+    const fillStyle = resolveRoleColor(acc.fill_role, accentHex, cardBgHex, alpha);
+    const outlineStyle = resolveRoleColor(acc.outline_role, accentHex, cardBgHex, 1);
+    const strokeStyle = resolveRoleColor(acc.stroke_role, accentHex, cardBgHex, alpha);
+    const strokeW = Math.max(1, Math.round(w * (acc.stroke_factor ?? 0.008)));
 
-    // Upper lid dome
-    ctx.fillStyle = accentHex;
-    ctx.beginPath();
-    if (typeof (ctx as any).roundRect === 'function') {
-      (ctx as any).roundRect(w * 0.145, w * 0.12, w * 0.71, w * 0.09, Math.max(2, w * 0.025));
-    } else {
-      ctx.rect(w * 0.145, w * 0.12, w * 0.71, w * 0.09);
-    }
-    ctx.fill();
-
-    // Lower collar rim
-    ctx.fillStyle = accentDark;
-    ctx.strokeStyle = cardBgHex;
-    ctx.lineWidth = Math.max(1, Math.round(w * 0.008));
-    ctx.beginPath();
-    if (typeof (ctx as any).roundRect === 'function') {
-      (ctx as any).roundRect(w * 0.095, w * 0.195, w * 0.81, w * 0.083, Math.max(2, w * 0.028));
-    } else {
-      ctx.rect(w * 0.095, w * 0.195, w * 0.81, w * 0.083);
-    }
-    ctx.fill();
-    ctx.stroke();
-
-    // Highlight stripe on lid collar
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    ctx.beginPath();
-    if (typeof (ctx as any).roundRect === 'function') {
-      (ctx as any).roundRect(w * 0.135, w * 0.215, w * 0.73, w * 0.017, Math.max(1, w * 0.008));
-    } else {
-      ctx.rect(w * 0.135, w * 0.215, w * 0.73, w * 0.017);
-    }
-    ctx.fill();
-
-    // Floating roasted coffee beans outside cup wings
-    const beans: ReadonlyArray<readonly [number, number, number, number, number]> = [
-      [0.085, 0.72, 0.044, 0.03, -28],
-      [0.925, 0.62, 0.042, 0.029, 25],
-      [0.89, 0.86, 0.036, 0.025, -18],
-    ];
-    for (const [bx, by, rx, ry, ang] of beans) {
-      const beanCmds = createEllipseBezierCmds(bx, by, rx, ry, ang);
-      traceContourCmdsToCtx(ctx, [beanCmds], w);
-      ctx.fillStyle = accentHex;
-      ctx.fill();
-
-      const rad = (ang * Math.PI) / 180;
-      const sx = Math.cos(rad) * rx * 0.65 * w;
-      const sy = Math.sin(rad) * rx * 0.65 * w;
-      ctx.strokeStyle = cardBgHex;
-      ctx.lineWidth = Math.max(1, Math.round(w * 0.009));
-      ctx.lineCap = 'round';
+    if (acc.type === 'rounded_rect') {
+      const x = (acc.x ?? 0) * w;
+      const y = (acc.y ?? 0) * w;
+      const rw = (acc.w ?? 0) * w;
+      const rh = (acc.h ?? 0) * w;
+      const rr = Math.max(2, (acc.r ?? 0.015) * w);
       ctx.beginPath();
-      ctx.moveTo(bx * w - sx, by * w - sy);
-      ctx.lineTo(bx * w + sx, by * w + sy);
-      ctx.stroke();
-    }
-  } else if (style === 'tshirt_tag') {
-    const [r, g, b] = hexToRgb(accentHex);
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.90)`;
-    ctx.lineWidth = Math.max(2, Math.round(w * 0.012));
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(0.36 * w, 0.118 * w);
-    ctx.bezierCurveTo(0.41 * w, 0.203 * w, 0.59 * w, 0.203 * w, 0.64 * w, 0.118 * w);
-    ctx.stroke();
-  } else if (style === 'home_roof') {
-    ctx.fillStyle = accentHex;
-    ctx.beginPath();
-    if (typeof (ctx as any).roundRect === 'function') {
-      (ctx as any).roundRect(w * 0.692, w * 0.105, w * 0.143, w * 0.04, Math.max(1, w * 0.01));
-    } else {
-      ctx.rect(w * 0.692, w * 0.105, w * 0.143, w * 0.04);
-    }
-    ctx.fill();
-  } else if (style === 'crown_crest') {
-    const gemR = Math.max(3, w * 0.025);
-    const peaks: ReadonlyArray<readonly [number, number]> = [
-      [0.11, 0.162],
-      [0.5, 0.088],
-      [0.89, 0.162],
-    ];
-    ctx.fillStyle = accentHex;
-    ctx.strokeStyle = cardBgHex;
-    ctx.lineWidth = Math.max(1, Math.round(w * 0.007));
-    for (const [px, py] of peaks) {
+      if (typeof (ctx as any).roundRect === 'function') {
+        (ctx as any).roundRect(x, y, rw, rh, rr);
+      } else {
+        ctx.rect(x, y, rw, rh);
+      }
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (outlineStyle) {
+        ctx.strokeStyle = outlineStyle;
+        ctx.lineWidth = strokeW;
+        ctx.stroke();
+      }
+    } else if (acc.type === 'ellipse') {
+      const cmds = createEllipseBezierCmds(
+        acc.cx ?? 0.5,
+        acc.cy ?? 0.5,
+        acc.rx ?? 0.04,
+        acc.ry ?? 0.03,
+        acc.angle ?? 0
+      );
+      traceContourCmdsToCtx(ctx, [cmds], w);
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (outlineStyle) {
+        ctx.strokeStyle = outlineStyle;
+        ctx.lineWidth = strokeW;
+        ctx.stroke();
+      }
+    } else if (acc.type === 'circle') {
+      const cx = (acc.cx ?? 0.5) * w;
+      const cy = (acc.cy ?? 0.5) * w;
+      const rad = Math.max(2, (acc.r ?? 0.025) * w);
       ctx.beginPath();
-      ctx.arc(px * w, py * w, gemR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (outlineStyle) {
+        ctx.strokeStyle = outlineStyle;
+        ctx.lineWidth = strokeW;
+        ctx.stroke();
+      }
+    } else if (acc.type === 'line') {
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = strokeW;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo((acc.x1 ?? 0) * w, (acc.y1 ?? 0) * w);
+        ctx.lineTo((acc.x2 ?? 0) * w, (acc.y2 ?? 0) * w);
+        ctx.stroke();
+      }
+    } else if (acc.type === 'stroke_path' && acc.cmds) {
+      if (strokeStyle) {
+        traceContourCmdsToCtx(ctx, [acc.cmds], w);
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = strokeW;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+    } else if (acc.type === 'fill_path' && acc.cmds) {
+      traceContourCmdsToCtx(ctx, [acc.cmds], w);
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (outlineStyle) {
+        ctx.strokeStyle = outlineStyle;
+        ctx.lineWidth = strokeW;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
     }
   }
 
   ctx.restore();
 }
 
+function resolveFauxStep(modulesCount: number, fauxScale?: string): number {
+  const mode = (fauxScale || 'auto').trim().toLowerCase();
+  if (mode === 'bold') return 2;
+  if (mode === 'fine') return 1;
+  if (modulesCount >= 73) return 3;
+  if (modulesCount >= 41) return 2;
+  return 1;
+}
+
+function computeContourShadowPadding(
+  canvasW: number,
+  canvasH: number,
+  shadowEffect: CanvasQRConfig['shadowEffect'],
+  bgTransparent: boolean,
+  outerBorderWidth: number
+): { blurR: number; offY: number; marginX: number; marginY: number } {
+  if (bgTransparent || outerBorderWidth > 0 || !shadowEffect || shadowEffect === 'none') {
+    return { blurR: 0, offY: 0, marginX: 0, marginY: 0 };
+  }
+  const scale = Math.max(canvasW, canvasH) / 300;
+  const rawBlur = (shadowEffect === 'soft' ? 25 : shadowEffect === 'elevated' ? 35 : 30) * scale;
+  const blurR = Math.max(1, Math.min(140, Math.round(rawBlur)));
+  const rawOff = (shadowEffect === 'elevated' ? 12 : shadowEffect === 'soft' ? 6 : 0) * scale;
+  const offY = Math.max(0, Math.min(70, Math.round(rawOff)));
+  return {
+    blurR,
+    offY,
+    marginX: Math.round(blurR * 1.6),
+    marginY: Math.round(blurR * 1.6) + offY,
+  };
+}
+
 /**
  * Wraps the base QR canvas inside a Silhouette Camouflage contour with grid-aligned
- * decorative faux modules, protected quiet-zone moat, and contour accents.
+ * decorative faux modules, protected quiet-zone moat, surface treatments, and contour shadows.
  */
 export function applySilhouetteFrame(
   qrCanvas: AnyCanvas,
   config: CanvasQRConfig,
   modulesCount: number,
-  boxSize: number
+  boxSize: number,
+  effectiveDotStyle?: string
 ): AnyCanvas {
   const style = (config.silhouetteStyle || 'none').trim().toLowerCase();
   const spec = SILHOUETTE_SPECS[style];
@@ -285,7 +462,7 @@ export function applySilhouetteFrame(
     return qrCanvas;
   }
 
-  const s = Math.max(2, Math.round(boxSize || config.boxSize || 10));
+  const s = Math.max(1, Math.round(boxSize || config.boxSize || 10));
   const qz = Math.max(0, config.quietZone ?? 4);
   const qrW = qrCanvas.width;
   const qrCells = Math.max(modulesCount + 2 * qz, Math.round(qrW / s));
@@ -307,6 +484,7 @@ export function applySilhouetteFrame(
   const qrY = qrRow * s;
 
   const backHex = config.bgColor || '#ffffff';
+  const backRgb = hexToRgb(backHex);
   const dotsStart = config.dotsColor || '#000000';
   const dotsEnd =
     config.gradientType !== 'solid' && config.dotsColorEnd ? config.dotsColorEnd : dotsStart;
@@ -331,146 +509,234 @@ export function applySilhouetteFrame(
     outlineHex = fHex;
   }
 
-  const strokeW = Math.max(2, Math.round(canvasW * spec.strokeFactor));
-  const insetMargin = strokeW + Math.max(2, Math.floor(s / 2));
+  const surface = (config.silhouetteSurface || 'clean').toLowerCase();
+  const weightMult = OUTLINE_WEIGHT_MULT[(config.silhouetteOutlineWeight || 'medium').toLowerCase()] ?? 1.0;
+  const strokeW = Math.max(2, Math.round(canvasW * spec.strokeFactor * weightMult));
 
-  const polys = spec.contourPaths.map((cmds) => flattenContourCmds(cmds, canvasW, 20));
+  const stickerPad = surface === 'sticker' ? Math.max(4, Math.round(strokeW * 2.2)) : 0;
+  const { blurR, offY: shadowOffY, marginX: shadowMX, marginY: shadowMY } = computeContourShadowPadding(
+    canvasW,
+    canvasH,
+    config.shadowEffect,
+    Boolean(config.bgTransparent),
+    config.outerBorderWidth || 0
+  );
+  const padX = Math.max(stickerPad, shadowMX);
+  const padTop = Math.max(stickerPad, shadowMY - shadowOffY);
+  const padBot = Math.max(stickerPad, shadowMY);
+  const totalW = canvasW + padX * 2;
+  const totalH = canvasH + padTop + padBot;
+
+  const dotStyle = effectiveDotStyle || config.dotStyle;
+  const isOverflowDrawer = OVERFLOW_DOT_STYLES.has(dotStyle) || spec.cellMotif === 'floral';
   const dataCol0 = qrCol + qz;
   const dataRow0 = qrRow + qz;
-  const effectiveMoat = Math.max(3, qz);
-  const moatC0 = dataCol0 - effectiveMoat;
-  const moatC1 = dataCol0 + modulesCount + effectiveMoat;
-  const moatR0 = dataRow0 - effectiveMoat;
-  const moatR1 = dataRow0 + modulesCount + effectiveMoat;
+  const effectiveMoat = Math.max(isOverflowDrawer || config.bgTransparent ? 4 : 3, qz);
+  const moatX0 = (dataCol0 - effectiveMoat) * s;
+  const moatX1 = (dataCol0 + modulesCount + effectiveMoat) * s;
+  const moatY0 = (dataRow0 - effectiveMoat) * s;
+  const moatY1 = (dataRow0 + modulesCount + effectiveMoat) * s;
+
+  const fauxStep = resolveFauxStep(modulesCount, config.silhouetteFauxScale);
+  const sFaux = s * fauxStep;
+  const insetMargin = strokeW + Math.max(2, Math.floor(sFaux / 2));
+
+  const polys = spec.contourPaths.map((cmds) => flattenContourCmds(cmds, canvasW, 24));
+  const cOff = qrCol % fauxStep;
+  const rOff = qrRow % fauxStep;
+  const scols = Math.max(1, Math.floor((cols - cOff) / fauxStep));
+  const srows = Math.max(1, Math.floor((rows - rOff) / fauxStep));
 
   const density = Math.max(0.25, Math.min(0.7, config.silhouetteDensity ?? 0.48));
-  const cxGrid = Math.round(cols * slot.cx);
-  const cyGrid = Math.round(rows * slot.cy);
-  const maxRad = Math.max(6, Math.max(cols, rows) * 0.48);
+  const cxSuper = Math.round((cols * slot.cx - cOff) / fauxStep);
+  const cySuper = Math.round((rows * slot.cy - rOff) / fauxStep);
+  const maxRad = Math.max(6, Math.max(scols, srows) * 0.48);
 
-  const fauxGrid: boolean[][] = Array.from({ length: rows }, () =>
-    Array<boolean>(cols).fill(false)
+  const fauxGrid: boolean[][] = Array.from({ length: srows }, () =>
+    Array<boolean>(scols).fill(false)
   );
 
-  for (let r = 0; r < rows; r++) {
-    const pyC = (r + 0.5) * s;
-    for (let c = 0; c < cols; c++) {
-      if (r >= moatR0 && r < moatR1 && c >= moatC0 && c < moatC1) {
+  for (let sr = 0; sr < srows; sr++) {
+    const py0 = rOff * s + sr * sFaux;
+    const py1 = py0 + sFaux;
+    const pyC = py0 + sFaux * 0.5;
+    for (let sc = 0; sc < scols; sc++) {
+      const px0 = cOff * s + sc * sFaux;
+      const px1 = px0 + sFaux;
+      if (px1 > moatX0 && px0 < moatX1 && py1 > moatY0 && py0 < moatY1) {
         continue;
       }
-      const pxC = (c + 0.5) * s;
+      const pxC = px0 + sFaux * 0.5;
       if (!isInsetInsideContours(pxC, pyC, insetMargin, polys)) {
         continue;
       }
-      const dr = r - cyGrid;
-      const dc = c - cxGrid;
+      const dr = sr - cySuper;
+      const dc = sc - cxSuper;
       let thresh = density;
       if (spec.radialFade) {
         const distNorm = Math.hypot(dr, dc) / maxRad;
         thresh = density * Math.max(0.32, 1.05 - 0.55 * distNorm);
       }
       if (silhouetteCellHash(dr, dc) < thresh) {
-        fauxGrid[r][c] = true;
+        fauxGrid[sr][sc] = true;
       }
     }
   }
 
-  const out = createCanvas(canvasW, canvasH);
-  out.width = canvasW;
-  out.height = canvasH;
+  const out = createCanvas(totalW, totalH);
+  out.width = totalW;
+  out.height = totalH;
   const ctx = out.getContext('2d') as AnyCanvasContext | null;
   if (!ctx) return qrCanvas;
 
   // Outer canvas background
   if (!config.bgTransparent) {
     ctx.fillStyle = backHex;
-    ctx.fillRect(0, 0, canvasW, canvasH);
+    ctx.fillRect(0, 0, totalW, totalH);
   }
 
-  // Fill silhouette card & clip faux dots inside contour
+  const outlineRgb = hexToRgb(outlineHex);
+  const bgLum = (0.299 * backRgb[0] + 0.587 * backRgb[1] + 0.114 * backRgb[2]) / 255;
+
+  // 1. Optional contour-hugging drop shadow / neon glow
+  if (blurR > 0) {
+    const sAlpha = config.shadowEffect === 'soft' ? 0.41 : config.shadowEffect === 'elevated' ? 0.67 : 0.86;
+    const baseShadowCol = config.shadowColor || (config.shadowEffect === 'neon' ? 'rgba(0, 102, 255, 0.85)' : 'rgba(0, 0, 0, 0.5)');
+    ctx.save();
+    ctx.shadowColor = baseShadowCol;
+    ctx.shadowBlur = blurR;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = shadowOffY;
+    ctx.fillStyle = `rgba(0, 0, 0, ${sAlpha.toFixed(2)})`;
+    traceContourCmdsToCtx(ctx, spec.contourPaths, canvasW, padX, padTop);
+    ctx.fill();
+    if (stickerPad > 0) {
+      ctx.strokeStyle = `rgba(0, 0, 0, ${sAlpha.toFixed(2)})`;
+      ctx.lineWidth = stickerPad * 2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 2. Optional die-cut sticker halo
+  if (surface === 'sticker') {
+    ctx.save();
+    traceContourCmdsToCtx(ctx, spec.contourPaths, canvasW, padX, padTop);
+    if (!config.bgTransparent && bgLum >= 0.85) {
+      ctx.strokeStyle = rgbStr(blendRgb(backRgb, outlineRgb, 0.3), 0.32);
+      ctx.lineWidth = stickerPad * 2 + 2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = stickerPad * 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3. Fill silhouette card & clip faux dots inside contour
+  let cardFillHex = backHex;
   ctx.save();
-  traceContourCmdsToCtx(ctx, spec.contourPaths, canvasW);
-  if (!spec.radialFade || !config.bgTransparent) {
+  traceContourCmdsToCtx(ctx, spec.contourPaths, canvasW, padX, padTop);
+  if (surface === 'tinted') {
+    const tinted = blendRgb(backRgb, outlineRgb, bgLum < 0.45 ? 0.18 : 0.11);
+    cardFillHex = rgbStr(tinted);
+    ctx.fillStyle = cardFillHex;
+    ctx.fill();
+  } else if (!spec.radialFade || !config.bgTransparent) {
     ctx.fillStyle = backHex;
     ctx.fill();
   }
   ctx.clip();
 
-  const fillBrush = createGradientFill(ctx, canvasW, canvasH, fauxGrad, fauxStart, fauxEnd);
+  ctx.save();
+  ctx.translate(padX + cOff * s, padTop + rOff * s);
+
+  const fauxW = scols * sFaux;
+  const fauxH = srows * sFaux;
+  const fillBrush = createGradientFill(ctx, fauxW, fauxH, fauxGrad, fauxStart, fauxEnd);
   ctx.fillStyle = fillBrush;
   ctx.strokeStyle = fillBrush;
 
-  const drawer = DOT_DRAWER_REGISTRY[config.dotStyle] || DOT_DRAWER_REGISTRY.square;
-  const [fgR, fgG, fgB] = hexToRgb(fauxStart);
+  const drawer = DOT_DRAWER_REGISTRY[dotStyle] || DOT_DRAWER_REGISTRY.square;
+  const fgRgb = hexToRgb(fauxStart);
+  const fgEndRgb = hexToRgb(fauxEnd);
   const floralCells: Array<[number, number, number]> = [];
 
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (!fauxGrid[r][c]) continue;
-      const dr = r - cyGrid;
-      const dc = c - cxGrid;
-      if (style === 'wildflower_scatter') {
+  for (let sr = 0; sr < srows; sr++) {
+    for (let sc = 0; sc < scols; sc++) {
+      if (!fauxGrid[sr][sc]) continue;
+      const dr = sr - cySuper;
+      const dc = sc - cxSuper;
+      if (spec.cellMotif === 'floral') {
         const roll = silhouetteCellHash(dr, dc, 9091);
         if (roll < 0.3) {
-          floralCells.push([r, c, roll]);
+          floralCells.push([sr, sc, roll]);
           continue;
         }
       }
 
-      const px = c * s;
-      const py = r * s;
+      const px = sc * sFaux;
+      const py = sr * sFaux;
       const neighbors: ModuleNeighbors = {
-        n: r > 0 && fauxGrid[r - 1][c],
-        s: r < rows - 1 && fauxGrid[r + 1][c],
-        e: c < cols - 1 && fauxGrid[r][c + 1],
-        w: c > 0 && fauxGrid[r][c - 1],
-        nw: r > 0 && c > 0 && fauxGrid[r - 1][c - 1],
-        ne: r > 0 && c < cols - 1 && fauxGrid[r - 1][c + 1],
-        sw: r < rows - 1 && c > 0 && fauxGrid[r + 1][c - 1],
-        se: r < rows - 1 && c < cols - 1 && fauxGrid[r + 1][c + 1],
+        n: sr > 0 && fauxGrid[sr - 1][sc],
+        s: sr < srows - 1 && fauxGrid[sr + 1][sc],
+        e: sc < scols - 1 && fauxGrid[sr][sc + 1],
+        w: sc > 0 && fauxGrid[sr][sc - 1],
+        nw: sr > 0 && sc > 0 && fauxGrid[sr - 1][sc - 1],
+        ne: sr > 0 && sc < scols - 1 && fauxGrid[sr - 1][sc + 1],
+        sw: sr < srows - 1 && sc > 0 && fauxGrid[sr + 1][sc - 1],
+        se: sr < srows - 1 && sc < scols - 1 && fauxGrid[sr + 1][sc + 1],
       };
-      drawer(ctx as CanvasRenderingContext2D, px, py, s, neighbors);
+      drawer(ctx as CanvasRenderingContext2D, px, py, sFaux, neighbors);
     }
   }
 
-  // Draw botanical flower petals, mini hearts & leaves for wildflower_scatter
+  // Palette-aware botanical petals, mini hearts & leaves for wildflower_scatter
   if (floralCells.length > 0) {
-    for (const [r, c, roll] of floralCells) {
-      const cx = (c + 0.5) * s;
-      const cy = (r + 0.5) * s;
+    const [coreRgb, heartRgb, leafRgb] = deriveFloralPalette(fgRgb, fgEndRgb, backRgb, cMode);
+    for (const [sr, sc, roll] of floralCells) {
+      const cx = (sc + 0.5) * sFaux;
+      const cy = (sr + 0.5) * sFaux;
       if (roll < 0.16) {
-        const petalR = Math.max(2, s * 0.26);
-        const ringR = Math.max(2, s * 0.3);
-        ctx.fillStyle = `rgba(${fgR}, ${fgG}, ${fgB}, 0.94)`;
+        const petalR = Math.max(1.8, sFaux * 0.25);
+        const ringR = Math.max(1.8, sFaux * 0.28);
+        ctx.fillStyle = rgbStr(fgRgb, 0.94);
         for (let p = 0; p < 5; p++) {
           const ang = (p * 2 * Math.PI) / 5 - Math.PI / 2;
           ctx.beginPath();
           ctx.arc(cx + ringR * Math.cos(ang), cy + ringR * Math.sin(ang), petalR, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.96)';
+        ctx.fillStyle = rgbStr(coreRgb, 0.96);
         ctx.beginPath();
-        ctx.arc(cx, cy, Math.max(1.2, s * 0.16), 0, Math.PI * 2);
+        ctx.arc(cx, cy, Math.max(1.2, sFaux * 0.16), 0, Math.PI * 2);
         ctx.fill();
       } else if (roll < 0.24) {
-        const hr = Math.max(1.6, s * 0.22);
-        const topY = cy - s * 0.1;
-        ctx.fillStyle = 'rgba(236, 72, 153, 0.92)';
+        const hr = Math.max(1.6, sFaux * 0.22);
+        const topY = cy - sFaux * 0.1;
+        ctx.fillStyle = rgbStr(heartRgb, 0.92);
         ctx.beginPath();
         ctx.arc(cx - hr, topY, hr, 0, Math.PI * 2);
         ctx.arc(cx + hr, topY, hr, 0, Math.PI * 2);
         ctx.moveTo(cx - 2 * hr, topY + 0.2 * hr);
         ctx.lineTo(cx + 2 * hr, topY + 0.2 * hr);
-        ctx.lineTo(cx, cy + s * 0.4);
+        ctx.lineTo(cx, cy + sFaux * 0.4);
         ctx.closePath();
         ctx.fill();
       } else {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate((35 * Math.PI) / 180);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.88)';
+        ctx.fillStyle = rgbStr(leafRgb, 0.88);
         ctx.beginPath();
-        ctx.ellipse(0, 0, Math.max(1.5, s * 0.22), Math.max(2.5, s * 0.42), 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, Math.max(1.5, sFaux * 0.22), Math.max(2.5, sFaux * 0.42), 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -478,15 +744,30 @@ export function applySilhouetteFrame(
   }
 
   ctx.restore();
+  ctx.restore();
 
-  // Paste real QR matrix cleanly inside quiet-zone pocket
-  ctx.drawImage(qrCanvas as any, qrX, qrY, qrCells * s, qrCells * s);
+  // 4. Clean quiet-zone pocket for tinted surface
+  if (surface === 'tinted' && !config.bgTransparent) {
+    ctx.save();
+    ctx.fillStyle = backHex;
+    ctx.beginPath();
+    if (typeof (ctx as any).roundRect === 'function') {
+      (ctx as any).roundRect(padX + qrX, padTop + qrY, qrCells * s, qrCells * s, Math.max(2, s * 0.85));
+    } else {
+      ctx.rect(padX + qrX, padTop + qrY, qrCells * s, qrCells * s);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
 
-  // Stroke crisp contour outline
+  // 5. Paste real QR matrix cleanly inside quiet-zone pocket
+  ctx.drawImage(qrCanvas as any, padX + qrX, padTop + qrY, qrCells * s, qrCells * s);
+
+  // 6. Stroke crisp contour outline
   const shouldOutline = config.silhouetteOutline ?? true;
   if (shouldOutline && spec.outlineByDefault) {
     ctx.save();
-    traceContourCmdsToCtx(ctx, spec.contourPaths, canvasW);
+    traceContourCmdsToCtx(ctx, spec.contourPaths, canvasW, padX, padTop);
     ctx.strokeStyle = outlineHex;
     ctx.lineWidth = strokeW;
     ctx.lineJoin = 'round';
@@ -495,8 +776,16 @@ export function applySilhouetteFrame(
     ctx.restore();
   }
 
-  // Draw structural props (coffee lid/beans, t-shirt neckline rib, chimney cap, crown jewels)
-  drawSilhouetteAccentsToCtx(ctx, style, canvasW, outlineHex, backHex);
+  // 7. Draw structural props
+  drawSilhouetteAccentsToCtx(
+    ctx,
+    spec.accents,
+    canvasW,
+    outlineHex,
+    surface === 'tinted' ? cardFillHex : backHex,
+    padX,
+    padTop
+  );
 
   return out;
 }

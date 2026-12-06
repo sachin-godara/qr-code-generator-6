@@ -9,9 +9,10 @@ from limiter import limiter
 from fastapi import APIRouter, HTTPException, Request, UploadFile, File
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from services.scan_service import deep_scan_qr
+from engines.frames.silhouette import SILHOUETTE_SPECS
 from engines.halftone import verify_and_tune_halftone
 
 from services.qr_service import (
@@ -77,14 +78,22 @@ class QRRequest(BaseModel):
     font_name: str = Field("Outfit-Bold.ttf", max_length=100)
 
     # Silhouette Camouflage (Shape-Morph)
-    silhouette_style: str = Field(
-        "none",
-        pattern="^(none|thumbs_up|coffee_cup|wildflower_scatter|paw_print|home_roof|heart_bloom|tshirt_tag|crown_crest)$"
-    )
+    silhouette_style: str = Field("none", max_length=50)
     silhouette_color_mode: str = Field("match_dots", pattern="^(match_dots|custom|match_frame)$")
     silhouette_color: str = Field("#2563eb", max_length=50)
     silhouette_outline: bool = True
     silhouette_density: float = Field(0.48, ge=0.25, le=0.70)
+    silhouette_surface: str = Field("clean", pattern="^(clean|tinted|sticker)$")
+    silhouette_faux_scale: str = Field("auto", pattern="^(auto|fine|bold)$")
+    silhouette_outline_weight: str = Field("medium", pattern="^(thin|medium|bold)$")
+
+    @field_validator("silhouette_style")
+    @classmethod
+    def validate_silhouette_style(cls, v: str) -> str:
+        val = (v or "none").strip().lower()
+        if val != "none" and val not in SILHOUETTE_SPECS:
+            raise ValueError(f"Unsupported silhouette_style: {v}")
+        return val
     
     # Gradient styling
     gradient_type: str = Field("Solid Color", max_length=50)

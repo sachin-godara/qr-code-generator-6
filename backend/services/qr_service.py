@@ -15,6 +15,10 @@ Image.MAX_IMAGE_PIXELS = 250_000_000
 from qr_engine import generate_styled_qr, generate_svg_qr, hex_to_rgb
 from frame_engine import apply_layout_frame, apply_text_frame
 from engines.frames.silhouette import apply_silhouette_frame
+from engines.frames.silhouette_svg import (
+    can_emit_vector_silhouette,
+    generate_silhouette_svg,
+)
 from engines.animation import render_animated_qr_gif, resolve_gif_bg_hex
 from engines.halftone import (
     build_qr_with_min_version,
@@ -31,6 +35,51 @@ ACTIVE_HALFTONE_MODES = (
     "glass_mosaic",
     "duotone_etch",
 )
+
+
+def _invert_hex(h: str) -> str:
+    try:
+        h_clean = str(h).lstrip("#")
+        if len(h_clean) == 3:
+            h_clean = "".join(c * 2 for c in h_clean)
+        if len(h_clean) == 6:
+            r, g, b = int(h_clean[0:2], 16), int(h_clean[2:4], 16), int(h_clean[4:6], 16)
+            return f"#{255 - r:02x}{255 - g:02x}{255 - b:02x}"
+    except Exception:
+        pass
+    return h
+
+
+def _resolve_effective_colors(params: dict) -> tuple[str, str, str, str, str, str]:
+    """Resolve (fill_color, back_color, fill_color_end, eye_col, eyeball_col, sil_col) with invert_colors."""
+    fill_color = params.get("dots_color", "#000000")
+    back_color = params.get("bg_color", "#ffffff")
+    fill_color_end = params.get("dots_color_end", fill_color)
+    eye_col = params.get("eye_color", fill_color)
+    eyeball_col = params.get("eyeball_color", eye_col)
+    sil_color = str(params.get("silhouette_color", "#2563eb") or "#2563eb")
+
+    if params.get("invert_colors", False):
+        orig_fill = fill_color
+        fill_color, back_color = back_color, fill_color
+        fill_color_end = _invert_hex(fill_color_end)
+        if eye_col == orig_fill or not params.get("eye_color"):
+            eye_col = fill_color
+        else:
+            eye_col = _invert_hex(eye_col)
+        if eyeball_col == orig_fill or eyeball_col == eye_col or not params.get("eyeball_color"):
+            eyeball_col = eye_col
+        else:
+            eyeball_col = _invert_hex(eyeball_col)
+        sil_color = _invert_hex(sil_color)
+
+    if back_color.lower() in ["#000000", "#1e1f22", "#111111", "#000", "#111"] and fill_color.lower() in ["#ffffff", "#fff"]:
+        if eye_col == "#000000":
+            eye_col = fill_color
+        if eyeball_col == "#000000":
+            eyeball_col = eye_col
+
+    return fill_color, back_color, fill_color_end, eye_col, eyeball_col, sil_color
 
 
 def _effective_halftone_mode(p: dict) -> str:
@@ -98,6 +147,7 @@ def _compute_cache_key(data: str, params: dict, prefix: str = "img") -> str:
     return f"{prefix}:{hashlib.md5(serialized.encode('utf-8')).hexdigest()}"
 
 def apply_canvas_effects(img: Image.Image, params: dict) -> Image.Image:
+    sil_active = str(params.get("silhouette_style", "none") or "none").lower() != "none"
     canvas_radius = params.get("canvas_radius", 0)
     canvas_border_width = params.get("canvas_border_width", 0)
     canvas_border_color = params.get("canvas_border_color", "#000000")
@@ -105,6 +155,13 @@ def apply_canvas_effects(img: Image.Image, params: dict) -> Image.Image:
     effect_shadow = params.get("effect_shadow", "none")
     if params.get("bg_transparent", False):
         effect_shadow = "none"
+    # When a silhouette is active without an outer rectangular border:
+    # 1) Contour-hugging shadow already rendered inside apply_silhouette_frame.
+    # 2) Never clip transparent silhouettes with the default rectangular canvas_radius.
+    if sil_active and canvas_border_width <= 0:
+        effect_shadow = "none"
+        if params.get("bg_transparent", False):
+            return img
     effect_shadow_color = params.get("effect_shadow_color", "rgba(0,0,0,0.15)")
 
     if canvas_radius <= 0 and canvas_border_width <= 0 and effect_shadow == "none":
@@ -250,43 +307,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
         if logo_pil.width > 2048 or logo_pil.height > 2048:
             logo_pil.thumbnail((2048, 2048), Image.Resampling.LANCZOS)
 
-    fill_color = params.get("dots_color", "#000000")
-    back_color = params.get("bg_color", "#ffffff")
-    fill_color_end = params.get("dots_color_end", fill_color)
-    eye_col = params.get("eye_color", fill_color)
-    eyeball_col = params.get("eyeball_color", eye_col)
-
-    def invert_hex(h: str) -> str:
-        try:
-            h_clean = str(h).lstrip("#")
-            if len(h_clean) == 3:
-                h_clean = "".join(c * 2 for c in h_clean)
-            if len(h_clean) == 6:
-                r, g, b = int(h_clean[0:2], 16), int(h_clean[2:4], 16), int(h_clean[4:6], 16)
-                return f"#{255 - r:02x}{255 - g:02x}{255 - b:02x}"
-        except Exception:
-            pass
-        return h
-
-    if params.get("invert_colors", False):
-        orig_fill = fill_color
-        fill_color, back_color = back_color, fill_color
-        fill_color_end = invert_hex(fill_color_end)
-        if eye_col == orig_fill or not params.get("eye_color"):
-            eye_col = fill_color
-        else:
-            eye_col = invert_hex(eye_col)
-        if eyeball_col == orig_fill or eyeball_col == eye_col or not params.get("eyeball_color"):
-            eyeball_col = eye_col
-        else:
-            eyeball_col = invert_hex(eyeball_col)
-    
-    # Contrast fallback for dark themes
-    if back_color.lower() in ["#000000", "#1e1f22", "#111111", "#000", "#111"] and fill_color.lower() in ["#ffffff", "#fff"]:
-        if eye_col == "#000000":
-            eye_col = fill_color
-        if eyeball_col == "#000000":
-            eyeball_col = eye_col
+    fill_color, back_color, fill_color_end, eye_col, eyeball_col, sil_color_resolved = _resolve_effective_colors(params)
 
     def _build_image(p: dict) -> Image.Image:
         p_ht_mode = _effective_halftone_mode(p)
@@ -401,16 +422,16 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             s_px = max(1, int(p.get("box_size", 10) or 10))
             qz_val = int(p.get("quiet_zone", 4) if p.get("quiet_zone") is not None else 4)
             est_modules = max(21, int(round(base_qr.width / float(s_px))) - 2 * qz_val)
-            sil_color = str(p.get("silhouette_color", "#2563eb") or "#2563eb")
-            if params.get("invert_colors", False):
-                sil_color = invert_hex(sil_color)
+            eff_dot_style = p.get("dots_style", "square")
+            if p_is_halftone and eff_dot_style == "square":
+                eff_dot_style = str(p.get("halftone_pip_shape", "circle") or "circle")
             base_qr = apply_silhouette_frame(
                 base_qr,
                 silhouette_style=sil_style,
                 modules_count=est_modules,
                 box_size=s_px,
                 quiet_zone=qz_val,
-                dot_style=p.get("dots_style", "square"),
+                dot_style=eff_dot_style,
                 dots_color=fill_color,
                 dots_color_end=fill_color_end,
                 gradient_type=p.get("gradient_type", "Solid Color"),
@@ -418,9 +439,15 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                 bg_transparent=p.get("bg_transparent", False),
                 frame_color=p.get("frame_color", "#18181b"),
                 silhouette_color_mode=p.get("silhouette_color_mode", "match_dots"),
-                silhouette_color=sil_color,
+                silhouette_color=sil_color_resolved,
                 silhouette_outline=bool(p.get("silhouette_outline", True)),
                 silhouette_density=float(p.get("silhouette_density", 0.48)),
+                silhouette_surface=str(p.get("silhouette_surface", "clean") or "clean"),
+                silhouette_faux_scale=str(p.get("silhouette_faux_scale", "auto") or "auto"),
+                silhouette_outline_weight=str(p.get("silhouette_outline_weight", "medium") or "medium"),
+                effect_shadow=str(p.get("effect_shadow", "none") or "none"),
+                effect_shadow_color=str(p.get("effect_shadow_color", "rgba(0,0,0,0.2)") or "rgba(0,0,0,0.2)"),
+                canvas_border_width=int(p.get("canvas_border_width", 0) or 0),
             )
         elif p.get("frame_style") and p.get("frame_style") != "none":
             base_qr = apply_layout_frame(
@@ -448,6 +475,10 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                 top_text=p.get("top_text", "SCAN ME"),
                 font_name=p.get("font_name", "Outfit-Bold.ttf"),
                 scale_factor=p.get("scale_factor", 1.0),
+                silhouette_style=sil_style,
+                bg_color_canvas=back_color,
+                bg_transparent=bool(p.get("bg_transparent", False)),
+                effect_shadow=str(p.get("effect_shadow", "none") or "none"),
             )
 
         # 4. Apply Canvas Effects (Shadow, Corner Radius, Outer Border)
@@ -701,6 +732,44 @@ def generate_qr_svg(data: str, params: dict) -> bytes:
             art_blur=float(params.get("halftone_art_blur", 0.0) or 0.0),
             art_contrast=float(params.get("halftone_art_contrast", 100.0) if params.get("halftone_art_contrast") is not None else 100.0),
             vignette=float(params.get("halftone_vignette", 0.0) or 0.0),
+        )
+        _qr_svg_cache.set(cache_key, svg_bytes)
+        return svg_bytes
+
+    if can_emit_vector_silhouette(params):
+        fill_color, back_color, fill_color_end, eye_col, eyeball_col, sil_color = _resolve_effective_colors(params)
+        qr_vec = build_qr_with_min_version(
+            data=data,
+            error_correction=params.get("error_correction", "H"),
+            box_size=params.get("box_size", 10),
+            quiet_zone=params.get("quiet_zone", 4),
+            min_version=0,
+        )
+        svg_bytes = generate_silhouette_svg(
+            modules=qr_vec.modules,
+            silhouette_style=str(params.get("silhouette_style", "none") or "none").lower(),
+            box_size=int(params.get("box_size", 10) or 10),
+            quiet_zone=int(params.get("quiet_zone", 4) if params.get("quiet_zone") is not None else 4),
+            dot_style=str(params.get("dots_style", "square") or "square"),
+            dots_color=fill_color,
+            dots_color_end=fill_color_end,
+            gradient_type=str(params.get("gradient_type", "Solid Color") or "Solid Color"),
+            bg_color=back_color,
+            bg_transparent=bool(params.get("bg_transparent", False)),
+            eye_color=eye_col,
+            eyeball_color=eyeball_col,
+            eye_frame_style=str(params.get("eye_frame_style", "square") or "square"),
+            eyeball_style=str(params.get("eyeball_style", "square") or "square"),
+            link_eyes=bool(params.get("link_eyes", True)),
+            eye_overrides=params,
+            frame_color=str(params.get("frame_color", "#18181b") or "#18181b"),
+            silhouette_color_mode=str(params.get("silhouette_color_mode", "match_dots") or "match_dots"),
+            silhouette_color=sil_color,
+            silhouette_outline=bool(params.get("silhouette_outline", True)),
+            silhouette_density=float(params.get("silhouette_density", 0.48)),
+            silhouette_surface=str(params.get("silhouette_surface", "clean") or "clean"),
+            silhouette_faux_scale=str(params.get("silhouette_faux_scale", "auto") or "auto"),
+            silhouette_outline_weight=str(params.get("silhouette_outline_weight", "medium") or "medium"),
         )
         _qr_svg_cache.set(cache_key, svg_bytes)
         return svg_bytes

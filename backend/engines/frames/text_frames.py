@@ -1266,7 +1266,24 @@ def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", pa
 
     return qr_img
 
-def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="SCAN ME", text_color="#ffffff", text_size=40, padding=20, corner_radius=15, border_thickness=10, top_text="SCAN ME", font_name="Outfit-Bold.ttf", scale_factor=1.0):
+def apply_text_frame(
+    qr_img,
+    text_template="none",
+    frame_color="#000000",
+    text="SCAN ME",
+    text_color="#ffffff",
+    text_size=40,
+    padding=20,
+    corner_radius=15,
+    border_thickness=10,
+    top_text="SCAN ME",
+    font_name="Outfit-Bold.ttf",
+    scale_factor=1.0,
+    silhouette_style="none",
+    bg_color_canvas="#ffffff",
+    bg_transparent=False,
+    effect_shadow="none",
+):
     if text_template == "none" or not text_template:
         return qr_img
 
@@ -1373,56 +1390,88 @@ def apply_text_frame(qr_img, text_template="none", frame_color="#000000", text="
         top_w = top_bbox[2] - top_bbox[0]
         top_h = top_bbox[3] - top_bbox[1]
         
-    if text_template == "floating_pill":
-        new_w = qr_w
-        new_h = qr_h + text_size * 2 + padding * 2
-        new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
-        new_img.paste(qr_img, (0, 0), qr_img)
-        draw = ImageDraw.Draw(new_img)
-        
-        # Calculate text width
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size)
-        pill_w = max(qr_w // 2, tw_lbl + padding * 4)
-        pill_h = text_size * 2
-        pill_x = (new_w - pill_w) // 2
-        pill_y = qr_h + padding // 2
-        
-        # Draw shadow
-        for i in range(4):
-            alpha = int(30 / (i + 1))
-            draw.rounded_rectangle([pill_x - i, pill_y + 4 - i, pill_x + pill_w + i, pill_y + pill_h + 4 + i], radius=pill_h // 2, fill=(0, 0, 0, alpha))
-            
-        # Draw pill
-        draw.rounded_rectangle([pill_x, pill_y, pill_x + pill_w, pill_y + pill_h], radius=pill_h // 2, fill=bg_color)
-        
-        text_x = pill_x + (pill_w - tw_lbl) // 2
-        text_y = pill_y + (pill_h - text_size) // 2 - 2
-        draw.text((text_x, text_y), text, fill=text_rgba, font=f_lbl)
-        return new_img
+    if text_template in ("floating_pill", "top_pill"):
+        sil_key = str(silhouette_style or "none").strip().lower()
+        sil_spec = None
+        if sil_key != "none":
+            from engines.frames.silhouette import SILHOUETTE_SPECS
 
-    elif text_template == "top_pill":
+            sil_spec = SILHOUETTE_SPECS.get(sil_key)
+        has_sil = sil_spec is not None
+        tuck_sil = bool(has_sil and str(effect_shadow or "none").strip().lower() == "none")
+        outer_bg = (
+            (255, 255, 255, 0)
+            if (not has_sil or bg_transparent)
+            else (hex_to_rgb(bg_color_canvas) + (255,))
+        )
+        pill_h = text_size * 2
+        gap = max(4, padding // 3)
+        outer_pad = max(6, padding // 2)
+
+        if text_template == "floating_pill":
+            new_w = qr_w
+            if tuck_sil and sil_spec:
+                bottom_ratio = float(sil_spec.get("cta_anchor", {}).get("bottom_y", qr_h / max(1, qr_w)))
+                anchor_y = int(round(bottom_ratio * qr_w))
+                pill_y = min(qr_h + padding // 2, anchor_y + gap)
+                new_h = max(qr_h, pill_y + pill_h + outer_pad)
+            else:
+                pill_y = qr_h + padding // 2
+                new_h = qr_h + pill_h + padding * 2
+
+            new_img = Image.new("RGBA", (new_w, new_h), color=outer_bg)
+            new_img.paste(qr_img, (0, 0), qr_img)
+            draw = ImageDraw.Draw(new_img)
+
+            f_lbl, tw_lbl, _ = get_fitted_font(text, qr_w, text_size)
+            pill_w = max(qr_w // 2, tw_lbl + padding * 4)
+            pill_x = (new_w - pill_w) // 2
+
+            for i in range(4):
+                alpha = int(30 / (i + 1))
+                draw.rounded_rectangle(
+                    [pill_x - i, pill_y + 4 - i, pill_x + pill_w + i, pill_y + pill_h + 4 + i],
+                    radius=pill_h // 2,
+                    fill=(0, 0, 0, alpha),
+                )
+
+            draw.rounded_rectangle([pill_x, pill_y, pill_x + pill_w, pill_y + pill_h], radius=pill_h // 2, fill=bg_color)
+            if text:
+                text_x = pill_x + (pill_w - tw_lbl) // 2
+                text_y = pill_y + (pill_h - text_size) // 2 - 2
+                draw.text((text_x, text_y), text, fill=text_rgba, font=f_lbl)
+            return new_img
+
+        # top_pill
         new_w = qr_w
-        new_h = qr_h + text_size * 2 + padding * 2
-        new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
-        # Paste QR lower, leaving room for pill at the top
-        new_img.paste(qr_img, (0, text_size * 2 + padding * 2), qr_img)
+        if tuck_sil and sil_spec:
+            top_ratio = float(sil_spec.get("cta_anchor", {}).get("top_y", 0.0))
+            anchor_top_y = int(round(top_ratio * qr_w))
+            pill_y = max(4, padding // 2)
+            qr_offset_y = max(0, pill_y + pill_h + gap - anchor_top_y)
+            new_h = qr_offset_y + qr_h
+        else:
+            pill_y = padding // 2
+            qr_offset_y = pill_h + padding * 2
+            new_h = qr_h + pill_h + padding * 2
+
+        new_img = Image.new("RGBA", (new_w, new_h), color=outer_bg)
+        new_img.paste(qr_img, (0, qr_offset_y), qr_img)
         draw = ImageDraw.Draw(new_img)
-        
-        # Calculate text width
+
         f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
         pill_w = max(qr_w // 2, tw_lbl + padding * 4)
-        pill_h = text_size * 2
         pill_x = (new_w - pill_w) // 2
-        pill_y = padding // 2
-        
-        # Draw shadow
+
         for i in range(4):
             alpha = int(30 / (i + 1))
-            draw.rounded_rectangle([pill_x - i, pill_y + 4 - i, pill_x + pill_w + i, pill_y + pill_h + 4 + i], radius=pill_h // 2, fill=(0, 0, 0, alpha))
-            
-        # Draw pill
+            draw.rounded_rectangle(
+                [pill_x - i, pill_y + 4 - i, pill_x + pill_w + i, pill_y + pill_h + 4 + i],
+                radius=pill_h // 2,
+                fill=(0, 0, 0, alpha),
+            )
+
         draw.rounded_rectangle([pill_x, pill_y, pill_x + pill_w, pill_y + pill_h], radius=pill_h // 2, fill=bg_color)
-        
         if text:
             text_x = pill_x + (pill_w - tw_lbl) // 2
             text_y = pill_y + (pill_h - th_lbl) // 2 - th_lbl // 4
