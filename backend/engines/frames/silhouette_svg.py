@@ -596,7 +596,7 @@ def generate_silhouette_svg(
     """Emit a self-contained pure vector SVG for a Silhouette Camouflage QR code."""
     style = (silhouette_style or "none").strip().lower()
     spec = SILHOUETTE_SPECS[style]
-    s = max(2, int(box_size))
+    s = max(1, int(box_size))
     qz = max(0, int(quiet_zone))
     n = len(modules)
     qr_cells = n + 2 * qz

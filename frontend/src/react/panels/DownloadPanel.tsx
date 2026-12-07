@@ -7,6 +7,7 @@ import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { ScannabilityAlert } from "@/components/ui/ScannabilityAlert";
 import { useTranslation } from "@/i18n/useTranslation";
 import { calculateScannability } from "@/utils/scannability";
+import { estimateNativeQRPixelSize } from "@/engines/clientQR";
 
 interface DownloadPanelProps {
   onNavigateToContent?: () => void;
@@ -16,6 +17,16 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
   const { t } = useTranslation();
   const { settings, batchCsvRows, batchDataColumn } = useQRStore();
   const scannability = useMemo(() => calculateScannability(settings), [settings]);
+  const nativeEstimate = useMemo(
+    () =>
+      estimateNativeQRPixelSize(
+        settings.contentData || "https://example.com",
+        settings.error_correction || "H",
+        settings.quiet_zone ?? 4,
+        settings.box_size ?? 10
+      ),
+    [settings.contentData, settings.error_correction, settings.quiet_zone, settings.box_size]
+  );
   const { 
     batchFormat, setBatchFormat, batchSize, setBatchSize,
     downloadFormat, setDownloadFormat, downloadSize, setDownloadSize,
@@ -178,7 +189,11 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
               {t("studio.download.outputResolution", {}, "2. Output Resolution")}
             </div>
             <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
-              {isGifFormat ? `${effectiveGifSize} x ${effectiveGifSize} px` : `${downloadSize} x ${downloadSize} px`}
+              {isGifFormat
+                ? `${effectiveGifSize} x ${effectiveGifSize} px`
+                : downloadSize === 0
+                  ? `${t("studio.download.nativePreset", {}, "Native")} (${nativeEstimate.nativePx} x ${nativeEstimate.nativePx} px)`
+                  : `${downloadSize} x ${downloadSize} px`}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -190,6 +205,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
                   { size: 1024, label: "1024px" },
                 ]
               : [
+                  { size: 0, label: t("studio.download.nativePreset", {}, "Native") },
                   { size: 512, label: "512px" },
                   { size: 1024, label: "1024px" },
                   { size: 2048, label: "2048px" },
@@ -302,7 +318,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
 
       <div className="mb-6 mt-2">
         <ScannabilityAlert
-          show={scannability.issues.length > 0 || settings.logo_size_ratio > 0.18 || settings.logo_clear_size > 0.5 || settings.quiet_zone > 4 || settings.error_correction !== "H"}
+          show={scannability.issues.length > 0 || settings.logo_size_ratio > 0.18 || settings.logo_clear_size > 0.5 || settings.quiet_zone < 4 || settings.error_correction !== "H"}
           message={scannability.issues.length > 0 
             ? scannability.issues.join(' ') 
             : t("studio.download.scannabilityWarning", {}, "You have modified scannability settings from their defaults. Please test the QR scan first to ensure it scans reliably.")}

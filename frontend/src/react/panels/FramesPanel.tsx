@@ -415,7 +415,7 @@ export function FramesPanel() {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <div className="text-xs font-semibold">{t("studio.advanced.quietZone") || "Border Thickness"}</div>
+              <div className="text-xs font-semibold">{t("studio.frames.borderThickness") || "Border Thickness"}</div>
               <span className="text-xs text-on-surface-variant">{settings.frame_border}px</span>
             </div>
             <Slider min="0"

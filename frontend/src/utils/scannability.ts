@@ -164,9 +164,13 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
       score -= 8;
       issues.push("Clean center cutout omits center data modules — use Error Correction H for maximum resilience.");
     }
-    if (settings.halftone_bleed_quiet_zone && (settings.quiet_zone ?? 4) < 3) {
+    if (settings.halftone_bleed_quiet_zone !== false && (settings.quiet_zone ?? 4) < 3) {
       score -= 8;
       issues.push("Quiet-zone artwork bleed works best with a quiet zone of at least 3 modules.");
+    }
+    if ((settings.halftone_mask_scale ?? 1.0) > 1.2 && (settings.error_correction || "H") !== "H") {
+      score -= 8;
+      issues.push("Oversized icon/monogram masks work best with Error Correction 'H' (30% recovery).");
     }
   }
 
@@ -203,6 +207,19 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
   if (settings.animation_style && settings.animation_style !== "none" && minContrast < 4.5) {
     score -= 10;
     issues.push("Animated QR styles decode fastest when contrast exceeds 4.5:1.");
+  }
+
+  // 8. ISO 18004 Quiet Zone margin guard
+  const qz = settings.quiet_zone ?? 4;
+  const hasMarginIssue = issues.some((msg) => /quiet\s*zone|margin/i.test(msg));
+  if (!hasMarginIssue) {
+    if (qz < 2) {
+      score -= 20;
+      issues.push("Quiet zone below 2 modules severely risks scanner detection failures (4+ recommended).");
+    } else if (qz < 4) {
+      score -= 8;
+      issues.push("Quiet zone below 4 modules is tighter than the ISO standard (4+ recommended).");
+    }
   }
 
   // Cap score between 0 and 100

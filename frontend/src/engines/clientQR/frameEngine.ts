@@ -25,13 +25,14 @@ export function fitFontSize(
   fontName: string | undefined
 ): number {
   if (!text) return initialSize;
+  const minFont = initialSize >= 12 ? 12 : Math.max(4, Math.floor(initialSize * 0.5));
   let size = initialSize;
   ctx.font = getCanvasFont(fontName, size);
-  while (size > 12 && ctx.measureText(text).width > maxWidth) {
-    size -= 2;
+  while (size > minFont && ctx.measureText(text).width > maxWidth) {
+    size -= size > 12 ? 2 : 1;
     ctx.font = getCanvasFont(fontName, size);
   }
-  return Math.max(12, size);
+  return Math.max(minFont, size);
 }
 
 /**

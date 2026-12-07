@@ -90,6 +90,7 @@ def _load_artwork_image(
     halftone_mask_color: str = "#6366f1",
     fill_color: str = "#000000",
     back_color: str = "#ffffff",
+    halftone_mask_scale: float = 1.0,
 ) -> Image.Image:
     """Produces a cover-cropped RGBA artwork image sized (matrix_px, matrix_px)."""
     art: Optional[Image.Image] = None
@@ -107,6 +108,7 @@ def _load_artwork_image(
             custom_color=halftone_mask_color,
             dots_color=fill_color,
             back_color=back_color,
+            mask_scale=halftone_mask_scale,
         )
 
     if art is None and (mask_type == "upload" or mask_type not in ("logo", "monogram")):
@@ -130,6 +132,7 @@ def _load_artwork_image(
                 custom_color=halftone_mask_color,
                 dots_color=fill_color,
                 back_color=back_color,
+                mask_scale=halftone_mask_scale,
             )
         elif mask_type == "monogram" and halftone_monogram_text.strip():
             art = render_halftone_mask(
@@ -142,6 +145,7 @@ def _load_artwork_image(
                 custom_color=halftone_mask_color,
                 dots_color=fill_color,
                 back_color=back_color,
+                mask_scale=halftone_mask_scale,
             )
 
     if art is None:
@@ -334,17 +338,18 @@ def render_halftone_qr(
     halftone_mask_color_mode: str = "brand",
     halftone_mask_color: str = "#6366f1",
     emblem_clarity: str = "textured",
-    bleed_quiet_zone: bool = False,
+    bleed_quiet_zone: bool = True,
     art_blur: float = 0.0,
     art_contrast: float = 100.0,
     vignette: float = 0.0,
+    halftone_mask_scale: float = 1.0,
 ) -> Image.Image:
     """
     Renders a Halftone QR base image supporting 6 art rendering styles:
     smooth, mosaic, variable_dots, liquid_fluid, glass_mosaic, duotone_etch.
     """
     n = len(modules)
-    s = max(2, int(box_size))
+    s = max(1, int(box_size))
     qz = max(0, int(quiet_zone))
     matrix_px = n * s
     total_px = (n + 2 * qz) * s
@@ -379,6 +384,7 @@ def render_halftone_qr(
         halftone_mask_color=halftone_mask_color,
         fill_color=fill_color,
         back_color=back_color,
+        halftone_mask_scale=halftone_mask_scale,
     )
 
     eff_blur = float(art_blur or 0.0)
@@ -442,7 +448,23 @@ def render_halftone_qr(
                 if x1 <= x0 or y1 <= y0:
                     x0, y0, x1, y1 = c * s, r * s, (c + 1) * s - 1, (r + 1) * s - 1
 
-                if mode == "glass_mosaic":
+                if s == 1:
+                    tile_col = rgb
+                    if mode == "glass_mosaic":
+                        if not bit:
+                            tile_col = (
+                                min(255, int(rgb[0] * 0.92 + 255 * 0.08)),
+                                min(255, int(rgb[1] * 0.92 + 255 * 0.08)),
+                                min(255, int(rgb[2] * 0.92 + 255 * 0.08)),
+                            )
+                        else:
+                            tile_col = (
+                                max(0, int(rgb[0] * 0.94)),
+                                max(0, int(rgb[1] * 0.94)),
+                                max(0, int(rgb[2] * 0.94)),
+                            )
+                    m_draw.rectangle([x0, y0, x1, y1], fill=tile_col + (255,))
+                elif mode == "glass_mosaic":
                     # Subtle depth shadow + tinted frosted glass face + top specular highlight
                     shadow_rgb = (max(0, rgb[0] - 28), max(0, rgb[1] - 28), max(0, rgb[2] - 28), 90)
                     m_draw.rounded_rectangle([x0, y0 + max(1.0, s * 0.05), x1, y1 + max(1.0, s * 0.05)], radius=tile_rad, fill=shadow_rgb)
@@ -501,7 +523,7 @@ def render_halftone_qr(
     clear_cy = (n - 1) / 2.0
     clear_radius_sq = -1.0
     if has_logo and logo_clear_size >= 0:
-        logo_mod_w = (n + 8) * float(logo_size_ratio)
+        logo_mod_w = (n + 2 * qz) * float(logo_size_ratio)
         clear_r = (logo_mod_w / 2.0) + float(logo_clear_size)
         clear_radius_sq = clear_r * clear_r
 
@@ -793,14 +815,15 @@ def generate_halftone_mosaic_svg(
     halftone_mask_color: str = "#6366f1",
     halftone_mode: str = "mosaic",
     emblem_clarity: str = "textured",
-    bleed_quiet_zone: bool = False,
+    bleed_quiet_zone: bool = True,
     art_blur: float = 0.0,
     art_contrast: float = 100.0,
     vignette: float = 0.0,
+    halftone_mask_scale: float = 1.0,
 ) -> bytes:
     """Generates a pure scalable vector SVG for mosaic, glass_mosaic, variable_dots, liquid_fluid, or duotone_etch QR codes."""
     n = len(modules)
-    s = max(2, int(box_size))
+    s = max(1, int(box_size))
     qz = max(0, int(quiet_zone))
     matrix_px = n * s
     total_px = (n + 2 * qz) * s
@@ -831,6 +854,7 @@ def generate_halftone_mosaic_svg(
         halftone_mask_color=halftone_mask_color,
         fill_color=fill_color,
         back_color=back_color,
+        halftone_mask_scale=halftone_mask_scale,
     )
     eff_blur = 0.75 if (mode == "variable_dots" and not art_blur) else float(art_blur or 0.0)
     adj_img = _apply_art_adjustments(art_img, eff_blur, art_contrast, vignette, bg_rgb)

@@ -47,6 +47,7 @@ export interface CanvasQRConfig {
   halftoneArtBlur?: number;
   halftoneArtContrast?: number;
   halftoneVignette?: number;
+  halftoneMaskScale?: number;
 
   // Eyes styling
   linkEyes?: boolean;

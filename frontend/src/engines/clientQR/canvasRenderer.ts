@@ -40,8 +40,9 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const { modules, modulesCount } = generateQRMatrix(config.data, config.errorCorrection, minVer);
 
   // 2. Clear center modules if logo exists (halftone path skips pips cleanly without mutating modules to 0)
+  const initialQz = config.quietZone ?? 4;
   if (config.logoImage && !isHalftone) {
-    clearLogoAreaModules(modules, modulesCount, config.logoSizeRatio || 0.18, 0.5);
+    clearLogoAreaModules(modules, modulesCount, config.logoSizeRatio || 0.18, 0.5, initialQz);
   }
 
   // 1. Determine whether frames or canvas effects are active
@@ -58,13 +59,34 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   );
 
   // Calculate native scaling factor if targetSize is requested
-  const baseBoxSize = config.boxSize || 12;
-  const qz = config.quietZone ?? 4;
+  const baseBoxSize = config.boxSize || 10;
+  const qz = initialQz;
+  const moduleScale = baseBoxSize / 10;
   const baseRawQrSize = (modulesCount + qz * 2) * baseBoxSize;
 
+  const effectivePad = config.framePadding ?? 20;
+  const effectiveRadius = config.frameRadius ?? 15;
+  const effectiveBorder = config.frameBorder ?? 10;
+  const effectiveTextSize = config.frameTextSize || 40;
+  const effectiveLogoPad = config.logoCardPadding ?? 10;
+
   let scaleFactor = config.scaleFactor || 1;
+  let designScale = scaleFactor * moduleScale;
   let s = baseBoxSize;
-  let renderConfig: CanvasQRConfig = { ...config, scaleFactor, boxSize: s };
+  let renderConfig: CanvasQRConfig = {
+    ...config,
+    scaleFactor: designScale,
+    boxSize: s,
+    framePadding: Math.round(effectivePad * designScale),
+    frameRadius: Math.max(0, Math.round(effectiveRadius * designScale)),
+    frameBorder: effectiveBorder > 0 ? Math.max(1, Math.round(effectiveBorder * designScale)) : 0,
+    frameTextSize: Math.max(4, Math.round(effectiveTextSize * designScale)),
+    outerBorderWidth: config.outerBorderWidth ? Math.max(1, Math.round(config.outerBorderWidth * designScale)) : 0,
+    canvasRadius: config.canvasRadius ? Math.max(1, Math.round(config.canvasRadius * designScale)) : 0,
+    logoCardPadding: config.logoCardPadding !== undefined
+      ? (config.logoCardPadding > 0 ? Math.round(config.logoCardPadding * designScale) : 0)
+      : Math.round(effectiveLogoPad * designScale),
+  };
 
   if (config.targetSize && config.targetSize > 0) {
     if (!hasFrames && !hasCanvasEffects) {
@@ -76,17 +98,20 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
         scaleFactor = Math.max(0.1, config.targetSize / baseRawQrSize);
         s = Math.max(2, Math.round(baseBoxSize * scaleFactor));
       }
+      designScale = scaleFactor * moduleScale;
       renderConfig = {
         ...config,
-        scaleFactor,
+        scaleFactor: designScale,
         boxSize: s,
         outerBorderWidth: 0,
         canvasRadius: 0,
-        logoCardPadding: config.logoCardPadding !== undefined ? Math.round(config.logoCardPadding * scaleFactor) : 0,
+        logoCardPadding: config.logoCardPadding !== undefined
+          ? Math.round(config.logoCardPadding * designScale)
+          : Math.round(effectiveLogoPad * designScale),
       };
     } else {
       // For framed QR codes or canvas effects:
-      // Measure base unscaled card dimensions to determine exact aspect ratio & scaleFactor
+      // Measure base unscaled card dimensions (calibrated to moduleScale) to determine exact aspect ratio & scaleFactor
       const baseMeasure = renderQRToCanvas({
         ...config,
         targetSize: undefined,
@@ -110,24 +135,20 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
         s = Math.max(2, Math.round(baseBoxSize * scaleFactor));
       }
 
-      const effectivePad = config.framePadding ?? 20;
-      const effectiveRadius = config.frameRadius ?? 15;
-      const effectiveBorder = config.frameBorder ?? 10;
-      const effectiveTextSize = config.frameTextSize || 40;
-      const effectiveLogoPad = config.logoCardPadding ?? 10;
+      designScale = scaleFactor * moduleScale;
 
       renderConfig = {
         ...config,
-        scaleFactor,
+        scaleFactor: designScale,
         targetSize: undefined,
         boxSize: s,
-        framePadding: Math.round(effectivePad * scaleFactor),
-        frameRadius: Math.max(0, Math.round(effectiveRadius * scaleFactor)),
-        frameBorder: effectiveBorder > 0 ? Math.max(1, Math.round(effectiveBorder * scaleFactor)) : 0,
-        frameTextSize: Math.max(8, Math.round(effectiveTextSize * scaleFactor)),
-        outerBorderWidth: config.outerBorderWidth ? Math.round(config.outerBorderWidth * scaleFactor) : 0,
-        canvasRadius: config.canvasRadius ? Math.round(config.canvasRadius * scaleFactor) : 0,
-        logoCardPadding: Math.round(effectiveLogoPad * scaleFactor),
+        framePadding: Math.round(effectivePad * designScale),
+        frameRadius: Math.max(0, Math.round(effectiveRadius * designScale)),
+        frameBorder: effectiveBorder > 0 ? Math.max(1, Math.round(effectiveBorder * designScale)) : 0,
+        frameTextSize: Math.max(4, Math.round(effectiveTextSize * designScale)),
+        outerBorderWidth: config.outerBorderWidth ? Math.max(1, Math.round(config.outerBorderWidth * designScale)) : 0,
+        canvasRadius: config.canvasRadius ? Math.max(1, Math.round(config.canvasRadius * designScale)) : 0,
+        logoCardPadding: Math.round(effectiveLogoPad * designScale),
       };
     }
   }
@@ -217,8 +238,8 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     ctx.fillStyle = dotFillStyle;
     ctx.strokeStyle = dotFillStyle;
 
-    // Dot Drawer selection
-    const drawer = DOT_DRAWER_REGISTRY[config.dotStyle] || DOT_DRAWER_REGISTRY.square;
+    // Dot Drawer selection (use solid square at 1px/module to keep full module contrast)
+    const drawer = (s <= 1 ? DOT_DRAWER_REGISTRY.square : DOT_DRAWER_REGISTRY[config.dotStyle]) || DOT_DRAWER_REGISTRY.square;
 
     // Blend mode mapping for dots when background image is present
     const BLEND_OP_MAP: Record<string, string> = {
@@ -310,12 +331,14 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
       ctx.fillStyle = bgCol;
       ctx.fillRect(corner.px, corner.py, 7 * s, 7 * s);
     }
-    // Draw outer frame
-    const frameDrawer = EYE_FRAME_REGISTRY[corner.frameStyle] || EYE_FRAME_REGISTRY.square;
+    // Draw outer frame (use solid square at 1px/module to preserve 7x7 finder integrity)
+    const frameKey = s <= 1 ? 'square' : corner.frameStyle;
+    const frameDrawer = EYE_FRAME_REGISTRY[frameKey] || EYE_FRAME_REGISTRY.square;
     frameDrawer(ctx, corner.px, corner.py, s, corner.frameColor, bgCol);
 
     // Draw inner eyeball (located at offset 2*s, 2*s inside the 7*s frame)
-    const ballDrawer = EYEBALL_REGISTRY[corner.ballStyle] || EYEBALL_REGISTRY.square;
+    const ballKey = corner.ballStyle === 'none' ? 'none' : (s <= 1 ? 'square' : corner.ballStyle);
+    const ballDrawer = EYEBALL_REGISTRY[ballKey] || EYEBALL_REGISTRY.square;
     ballDrawer(ctx, corner.px + 2 * s, corner.py + 2 * s, s, corner.ballColor, bgCol, corner.px, corner.py);
   }
 
@@ -334,7 +357,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
     const lx = (rawQrSize - baseW) / 2;
     const ly = (rawQrSize - baseH) / 2;
-    const pad = renderConfig.logoCardPadding ?? Math.round(10 * (hasFrames ? 1 : scaleFactor));
+    const pad = renderConfig.logoCardPadding ?? Math.round(10 * (hasFrames ? 1 : designScale));
 
     // Card background
     if (config.logoCardShape && config.logoCardShape !== 'none') {
@@ -390,7 +413,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const skipSilhouetteTransparentClip = Boolean(hasSilhouette && bWidth === 0 && config.bgTransparent);
 
   if (!skipSilhouetteTransparentClip && (bWidth > 0 || radius > 0 || shadow !== 'none')) {
-    const effectScale = scaleFactor;
+    const effectScale = designScale;
     const blur = shadow !== 'none'
       ? Math.round((shadow === 'soft' ? 24 : shadow === 'elevated' ? 36 : 28) * effectScale)
       : 0;
@@ -399,11 +422,16 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
       : 0;
 
     // Clearance margin: ensure full blur + offset + safety margin fits without clipping
-    const padX = shadow !== 'none' ? Math.round(blur * 1.5 + 10) : 0;
-    const padY = shadow !== 'none' ? Math.round(blur * 1.5 + offY + 10) : 0;
+    const shadowPad = Math.max(2, Math.round(10 * effectScale));
+    const padX = shadow !== 'none' ? Math.round(blur * 1.5 + shadowPad) : 0;
+    const padY = shadow !== 'none' ? Math.round(blur * 1.5 + offY + shadowPad) : 0;
     const cardW = curW + bWidth * 2;
     const cardH = curH + bWidth * 2;
-    const borderR = Math.min(radius, Math.floor(Math.min(cardW, cardH) / 2));
+    let borderR = Math.min(radius, Math.floor(Math.min(cardW, cardH) / 2));
+    if (!hasFrames) {
+      const maxSafeUnframedR = bWidth + Math.floor(qz * s * 3.4142);
+      borderR = Math.min(borderR, maxSafeUnframedR);
+    }
     const totalW = cardW + padX * 2;
     const totalH = cardH + padY * 2;
 
@@ -475,12 +503,13 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
       if (config.noStretching) {
         // Native resolution (noStretching: true):
-        // If finalCanvas is smaller than target bounding box (due to integer box_size rounding),
-        // center it onto exact (targetW, targetH) canvas with background fill/transparency
-        if (origW !== targetW || origH !== targetH) {
-          const paddedCanvas = createCanvas(targetW, targetH);
-          paddedCanvas.width = targetW;
-          paddedCanvas.height = targetH;
+        // Never downscale/crop below natural (origW, origH); expand if smaller than target bounding box.
+        const outW = Math.max(targetW, origW);
+        const outH = Math.max(targetH, origH);
+        if (origW !== outW || origH !== outH) {
+          const paddedCanvas = createCanvas(outW, outH);
+          paddedCanvas.width = outW;
+          paddedCanvas.height = outH;
           const pCtx = paddedCanvas.getContext('2d') as any;
           if (pCtx) {
             const hasEffects = Boolean(
@@ -488,10 +517,10 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
             );
             if (!config.bgTransparent && !hasEffects) {
               pCtx.fillStyle = config.bgColor || '#ffffff';
-              pCtx.fillRect(0, 0, targetW, targetH);
+              pCtx.fillRect(0, 0, outW, outH);
             }
-            const posX = Math.floor((targetW - origW) / 2);
-            const posY = Math.floor((targetH - origH) / 2);
+            const posX = Math.floor((outW - origW) / 2);
+            const posY = Math.floor((outH - origH) / 2);
             pCtx.drawImage(finalCanvas, posX, posY);
             finalCanvas = paddedCanvas;
           }

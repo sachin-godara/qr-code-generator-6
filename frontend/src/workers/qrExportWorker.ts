@@ -54,11 +54,12 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
   if (type !== 'RENDER_EXPORT' && type !== 'RENDER_GIF_EXPORT') return;
 
   try {
+    const resLabel = targetSize > 0 ? `${targetSize}px` : 'native';
     self.postMessage({
       jobId,
       type: 'PROGRESS',
       percent: 15,
-      stage: `Initializing ${targetSize}px vector canvas...`,
+      stage: `Initializing ${resLabel} vector canvas...`,
     } as ExportWorkerResponse);
 
     // Normalize font key mismatch (settings.font_name vs settings.frame_font)
@@ -119,11 +120,12 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       }
     }
 
+    const resLabelMatrix = targetSize > 0 ? `${targetSize}px` : 'native';
     self.postMessage({
       jobId,
       type: 'PROGRESS',
       percent: 35,
-      stage: `Building ${targetSize}px module matrix...`,
+      stage: `Building ${resLabelMatrix} module matrix...`,
     } as ExportWorkerResponse);
 
     // 3. Build 100% unified CanvasQRConfig matching preview exactly
@@ -131,7 +133,7 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       logoImage,
       bgImage,
       halftoneMaskImage,
-      targetSize,
+      targetSize: targetSize > 0 ? targetSize : undefined,
       noStretching,
     });
 

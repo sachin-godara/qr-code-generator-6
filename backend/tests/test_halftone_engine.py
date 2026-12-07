@@ -484,3 +484,78 @@ def test_halftone_api_routes_accept_new_styles_and_vector_glass_mosaic():
     assert resp_svg.status_code == 200
     assert b"<svg" in resp_svg.content
     assert b"data:image/png;base64" not in resp_svg.content
+
+
+def test_halftone_default_bleed_and_mask_scale_customization():
+    # Quiet-zone bleed defaults to True when omitted, bleeding edge tones on wifi_waves while scanning cleanly
+    resp_default_bleed = client.post(
+        "/api/generator/generate",
+        json={
+            "data": "https://example.com/bleed-default",
+            "halftone_mode": "smooth",
+            "halftone_preset": "wifi_waves",
+            "halftone_min_version": 4,
+            "error_correction": "H",
+            "target_size": 460,
+        },
+    )
+    assert resp_default_bleed.status_code == 200
+    assert _decode_png(resp_default_bleed.content) == "https://example.com/bleed-default"
+    img_bleed = Image.open(io.BytesIO(resp_default_bleed.content)).convert("RGB")
+    assert img_bleed.getpixel((2, 2)) != (255, 255, 255)
+
+    # Explicit disable keeps pure white quiet-zone corner
+    resp_no_bleed = client.post(
+        "/api/generator/generate",
+        json={
+            "data": "https://example.com/bleed-default",
+            "halftone_mode": "smooth",
+            "halftone_preset": "wifi_waves",
+            "halftone_bleed_quiet_zone": False,
+            "halftone_min_version": 4,
+            "error_correction": "H",
+            "target_size": 460,
+        },
+    )
+    assert resp_no_bleed.status_code == 200
+    assert _decode_png(resp_no_bleed.content) == "https://example.com/bleed-default"
+    img_plain = Image.open(io.BytesIO(resp_no_bleed.content)).convert("RGB")
+    assert img_plain.getpixel((2, 2)) == (255, 255, 255)
+
+    # Custom icon & monogram mask scale produces distinct outputs and remains scannable
+    outputs = []
+    for scale in (0.55, 1.0, 1.25):
+        resp_logo = client.post(
+            "/api/generator/generate",
+            json={
+                "data": "https://example.com/mask-scale",
+                "halftone_mode": "smooth",
+                "halftone_mask_type": "logo",
+                "halftone_logo_name": "Instagram",
+                "halftone_mask_style": "soft_card",
+                "halftone_mask_scale": scale,
+                "halftone_core_ratio": 0.42,
+                "halftone_min_version": 5,
+                "error_correction": "H",
+                "target_size": 500,
+            },
+        )
+        assert resp_logo.status_code == 200
+        assert _decode_png(resp_logo.content) == "https://example.com/mask-scale"
+        outputs.append(resp_logo.content)
+
+    assert len(set(outputs)) == 3
+
+    mono_small = generate_qr_image(
+        "MONO_SCALE",
+        {
+            "halftone_mode": "smooth",
+            "halftone_mask_type": "monogram",
+            "halftone_monogram_text": "QR",
+            "halftone_mask_scale": 0.60,
+            "halftone_core_ratio": 0.42,
+            "halftone_min_version": 4,
+            "error_correction": "H",
+        },
+    ).getvalue()
+    assert _decode_png(mono_small) == "MONO_SCALE"

@@ -9,7 +9,7 @@ import {
 } from '@/engines/clientQR/qrMatrix';
 import { buildCanvasQRConfig } from '@/engines/clientQR/configBuilder';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
-import { HALFTONE_PRESETS } from '@/engines/clientQR/halftone';
+import { HALFTONE_PRESETS, resolveHalftoneMaskPalette } from '@/engines/clientQR/halftone';
 import { PRESET_LOGO_BRAND_COLORS, getPresetLogoSvgString } from '@/data/presetLogoSvgs';
 import { LOGO_ITEMS } from '@/components/previews/SvgIcons';
 import { defaultSettings, type QRSettings } from '@/types/qr';
@@ -279,5 +279,32 @@ describe('Client Halftone QR Engine', () => {
     });
     expect(cutoutMed.issues.some((i) => i.includes('cutout'))).toBe(true);
     expect(cutoutMed.issues.some((i) => i.includes('bleed'))).toBe(true);
+  });
+
+  it('enables quiet-zone bleed by default and scales logo & monogram mask glyphRatio cleanly', () => {
+    expect(defaultSettings.halftone_bleed_quiet_zone).toBe(true);
+    expect(defaultSettings.halftone_mask_scale).toBe(1.0);
+
+    const defCfg = buildCanvasQRConfig({ ...defaultSettings, halftone_mode: 'smooth', halftone_preset: 'wifi_waves' });
+    expect(defCfg.halftoneBleedQuietZone).toBe(true);
+    expect(defCfg.halftoneMaskScale).toBe(1.0);
+
+    const customCfg = buildCanvasQRConfig({
+      ...defaultSettings,
+      halftone_mode: 'smooth',
+      halftone_mask_type: 'monogram',
+      halftone_monogram_text: 'IG',
+      halftone_bleed_quiet_zone: false,
+      halftone_mask_scale: 0.65,
+    });
+    expect(customCfg.halftoneBleedQuietZone).toBe(false);
+    expect(customCfg.halftoneMaskScale).toBe(0.65);
+
+    const pSmall = resolveHalftoneMaskPalette({ maskType: 'logo', logoName: 'instagram', style: 'soft_card', maskScale: 0.55 });
+    const pBase = resolveHalftoneMaskPalette({ maskType: 'logo', logoName: 'instagram', style: 'soft_card', maskScale: 1.0 });
+    const pLarge = resolveHalftoneMaskPalette({ maskType: 'logo', logoName: 'instagram', style: 'soft_card', maskScale: 1.25 });
+    expect(pSmall.glyphRatio).toBeLessThan(pBase.glyphRatio);
+    expect(pLarge.glyphRatio).toBeGreaterThan(pBase.glyphRatio);
+    expect(renderQRToCanvas(customCfg).canvas).toBeDefined();
   });
 });

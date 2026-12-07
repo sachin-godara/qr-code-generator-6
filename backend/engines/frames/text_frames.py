@@ -1322,9 +1322,10 @@ def apply_text_frame(
                 except:
                     f = ImageFont.load_default()
             return f, 0, 0
+        min_font = 12 if initial_size >= 12 else max(4, int(initial_size * 0.5))
         curr_size = initial_size
         f = font
-        while curr_size > 12:
+        while curr_size > min_font:
             try:
                 f = ImageFont.truetype(resolved_font, curr_size)
             except:
@@ -1336,12 +1337,13 @@ def apply_text_frame(
             w = bbox[2] - bbox[0]
             if w <= max_w:
                 return f, w, bbox[3] - bbox[1]
-            curr_size -= 2
+            curr_size -= 2 if curr_size > 12 else 1
+        final_sz = max(min_font, curr_size)
         try:
-            f = ImageFont.truetype(resolved_font, max(12, curr_size))
+            f = ImageFont.truetype(resolved_font, final_sz)
         except:
             try:
-                f = ImageFont.truetype("arialbd.ttf", max(12, curr_size))
+                f = ImageFont.truetype("arialbd.ttf", final_sz)
             except:
                 f = ImageFont.load_default()
         bbox = dummy_draw.textbbox((0, 0), txt, font=f)

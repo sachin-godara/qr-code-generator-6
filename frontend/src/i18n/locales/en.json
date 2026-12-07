@@ -425,6 +425,11 @@
       "quietZone": "Quiet Zone (Margin)",
       "inverted": "Invert Colors (Dark Mode)",
       "boxSize": "Module Size (Resolution)",
+      "boxSizeHint": "Pixels per QR square for Native & SVG outputs. Preview & Download currently auto-fit to {size}px.",
+      "boxSizeNativeActive": "Native mode active — preview & PNG export at {px}×{px} px.",
+      "useNativeBtn": "Use Native",
+      "nativeActiveBadge": "Native On",
+      "quietZoneWarning": "Below 4 modules: scanners may fail — test scan recommended.",
       "testScanRecommended": "Test scan recommended",
       "removeImage": "Remove",
       "uploadBackground": "Upload Background",
@@ -526,7 +531,9 @@
       "monogramPreview": "Live Preview",
       "uploadedPreview": "Uploaded Image",
       "photoDisplayMode": "Image Blend Style",
-      "modeHalftoneArt": "Halftone Art"
+      "modeHalftoneArt": "Halftone Art",
+      "maskSize": "Icon / Mask Size",
+      "maskSizeReset": "Reset"
     },
     "download": {
       "exportFormat": "Export Format",
@@ -544,6 +551,7 @@
       "title": "Export & Download",
       "selectFormat": "1. Select Format",
       "outputResolution": "2. Output Resolution",
+      "nativePreset": "Native",
       "soon": "Soon",
       "largeSizeWarning": "Generating at {size}px takes significantly more processing power. Please expect a {delay} second delay.",
       "nativeResTitle": "Native Resolution (No Stretching)",

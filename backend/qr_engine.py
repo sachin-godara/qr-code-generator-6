@@ -157,10 +157,11 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
             halftone_mask_color_mode=str(params.get("halftone_mask_color_mode", "brand") or "brand"),
             halftone_mask_color=str(params.get("halftone_mask_color", "#6366f1") or "#6366f1"),
             emblem_clarity=str(params.get("halftone_emblem_clarity", "textured") or "textured"),
-            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone", False)),
+            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone") if params.get("halftone_bleed_quiet_zone") is not None else True),
             art_blur=float(params.get("halftone_art_blur", 0.0) or 0.0),
             art_contrast=float(params.get("halftone_art_contrast", 100.0) if params.get("halftone_art_contrast") is not None else 100.0),
             vignette=float(params.get("halftone_vignette", 0.0) or 0.0),
+            halftone_mask_scale=float(params.get("halftone_mask_scale") if params.get("halftone_mask_scale") is not None else 1.0),
         )
     else:
         # Clear modules under the logo to prevent dots showing through
@@ -169,8 +170,8 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
             cx = (modules_count - 1) / 2.0
             cy = (modules_count - 1) / 2.0
             
-            # The logo is scaled to logo_size_ratio of the total image width
-            logo_module_width = (modules_count + 8) * logo_size_ratio
+            # The logo is scaled to logo_size_ratio of the total image width (modules + 2 * quiet_zone)
+            logo_module_width = (modules_count + 2 * quiet_zone) * logo_size_ratio
             
             # We clear a circular area based on L2 distance squared
             clear_radius = (logo_module_width / 2.0) + logo_clear_size
@@ -187,7 +188,10 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
                         if not (x < 8 and y < 8) and not (x > modules_count - 9 and y < 8) and not (x < 8 and y > modules_count - 9):
                             qr.modules[y][x] = False
 
-        drawer_class = MODULE_DRAWER_REGISTRY.get(dot_style, SquareModuleDrawer)
+        if box_size == 1 or (box_size <= 2 and dot_style in ("sparkle", "sleek_dash", "minimal_dots", "hollow_dots", "crossstitch")):
+            drawer_class = SquareModuleDrawer
+        else:
+            drawer_class = MODULE_DRAWER_REGISTRY.get(dot_style, SquareModuleDrawer)
         drawer = drawer_class()
         
         if gradient_type == "Solid Color" or not fill_color_end or fill_color_end == fill_color:
@@ -210,11 +214,30 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
         else:
             color_mask = SolidFillColorMask(back_color=bg, front_color=fg)
 
-        img = qr.make_image(
-            image_factory=CustomStyledPilImage,
-            module_drawer=drawer,
-            color_mask=color_mask,
-        ).convert("RGBA")
+        needs_supersample = (
+            box_size >= 2
+            and dot_style != "square"
+            and (box_size < 4 or box_size % 2 == 1)
+        )
+        if needs_supersample:
+            render_s = 6 if box_size <= 3 else box_size * 2
+            qr.box_size = render_s
+            total_mods = len(qr.modules) + 2 * quiet_zone
+            img = qr.make_image(
+                image_factory=CustomStyledPilImage,
+                module_drawer=drawer,
+                color_mask=color_mask,
+            ).convert("RGBA")
+            target_px = total_mods * box_size
+            if img.size != (target_px, target_px):
+                img = img.resize((target_px, target_px), Image.Resampling.LANCZOS)
+            qr.box_size = box_size
+        else:
+            img = qr.make_image(
+                image_factory=CustomStyledPilImage,
+                module_drawer=drawer,
+                color_mask=color_mask,
+            ).convert("RGBA")
     
     # Custom Eyes
     # The eyes are 7x7 modules at top-left, top-right, and bottom-left.
@@ -386,6 +409,9 @@ def generate_svg_qr(data, fill_color="#000000", back_color="#ffffff", box_size=3
             v_w = float(match.group(1))
             v_h = float(match.group(2))
             rx = v_w * (canvas_radius / 300.0) if canvas_radius > 0 else 0
+            total_svg_mods = max(1, len(qr.modules) + 2 * quiet_zone)
+            max_safe_rx = (v_w / total_svg_mods) * max(0, quiet_zone) * 3.4142
+            rx = min(rx, max_safe_rx)
             if rx > 0:
                 rect_str = f'<rect width="{v_w}" height="{v_h}" fill="{safe_back}" rx="{rx}" ry="{rx}"/>'
             else:

@@ -169,8 +169,11 @@ export function resolveHalftoneMaskPalette(options: {
   customColor?: string;
   dotsColor?: string;
   backColor?: string;
+  maskScale?: number;
 }): HalftoneMaskPalette {
   const mMode = (options.colorMode || 'brand') as 'brand' | 'custom' | 'match_dots';
+  const scaleVal = Math.max(0.4, Math.min(1.4, options.maskScale ?? 1.0));
+  const scaleRatio = (base: number) => Math.max(0.24, Math.min(0.84, base * scaleVal));
   const rawStyle = (options.style || 'soft_card').toLowerCase();
   const style: HalftoneMaskStyle =
     rawStyle === 'bold_badge' ||
@@ -227,7 +230,7 @@ export function resolveHalftoneMaskPalette(options: {
       edgeRgb,
       baseLight,
       ringRgba: null,
-      glyphRatio: 0.62,
+      glyphRatio: scaleRatio(0.62),
     };
   }
 
@@ -252,7 +255,7 @@ export function resolveHalftoneMaskPalette(options: {
       edgeRgb,
       baseLight,
       ringRgba: null,
-      glyphRatio: 0.68,
+      glyphRatio: scaleRatio(0.68),
     };
   }
 
@@ -279,7 +282,7 @@ export function resolveHalftoneMaskPalette(options: {
       edgeRgb,
       baseLight,
       ringRgba: null,
-      glyphRatio: SILHOUETTE_GLYPH_RATIOS[style] ?? 0.54,
+      glyphRatio: scaleRatio(SILHOUETTE_GLYPH_RATIOS[style] ?? 0.54),
     };
   }
 
@@ -311,7 +314,7 @@ export function resolveHalftoneMaskPalette(options: {
     edgeRgb: baseLight,
     baseLight,
     ringRgba: null,
-    glyphRatio: 0.62,
+    glyphRatio: scaleRatio(0.62),
   };
 }
 
@@ -616,16 +619,18 @@ export function renderMonogramMaskToCtx(
     customColor: config.halftoneMaskColor,
     dotsColor: config.dotsColor,
     backColor: config.bgColor,
+    maskScale: config.halftoneMaskScale,
   });
 
   ctx.save();
   const fontName = config.halftoneMonogramFont || 'Outfit (Modern)';
   const cleanFont = fontName.replace(/\s*\(.*?\)/, '').trim() || 'Outfit';
   const ratio = palette.glyphRatio;
-  const maxW = size * Math.min(0.74, ratio + 0.04);
-  const maxH = size * (ratio * 0.88);
+  const scaleVal = Math.max(0.4, Math.min(1.4, config.halftoneMaskScale ?? 1.0));
+  const maxW = size * Math.min(0.86, ratio + 0.04 * scaleVal);
+  const maxH = size * Math.min(0.82, ratio * 0.88);
 
-  let fontSize = Math.max(14, Math.round(size * 0.68));
+  let fontSize = Math.max(14, Math.round(size * Math.min(0.84, 0.68 * Math.max(1.0, scaleVal))));
   while (fontSize >= 12) {
     ctx.font = `bold ${fontSize}px "${cleanFont}", "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
     const m = ctx.measureText(text);
@@ -1276,7 +1281,7 @@ export function renderHalftoneMatrix(
   const pipShape = config.halftonePipShape || 'circle';
   const adaptive = config.halftoneAdaptive !== false;
   const protectAlignment = config.halftoneProtectAlignment !== false;
-  const effectiveBleed = Boolean(config.halftoneBleedQuietZone) && !config.bgTransparent;
+  const effectiveBleed = config.halftoneBleedQuietZone !== false && !config.bgTransparent;
 
   if (effectiveBleed && qz > 0 && artCtx) {
     drawEdgeBleedToCtx(ctx, artCanvas, matrixPx, ox, oy, (n + 2 * qz) * s);
@@ -1405,7 +1410,7 @@ export function renderHalftoneMatrix(
   const cutoutRSq = clarity === 'clean_cutout' ? Math.pow(0.185 * n, 2) : -1;
 
   const isInCutoutOrLogo = (rr: number, cc: number, zoneVal: number) => {
-    if (hasLogo && isModuleInLogoClearZone(rr, cc, n, logoSizeRatio, 0.5)) return true;
+    if (hasLogo && isModuleInLogoClearZone(rr, cc, n, logoSizeRatio, 0.5, config.quietZone ?? 4)) return true;
     if (cutoutRSq > 0 && zoneVal === ZONE_DATA) {
       const dsq = (cc - clearCx) * (cc - clearCx) + (rr - clearCy) * (rr - clearCy);
       if (dsq < cutoutRSq) return true;

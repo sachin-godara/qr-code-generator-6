@@ -425,6 +425,11 @@
       "quietZone": "Ruhezone (Randabstand)",
       "inverted": "Farben umkehren (Dunkelmodus)",
       "boxSize": "Modulgröße (Auflösung)",
+      "boxSizeHint": "Pixel pro QR-Modul für Native- & SVG-Exporte. Vorschau & Download skalieren aktuell auf {size}px.",
+      "boxSizeNativeActive": "Nativ-Modus aktiv — Vorschau & PNG-Export in {px}×{px} px.",
+      "useNativeBtn": "Nativ nutzen",
+      "nativeActiveBadge": "Nativ aktiv",
+      "quietZoneWarning": "Unter 4 Modulen: Scanner könnten fehlschlagen — Test-Scan empfohlen.",
       "testScanRecommended": "Test-Scan empfohlen",
       "removeImage": "Entfernen",
       "uploadBackground": "Hintergrund hochladen",
@@ -526,7 +531,9 @@
       "monogramPreview": "Vorschau",
       "uploadedPreview": "Hochgeladenes Bild",
       "photoDisplayMode": "Bild-Darstellung",
-      "modeHalftoneArt": "Halbton-Kunst"
+      "modeHalftoneArt": "Halbton-Kunst",
+      "maskSize": "Symbol- / Maskengröße",
+      "maskSizeReset": "Zurücksetzen"
     },
     "download": {
       "exportFormat": "Exportformat",
@@ -544,6 +551,7 @@
       "title": "Exportieren & Herunterladen",
       "selectFormat": "1. Format Auswählen",
       "outputResolution": "2. Ausgabeauflösung",
+      "nativePreset": "Nativ",
       "soon": "Bald",
       "largeSizeWarning": "Die Erstellung in {size}px erfordert mehr Rechenleistung. Bitte {delay} Sekunden warten.",
       "nativeResTitle": "Native Auflösung (Keine Verzerrung)",

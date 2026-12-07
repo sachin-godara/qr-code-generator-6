@@ -67,7 +67,7 @@ export function revokePreviewUrl(url: string | undefined) {
 /** Fetch QR code preview image with optional AbortSignal */
 export async function fetchQRPreview(settings: QRSettings, signal?: AbortSignal) {
   const payload = await resolveLogoPayload(settings);
-  const finalPayload = { ...payload, box_size: 20 };
+  const finalPayload = { ...payload, box_size: payload.box_size ?? 10 };
 
   // Combine caller signal with timeout if available
   let fetchSignal: AbortSignal | undefined = signal;
@@ -102,8 +102,8 @@ export async function downloadQR(settings: QRSettings, format: string, size: num
   const payload = await resolveLogoPayload(settings);
   const finalPayload = { 
     ...payload, 
-    box_size: 10, 
-    target_size: size, 
+    box_size: payload.box_size ?? 10, 
+    target_size: size > 0 ? size : null, 
     no_stretching: noStretching 
   };
 
@@ -140,8 +140,8 @@ export async function copyQRToClipboard(settings: QRSettings, size: number, noSt
   const payload = await resolveLogoPayload(settings);
   const finalPayload = { 
     ...payload, 
-    box_size: 10, 
-    target_size: size, 
+    box_size: payload.box_size ?? 10, 
+    target_size: size > 0 ? size : null, 
     no_stretching: noStretching 
   };
 

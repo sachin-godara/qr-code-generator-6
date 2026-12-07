@@ -68,6 +68,7 @@ def resolve_halftone_mask_palette(
     custom_color: str = "#6366f1",
     dots_color: str = "#000000",
     back_color: str = "#ffffff",
+    mask_scale: float = 1.0,
 ) -> dict[str, Any]:
     """Computes aligned foreground and radial backdrop palette for logo and monogram masks."""
     m_mode = str(color_mode or "brand").lower()
@@ -144,6 +145,8 @@ def resolve_halftone_mask_palette(
         glyph_ratio = 0.62
 
     secondary_rgb = (255, 153, 0) if (is_amazon and m_mode == "brand") else fg_rgb
+    scale_val = max(0.40, min(1.40, float(mask_scale if mask_scale is not None else 1.0)))
+    scaled_ratio = max(0.24, min(0.84, glyph_ratio * scale_val))
 
     return {
         "style": m_style,
@@ -154,7 +157,8 @@ def resolve_halftone_mask_palette(
         "edge_rgb": edge_rgb,
         "base_light": base_light,
         "ring_rgba": None,
-        "glyph_ratio": glyph_ratio,
+        "glyph_ratio": scaled_ratio,
+        "mask_scale": scale_val,
     }
 
 
@@ -293,6 +297,7 @@ def render_logo_halftone_mask(
     custom_color: str = "#6366f1",
     dots_color: str = "#000000",
     back_color: str = "#ffffff",
+    mask_scale: float = 1.0,
 ) -> Optional[Image.Image]:
     """Renders any preset SVG logo onto a styled halftone backdrop."""
     clean_name = str(logo_name or "").strip()
@@ -308,6 +313,7 @@ def render_logo_halftone_mask(
         custom_color=custom_color,
         dots_color=dots_color,
         back_color=back_color,
+        mask_scale=mask_scale,
     )
     glyph_px = max(32, int(round(s * palette["glyph_ratio"])))
     glyph = generate_preset_logo(
@@ -359,6 +365,7 @@ def render_monogram_halftone_mask(
     custom_color: str = "#6366f1",
     dots_color: str = "#000000",
     back_color: str = "#ffffff",
+    mask_scale: float = 1.0,
 ) -> Optional[Image.Image]:
     """Renders 1-4 character initials/monogram in the selected studio font onto a styled backdrop."""
     clean_text = str(text or "").strip()[:4]
@@ -374,6 +381,7 @@ def render_monogram_halftone_mask(
         custom_color=custom_color,
         dots_color=dots_color,
         back_color=back_color,
+        mask_scale=mask_scale,
     )
     backdrop = _render_mask_backdrop(s, palette)
 
@@ -382,10 +390,11 @@ def render_monogram_halftone_mask(
     font_path = resolve_font_path(font_name)
 
     ratio = palette["glyph_ratio"]
-    max_w = s * min(0.74, ratio + 0.04)
-    max_h = s * (ratio * 0.88)
+    scale_val = palette["mask_scale"]
+    max_w = s * min(0.86, ratio + 0.04 * scale_val)
+    max_h = s * min(0.82, ratio * 0.88)
 
-    font_size = max(14, int(round(s * 0.68)))
+    font_size = max(14, int(round(s * min(0.84, 0.68 * max(1.0, scale_val)))))
     font = None
     bbox = (0, 0, 0, 0)
     while font_size >= 12:
@@ -430,6 +439,7 @@ def render_halftone_mask(
     custom_color: str = "#6366f1",
     dots_color: str = "#000000",
     back_color: str = "#ffffff",
+    mask_scale: float = 1.0,
 ) -> Optional[Image.Image]:
     """Dispatches halftone mask generation by mask_type ('logo' or 'monogram')."""
     m_type = str(mask_type or "preset").lower()
@@ -442,6 +452,7 @@ def render_halftone_mask(
             custom_color=custom_color,
             dots_color=dots_color,
             back_color=back_color,
+            mask_scale=mask_scale,
         )
     if m_type == "monogram":
         return render_monogram_halftone_mask(
@@ -453,5 +464,6 @@ def render_halftone_mask(
             custom_color=custom_color,
             dots_color=dots_color,
             back_color=back_color,
+            mask_scale=mask_scale,
         )
     return None

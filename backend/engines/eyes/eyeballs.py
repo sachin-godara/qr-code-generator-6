@@ -4,6 +4,8 @@ from engines.core.noise import generate_deckled_rect
 from engines.eyes.eye_frames import find_coeffs
 
 def make_eyeball_sharp_corner(draw, ebx, eby, corner, s, r2, color):
+    if r2 <= 0:
+        return
     if corner == "TL":
         draw.rectangle([ebx, eby, ebx + r2 - 1, eby + r2 - 1], fill=color)
     elif corner == "TR":
@@ -17,6 +19,12 @@ def draw_eyeball(draw, ebx, eby, px, py, s, eyeball_style, eyeball_rgb, bg, img=
     """
     Renders inner eyeball onto draw canvas at ebx=px+2*s, eby=py+2*s with module size s.
     """
+    if eyeball_style == "none":
+        return
+    if s <= 1:
+        draw.rectangle([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
+        return
+
     r2 = int(s * 0.75)
     s2 = s // 2
 
@@ -393,9 +401,10 @@ def draw_eyeball(draw, ebx, eby, px, py, s, eyeball_style, eyeball_rgb, bg, img=
     elif eyeball_style == "vinyl_disc":
         cx, cy = ebx + 1.5 * s, eby + 1.5 * s
         draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
-        ring_w = max(1, int(round(0.16 * s)))
-        draw.ellipse([cx - 1.05*s, cy - 1.05*s, cx + 1.05*s, cy + 1.05*s], outline=bg + (255,), width=ring_w)
-        draw.ellipse([cx - 0.58*s, cy - 0.58*s, cx + 0.58*s, cy + 0.58*s], outline=bg + (255,), width=ring_w)
+        if s > 2:
+            ring_w = max(1, int(round(0.16 * s)))
+            draw.ellipse([cx - 1.05*s, cy - 1.05*s, cx + 1.05*s, cy + 1.05*s], outline=bg + (255,), width=ring_w)
+            draw.ellipse([cx - 0.58*s, cy - 0.58*s, cx + 0.58*s, cy + 0.58*s], outline=bg + (255,), width=ring_w)
         spindle_r = 0.22 * s
         draw.ellipse([cx - spindle_r, cy - spindle_r, cx + spindle_r, cy + spindle_r], fill=bg + (255,))
     elif eyeball_style == "compass_rose":

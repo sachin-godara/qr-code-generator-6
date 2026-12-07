@@ -425,6 +425,11 @@
       "quietZone": "Sessiz Alan (Kenar Boşluğu)",
       "inverted": "Renkleri Ters Çevir (Karanlık Mod)",
       "boxSize": "Modül Boyutu (Çözünürlük)",
+      "boxSizeHint": "Doğal ve SVG çıktıları için QR karesi başına piksel. Önizleme ve indirme şu an {size}px'e ölçeklenir.",
+      "boxSizeNativeActive": "Doğal mod etkin — önizleme ve PNG indirme {px}×{px} px.",
+      "useNativeBtn": "Doğal Kullan",
+      "nativeActiveBadge": "Doğal Açık",
+      "quietZoneWarning": "4 modülün altında: tarayıcılar okumayabilir — test taraması önerilir.",
       "testScanRecommended": "Test taraması önerilir",
       "removeImage": "Kaldır",
       "uploadBackground": "Arka Plan Yükle",
@@ -526,7 +531,9 @@
       "monogramPreview": "Canlı Önizleme",
       "uploadedPreview": "Yüklenen Görsel",
       "photoDisplayMode": "Görsel Karışım Stili",
-      "modeHalftoneArt": "Yarım Ton Sanatı"
+      "modeHalftoneArt": "Yarım Ton Sanatı",
+      "maskSize": "Simge / Maske Boyutu",
+      "maskSizeReset": "Sıfırla"
     },
     "download": {
       "exportFormat": "Dışa Aktarma Formatı",
@@ -544,6 +551,7 @@
       "title": "Dışa Aktar & İndir",
       "selectFormat": "1. Format Seçin",
       "outputResolution": "2. Çıktı Çözünürlüğü",
+      "nativePreset": "Doğal",
       "soon": "Yakında",
       "largeSizeWarning": "{size}px boyutunda oluşturmak daha fazla işlem gücü gerektirir. Lütfen {delay} saniye bekleyin.",
       "nativeResTitle": "Doğal Çözünürlük (Esnetme Yok)",

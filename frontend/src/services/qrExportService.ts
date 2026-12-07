@@ -56,10 +56,11 @@ async function renderOnMainThread(
   mode: 'png' | 'gif',
   onProgress?: ExportProgressCallback
 ): Promise<Blob> {
-  onProgress?.(30, `Rendering ${targetSize}px on device...`);
-  const res = await renderQRFromSettings(settings, { targetSize, noStretching });
+  const hasTarget = targetSize > 0;
+  onProgress?.(30, hasTarget ? `Rendering ${targetSize}px on device...` : 'Rendering native resolution on device...');
+  const res = await renderQRFromSettings(settings, { targetSize: hasTarget ? targetSize : undefined, noStretching });
   if (mode === 'gif') {
-    const cfg = buildCanvasQRConfig(settings, { targetSize, noStretching });
+    const cfg = buildCanvasQRConfig(settings, { targetSize: hasTarget ? targetSize : undefined, noStretching });
     const bytes = generateGifBytesFromBase(res.canvas, cfg, { numFrames: 20, onProgress });
     return new Blob([bytes.buffer as ArrayBuffer], { type: 'image/gif' });
   }
@@ -102,6 +103,7 @@ async function runWorkerExportJob(
         customColor: settings.halftone_mask_color,
         dotsColor: prelim.dotsColor,
         backColor: prelim.bgColor,
+        maskScale: settings.halftone_mask_scale ?? 1.0,
         size: Math.min(1024, Math.max(600, Math.round(targetSize * 0.75))),
       });
     } catch (e) {

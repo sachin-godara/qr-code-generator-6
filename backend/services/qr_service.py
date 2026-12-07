@@ -170,17 +170,30 @@ def apply_canvas_effects(img: Image.Image, params: dict) -> Image.Image:
     w, h = img.size
     b_width = canvas_border_width
     base_img = img.convert("RGBA")
-    
-    active_radius = canvas_radius if ("canvas_radius" in params) else canvas_border_radius
-    if b_width > 0:
-        border_r = int(active_radius * (w / 300.0))
-        inner_r = max(0, border_r - b_width)
-    else:
-        border_r = int(canvas_radius * (w / 300.0))
-        inner_r = border_r
-        
     inner_w = w + b_width * 2
     inner_h = h + b_width * 2
+
+    active_radius = canvas_radius if ("canvas_radius" in params) else canvas_border_radius
+    if params.get("_pre_scaled", False):
+        border_r = int(round(active_radius)) if b_width > 0 else int(round(canvas_radius))
+    elif b_width > 0:
+        border_r = int(active_radius * (w / 300.0))
+    else:
+        border_r = int(canvas_radius * (w / 300.0))
+
+    has_any_frame = (
+        sil_active
+        or (str(params.get("frame_style", "none") or "none").lower() != "none")
+        or (str(params.get("text_style", "none") or "none").lower() != "none")
+    )
+    if not has_any_frame:
+        qz_val = int(params.get("quiet_zone", 4) if params.get("quiet_zone") is not None else 4)
+        s_val = max(1, int(params.get("box_size", 10) or 10))
+        max_safe_unframed_r = b_width + int(qz_val * s_val * 3.4142)
+        border_r = min(border_r, max_safe_unframed_r)
+
+    border_r = max(0, min(border_r, min(inner_w, inner_h) // 2))
+    inner_r = max(0, border_r - b_width)
     
     frame_layer = Image.new("RGBA", (inner_w, inner_h), (0, 0, 0, 0))
     f_draw = ImageDraw.Draw(frame_layer)
@@ -485,6 +498,26 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
         base_qr = apply_canvas_effects(base_qr, p)
         return base_qr
 
+    # Helper to apply canonical (box_size=10 calibrated) design scale cleanly once without double-scaling
+    def _scale_design_params(target_p: dict, d_scale: float, include_frames: bool = True) -> None:
+        target_p["scale_factor"] = d_scale
+        target_p["_pre_scaled"] = True
+        if include_frames:
+            base_padding = target_p.get("frame_padding", 20)
+            target_p["frame_padding"] = int(round(base_padding * d_scale))
+            base_radius = target_p.get("frame_radius", 15)
+            target_p["frame_radius"] = max(0, int(round(base_radius * d_scale)))
+            base_border = target_p.get("frame_border", 10)
+            target_p["frame_border"] = max(1, int(round(base_border * d_scale))) if base_border > 0 else 0
+            base_text_size = target_p.get("frame_text_size", 40)
+            target_p["frame_text_size"] = max(4, int(round(base_text_size * d_scale)))
+        if "logo_card_padding" in target_p and isinstance(target_p["logo_card_padding"], (int, float)):
+            target_p["logo_card_padding"] = int(round(target_p["logo_card_padding"] * d_scale))
+        if "canvas_border_width" in target_p and isinstance(target_p["canvas_border_width"], (int, float)) and target_p["canvas_border_width"] > 0:
+            target_p["canvas_border_width"] = max(1, int(round(target_p["canvas_border_width"] * d_scale)))
+        if "canvas_radius" in target_p and isinstance(target_p["canvas_radius"], (int, float)) and target_p["canvas_radius"] > 0:
+            target_p["canvas_radius"] = max(1, int(round(target_p["canvas_radius"] * d_scale)))
+
     # Determine resolution strategy
     target_size = params.get("target_size")
     if target_size and isinstance(target_size, (int, float)) and target_size > 0:
@@ -496,12 +529,14 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             (params.get("frame_style") and params.get("frame_style") != "none") or
             (params.get("text_style") and params.get("text_style") != "none") or
             params.get("canvas_border_width", 0) > 0 or
+            params.get("canvas_radius", 0) > 0 or
             params.get("effect_shadow", "none") != "none"
         )
 
         original_box_size = params.get("box_size") or 10
         if not isinstance(original_box_size, (int, float)) or original_box_size <= 0:
             original_box_size = 10
+        module_scale = float(original_box_size) / 10.0
 
         if not has_complex_frames:
             min_ver = int(params.get("halftone_min_version", 0) or 0) if ht_mode != "none" else 0
@@ -521,25 +556,22 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                     base_raw_size = modules_count * original_box_size
                     scale_factor = max(0.1, float(target_size) / float(base_raw_size))
                     params["box_size"] = max(2, int(round(original_box_size * scale_factor)))
-                params["scale_factor"] = scale_factor
-                for key in ["logo_card_padding", "canvas_border_width", "canvas_radius"]:
-                    if key in params and isinstance(params[key], (int, float)) and params[key] > 0:
-                        params[key] = max(1, int(round(params[key] * scale_factor)))
+                _scale_design_params(params, scale_factor * module_scale, include_frames=False)
             
             base_qr = _build_image(params)
             
-            # Place natively rendered plain QR onto target_size square canvas
+            # Place natively rendered plain QR onto target_size square canvas (expanding instead of cropping if larger)
             w, h = base_qr.size
             if w > 0:
                 if no_stretching:
-                    if w != target_size or h != target_size:
+                    canvas_w = max(target_size, w)
+                    canvas_h = max(target_size, h)
+                    if w != canvas_w or h != canvas_h:
                         bg_trans = params.get("bg_transparent", False)
                         has_canvas_effects = (params.get("canvas_radius", 0) > 0 or params.get("canvas_border_width", 0) > 0 or params.get("effect_shadow", "none") != "none")
                         bg_hex = params.get("bg_color", "#ffffff")
                         bg_color = (0, 0, 0, 0) if (bg_trans or has_canvas_effects) else (hex_to_rgb(bg_hex) + (255,) if str(bg_hex).startswith('#') else (255, 255, 255, 255))
                         
-                        canvas_w = target_size
-                        canvas_h = target_size
                         canvas = Image.new("RGBA", (canvas_w, canvas_h), bg_color)
                         pos_x = (canvas_w - w) // 2
                         pos_y = (canvas_h - h) // 2
@@ -553,18 +585,17 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                         base_qr = resized
         else:
             # For framed QR codes or canvas effects:
-            # Measure base unscaled card dimensions to determine exact aspect ratio & scale_factor
+            # Measure base unscaled card dimensions (calibrated to module_scale) to determine exact aspect ratio & scale_factor
             measure_params = dict(params)
             measure_params["target_size"] = None
-            measure_params["scale_factor"] = 1.0
             measure_params["box_size"] = original_box_size
+            _scale_design_params(measure_params, module_scale, include_frames=True)
             base_measure = _build_image(measure_params)
             base_w, base_h = base_measure.size
             base_measure.close()
             base_max_dim = max(base_w, base_h)
 
             scale_factor = float(target_size) / float(base_max_dim) if base_max_dim > 0 else 1.0
-            params["scale_factor"] = scale_factor
 
             if no_stretching:
                 min_ver = int(params.get("halftone_min_version", 0) or 0) if ht_mode != "none" else 0
@@ -582,38 +613,43 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             else:
                 params["box_size"] = max(2, int(round(original_box_size * scale_factor)))
 
-            # Scale frame and canvas parameters proportionally
-            base_padding = params.get("frame_padding", 20)
-            params["frame_padding"] = int(round(base_padding * scale_factor))
-            base_radius = params.get("frame_radius", 15)
-            params["frame_radius"] = max(0, int(round(base_radius * scale_factor)))
-            base_border = params.get("frame_border", 10)
-            params["frame_border"] = max(1, int(round(base_border * scale_factor))) if base_border > 0 else 0
-            base_text_size = params.get("frame_text_size", 40)
-            params["frame_text_size"] = max(8, int(round(base_text_size * scale_factor)))
-            if "logo_card_padding" in params and isinstance(params["logo_card_padding"], (int, float)):
-                params["logo_card_padding"] = int(round(params["logo_card_padding"] * scale_factor))
-            if "canvas_border_width" in params and isinstance(params["canvas_border_width"], (int, float)) and params["canvas_border_width"] > 0:
-                params["canvas_border_width"] = max(1, int(round(params["canvas_border_width"] * scale_factor)))
-            if "canvas_radius" in params and isinstance(params["canvas_radius"], (int, float)) and params["canvas_radius"] > 0:
-                params["canvas_radius"] = max(1, int(round(params["canvas_radius"] * scale_factor)))
+            base_design_scale = scale_factor * module_scale
+            scaled_params = dict(params)
+            _scale_design_params(scaled_params, base_design_scale, include_frames=True)
 
-            base_qr = _build_image(params)
+            base_qr = _build_image(scaled_params)
             w, h = base_qr.size
+            if no_stretching and w > 0 and h > 0 and max(w, h) > target_size and scaled_params.get("box_size", 1) > 1:
+                # Tiny overshoot from font metric / integer chrome rounding: step box_size & design scale down slightly from unscaled params so card fits <= target_size without clipping
+                overshoot_ratio = float(target_size) / float(max(w, h))
+                retry_bs = max(1, min(scaled_params["box_size"] - 1, int(scaled_params["box_size"] * overshoot_ratio)))
+                retry_params = dict(params)
+                retry_params["box_size"] = retry_bs
+                retry_scale = (float(retry_bs) / float(original_box_size)) * module_scale
+                _scale_design_params(retry_params, min(base_design_scale * overshoot_ratio * 0.995, retry_scale), include_frames=True)
+                retry_qr = _build_image(retry_params)
+                if retry_qr.width > 0 and retry_qr.height > 0 and max(retry_qr.size) <= max(w, h):
+                    base_qr.close()
+                    base_qr = retry_qr
+                    scaled_params = retry_params
+                    w, h = base_qr.size
+                else:
+                    retry_qr.close()
+
             if w > 0 and h > 0:
                 max_dim = max(w, h)
                 target_w = max(1, int(round(w * (float(target_size) / float(max_dim)))))
                 target_h = max(1, int(round(h * (float(target_size) / float(max_dim)))))
 
                 if no_stretching:
-                    if w != target_w or h != target_h:
-                        bg_trans = params.get("bg_transparent", False)
-                        has_canvas_effects = (params.get("canvas_radius", 0) > 0 or params.get("canvas_border_width", 0) > 0 or params.get("effect_shadow", "none") != "none")
-                        bg_hex = params.get("bg_color", "#ffffff")
+                    canvas_w = max(target_w, w)
+                    canvas_h = max(target_h, h)
+                    if w != canvas_w or h != canvas_h:
+                        bg_trans = scaled_params.get("bg_transparent", False)
+                        has_canvas_effects = (scaled_params.get("canvas_radius", 0) > 0 or scaled_params.get("canvas_border_width", 0) > 0 or scaled_params.get("effect_shadow", "none") != "none")
+                        bg_hex = scaled_params.get("bg_color", "#ffffff")
                         bg_color = (0, 0, 0, 0) if (bg_trans or has_canvas_effects) else (hex_to_rgb(bg_hex) + (255,) if str(bg_hex).startswith('#') else (255, 255, 255, 255))
                         
-                        canvas_w = target_w
-                        canvas_h = target_h
                         canvas = Image.new("RGBA", (canvas_w, canvas_h), bg_color)
                         pos_x = (canvas_w - w) // 2
                         pos_y = (canvas_h - h) // 2
@@ -626,6 +662,11 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                         base_qr.close()
                         base_qr = resized
     else:
+        raw_box_size = params.get("box_size") or 10
+        if not isinstance(raw_box_size, (int, float)) or raw_box_size <= 0:
+            raw_box_size = 10
+        mod_scale = (float(raw_box_size) / 10.0) * float(params.get("scale_factor", 1.0) or 1.0)
+        _scale_design_params(params, mod_scale, include_frames=True)
         base_qr = _build_image(params)
 
     # Free logo PIL image
@@ -728,10 +769,11 @@ def generate_qr_svg(data: str, params: dict) -> bytes:
             halftone_mask_color=str(params.get("halftone_mask_color", "#6366f1") or "#6366f1"),
             halftone_mode=ht_mode,
             emblem_clarity=str(params.get("halftone_emblem_clarity", "textured") or "textured"),
-            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone", False)),
+            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone") if params.get("halftone_bleed_quiet_zone") is not None else True),
             art_blur=float(params.get("halftone_art_blur", 0.0) or 0.0),
             art_contrast=float(params.get("halftone_art_contrast", 100.0) if params.get("halftone_art_contrast") is not None else 100.0),
             vignette=float(params.get("halftone_vignette", 0.0) or 0.0),
+            halftone_mask_scale=float(params.get("halftone_mask_scale") if params.get("halftone_mask_scale") is not None else 1.0),
         )
         _qr_svg_cache.set(cache_key, svg_bytes)
         return svg_bytes

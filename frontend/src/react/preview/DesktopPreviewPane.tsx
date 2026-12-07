@@ -4,6 +4,7 @@ import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { useTranslation } from "@/i18n/useTranslation";
+import { estimateNativeQRPixelSize } from "@/engines/clientQR";
 import { QRPreviewDisplay } from "./QRPreviewDisplay";
 
 interface DesktopPreviewPaneProps {
@@ -50,16 +51,25 @@ export function DesktopPreviewPane({
   const [isAnimPaused, setIsAnimPaused] = useState(false);
 
   const isAnimated = Boolean(settings.animation_style && settings.animation_style !== "none");
+  const nativeEstimate = estimateNativeQRPixelSize(
+    settings.contentData || "https://example.com",
+    settings.error_correction || "H",
+    settings.quiet_zone ?? 4,
+    settings.box_size ?? 10
+  );
   let targetResolution = `${downloadSize}x${downloadSize}`;
   if (downloadFormat === "SVG") targetResolution = "Vector (SVG)";
   else if (downloadFormat === "PDF") targetResolution = "Print (PDF)";
   else if (downloadFormat === "GIF") {
     const gSize = Math.min(1024, Math.max(320, downloadSize || 560));
     targetResolution = `Animated GIF (${gSize}px)`;
+  } else if (downloadSize === 0) {
+    targetResolution = `${t("studio.download.nativePreset", {}, "Native")} (${nativeEstimate.nativePx}x${nativeEstimate.nativePx})`;
   }
 
   // Compute approximate print size at 300 DPI
-  const printSizeCm = downloadFormat === "PNG" ? ((downloadSize / 300) * 2.54).toFixed(1) : null;
+  const activePx = downloadSize === 0 ? nativeEstimate.nativePx : downloadSize;
+  const printSizeCm = downloadFormat === "PNG" ? ((activePx / 300) * 2.54).toFixed(1) : null;
 
   // Derive a subtle ambient glow color from the dots color
   const dotsColor = settings.dots_color || "#18181b";
@@ -144,6 +154,7 @@ export function DesktopPreviewPane({
               imageUrl={imageUrl}
               alt="QR Code Preview"
               isPaused={isAnimPaused || forcePaused}
+              style={downloadSize === 0 && (settings.box_size ?? 10) <= 6 ? { imageRendering: "pixelated" } : undefined}
               className={`w-full aspect-square max-w-[300px] max-h-[300px] xl:max-w-[320px] xl:max-h-[320px] object-contain mx-auto transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
             />
 

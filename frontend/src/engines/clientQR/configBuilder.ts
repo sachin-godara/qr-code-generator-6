@@ -96,7 +96,7 @@ export function buildCanvasQRConfig(
     data: settings.contentData || 'https://example.com',
     errorCorrection: (settings.error_correction as any) || 'M',
     quietZone: settings.quiet_zone ?? 4,
-    boxSize: settings.box_size ?? 12,
+    boxSize: settings.box_size ?? 10,
 
     // Dots
     dotStyle: settings.dots_style || 'square',
@@ -130,10 +130,11 @@ export function buildCanvasQRConfig(
     halftoneMinVersion: settings.halftone_min_version ?? 0,
     halftoneMosaicGap: settings.halftone_mosaic_gap ?? 0.06,
     halftoneEmblemClarity: settings.halftone_emblem_clarity || 'textured',
-    halftoneBleedQuietZone: settings.halftone_bleed_quiet_zone ?? false,
+    halftoneBleedQuietZone: settings.halftone_bleed_quiet_zone ?? true,
     halftoneArtBlur: settings.halftone_art_blur ?? 0,
     halftoneArtContrast: settings.halftone_art_contrast ?? 100,
     halftoneVignette: settings.halftone_vignette ?? 0,
+    halftoneMaskScale: settings.halftone_mask_scale ?? 1.0,
 
     // Eyes
     linkEyes: settings.link_eyes ?? true,

@@ -81,7 +81,7 @@ export function useDownloadHandlers() {
     let progressTimer: any = null;
     try {
       setIsDownloading(true);
-      const resLabel = downloadSize >= 8192 ? "8K (8192px)" : downloadSize >= 4096 ? "4K (4096px)" : downloadSize >= 2048 ? "2K (2048px)" : `${downloadSize}px`;
+      const resLabel = downloadSize === 0 ? "Native" : downloadSize >= 8192 ? "8K (8192px)" : downloadSize >= 4096 ? "4K (4096px)" : downloadSize >= 2048 ? "2K (2048px)" : `${downloadSize}px`;
 
       // Animated GIF Export via Worker (Pure-TS GIF89a) with server fallback
       if (downloadFormat === "GIF") {
@@ -153,7 +153,7 @@ export function useDownloadHandlers() {
         } catch (clientErr) {
           console.warn('[Download] Worker PNG generation failed, trying main-thread render:', clientErr);
           try {
-            const res = await renderQRFromSettings(settings, { targetSize: downloadSize, noStretching });
+            const res = await renderQRFromSettings(settings, { targetSize: downloadSize > 0 ? downloadSize : undefined, noStretching });
             const blob = await canvasToBlob(res.canvas, 'image/png');
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -200,7 +200,7 @@ export function useDownloadHandlers() {
       const payload = {
         ...payloadBase,
         box_size: settings.box_size ?? 10,
-        target_size: downloadSize,
+        target_size: downloadSize > 0 ? downloadSize : null,
         no_stretching: noStretching
       };
       if (downloadFormat === "SVG") {
@@ -264,7 +264,7 @@ export function useDownloadHandlers() {
       // Support Safari strict gesture window by passing a Promise directly to ClipboardItem
       const blobPromise = (async () => {
         try {
-          const res = await renderQRFromSettings(settings, { targetSize: 1024 });
+          const res = await renderQRFromSettings(settings, downloadSize === 0 ? {} : { targetSize: 1024 });
           const b = await canvasToBlob(res.canvas, "image/png");
           if (b) return b;
         } catch (clientErr) {
@@ -275,7 +275,7 @@ export function useDownloadHandlers() {
         const payload = {
           ...payloadBase,
           box_size: settings.box_size ?? 10,
-          target_size: downloadSize,
+          target_size: downloadSize > 0 ? downloadSize : null,
           no_stretching: noStretching
         };
         const response = await fetch(`${API_BASE}/api/generator/generate`, {

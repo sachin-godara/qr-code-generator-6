@@ -86,6 +86,7 @@ export interface QRSettings {
   halftone_art_blur?: number;
   halftone_art_contrast?: number;
   halftone_vignette?: number;
+  halftone_mask_scale?: number;
   dots_color: string;
   dots_color_end: string;
   bg_color: string;
@@ -199,10 +200,11 @@ export const defaultSettings: QRSettings = {
   halftone_min_version: 0,
   halftone_mosaic_gap: 0.06,
   halftone_emblem_clarity: "textured",
-  halftone_bleed_quiet_zone: false,
+  halftone_bleed_quiet_zone: true,
   halftone_art_blur: 0,
   halftone_art_contrast: 100,
   halftone_vignette: 0,
+  halftone_mask_scale: 1.0,
   gradient_type: "Solid Color",
   dots_style: "square",
   link_eyes: true,

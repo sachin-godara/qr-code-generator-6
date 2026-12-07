@@ -158,10 +158,11 @@ class QRRequest(BaseModel):
     halftone_mosaic_gap: float = Field(0.06, ge=0.0, le=0.25)
     halftone_auto_tune: bool = False
     halftone_emblem_clarity: str = Field("textured", pattern="^(textured|soft_ghost|clean_cutout)$")
-    halftone_bleed_quiet_zone: bool = False
+    halftone_bleed_quiet_zone: bool = True
     halftone_art_blur: float = Field(0.0, ge=0.0, le=10.0)
     halftone_art_contrast: int = Field(100, ge=50, le=150)
     halftone_vignette: int = Field(0, ge=0, le=100)
+    halftone_mask_scale: float = Field(1.0, ge=0.4, le=1.4)
     
     model_config = {"extra": "ignore"}
 

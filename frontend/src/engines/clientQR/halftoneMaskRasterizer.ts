@@ -20,6 +20,7 @@ export function rasterizeLogoHalftoneMaskDataUrl(options: {
   customColor?: string;
   dotsColor?: string;
   backColor?: string;
+  maskScale?: number;
   size?: number;
 }): Promise<string | null> {
   const logoName = (options.logoName || '').trim();
@@ -36,8 +37,9 @@ export function rasterizeLogoHalftoneMaskDataUrl(options: {
   const customColor = options.customColor || '#6366f1';
   const dotsColor = options.dotsColor || '#000000';
   const backColor = options.backColor || '#ffffff';
+  const maskScale = Math.max(0.4, Math.min(1.4, options.maskScale ?? 1.0));
 
-  const cacheKey = `${logoName}:${style}:${colorMode}:${customColor}:${dotsColor}:${backColor}:${size}`;
+  const cacheKey = `${logoName}:${style}:${colorMode}:${customColor}:${dotsColor}:${backColor}:${maskScale.toFixed(2)}:${size}`;
   const cached = halftoneMaskDataUrlCache.get(cacheKey);
   if (cached) {
     return Promise.resolve(cached);
@@ -51,6 +53,7 @@ export function rasterizeLogoHalftoneMaskDataUrl(options: {
     customColor,
     dotsColor,
     backColor,
+    maskScale,
   });
 
   const svgStr = getPresetLogoSvgString(

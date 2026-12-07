@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQRStore } from "@/store/useQRStore";
+import { useDownloadStore } from "@/store/useDownloadStore";
 import { Slider } from "@/components/ui/Slider";
 import { ScannabilityAlert } from "@/components/ui/ScannabilityAlert";
 import { useTranslation } from "@/i18n/useTranslation";
+import { estimateNativeQRPixelSize } from "@/engines/clientQR";
 import { verifyHalftoneScannability } from "@/services/qrApi";
 import { useToast } from "@/hooks/useToast";
 import { LOGO_ITEMS, PresetLogoPreview } from "@/components/previews/SvgIcons";
@@ -11,7 +13,18 @@ import { FONT_STYLES } from "@/data/options";
 export function AdvancedPanel() {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
+  const { downloadSize, setDownloadSize } = useDownloadStore();
   const { setToast } = useToast();
+  const nativeEstimate = useMemo(
+    () =>
+      estimateNativeQRPixelSize(
+        settings.contentData || "https://example.com",
+        settings.error_correction || "H",
+        settings.quiet_zone ?? 4,
+        settings.box_size ?? 10
+      ),
+    [settings.contentData, settings.error_correction, settings.quiet_zone, settings.box_size]
+  );
   const [isVerifyingHalftone, setIsVerifyingHalftone] = useState(false);
   const [halftoneVerifyMsg, setHalftoneVerifyMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [logoSearch, setLogoSearch] = useState("");
@@ -59,6 +72,7 @@ export function AdvancedPanel() {
     (settingsMaskType === "upload" || activePreset === "none");
   const coreRatio = settings.halftone_core_ratio ?? 0.38;
   const maskStyle = settings.halftone_mask_style || "soft_card";
+  const maskScale = settings.halftone_mask_scale ?? 1.0;
   const maskColorMode = settings.halftone_mask_color_mode || "brand";
   const maskCustomColor = settings.halftone_mask_color || "#6366f1";
   const emblemClarity = settings.halftone_emblem_clarity || "textured";
@@ -265,7 +279,7 @@ export function AdvancedPanel() {
         />
         <ScannabilityAlert
           show={settings.quiet_zone < 4}
-          message={t("studio.advanced.testScanRecommended", {}, "Test scan recommended")}
+          message={t("studio.advanced.quietZoneWarning", {}, "Below 4 modules: scanners may fail — test scan recommended.")}
           compact={true}
         />
         <div className="flex justify-between text-[11px] text-on-surface-variant font-semibold px-1">
@@ -277,13 +291,13 @@ export function AdvancedPanel() {
 
       {/* Box Size (Resolution / Module Size) */}
       <div className="space-y-3 border-t border-outline-variant pt-6">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-2">
           <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[20px]">grid_view</span>
             {t("studio.advanced.boxSize", {}, "Module Size (Resolution)")}
           </div>
-          <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
-            {settings.box_size ?? 10}px
+          <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg shrink-0">
+            {settings.box_size ?? 10}px · {nativeEstimate.nativePx}×{nativeEstimate.nativePx}px
           </span>
         </div>
 
@@ -296,6 +310,26 @@ export function AdvancedPanel() {
           <span>1px ({t("studio.advanced.compact", {}, "Compact")})</span>
           <span>10px ({t("studio.advanced.standard", {}, "Standard")})</span>
           <span>30px ({t("studio.advanced.ultraHd", {}, "Ultra HD")})</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-[11px] text-on-surface-variant">
+          <span className="leading-snug">
+            {downloadSize === 0
+              ? t("studio.advanced.boxSizeNativeActive", { px: nativeEstimate.nativePx }, `Native mode active — preview & PNG export at ${nativeEstimate.nativePx}×${nativeEstimate.nativePx} px.`)
+              : t("studio.advanced.boxSizeHint", { size: downloadSize }, `Pixels per QR square for Native & SVG outputs. Preview & Download currently auto-fit to ${downloadSize}px.`)}
+          </span>
+          {downloadSize !== 0 ? (
+            <button
+              type="button"
+              onClick={() => setDownloadSize(0)}
+              className="shrink-0 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-bold transition-colors"
+            >
+              {t("studio.advanced.useNativeBtn", {}, "Use Native")}
+            </button>
+          ) : (
+            <span className="shrink-0 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 font-bold">
+              {t("studio.advanced.nativeActiveBadge", {}, "Native On")}
+            </span>
+          )}
         </div>
       </div>
 
@@ -326,7 +360,8 @@ export function AdvancedPanel() {
                   halftone_preset: "none",
                   halftone_mask_type: "preset",
                   halftone_emblem_clarity: "textured",
-                  halftone_bleed_quiet_zone: false,
+                  halftone_bleed_quiet_zone: true,
+                  halftone_mask_scale: 1.0,
                   halftone_art_blur: 0,
                   halftone_art_contrast: 100,
                   halftone_vignette: 0,
@@ -741,6 +776,47 @@ export function AdvancedPanel() {
                 </div>
 
                 <div className="space-y-1.5">
+                  <div className="flex justify-between items-center gap-2">
+                    <div className="text-xs font-semibold text-on-surface">{t("studio.halftone.maskSize")}</div>
+                    <div className="flex items-center gap-1.5">
+                      {Math.abs(maskScale - 1.0) > 0.01 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHalftoneVerifyMsg(null);
+                            updateSettings({ halftone_mask_scale: 1.0 });
+                          }}
+                          className="text-[10px] font-bold text-primary hover:underline px-1"
+                        >
+                          {t("studio.halftone.maskSizeReset")}
+                        </button>
+                      )}
+                      <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                        {Math.round(maskScale * 100)}%
+                      </span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    aria-label={t("studio.halftone.maskSize")}
+                    min="0.50"
+                    max="1.30"
+                    step="0.05"
+                    value={maskScale}
+                    onChange={(e) => {
+                      setHalftoneVerifyMsg(null);
+                      updateSettings({ halftone_mask_scale: parseFloat(e.target.value) });
+                    }}
+                    className="w-full accent-primary h-2 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-on-surface-variant">
+                    <span>50%</span>
+                    <span>100%</span>
+                    <span>130%</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
                   <div className="text-xs font-semibold text-on-surface">{t("studio.halftone.maskPalette")}</div>
                   <div className="flex flex-wrap items-center gap-2">
                     {[
@@ -919,7 +995,7 @@ export function AdvancedPanel() {
                 (artBlur > 0 ? 1 : 0) +
                 (artContrast !== 100 ? 1 : 0) +
                 (artVignette > 0 ? 1 : 0) +
-                (settings.halftone_bleed_quiet_zone ? 1 : 0) +
+                (settings.halftone_bleed_quiet_zone === false ? 1 : 0) +
                 (settings.halftone_adaptive === false ? 1 : 0) +
                 (settings.halftone_protect_alignment === false ? 1 : 0);
 
@@ -1120,7 +1196,7 @@ export function AdvancedPanel() {
                             <span className="text-[11px] font-semibold text-on-surface">{t("studio.halftone.bleedQuietZone")}</span>
                             <input
                               type="checkbox"
-                              checked={Boolean(settings.halftone_bleed_quiet_zone)}
+                              checked={settings.halftone_bleed_quiet_zone !== false}
                               onChange={(e) => updateSettings({ halftone_bleed_quiet_zone: e.target.checked })}
                               className="w-4 h-4 accent-primary cursor-pointer shrink-0"
                             />

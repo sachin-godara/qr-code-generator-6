@@ -217,7 +217,7 @@ class BevelModuleDrawer(StyledPilQRModuleDrawer):
     
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        self.corner_width = int(self.img.box_size / 2)
+        self.corner_width = max(1, (self.img.box_size + 1) // 2)
         self.setup_corners()
         
     def setup_corners(self):
@@ -253,17 +253,18 @@ class BevelModuleDrawer(StyledPilQRModuleDrawer):
         sw = self.SW_BEVEL if sw_beveled else self.SQUARE
         
         x, y = box[0]
+        off = self.img.box_size - self.corner_width
         self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + self.corner_width, y))
-        self.img._img.paste(se, (x + self.corner_width, y + self.corner_width))
-        self.img._img.paste(sw, (x, y + self.corner_width))
+        self.img._img.paste(ne, (x + off, y))
+        self.img._img.paste(se, (x + off, y + off))
+        self.img._img.paste(sw, (x, y + off))
 
 class ScallopedModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
     
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        self.corner_width = int(self.img.box_size / 2)
+        self.corner_width = max(1, (self.img.box_size + 1) // 2)
         self.setup_corners()
         
     def setup_corners(self):
@@ -299,17 +300,18 @@ class ScallopedModuleDrawer(StyledPilQRModuleDrawer):
         sw = self.SW_CORNER if sw_exposed else self.SQUARE
         
         x, y = box[0]
+        off = self.img.box_size - self.corner_width
         self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + self.corner_width, y))
-        self.img._img.paste(se, (x + self.corner_width, y + self.corner_width))
-        self.img._img.paste(sw, (x, y + self.corner_width))
+        self.img._img.paste(ne, (x + off, y))
+        self.img._img.paste(se, (x + off, y + off))
+        self.img._img.paste(sw, (x, y + off))
 
 class SteppedModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
     
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        self.corner_width = int(self.img.box_size / 2)
+        self.corner_width = max(1, (self.img.box_size + 1) // 2)
         self.setup_corners()
         
     def setup_corners(self):
@@ -345,10 +347,11 @@ class SteppedModuleDrawer(StyledPilQRModuleDrawer):
         sw = self.SW_CORNER if sw_exposed else self.SQUARE
         
         x, y = box[0]
+        off = self.img.box_size - self.corner_width
         self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + self.corner_width, y))
-        self.img._img.paste(se, (x + self.corner_width, y + self.corner_width))
-        self.img._img.paste(sw, (x, y + self.corner_width))
+        self.img._img.paste(ne, (x + off, y))
+        self.img._img.paste(se, (x + off, y + off))
+        self.img._img.paste(sw, (x, y + off))
 
 class FishtailModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
@@ -1013,7 +1016,7 @@ class SwallowtailModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        self.corner_width = int(self.img.box_size / 2)
+        self.corner_width = max(1, (self.img.box_size + 1) // 2)
         self.setup_corners()
         
     def setup_corners(self):
@@ -1049,16 +1052,17 @@ class SwallowtailModuleDrawer(StyledPilQRModuleDrawer):
         sw = self.SW_CORNER if sw_exposed else self.SQUARE
         
         x, y = box[0]
+        off = self.img.box_size - self.corner_width
         self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + self.corner_width, y))
-        self.img._img.paste(se, (x + self.corner_width, y + self.corner_width))
-        self.img._img.paste(sw, (x, y + self.corner_width))
+        self.img._img.paste(ne, (x + off, y))
+        self.img._img.paste(se, (x + off, y + off))
+        self.img._img.paste(sw, (x, y + off))
 
 class ShieldConnectModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        self.corner_width = int(self.img.box_size / 2)
+        self.corner_width = max(1, (self.img.box_size + 1) // 2)
         self.setup_corners()
         
     def setup_corners(self):
@@ -1099,16 +1103,17 @@ class ShieldConnectModuleDrawer(StyledPilQRModuleDrawer):
         sw = self.SW_CORNER if sw_exposed else self.SQUARE
         
         x, y = box[0]
+        off = self.img.box_size - self.corner_width
         self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + self.corner_width, y))
-        self.img._img.paste(se, (x + self.corner_width, y + self.corner_width))
-        self.img._img.paste(sw, (x, y + self.corner_width))
+        self.img._img.paste(ne, (x + off, y))
+        self.img._img.paste(se, (x + off, y + off))
+        self.img._img.paste(sw, (x, y + off))
 
 class LeafConnectModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        self.corner_width = int(self.img.box_size / 2)
+        self.corner_width = max(1, (self.img.box_size + 1) // 2)
         self.setup_corners()
         
     def setup_corners(self):
@@ -1153,10 +1158,11 @@ class LeafConnectModuleDrawer(StyledPilQRModuleDrawer):
         sw = self.SW_CORNER if sw_exposed else self.SQUARE
         
         x, y = box[0]
+        off = self.img.box_size - self.corner_width
         self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + self.corner_width, y))
-        self.img._img.paste(se, (x + self.corner_width, y + self.corner_width))
-        self.img._img.paste(sw, (x, y + self.corner_width))
+        self.img._img.paste(ne, (x + off, y))
+        self.img._img.paste(se, (x + off, y + off))
+        self.img._img.paste(sw, (x, y + off))
 
 class CircuitBridgeModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True

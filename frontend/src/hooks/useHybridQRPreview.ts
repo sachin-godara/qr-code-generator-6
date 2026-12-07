@@ -5,6 +5,7 @@ import { renderQRFromSettings } from "@/engines/clientQR";
 import { canvasToBlob } from "@/engines/clientQR/canvasFactory";
 import { fetchQRPreview } from "@/services/qrApi";
 import { useSmartQRSettingsDebounce } from "@/hooks/useDebounce";
+import { useDownloadStore } from "@/store/useDownloadStore";
 
 export interface HybridQRPreviewResult {
   imageUrl?: string;
@@ -22,6 +23,7 @@ export interface HybridQRPreviewResult {
  * 3. Gracefully and seamlessly falls back to Python FastAPI server preview if client canvas is unavailable.
  */
 export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult {
+  const downloadSize = useDownloadStore((s) => s.downloadSize);
   const [clientImageUrl, setClientImageUrl] = useState<string | null>(null);
   const [clientError, setClientError] = useState<boolean>(false);
   const [isClientRendering, setIsClientRendering] = useState<boolean>(true);
@@ -44,7 +46,7 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
     isError: isServerError,
     isFetching: isServerFetching,
   } = useQuery({
-    queryKey: ["qr-code-server-fallback", debouncedSettings],
+    queryKey: ["qr-code-server-fallback", debouncedSettings, downloadSize],
     queryFn: ({ signal }) => fetchQRPreview(debouncedSettings, signal),
     staleTime: 1000 * 60 * 5,
     placeholderData: keepPreviousData,
@@ -55,8 +57,10 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
     const seq = ++renderSeqRef.current;
     setIsClientRendering(true);
 
-    // Render at crisp 800px HiDPI resolution for razor-sharp preview on standard & Retina displays
-    renderQRFromSettings(settings, { targetSize: 800 })
+    // When Native mode (downloadSize === 0) is active, render at exact unscaled native box_size resolution;
+    // otherwise render at crisp 800px HiDPI resolution for standard & Retina displays.
+    const renderOptions = downloadSize === 0 ? {} : { targetSize: 800 };
+    renderQRFromSettings(settings, renderOptions)
       .then(async (res) => {
         if (seq === renderSeqRef.current) {
           let url = res.dataUrl;
@@ -88,7 +92,7 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
           setIsClientRendering(false);
         }
       });
-  }, [staticRenderSig]);
+  }, [staticRenderSig, downloadSize]);
 
   // Compute final state
   const isClientRendered = !clientError && Boolean(clientImageUrl);

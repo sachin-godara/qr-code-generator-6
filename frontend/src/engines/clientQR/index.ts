@@ -85,6 +85,7 @@ export async function resolveClientCanvasConfig(
         customColor: settings.halftone_mask_color,
         dotsColor: prelimConfig.dotsColor,
         backColor: prelimConfig.bgColor,
+        maskScale: settings.halftone_mask_scale ?? 1.0,
         size: Math.min(1024, Math.max(400, options?.targetSize || 600)),
       });
       if (maskUrl) {

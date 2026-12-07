@@ -197,12 +197,13 @@ export function isModuleInLogoClearZone(
   col: number,
   count: number,
   logoSizeRatio: number,
-  clearMargin = 0.5
+  clearMargin = 0.5,
+  quietZone = 4
 ): boolean {
   if (clearMargin < 0 || isFinderEyeModule(row, col, count)) return false;
   const cx = (count - 1) / 2.0;
   const cy = (count - 1) / 2.0;
-  const logoModuleWidth = (count + 8) * logoSizeRatio;
+  const logoModuleWidth = (count + 2 * Math.max(0, quietZone)) * logoSizeRatio;
   const clearRadius = (logoModuleWidth / 2.0) + clearMargin;
   const dx = col - cx;
   const dy = row - cy;
@@ -212,12 +213,52 @@ export function isModuleInLogoClearZone(
 /**
  * Clears modules behind the central logo area to prevent dots showing through.
  */
-export function clearLogoAreaModules(modules: boolean[][], count: number, logoSizeRatio: number, clearMargin = 0.5): void {
+export function clearLogoAreaModules(
+  modules: boolean[][],
+  count: number,
+  logoSizeRatio: number,
+  clearMargin = 0.5,
+  quietZone = 4
+): void {
   for (let y = 0; y < count; y++) {
     for (let x = 0; x < count; x++) {
-      if (isModuleInLogoClearZone(y, x, count, logoSizeRatio, clearMargin)) {
+      if (isModuleInLogoClearZone(y, x, count, logoSizeRatio, clearMargin, quietZone)) {
         modules[y][x] = false;
       }
     }
   }
+}
+
+export interface NativeQRSizeEstimate {
+  modulesCount: number;
+  totalModules: number;
+  boxSize: number;
+  nativePx: number;
+}
+
+/**
+ * Computes exact unscaled pixel dimensions for a QR grid using (modules + 2 * quietZone) * boxSize.
+ */
+export function estimateNativeQRPixelSize(
+  data: string,
+  errorCorrection: 'L' | 'M' | 'Q' | 'H' | string = 'H',
+  quietZone = 4,
+  boxSize = 10
+): NativeQRSizeEstimate {
+  const ecUpper = String(errorCorrection || 'H').toUpperCase();
+  const safeEc = (ecUpper === 'L' || ecUpper === 'M' || ecUpper === 'Q' || ecUpper === 'H' ? ecUpper : 'H') as
+    | 'L'
+    | 'M'
+    | 'Q'
+    | 'H';
+  const { modulesCount } = generateQRMatrix(data || 'https://example.com', safeEc);
+  const qz = Math.max(0, Math.round(quietZone));
+  const bs = Math.max(1, Math.round(boxSize));
+  const totalModules = modulesCount + 2 * qz;
+  return {
+    modulesCount,
+    totalModules,
+    boxSize: bs,
+    nativePx: totalModules * bs,
+  };
 }
