@@ -43,9 +43,9 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
 
   if (settings.contentType === "batch") {
     return (
-      <div className="bg-surface-container-lowest p-gutter rounded-2xl border border-outline-variant shadow-sm space-y-8">
+      <div className="space-y-7">
         <div>
-          <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.download.batchTitle", {}, "Batch ZIP Export")}</h3>
+          <h3 className="text-base font-semibold text-on-surface font-bold">{t("studio.download.batchTitle", {}, "Batch ZIP Export")}</h3>
         </div>
 
         {batchCsvRows.length === 0 ? (
@@ -130,11 +130,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
   }
 
   return (
-    <div className="bg-surface-container-lowest p-gutter rounded-2xl border border-outline-variant shadow-sm space-y-8">
-      <div>
-        <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.download.title", {}, "Export & Download")}</h3>
-      </div>
-
+    <div className="space-y-7">
       <div className="space-y-3">
         <div className="text-sm font-semibold text-on-surface block">{t("studio.download.selectFormat", {}, "1. Select Format")}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
@@ -403,7 +399,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
           <span className="material-symbols-outlined text-[16px] text-on-surface shrink-0 mt-0.5">info</span>
           <p className="text-[11px] sm:text-xs leading-relaxed">
             <strong className="text-on-surface font-semibold">{t("studio.download.advisoryTitle", {}, "Important Notice")}:</strong>{" "}
-            {t("studio.download.advisoryDesc", {}, "Custom styling is downloaded at your own discretion. Always test-scan with at least two different devices before downloading.")}
+            {t("studio.download.advisoryDesc", {}, "Custom colors, dots, and logos can affect scan reliability. Test your exported QR code on at least two devices before printing or publishing.")}
           </p>
         </div>
       </div>

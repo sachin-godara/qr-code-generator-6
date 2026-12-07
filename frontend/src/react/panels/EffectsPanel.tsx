@@ -45,11 +45,7 @@ export function EffectsPanel() {
   const isEffectsGradient = settings.gradient_type !== "Solid Color";
 
   return (
-    <div className="bg-surface-container-lowest p-gutter rounded-2xl border border-outline-variant shadow-sm space-y-6">
-      <div>
-        <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.effects.title", {}, "Visual Effects & Finishing")}</h3>
-      </div>
-
+    <div className="space-y-6">
       {/* Kinetic Motion & Animated GIF (Option D) */}
       <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
         <div className="flex items-center justify-between gap-2">
@@ -299,9 +295,9 @@ export function EffectsPanel() {
       </div>
 
       {/* Drop Shadow & Glow */}
-      <div className="space-y-4">
+      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80">
         <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-[20px]">auto_fix_high</span>
+          <span className="material-symbols-outlined text-primary text-[20px]">layers</span>
           {t("studio.effects.shadowTitle", {}, "Drop Shadow & Glow Effect")}
         </div>
         {settings.bg_transparent && (

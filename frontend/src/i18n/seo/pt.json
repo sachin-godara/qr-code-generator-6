@@ -1,25 +1,61 @@
 {
   "home": {
     "title": "Gerador de QR Code Grátis com Logo — Sem Marca d'Água",
-    "description": "Crie QR Codes com logo grátis, 40+ estilos de pontos e gradientes. Baixe em SVG vetorial, PDF ou PNG em alta resolução sem marca d'água.",
+    "description": "Crie QR codes personalizados grátis com logo, {dotCount} estilos de pontos e degradês. Baixe em SVG vetorial, PDF ou PNG até {maxPngPx}px.",
     "keywords": "gerador de qr code, criar qr code personalizado com logo, gerador de qr code gratis, fazer qr code online, gerador de qr code para imprimir, baixar qr code em svg, qr code em pdf, criar qr code sem cadastro",
     "howToName": "Como Criar um QR Code Personalizado",
-    "howToDesc": "Crie e personalize um QR code completo com logotipo, cores, gradientes e molduras em menos de 2 minutos — 100% gratuito.",
+    "howToDesc": "Crie e exporte um QR code personalizado com logo, cores, degradês e molduras em menos de 2 minutos.",
     "steps": [
-      { "name": "Insira seu conteúdo", "text": "Escolha um tipo de conteúdo (URL, texto, Wi-Fi, vCard, e-mail, SMS, evento, etc.) e digite os dados que deseja codificar." },
-      { "name": "Personalize o design", "text": "Escolha entre mais de 40 estilos de pontos, 19 molduras de olhos, 23 formatos de centro e aplique gradientes de cores." },
-      { "name": "Adicione um logotipo", "text": "Envie seu próprio logo ou escolha entre 46 ícones de marcas consagradas com remoção automática de fundo." },
-      { "name": "Escolha uma moldura", "text": "Envolva seu QR code em uma das 51 molduras decorativas com texto personalizado de chamada para ação." },
-      { "name": "Baixe gratuitamente", "text": "Exporte seu QR code em PNG (até 4096px), SVG (vetorial) ou PDF (300 DPI) — 100% grátis e sem cadastro." }
+      {
+        "name": "Insira seu conteúdo",
+        "text": "Escolha entre 17 tipos de conteúdo (URL, texto, WiFi, vCard, e-mail, SMS, evento, etc.) e preencha os dados."
+      },
+      {
+        "name": "Personalize o design",
+        "text": "Escolha entre {dotCount} estilos de pontos, {eyeFrameCount} molduras de cantos, {eyeballCount} formatos de centro e gradientes."
+      },
+      {
+        "name": "Adicione um logotipo",
+        "text": "Envie sua própria marca ou escolha entre {logoCount} ícones prontos com remoção de fundo e margem automática."
+      },
+      {
+        "name": "Escolha uma moldura",
+        "text": "Envolva seu código em {textStyleCount} molduras de texto ou {silhouetteCount} silhuetas com fontes e chamadas personalizadas."
+      },
+      {
+        "name": "Baixe gratuitamente",
+        "text": "Exporte seu QR code em PNG (até {maxPngPx}px), SVG (vetorial), PDF (300 DPI) ou GIF animado — sem marca d'água e sem cadastro."
+      }
     ],
     "faqs": [
-      { "q": "Como criar um QR code personalizado?", "a": "Digite sua URL ou texto, escolha entre mais de 40 estilos de pontos e 28 padrões de olhos, personalize as cores e gradientes, adicione um logotipo e baixe em PNG, SVG ou PDF grátis." },
-      { "q": "O gerador de QR code é gratuito?", "a": "Sim, o GenerateCustomQR é 100% gratuito com todos os recursos liberados — sem cadastro, sem marcas d'água e sem limites." },
-      { "q": "Quais tipos de QR code posso criar?", "a": "Você pode criar QR codes para URLs, texto, Wi-Fi, vCard (cartão de visita), e-mail, SMS, eventos de calendário, telefone, criptomoedas, Google Maps e PayPal." },
-      { "q": "Posso adicionar um logotipo ao QR code?", "a": "Sim, você pode enviar seu próprio logotipo ou escolher entre 46 ícones prontos como WhatsApp, Instagram, YouTube e Facebook." },
-      { "q": "Quais formatos de download estão disponíveis?", "a": "Você pode baixar em PNG de alta resolução, SVG vetorial escalável e PDF pronto para gráfica em 300 DPI." },
-      { "q": "Posso gerar QR codes em lote?", "a": "Sim, suportamos geração em massa de até 500 QR codes a partir de uma planilha CSV." },
-      { "q": "Os QR codes criados expiram?", "a": "Não! Todos os QR codes gerados são estáticos e permanentes, funcionando para sempre sem depender de servidores." }
+      {
+        "q": "Como criar um QR code personalizado?",
+        "a": "Informe seu link, texto ou contato, escolha entre {dotCount} estilos de pontos e {eyeFrameCount} molduras de cantos, personalize cores, adicione um dos {logoCount} ícones ou envie o seu e baixe em PNG, SVG, PDF ou GIF."
+      },
+      {
+        "q": "O gerador de QR code é gratuito?",
+        "a": "Sim. O GenerateCustomQR oferece acesso gratuito a {dotCount} estilos de pontos, {textStyleCount} molduras de texto, {templateCount} modelos prontos, logo central e exportação em PNG, SVG e PDF sem cadastro."
+      },
+      {
+        "q": "Quais tipos de QR code posso criar?",
+        "a": "Você pode criar 17 tipos ativos de QR code: URLs, texto simples, WiFi, vCard, e-mail, SMS, WhatsApp, eventos, telefone, UPI, criptomoedas, localização, PayPal, App Store, Google Play, redes sociais e avaliações do Google."
+      },
+      {
+        "q": "Posso adicionar um logotipo ao QR code?",
+        "a": "Sim, envie seu logotipo ou escolha entre {logoCount} ícones de marcas como Instagram, WhatsApp, YouTube e Facebook com espaçamento automático."
+      },
+      {
+        "q": "Quais formatos de download estão disponíveis?",
+        "a": "Estão disponíveis PNG (até {maxPngPx}×{maxPngPx} pixels), SVG vetorial escalável, PDF de 300 DPI para impressão e GIF animado, além de copiar para a área de transferência."
+      },
+      {
+        "q": "Posso gerar QR codes em lote?",
+        "a": "A exportação em lote via CSV (até 50 itens por arquivo ZIP) está em preparação final e aparece como Em breve no painel de Conteúdo."
+      },
+      {
+        "q": "Os QR codes criados expiram?",
+        "a": "Não. Todos os QR codes gerados são estáticos e permanentes, funcionando indefinidamente sem assinaturas."
+      }
     ]
   },
   "scanner": {
@@ -27,12 +63,30 @@
     "description": "Leitor de QR code online grátis para ler QR code no celular ou PC. Saiba como ler QR code no próprio celular, envie fotos ou cole com Ctrl+V — rápido e seguro.",
     "keywords": "leitor de qr code, leitor qr code, ler qr code, ler qr code online, como ler qr code, como ler qr code no celular, como ler qr code no próprio celular, como ler qr code de uma foto, leitor qr code online, leitor de qr code online, whatsapp web qr code, codigo qr, escanear qr code online, leitor qr code pc",
     "faqs": [
-      { "q": "Preciso baixar um aplicativo para ler QR Code?", "a": "Não! A maioria dos celulares modernos possui leitor de QR code na câmera padrão, ou você pode usar nosso leitor web grátis nesta página." },
-      { "q": "Como escanear um QR code no Android?", "a": "Abra a câmera do celular e aponte para o QR code, ou use o Google Lens ou nosso leitor online." },
-      { "q": "Como escanear um QR code no iPhone (iOS)?", "a": "Abra o app Câmera, aponte para o código e toque na notificação amarela que aparecer." },
-      { "q": "Posso escanear um QR code a partir de uma captura de tela?", "a": "Sim! Use a aba 'Enviar Imagem' acima ou pressione Ctrl+V para colar diretamente da área de transferência." },
-      { "q": "Onde fica o leitor de QR code do WhatsApp Web?", "a": "Abra o WhatsApp no celular, vá em Configurações (iOS) ou toque nos três pontinhos (Android), selecione 'Aparelhos conectados' e toque em 'Conectar um aparelho' para apontar a câmera ao código em web.whatsapp.com." },
-      { "q": "É seguro escanear QR codes neste site?", "a": "Sim, 100% seguro. Toda a decodificação ocorre localmente no seu navegador via WebAssembly sem que nenhuma imagem seja enviada ou armazenada em servidores." }
+      {
+        "q": "Preciso baixar um aplicativo para ler QR Code?",
+        "a": "Não! A maioria dos celulares modernos possui leitor de QR code na câmera padrão, ou você pode usar nosso leitor web grátis nesta página."
+      },
+      {
+        "q": "Como escanear um QR code no Android?",
+        "a": "Abra a câmera do celular e aponte para o QR code, ou use o Google Lens ou nosso leitor online."
+      },
+      {
+        "q": "Como escanear um QR code no iPhone (iOS)?",
+        "a": "Abra o app Câmera, aponte para o código e toque na notificação amarela que aparecer."
+      },
+      {
+        "q": "Posso escanear um QR code a partir de uma captura de tela?",
+        "a": "Sim! Use a aba 'Enviar Imagem' acima ou pressione Ctrl+V para colar diretamente da área de transferência."
+      },
+      {
+        "q": "Onde fica o leitor de QR code do WhatsApp Web?",
+        "a": "Abra o WhatsApp no celular, vá em Configurações (iOS) ou toque nos três pontinhos (Android), selecione 'Aparelhos conectados' e toque em 'Conectar um aparelho' para apontar a câmera ao código em web.whatsapp.com."
+      },
+      {
+        "q": "É seguro escanear QR codes neste site?",
+        "a": "Sim, 100% seguro. Toda a decodificação ocorre localmente no seu navegador via WebAssembly sem que nenhuma imagem seja enviada ou armazenada em servidores."
+      }
     ]
   }
 }

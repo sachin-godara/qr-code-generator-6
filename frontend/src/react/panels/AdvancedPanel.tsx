@@ -93,15 +93,15 @@ export function AdvancedPanel() {
   }, [logoSearch]);
 
   const halftonePresets = [
-    { id: "none", label: t("studio.halftone.presetNone"), icon: "block", swatch: "bg-surface-variant text-on-surface-variant" },
-    { id: "wifi_waves", label: t("studio.halftone.presetWifi"), icon: "wifi", swatch: "bg-slate-900 text-amber-400" },
-    { id: "map_pin", label: t("studio.halftone.presetMapPin"), icon: "location_on", swatch: "bg-emerald-100 text-rose-600" },
-    { id: "prism_orbit", label: t("studio.halftone.presetPrism"), icon: "auto_awesome", swatch: "bg-blue-100 text-blue-600" },
-    { id: "heart_pulse", label: t("studio.halftone.presetHeart"), icon: "favorite", swatch: "bg-rose-100 text-rose-600" },
-    { id: "star_burst", label: t("studio.halftone.presetStar"), icon: "star", swatch: "bg-indigo-950 text-amber-300" },
-    { id: "play_crimson", label: t("studio.halftone.presetPlay"), icon: "play_arrow", swatch: "bg-zinc-900 text-red-500" },
-    { id: "vinyl_groove", label: t("studio.halftone.presetVinyl"), icon: "album", swatch: "bg-emerald-950 text-emerald-400" },
-    { id: "botanical_mist", label: t("studio.halftone.presetBotanical"), icon: "eco", swatch: "bg-emerald-100 text-emerald-700" },
+    { id: "none", label: t("studio.halftone.presetNone"), icon: "block", swatch: "bg-surface-container text-on-surface-variant" },
+    { id: "wifi_waves", label: t("studio.halftone.presetWifi"), icon: "wifi", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "map_pin", label: t("studio.halftone.presetMapPin"), icon: "location_on", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "prism_orbit", label: t("studio.halftone.presetPrism"), icon: "blur_circular", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "heart_pulse", label: t("studio.halftone.presetHeart"), icon: "favorite", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "star_burst", label: t("studio.halftone.presetStar"), icon: "star", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "play_crimson", label: t("studio.halftone.presetPlay"), icon: "play_arrow", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "vinyl_groove", label: t("studio.halftone.presetVinyl"), icon: "album", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
+    { id: "botanical_mist", label: t("studio.halftone.presetBotanical"), icon: "eco", swatch: "bg-surface-container-low border border-outline-variant/60 text-on-surface" },
   ];
 
   const halftoneRenderModes = [
@@ -213,11 +213,7 @@ export function AdvancedPanel() {
   };
 
   return (
-    <div className="bg-surface-container-lowest p-gutter rounded-2xl border border-outline-variant shadow-sm space-y-8">
-      <div>
-        <h3 className="font-headline-sm text-on-surface font-bold">{t("studio.tabHeadlines.advanced_title", {}, "Advanced Engine Settings")}</h3>
-      </div>
-
+    <div className="space-y-7">
       {/* Error Correction Level */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
@@ -648,7 +644,7 @@ export function AdvancedPanel() {
                   className="w-12 h-12 rounded-xl object-cover border border-outline-variant shadow-sm shrink-0 bg-white"
                 />
               )}
-              <div className="flex-1 border border-outline-variant rounded-xl bg-surface hover:bg-surface-variant transition-colors relative h-12 flex items-center justify-center overflow-hidden">
+              <div className="flex-1 border border-outline-variant rounded-xl bg-surface hover:bg-surface-container transition-colors relative h-12 flex items-center justify-center overflow-hidden">
                 <input name="input_field_31fcdcb5" aria-label={t("studio.advanced.uploadBackground")}
                   type="file"
                   accept="image/*"
@@ -765,7 +761,7 @@ export function AdvancedPanel() {
                         className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all ${
                           maskStyle === sOpt.id
                             ? "bg-primary/10 border-primary text-primary shadow-sm ring-1 ring-primary/30"
-                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-variant"
+                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
                         }`}
                       >
                         {renderMaskBackdropSchematic(sOpt.id)}
@@ -807,7 +803,7 @@ export function AdvancedPanel() {
                       setHalftoneVerifyMsg(null);
                       updateSettings({ halftone_mask_scale: parseFloat(e.target.value) });
                     }}
-                    className="w-full accent-primary h-2 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                    className="w-full accent-primary h-2 bg-surface-container rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] font-mono text-on-surface-variant">
                     <span>50%</span>
@@ -842,7 +838,7 @@ export function AdvancedPanel() {
                         className={`py-1.5 px-3 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1.5 transition-all ${
                           maskColorMode === cOpt.id
                             ? "bg-primary/10 border-primary text-primary shadow-sm"
-                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-variant"
+                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
                         }`}
                       >
                         <span
@@ -899,7 +895,7 @@ export function AdvancedPanel() {
                           className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center gap-2 transition-all ${
                             isModeSelected
                               ? "bg-primary/10 border-primary text-primary shadow-sm ring-1 ring-primary/30"
-                              : "bg-white border-outline-variant text-on-surface hover:bg-surface-variant"
+                              : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
                           }`}
                         >
                           <span className="material-symbols-outlined text-[16px] shrink-0">{modeOpt.icon}</span>
@@ -929,7 +925,7 @@ export function AdvancedPanel() {
                         className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all ${
                           emblemClarity === cOpt.id
                             ? "bg-primary/10 border-primary text-primary shadow-sm"
-                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-variant"
+                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
                         }`}
                       >
                         <span className="material-symbols-outlined text-[15px] shrink-0">{cOpt.icon}</span>
@@ -956,7 +952,7 @@ export function AdvancedPanel() {
                     step="5"
                     value={settings.bg_image_opacity ?? 100}
                     onChange={(e) => updateSettings({ bg_image_opacity: parseInt(e.target.value) })}
-                    className="w-full accent-primary h-2 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                    className="w-full accent-primary h-2 bg-surface-container rounded-lg appearance-none cursor-pointer"
                   />
                 </div>
 
@@ -1026,7 +1022,7 @@ export function AdvancedPanel() {
                         setHalftoneVerifyMsg(null);
                         updateSettings({ halftone_core_ratio: parseFloat(e.target.value) });
                       }}
-                      className="w-full accent-primary h-2 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                      className="w-full accent-primary h-2 bg-surface-container rounded-lg appearance-none cursor-pointer"
                     />
                     <div className="flex justify-between text-[11px] text-on-surface-variant font-semibold">
                       <span>{t("studio.halftone.moreArt")}</span>
@@ -1041,7 +1037,7 @@ export function AdvancedPanel() {
                       type="button"
                       onClick={() => setShowHalftoneAdvanced((v) => !v)}
                       aria-expanded={showHalftoneAdvanced}
-                      className="w-full px-3 py-2 flex items-center justify-between text-xs font-bold text-on-surface hover:bg-surface-variant/50 transition-colors"
+                      className="w-full px-3 py-2 flex items-center justify-between text-xs font-bold text-on-surface hover:bg-surface-container/50 transition-colors"
                     >
                       <span className="flex items-center gap-2">
                         <span className="material-symbols-outlined text-primary text-[16px]">tune</span>
@@ -1078,7 +1074,7 @@ export function AdvancedPanel() {
                                   className={`py-1.5 px-1 rounded-lg border text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition-colors ${
                                     (settings.halftone_pip_shape || "circle") === shape.id
                                       ? "bg-primary/10 border-primary text-primary shadow-sm"
-                                      : "bg-white border-outline-variant text-on-surface hover:bg-surface-variant"
+                                      : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
                                   }`}
                                 >
                                   <span className="text-[11px] leading-none">{shape.glyph}</span>
@@ -1104,7 +1100,7 @@ export function AdvancedPanel() {
                                   className={`py-1.5 px-1 rounded-lg border text-[10px] font-bold transition-colors ${
                                     (settings.halftone_min_version ?? 0) === dens.val
                                       ? "bg-primary/10 border-primary text-primary"
-                                      : "bg-white border-outline-variant text-on-surface hover:bg-surface-variant"
+                                      : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
                                   }`}
                                 >
                                   {dens.label}
@@ -1130,7 +1126,7 @@ export function AdvancedPanel() {
                               step="0.02"
                               value={settings.halftone_mosaic_gap ?? 0.06}
                               onChange={(e) => updateSettings({ halftone_mosaic_gap: parseFloat(e.target.value) })}
-                              className="w-full accent-primary h-1.5 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                              className="w-full accent-primary h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer"
                             />
                           </div>
                         )}
@@ -1149,7 +1145,7 @@ export function AdvancedPanel() {
                               step="0.5"
                               value={artBlur}
                               onChange={(e) => updateSettings({ halftone_art_blur: parseFloat(e.target.value) })}
-                              className="w-full accent-primary h-1.5 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                              className="w-full accent-primary h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer"
                             />
                           </div>
 
@@ -1166,7 +1162,7 @@ export function AdvancedPanel() {
                               step="5"
                               value={artContrast}
                               onChange={(e) => updateSettings({ halftone_art_contrast: parseInt(e.target.value, 10) })}
-                              className="w-full accent-primary h-1.5 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                              className="w-full accent-primary h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer"
                             />
                           </div>
 
@@ -1183,7 +1179,7 @@ export function AdvancedPanel() {
                               step="5"
                               value={artVignette}
                               onChange={(e) => updateSettings({ halftone_vignette: parseInt(e.target.value, 10) })}
-                              className="w-full accent-primary h-1.5 bg-surface-variant rounded-lg appearance-none cursor-pointer"
+                              className="w-full accent-primary h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer"
                             />
                           </div>
                         </div>
@@ -1191,7 +1187,7 @@ export function AdvancedPanel() {
                         <div className="grid grid-cols-1 gap-1.5 pt-1">
                           <label
                             title={t("studio.halftone.bleedQuietZoneHint")}
-                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-outline-variant/50 cursor-pointer hover:bg-surface-variant/30"
+                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-outline-variant/50 cursor-pointer hover:bg-surface-container/30"
                           >
                             <span className="text-[11px] font-semibold text-on-surface">{t("studio.halftone.bleedQuietZone")}</span>
                             <input
@@ -1204,7 +1200,7 @@ export function AdvancedPanel() {
 
                           <label
                             title={t("studio.halftone.adaptiveHint")}
-                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-outline-variant/50 cursor-pointer hover:bg-surface-variant/30"
+                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-outline-variant/50 cursor-pointer hover:bg-surface-container/30"
                           >
                             <span className="text-[11px] font-semibold text-on-surface">{t("studio.halftone.adaptiveLuminance")}</span>
                             <input
@@ -1217,7 +1213,7 @@ export function AdvancedPanel() {
 
                           <label
                             title={t("studio.halftone.protectAlignmentHint")}
-                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-outline-variant/50 cursor-pointer hover:bg-surface-variant/30"
+                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-outline-variant/50 cursor-pointer hover:bg-surface-container/30"
                           >
                             <span className="text-[11px] font-semibold text-on-surface">{t("studio.halftone.protectAlignment")}</span>
                             <input

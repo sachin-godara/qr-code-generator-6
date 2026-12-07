@@ -79,11 +79,8 @@ export function DesktopPreviewPane({
   const glowColor = `rgba(${r}, ${g}, ${b}, 0.18)`;
 
   return (
-    <div className="lg:col-span-5 lg:sticky lg:top-24 relative" ref={previewRef}>
-      {/* Framer-style Ambient Hero Glow */}
-      <div className="absolute -inset-4 sm:-inset-6 ambient-hero-glow -z-10 pointer-events-none rounded-[40px]" />
-
-      <div className="bg-white rounded-3xl p-6 md:p-8 surface-ring-vercel space-y-6 sm:space-y-8 relative z-10">
+    <div className="lg:col-span-5 lg:sticky lg:top-20 relative" ref={previewRef}>
+      <div className="bg-surface-container-lowest rounded-2xl p-4 md:p-5 surface-ring-vercel space-y-3.5 relative z-10">
 
         <div className="flex justify-between items-center">
           <div className="text-sm font-semibold text-on-surface">{t("studio.preview.livePreview") || "Live Preview"}</div>
@@ -92,7 +89,7 @@ export function DesktopPreviewPane({
               <button
                 type="button"
                 onClick={() => setIsAnimPaused((p) => !p)}
-                className="px-2.5 py-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors"
+                className="px-2.5 py-1 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors"
                 title={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
               >
                 <span className="material-symbols-outlined text-[13px]">
@@ -101,11 +98,12 @@ export function DesktopPreviewPane({
                 <span>{t("studio.animation.liveGifBadge", {}, "LIVE GIF")}</span>
               </button>
             )}
-            <span className="px-2 py-1 bg-surface-container text-on-surface-variant text-[10px] font-medium rounded-full flex items-center gap-1.5 tracking-wider uppercase">
+            <span
+              className="px-2.5 py-0.5 bg-surface-container text-on-surface-variant text-[11px] font-medium rounded-full flex items-center gap-1.5 border border-outline-variant/60"
+              title={isClientRendered && renderTimeMs !== undefined && renderTimeMs > 0 ? `${renderTimeMs.toFixed(1)} ms` : undefined}
+            >
               <span className="pulse-dot"></span>
-              {isClientRendered && renderTimeMs !== undefined && renderTimeMs > 0
-                ? `${renderTimeMs.toFixed(1)}ms`
-                : (t("studio.preview.live") || "Live")}
+              <span>{t("studio.preview.live") || "Live"}</span>
             </span>
           </div>
         </div>
@@ -113,41 +111,31 @@ export function DesktopPreviewPane({
         {/* QR Preview Surface */}
         <div
           id="qr-preview-container"
-          className={`aspect-square flex items-center justify-center relative overflow-hidden group p-8 rounded-2xl surface-ring-vercel qr-ambient-ring transition-colors duration-300 ${previewBg === 'dark' ? 'bg-[#18181b]' : previewBg === 'transparent' ? 'bg-[#f3f4f6]' : previewBg === 'white' ? 'bg-[#f4f4f5]' : 'bg-[#f9fafb]'}`}
-          style={{ 
+          className={`flex flex-col items-center justify-center relative overflow-hidden group p-5 rounded-xl qr-ambient-ring transition-colors duration-300 ${previewBg === 'dark' ? 'bg-[#18181b]' : previewBg === 'transparent' ? 'bg-[#f3f4f6]' : 'bg-surface-container-low'}`}
+          style={{
             "--qr-glow-color": glowColor,
             ...(previewBg === 'transparent' ? {
               backgroundImage: "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
               backgroundSize: "16px 16px",
               backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0px",
-            } : previewBg === 'light' ? {
-              backgroundImage: "linear-gradient(45deg, #f3f4f6 25%, transparent 25%), linear-gradient(-45deg, #f3f4f6 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f3f4f6 75%), linear-gradient(-45deg, transparent 75%, #f3f4f6 75%)",
-              backgroundSize: "16px 16px",
-              backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0px",
             } : {})
           } as any}
         >
-          {/* Background Tester Toggle */}
-          <div className={`absolute top-3 left-3 z-30 flex backdrop-blur-md rounded-full p-1 shadow-sm border gap-0.5 ${previewBg === 'dark' ? 'bg-[#27272a]/90 border-white/10' : 'bg-white/90 border-outline-variant/30'}`}>
-            <button onClick={() => setPreviewBg("white")} className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${previewBg === "white" ? "bg-white shadow-sm ring-1 ring-outline-variant/30" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.solidLight") || "Solid Light Background"} aria-label={t("studio.preview.solidLight") || "Solid Light Background"}>
-              <span className="w-4 h-4 rounded-full bg-[#f4f4f5] border border-outline-variant/60 shadow-inner"></span>
+          {/* Background Tester Toggle (3 distinct swatches, positioned cleanly top-left) */}
+          <div className={`self-start mb-2 z-30 inline-flex backdrop-blur-md rounded-full p-0.5 shadow-2xs border gap-0.5 ${previewBg === 'dark' ? 'bg-[#27272a]/90 border-white/10' : 'bg-surface-container-lowest/95 border-outline-variant'}`}>
+            <button onClick={() => setPreviewBg("white")} className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${(previewBg === "white" || previewBg === "light") ? "bg-surface-container-lowest shadow-2xs ring-1 ring-accent" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.solidLight") || "Light Background"} aria-label={t("studio.preview.solidLight") || "Light Background"}>
+              <span className="w-3.5 h-3.5 rounded-full bg-white border border-outline-variant"></span>
             </button>
-            <button onClick={() => setPreviewBg("light")} className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${previewBg === "light" ? "bg-white shadow-sm ring-1 ring-outline-variant/30" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.light") || "Light Background"} aria-label={t("studio.preview.light") || "Light Background"}>
-              <span className="w-4 h-4 rounded-full bg-[#f9fafb] border border-outline-variant/60 shadow-inner"></span>
+            <button onClick={() => setPreviewBg("transparent")} className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${previewBg === "transparent" ? "bg-surface-container-lowest shadow-2xs ring-1 ring-accent" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.transparent") || "Transparent (Checkerboard) Background"} aria-label={t("studio.preview.transparent") || "Transparent (Checkerboard) Background"}>
+              <span className="w-3.5 h-3.5 rounded-full border border-outline-variant" style={{ backgroundImage: "linear-gradient(45deg, #d4d4d8 25%, transparent 25%), linear-gradient(-45deg, #d4d4d8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d4d4d8 75%), linear-gradient(-45deg, transparent 75%, #d4d4d8 75%)", backgroundSize: "8px 8px", backgroundPosition: "0 0, 0 4px, 4px -4px, -4px 0px" }}></span>
             </button>
-            <button onClick={() => setPreviewBg("dark")} className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${previewBg === "dark" ? "bg-[#3f3f46] shadow-sm ring-1 ring-black/50" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.dark") || "Dark Background"} aria-label={t("studio.preview.dark") || "Dark Background"}>
-              <span className="w-4 h-4 rounded-full bg-[#18181b] border border-black shadow-inner"></span>
-            </button>
-            <button onClick={() => setPreviewBg("transparent")} className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${previewBg === "transparent" ? "bg-white shadow-sm ring-1 ring-outline-variant/30" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.transparent") || "Transparent (Checkerboard) Background"} aria-label={t("studio.preview.transparent") || "Transparent (Checkerboard) Background"}>
-              <span className="w-4 h-4 rounded-full border border-outline-variant/60 shadow-inner" style={{ backgroundImage: "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)", backgroundSize: "8px 8px", backgroundPosition: "0 0, 0 4px, 4px -4px, -4px 0px" }}></span>
+            <button onClick={() => setPreviewBg("dark")} className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${previewBg === "dark" ? "bg-[#3f3f46] shadow-2xs ring-1 ring-accent" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.dark") || "Dark Background"} aria-label={t("studio.preview.dark") || "Dark Background"}>
+              <span className="w-3.5 h-3.5 rounded-full bg-[#18181b] border border-black"></span>
             </button>
           </div>
 
-          <div className="absolute inset-0 canvas-aura pointer-events-none"></div>
-          <div className={`absolute inset-0 opacity-5 ${previewBg === 'dark' ? 'invert' : ''} ${previewBg === 'white' ? 'hidden' : ''}`} style={{ backgroundImage: "radial-gradient(#18181b 1px, transparent 1px)", backgroundSize: "20px 20px" }}></div>
-
           <div
-            className={`relative z-10 transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${zoomLevel === 1 && !isLoading && !isFetching ? 'group-hover:scale-[1.06]' : ''}`}
+            className={`relative z-10 transition-all duration-300 ease-out ${zoomLevel === 1 && !isLoading && !isFetching ? 'group-hover:scale-[1.03]' : ''}`}
             style={{ transform: `scale(${zoomLevel})` }}
           >
             <QRPreviewDisplay
@@ -155,7 +143,7 @@ export function DesktopPreviewPane({
               alt="QR Code Preview"
               isPaused={isAnimPaused || forcePaused}
               style={downloadSize === 0 && (settings.box_size ?? 10) <= 6 ? { imageRendering: "pixelated" } : undefined}
-              className={`w-full aspect-square max-w-[300px] max-h-[300px] xl:max-w-[320px] xl:max-h-[320px] object-contain mx-auto transition-all duration-350 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
+              className={`w-full aspect-square max-w-[230px] max-h-[230px] xl:max-w-[255px] xl:max-h-[255px] object-contain mx-auto transition-all duration-300 ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
             />
 
             {/* Offline / Error Overlay */}
@@ -179,100 +167,93 @@ export function DesktopPreviewPane({
           </div>
         </div>
 
-        {/* Segmented Controls (Zoom & Tools) */}
-        <div className="flex items-center justify-between gap-1 bg-surface-container-low p-1.5 rounded-full border border-outline-variant/60 shadow-inner">
-          <div className="flex items-center gap-1">
+        {/* Segmented Controls (Compact centered instrument toolbar) */}
+        <div className="flex justify-center">
+          <div className="inline-flex items-center gap-1 bg-surface-container-low p-1 rounded-full border border-outline-variant">
             <button
               onClick={() => setZoomLevel(1)}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${zoomLevel === 1 ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'}`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 ${zoomLevel === 1 ? 'bg-surface-container-lowest shadow-xs text-accent' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}
               title={t("studio.preview.zoom100") || "Zoom 100%"}
               aria-label={t("studio.preview.zoom100") || "Zoom 100%"}
             >
-              <span className="material-symbols-outlined text-[18px]">fit_screen</span>
+              <span className="material-symbols-outlined text-[17px]">fit_screen</span>
             </button>
             <button
               onClick={() => setZoomLevel(2)}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${zoomLevel === 2 ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'}`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 ${zoomLevel === 2 ? 'bg-surface-container-lowest shadow-xs text-accent' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}
               title={t("studio.preview.zoom200") || "Zoom 200%"}
               aria-label={t("studio.preview.zoom200") || "Zoom 200%"}
             >
-              <span className="material-symbols-outlined text-[18px]">zoom_in</span>
+              <span className="material-symbols-outlined text-[17px]">zoom_in</span>
             </button>
-          </div>
 
-          <div className="w-[1px] h-5 bg-outline-variant/50 mx-1"></div>
-
-          <div className="flex items-center gap-1">
+            <div className="w-[1px] h-4 bg-outline-variant mx-1"></div>
 
             <button
               onClick={handleFullscreen}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150"
               title={t("studio.preview.fullscreen") || "Full Screen"}
               aria-label={t("studio.preview.fullscreen") || "Full Screen"}
             >
-              <span className="material-symbols-outlined text-[18px]">fullscreen</span>
+              <span className="material-symbols-outlined text-[17px]">fullscreen</span>
             </button>
             <button
               onClick={() => setIsComparing(!isComparing)}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 ${isComparing ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'}`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 ${isComparing ? 'bg-surface-container-lowest shadow-xs text-accent' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}
               title={t("studio.preview.compareRaw") || "Compare Raw"}
               aria-label={t("studio.preview.compareRaw") || "Compare Raw"}
             >
-              <span className="material-symbols-outlined text-[18px]">compare</span>
+              <span className="material-symbols-outlined text-[17px]">compare</span>
             </button>
             <button
               onClick={handleShare}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150"
               title={t("studio.preview.share") || "Share"}
               aria-label={t("studio.preview.share") || "Share"}
             >
-              <span className="material-symbols-outlined text-[18px]">share</span>
+              <span className="material-symbols-outlined text-[17px]">share</span>
             </button>
           </div>
         </div>
 
-        {/* Premium Metadata Badges + Print Size */}
-        <div className="pt-5 border-t border-outline-variant/50 flex items-center justify-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40 shadow-2xs hover:shadow-sm hover:border-primary/30 transition-all">
-            <span className="material-symbols-outlined text-[14px] text-primary">aspect_ratio</span>
-            <span className="text-xs font-bold text-on-surface">{targetResolution}</span>
+        {/* Metadata Specs */}
+        <div className="pt-3 border-t border-outline-variant/60 flex items-center justify-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface">
+            <span className="material-symbols-outlined text-[14px] text-on-surface-variant">aspect_ratio</span>
+            <span className="font-mono text-[11px]">{targetResolution}</span>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40 shadow-2xs hover:shadow-sm hover:border-primary/30 transition-all">
-            <span className="material-symbols-outlined text-[14px] text-primary">shield_locked</span>
-            <span className="text-xs font-bold text-on-surface">Level {settings.error_correction || "H"}</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface">
+            <span className="material-symbols-outlined text-[14px] text-on-surface-variant">shield_locked</span>
+            <span className="text-[11px]">Level {settings.error_correction || "H"}</span>
           </div>
           {printSizeCm && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40 shadow-2xs hover:shadow-sm hover:border-primary/30 transition-all" title={t("studio.preview.printSizeTooltip") || "Approximate print size at 300 DPI"}>
-              <span className="material-symbols-outlined text-[14px] text-primary">print</span>
-              <span className="text-xs font-bold text-on-surface">~{printSizeCm}cm {t("studio.preview.print") || "print"}</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface" title={t("studio.preview.printSizeTooltip") || "Approximate print size at 300 DPI"}>
+              <span className="material-symbols-outlined text-[14px] text-on-surface-variant">print</span>
+              <span className="text-[11px]">~{printSizeCm}cm {t("studio.preview.print") || "print"}</span>
             </div>
           )}
         </div>
 
         {/* Quick Instant Download Button */}
-        <div className="pt-4 flex flex-col items-center gap-2 w-full">
+        <div className="pt-1 w-full">
           <button
             onClick={handleDownloadCustom}
             disabled={isDownloading || isLoading || isFetching}
-            className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-primary via-primary/95 to-secondary hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm shadow-md hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none group cursor-pointer"
+            className="w-full py-3 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-semibold text-sm shadow-sm transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none group cursor-pointer"
           >
             {isDownloading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>{t("studio.buttons.generating") || "Wird generiert..."}</span>
+                <span>{t("studio.buttons.generating") || "Generating..."}</span>
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-[20px] group-hover:-translate-y-0.5 transition-transform duration-200">download</span>
-                <span>{t("studio.buttons.quickDownload") || "QR-Code herunterladen"}</span>
+                <span className="material-symbols-outlined text-[19px] group-hover:-translate-y-0.5 transition-transform duration-150">download</span>
+                <span>{t("studio.buttons.quickDownload") || "Download QR Code"}</span>
               </>
             )}
           </button>
-          <p className="text-[11px] text-on-surface-variant text-center font-medium flex items-center justify-center gap-1">
-            <span className="material-symbols-outlined text-[14px] text-emerald-600">verified</span>
-            <span>{t("studio.preview.reassuranceBadge") || t("studio.labels.trustPill") || "100% Kostenlos · Ohne Anmeldung · Dauerhaft gültig"}</span>
-          </p>
         </div>
       </div>
     </div>

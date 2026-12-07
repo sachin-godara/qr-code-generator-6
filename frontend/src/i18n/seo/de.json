@@ -1,28 +1,69 @@
 {
   "home": {
     "title": "QR Code kostenlos erstellen ohne Anmeldung — Mit Logo",
-    "description": "QR-Code kostenlos erstellen ohne Anmeldung. 100% gratis mit eigenem Logo, 40+ Punktstilen & Rahmen. Download als PNG, SVG & PDF.",
+    "description": "Erstellen Sie individuelle QR-Codes mit Logo, {dotCount} Punktstilen und Farbverläufen. Export als Vektor-SVG, PDF oder PNG bis {maxPngPx}px.",
     "keywords": "qr code erstellen kostenlos ohne anmeldung, qr code erstellen kostenlos, qr code generator kostenlos, qr code erstellen, qr code generator kostenlos ohne anmeldung, qr code kostenlos erstellen ohne anmeldung, qr code generieren ohne anmeldung, qr code kostenlos dauerhaft, qr code erstellen kostenlos dauerhaft, qr code erstellen kostenlos ohne anmeldung pdf, qr code generator mit logo, qr code monkey alternative, kostenloser qr code, qr-code generator kostenlos ohne anmeldung, qr code erstellen online, qr code ohne wasserzeichen, qr code svg download, qr code pdf erstellen",
     "howToName": "Einen individuellen QR-Code erstellen",
-    "howToDesc": "Gestalten und erstellen Sie einen maßgeschneiderten QR-Code mit Logo, Farben, Verläufen und Rahmen in unter 2 Minuten — 100% kostenlos ohne Anmeldung.",
+    "howToDesc": "Gestalten und exportieren Sie individuelle QR-Codes mit Logo, Farben und Rahmen in unter 2 Minuten.",
     "steps": [
-      { "name": "Inhalt eingeben", "text": "Wählen Sie einen Inhaltstyp (URL, Text, WLAN, vCard, E-Mail, SMS, Termin etc.) und geben Sie Ihre Daten ein." },
-      { "name": "Design anpassen", "text": "Wählen Sie aus über 40 Punkt-Mustern, 19 Augen-Rahmen, 23 Augen-Punkten und wenden Sie individuelle Farbverläufe an." },
-      { "name": "Logo hinzufügen", "text": "Eigenes Logo hochladen oder aus 46 Markensymbolen mit automatischer Hintergrundentfernung wählen." },
-      { "name": "Rahmen auswählen", "text": "Versehen Sie Ihren QR-Code mit einem von 51 dekorativen Textrahmen mit individueller Beschriftung." },
-      { "name": "Kostenlos herunterladen", "text": "Exportieren Sie Ihren QR-Code als PNG (bis 4096px), SVG (Vektor) oder PDF (300 DPI) — ohne Registrierung und ohne Wasserzeichen." }
+      {
+        "name": "Inhalt eingeben",
+        "text": "Wählen Sie aus 17 Inhaltstypen (URL, Text, WLAN, vCard, E-Mail, SMS, Event usw.) und geben Sie Ihre Daten ein."
+      },
+      {
+        "name": "Design anpassen",
+        "text": "Wählen Sie aus {dotCount} Punktmustern, {eyeFrameCount} Augen-Rahmen, {eyeballCount} Augen-Punkten und individuellen Farbverläufen."
+      },
+      {
+        "name": "Logo hinzufügen",
+        "text": "Laden Sie Ihr eigenes Logo hoch oder wählen Sie aus {logoCount} Marken-Icons mit automatischer Hintergrundentfernung."
+      },
+      {
+        "name": "Rahmen wählen",
+        "text": "Ergänzen Sie Ihren Code mit {textStyleCount} Text-Rahmen oder {silhouetteCount} Silhouetten inklusive Wunschtext und Schriftart."
+      },
+      {
+        "name": "Kostenlos herunterladen",
+        "text": "Exportieren Sie Ihren QR-Code als PNG (bis {maxPngPx}px), SVG (Vektor), PDF (300 DPI) oder animiertes GIF — ohne Wasserzeichen."
+      }
     ],
     "faqs": [
-      { "q": "Kann ich QR-Codes kostenlos und ohne Anmeldung erstellen?", "a": "Ja, bei GenerateCustomQR können Sie alle QR-Codes 100% kostenlos und komplett ohne Anmeldung oder Registrierung erstellen. Alle Codes sind sofort einsatzbereit, ohne versteckte Kosten und ohne Wasserzeichen." },
-      { "q": "Laufen die generierten QR-Codes ab oder sind sie dauerhaft gültig?", "a": "Alle mit GenerateCustomQR erstellten Codes sind statische QR-Codes und dauerhaft unbegrenzt gültig. Die Ziel-URL oder Daten sind direkt im Code-Muster verankert — es gibt kein Verfallsdatum, keine Abo-Verpflichtung und kein Scan-Limit." },
-      { "q": "Warum ist dieser QR-Code Generator dauerhaft kostenlos und verlangt kein Abo?", "a": "GenerateCustomQR erzeugt echte, standardkonforme statische QR-Codes (ISO/IEC 18004). Da Ihre Ziel-URL oder Kontaktdaten direkt in der Pixel-Matrix verankert sind und nicht über einen kostenintensiven Weiterleitungsserver umgeleitet werden müssen, entstehen keine laufenden Server-Betriebskosten. Sie erhalten 100% kostenlose QR-Codes ohne Abonnement, ohne zeitliche Begrenzung und ohne nachträgliche Paywall." },
-      { "q": "Kann ich den QR-Code kostenlos als Vektor-PDF herunterladen?", "a": "Ja! Sie können jeden erstellten QR-Code direkt als druckfertiges PDF in 300 DPI sowie als verlustfreies Vektor-SVG herunterladen — optimal für den professionellen Druck auf Flyern, Visitenkarten und Plakaten, 100% ohne Anmeldung." },
-      { "q": "Wie erstelle ich einen individuellen QR-Code mit Logo?", "a": "Geben Sie Ihre URL oder Kontaktdaten ein, wählen Sie Punkt-Muster und Farben, laden Sie Ihr Firmenlogo hoch oder wählen Sie ein Markensymbol und laden Sie den QR-Code sofort als PNG, SVG oder PDF herunter." },
-      { "q": "Ist dieser QR-Code Generator wirklich dauerhaft kostenlos?", "a": "Ja, GenerateCustomQR ist zu 100% kostenlos und ohne Einschränkungen nutzbar — keine Abofalle, keine Testphase, keine Registrierung und keine Werbung auf den Codes." },
-      { "q": "Welche QR-Code-Typen werden unterstützt?", "a": "Sie können QR-Codes für URLs, Text, WLAN-Zugangsdaten, vCards (digitale Visitenkarten), E-Mails, SMS, Kalendertermine, Telefonnummern, Krypto, Google Maps und PayPal erstellen." },
-      { "q": "Kann ich mein Firmenlogo einbinden?", "a": "Ja, Sie können eigene Bilddateien hochladen oder bekannte Markensymbole wie WhatsApp, Instagram, YouTube und Facebook mit automatischer Hintergrundbereinigung nutzen." },
-      { "q": "Welche Download-Formate stehen zur Verfügung?", "a": "Sie können hochauflösende PNG-Dateien, verlustfrei skalierbare Vektor-SVG-Dateien und druckfertige PDF-Dateien (300 DPI) herunterladen." },
-      { "q": "Können QR-Codes im Stapel (Batch) erstellt werden?", "a": "Ja, GenerateCustomQR unterstützt die Stapelgenerierung von bis zu 500 QR-Codes über den Upload einer CSV-Datei." }
+      {
+        "q": "Kann ich QR-Codes kostenlos und ohne Anmeldung erstellen?",
+        "a": "Ja, das Studio funktioniert direkt im Browser ohne Registrierung oder Wasserzeichen. Alle {dotCount} Punktmuster, {textStyleCount} Text-Rahmen, {templateCount} Vorlagen sowie PNG-, SVG- und PDF-Exporte sind sofort nutzbar."
+      },
+      {
+        "q": "Laufen die generierten QR-Codes ab oder sind sie dauerhaft gültig?",
+        "a": "Alle erstellten QR-Codes sind statisch und dauerhaft gültig. Die Daten werden direkt in der Matrix gespeichert — ohne Ablaufdatum oder Server-Abhängigkeit."
+      },
+      {
+        "q": "Warum ist dieser QR-Code Generator dauerhaft kostenlos und verlangt kein Abo?",
+        "a": "Da die statische QR-Code-Generierung direkt im Browser stattfindet und keine kostenpflichtigen Redirect-Server benötigt, fallen keine laufenden Abo-Kosten an."
+      },
+      {
+        "q": "Kann ich den QR-Code kostenlos als Vektor-PDF herunterladen?",
+        "a": "Ja, sowohl Vektor-SVG als auch druckfertige 300-DPI-PDFs und hochauflösende PNGs bis {maxPngPx}px lassen sich ohne Kosten herunterladen."
+      },
+      {
+        "q": "Wie erstelle ich einen individuellen QR-Code mit Logo?",
+        "a": "Inhalt wählen, im Bereich Design aus {dotCount} Punktmustern und {eyeFrameCount} Eckrahmen kombinieren, unter Logo ein eigenes Bild hochladen oder aus {logoCount} Icons wählen und exportieren."
+      },
+      {
+        "q": "Welche QR-Code-Typen werden unterstützt?",
+        "a": "Das Studio unterstützt 17 aktive Inhaltstypen: URLs, Klartext, WLAN, vCard, E-Mail, SMS, WhatsApp, Kalender-Events, Telefon, UPI, Krypto, Standort, PayPal, App Store, Google Play, Social Media und Google-Bewertungen."
+      },
+      {
+        "q": "Kann ich mein Firmenlogo einbinden?",
+        "a": "Ja, Sie können eigene Logos (PNG, JPG, WebP) hochladen oder aus {logoCount} vordefinierten Marken-Icons mit automatischem Schutzabstand wählen."
+      },
+      {
+        "q": "Welche Download-Formate stehen zur Verfügung?",
+        "a": "Verfügbar sind PNG (bis {maxPngPx}×{maxPngPx} px), verlustfrei skalierbares Vektor-SVG, druckfertiges 300-DPI-PDF und animiertes GIF."
+      },
+      {
+        "q": "Können QR-Codes im Stapel (Batch) erstellt werden?",
+        "a": "Der CSV-Stapel-Export (bis zu 50 Einträge pro ZIP-Archiv) befindet sich in der finalen Vorbereitung und ist im Inhaltsbereich als Bald verfügbar markiert."
+      }
     ]
   },
   "scanner": {
@@ -30,12 +71,30 @@
     "description": "QR-Codes kostenlos online im Browser per Kamera, Bild-Upload oder Screenshot (Strg+V) scannen. 100% gratis Scanner ohne App für PC & Smartphone.",
     "keywords": "qr code scannen, qr-code scannen, qr code scannen online, qr code scannen ohne app, qr scanner, qr code lesen, qr code scannen kostenlos, qr code scannen pc, qr code von bild scannen, qr code von foto lesen, qr code screenshot scannen, barcode scanner online",
     "faqs": [
-      { "q": "Benötige ich eine separate Scanner-App?", "a": "Nein! Moderne Smartphones können QR-Codes direkt mit der Standard-Kamera erfassen, oder Sie nutzen unseren kostenlosen Web-Scanner." },
-      { "q": "Wie scanne ich einen QR-Code auf Android?", "a": "Öffnen Sie die Kamera-App und richten Sie sie auf den QR-Code, oder nutzen Sie Google Lens oder diesen Web-Scanner." },
-      { "q": "Wie scanne ich einen QR-Code auf dem iPhone (iOS)?", "a": "Öffnen Sie die Kamera-App, halten Sie das iPhone vor den QR-Code und tippen Sie auf die gelbe Benachrichtigung." },
-      { "q": "Kann ich QR-Codes aus Screenshots oder Fotos lesen?", "a": "Ja! Nutzen Sie den Tab 'Bild hochladen' oben oder drücken Sie Strg+V, um einen Screenshot aus der Zwischenablage einzufügen." },
-      { "q": "Wo befindet sich der WhatsApp Web QR-Code Scanner?", "a": "Öffnen Sie WhatsApp auf dem Smartphone, tippen Sie auf Einstellungen (iOS) oder das Drei-Punkte-Menü (Android), wählen Sie 'Verknüpfte Geräte' und tippen Sie auf 'Gerät verknüpfen', um die Kamera auf web.whatsapp.com zu richten." },
-      { "q": "Ist das Scannen auf dieser Website sicher?", "a": "Ja, zu 100%. Die Decodierung erfolgt vollständig clientseitig in Ihrem Webbrowser via WebAssembly. Es werden keine Bilder übertragen oder gespeichert." }
+      {
+        "q": "Benötige ich eine separate Scanner-App?",
+        "a": "Nein! Moderne Smartphones können QR-Codes direkt mit der Standard-Kamera erfassen, oder Sie nutzen unseren kostenlosen Web-Scanner."
+      },
+      {
+        "q": "Wie scanne ich einen QR-Code auf Android?",
+        "a": "Öffnen Sie die Kamera-App und richten Sie sie auf den QR-Code, oder nutzen Sie Google Lens oder diesen Web-Scanner."
+      },
+      {
+        "q": "Wie scanne ich einen QR-Code auf dem iPhone (iOS)?",
+        "a": "Öffnen Sie die Kamera-App, halten Sie das iPhone vor den QR-Code und tippen Sie auf die gelbe Benachrichtigung."
+      },
+      {
+        "q": "Kann ich QR-Codes aus Screenshots oder Fotos lesen?",
+        "a": "Ja! Nutzen Sie den Tab 'Bild hochladen' oben oder drücken Sie Strg+V, um einen Screenshot aus der Zwischenablage einzufügen."
+      },
+      {
+        "q": "Wo befindet sich der WhatsApp Web QR-Code Scanner?",
+        "a": "Öffnen Sie WhatsApp auf dem Smartphone, tippen Sie auf Einstellungen (iOS) oder das Drei-Punkte-Menü (Android), wählen Sie 'Verknüpfte Geräte' und tippen Sie auf 'Gerät verknüpfen', um die Kamera auf web.whatsapp.com zu richten."
+      },
+      {
+        "q": "Ist das Scannen auf dieser Website sicher?",
+        "a": "Ja, zu 100%. Die Decodierung erfolgt vollständig clientseitig in Ihrem Webbrowser via WebAssembly. Es werden keine Bilder übertragen oder gespeichert."
+      }
     ]
   }
 }

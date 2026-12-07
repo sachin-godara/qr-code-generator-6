@@ -1,25 +1,61 @@
 {
   "home": {
     "title": "Generador de Códigos QR Gratis con Logo — Sin Marcas",
-    "description": "Crea códigos QR personalizados 100% gratis con logo, más de 40 estilos de puntos y degradados de color. Descarga en SVG vectorial, PDF o PNG en alta resolución.",
+    "description": "Crea códigos QR personalizados gratis con logo, {dotCount} estilos de puntos y degradados. Descarga en SVG vectorial, PDF o PNG hasta {maxPngPx}px.",
     "keywords": "generador de codigos qr, crear codigo qr, generador de qr, crear codigo qr gratis, codigo qr con logo, generador de codigo qr con logo, hacer codigo qr, codigo qr para whatsapp, codigo qr para wifi, codigo qr para menu, generador qr sin marca de agua, crear codigo qr personalizado",
     "howToName": "Cómo Crear un Código QR Personalizado",
-    "howToDesc": "Diseña y genera un código QR totalmente personalizado con logo, colores, degradados y marcos en menos de 2 minutos — 100% gratis.",
+    "howToDesc": "Diseña y exporta un código QR personalizado con logo, colores, degradados y marcos en menos de 2 minutos.",
     "steps": [
-      { "name": "Introduce tu contenido", "text": "Elige un tipo de contenido (URL, texto, WiFi, vCard, correo, SMS, evento, etc.) e introduce los datos que deseas codificar." },
-      { "name": "Personaliza el diseño", "text": "Elige entre más de 40 estilos de puntos, 19 marcos de ojos, 23 patrones de centro y aplica degradados de color para crear un estilo único." },
-      { "name": "Añade un logotipo", "text": "Sube tu propio logo o elige entre 46 iconos de marca predeterminados con eliminación automática de fondo y control de espacio libre." },
-      { "name": "Elige un marco", "text": "Envuelve tu código QR en uno de los 51 marcos decorativos con texto personalizado de llamada a la acción, fuentes y colores." },
-      { "name": "Descarga gratis", "text": "Exporta tu código QR en PNG (hasta 4096px), SVG (vectorial) o PDF (300 DPI) — completamente gratis, sin marca de agua ni registro." }
+      {
+        "name": "Introduce tu contenido",
+        "text": "Elige entre 17 tipos de contenido (URL, texto, WiFi, vCard, correo, SMS, evento, etc.) e introduce tus datos."
+      },
+      {
+        "name": "Personaliza el diseño",
+        "text": "Elige entre {dotCount} estilos de puntos, {eyeFrameCount} marcos de esquina, {eyeballCount} estilos de centro y degradados de color."
+      },
+      {
+        "name": "Añade un logotipo",
+        "text": "Sube tu propio logo o elige entre {logoCount} iconos de marca con eliminación de fondo y despeje automático."
+      },
+      {
+        "name": "Elige un marco",
+        "text": "Envuelve tu QR en {textStyleCount} marcos con texto o {silhouetteCount} siluetas con tipografías y llamadas CTA."
+      },
+      {
+        "name": "Descarga gratis",
+        "text": "Exporta tu código QR en PNG (hasta {maxPngPx}px), SVG (vectorial), PDF (300 DPI) o GIF animado — sin marca de agua ni registro."
+      }
     ],
     "faqs": [
-      { "q": "¿Cómo creo un código QR personalizado?", "a": "Introduce tu URL, texto o datos de contacto, elige entre 40+ estilos de puntos y 28 patrones de ojos, personaliza colores y degradados, añade un logo y descarga en PNG, SVG o PDF gratis." },
-      { "q": "¿El generador de códigos QR es realmente gratuito?", "a": "Sí, GenerateCustomQR es 100% gratuito con todas las funciones desbloqueadas: sin registro, sin marcas de agua y sin límites de uso." },
-      { "q": "¿Qué tipos de códigos QR puedo crear?", "a": "Puedes crear códigos QR para 12 tipos de contenido: URLs, texto plano, credenciales WiFi, vCards (tarjetas de contacto), correos, SMS, eventos de calendario, teléfonos, criptomonedas, ubicaciones de Google Maps, PayPal y enlaces de aplicaciones." },
-      { "q": "¿Puedo añadir un logotipo a mi código QR?", "a": "Sí, puedes subir tu propio logo o elegir entre 46 iconos de marcas reconocidas como Instagram, WhatsApp, YouTube y Facebook con eliminación automática de fondo." },
-      { "q": "¿Qué formatos de descarga están disponibles?", "a": "Puedes descargar en PNG (hasta 4096×4096 px), SVG (vectorial infinitamente escalable) y PDF listo para imprenta a 300 DPI." },
-      { "q": "¿Puedo generar códigos QR en lote?", "a": "Sí, GenerateCustomQR admite la generación en masa de hasta 500 códigos QR a partir de un archivo CSV." },
-      { "q": "¿Los códigos QR creados aquí caducan?", "a": "¡No! Todos los códigos QR generados son estáticos y permanentes. Los datos están codificados directamente en la imagen y funcionan para siempre." }
+      {
+        "q": "¿Cómo creo un código QR personalizado?",
+        "a": "Introduce tu URL, texto o contacto, elige entre {dotCount} estilos de puntos y {eyeFrameCount} marcos de esquina, personaliza colores, añade un logo entre {logoCount} iconos o sube el tuyo, y descárgalo en PNG, SVG, PDF o GIF."
+      },
+      {
+        "q": "¿El generador de códigos QR es realmente gratuito?",
+        "a": "Sí. GenerateCustomQR ofrece acceso gratuito a {dotCount} estilos de puntos, {textStyleCount} marcos de texto, {templateCount} diseños listos, inserción de logo y exportación en PNG, SVG y PDF sin marca de agua ni registro."
+      },
+      {
+        "q": "¿Qué tipos de códigos QR puedo crear?",
+        "a": "Puedes crear códigos QR para 17 formatos activos: URLs, texto, WiFi, vCard, correo, SMS, WhatsApp, eventos de calendario, llamadas, UPI, criptomonedas, ubicación, PayPal, App Store, Google Play, redes sociales y reseñas de Google."
+      },
+      {
+        "q": "¿Puedo añadir un logotipo a mi código QR?",
+        "a": "Sí, puedes subir tu propio logo o elegir entre {logoCount} iconos predefinidos (Instagram, WhatsApp, YouTube, Facebook y más) con relleno automático y despeje de puntos."
+      },
+      {
+        "q": "¿Qué formatos de descarga están disponibles?",
+        "a": "Puedes descargar códigos QR en PNG (hasta {maxPngPx}×{maxPngPx} px), SVG vectorial escalable, PDF a 300 DPI o GIF animado, además de copiar la imagen al portapapeles."
+      },
+      {
+        "q": "¿Puedo generar códigos QR en lote?",
+        "a": "La exportación por lotes desde CSV (hasta 50 códigos por archivo ZIP) está en preparación final y aparece marcada como Próximamente en el panel de Contenido."
+      },
+      {
+        "q": "¿Los códigos QR creados aquí caducan?",
+        "a": "No. Todos los códigos QR generados son estáticos y permanentes; la información queda codificada directamente en la matriz sin suscripciones ni rastreo."
+      }
     ]
   },
   "scanner": {
@@ -27,12 +63,30 @@
     "description": "Lector QR online y escáner de códigos QR gratis sin descargar app. Aprende cómo escanear un código QR desde mi celular, sube fotos o pega capturas con Ctrl+V.",
     "keywords": "lector qr, lector qr online, como escanear un codigo qr, cómo escanear un código qr, como escanear un código qr desde mi celular, escanear codigo qr, escanear código qr, escaner qr, leer código qr online, lector de qr online, lector qr online sin descargar, lector de codigo qr, codigo qr escanear, whatsapp web código qr, escáner qr gratis",
     "faqs": [
-      { "q": "¿Necesito descargar una app para escanear códigos QR?", "a": "¡No! La mayoría de teléfonos modernos tienen escáner integrado en la app de cámara, o puedes usar nuestro escáner web gratuito directamente en tu navegador." },
-      { "q": "¿Cómo escaneo un código QR en Android?", "a": "Abre la cámara de tu teléfono y apunta al código QR, o utiliza nuestro escáner online en esta página." },
-      { "q": "¿Cómo escaneo un código QR en iPhone (iOS)?", "a": "Abre la app Cámara, enfoca el código QR y pulsa en la notificación amarilla que aparece en pantalla." },
-      { "q": "¿Puedo escanear un código QR desde una captura o imagen?", "a": "¡Sí! Utiliza la pestaña 'Subir Imagen' en nuestro escáner o pulsa Ctrl+V para pegar directamente desde el portapapeles." },
-      { "q": "¿Dónde está el escáner de códigos QR de WhatsApp Web?", "a": "Abre WhatsApp en tu teléfono, ve a Ajustes (iOS) o pulsa el menú de tres puntos (Android), selecciona 'Dispositivos vinculados' y pulsa en 'Vincular un dispositivo' para apuntar al código en web.whatsapp.com." },
-      { "q": "¿Es seguro escanear códigos QR en este sitio web?", "a": "Sí, 100% seguro. Toda la decodificación se procesa localmente en tu navegador mediante WebAssembly sin almacenar ni enviar datos a ningún servidor." }
+      {
+        "q": "¿Necesito descargar una app para escanear códigos QR?",
+        "a": "¡No! La mayoría de teléfonos modernos tienen escáner integrado en la app de cámara, o puedes usar nuestro escáner web gratuito directamente en tu navegador."
+      },
+      {
+        "q": "¿Cómo escaneo un código QR en Android?",
+        "a": "Abre la cámara de tu teléfono y apunta al código QR, o utiliza nuestro escáner online en esta página."
+      },
+      {
+        "q": "¿Cómo escaneo un código QR en iPhone (iOS)?",
+        "a": "Abre la app Cámara, enfoca el código QR y pulsa en la notificación amarilla que aparece en pantalla."
+      },
+      {
+        "q": "¿Puedo escanear un código QR desde una captura o imagen?",
+        "a": "¡Sí! Utiliza la pestaña 'Subir Imagen' en nuestro escáner o pulsa Ctrl+V para pegar directamente desde el portapapeles."
+      },
+      {
+        "q": "¿Dónde está el escáner de códigos QR de WhatsApp Web?",
+        "a": "Abre WhatsApp en tu teléfono, ve a Ajustes (iOS) o pulsa el menú de tres puntos (Android), selecciona 'Dispositivos vinculados' y pulsa en 'Vincular un dispositivo' para apuntar al código en web.whatsapp.com."
+      },
+      {
+        "q": "¿Es seguro escanear códigos QR en este sitio web?",
+        "a": "Sí, 100% seguro. Toda la decodificación se procesa localmente en tu navegador mediante WebAssembly sin almacenar ni enviar datos a ningún servidor."
+      }
     ]
   }
 }

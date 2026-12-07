@@ -1,6 +1,7 @@
 ---
 import { localeConfig, type Locale } from '../i18n/config';
 import { getLocaleFromUrl, getAllLocaleUrls } from '../i18n/utils';
+import { STUDIO_METRICS } from '../data/metrics';
 
 interface Props {
   locale?: Locale;
@@ -185,24 +186,23 @@ const isApp = !isArticle && (
       "priceCurrency": "USD"
     },
     "featureList": [
-      "40+ dot module styles including flower, star, heart, diamond, hexagon",
-      "19 eye frame shapes and 23 eyeball styles",
-      "51 decorative text and CTA frames",
-      "22 layout frame designs",
-      "121 preset QR code templates",
-      "46 preset logo icons with brand colors",
+      `${STUDIO_METRICS.dotCount} dot module styles including flower, star, heart, diamond, hexagon`,
+      `${STUDIO_METRICS.eyeFrameCount} eye frame shapes and ${STUDIO_METRICS.eyeballCount} eyeball styles`,
+      `${STUDIO_METRICS.textStyleCount} decorative text and CTA frames`,
+      `${STUDIO_METRICS.frameCount} layout frame designs`,
+      `${STUDIO_METRICS.templateCount} preset QR code templates`,
+      `${STUDIO_METRICS.logoCount} preset logo icons with brand colors`,
       "Custom logo upload with background removal",
       "Logo dot clearance control",
       "4 gradient types: vertical, horizontal, radial, diagonal",
       "Shadow effects: soft, elevated, neon",
-      "12 content types: URL, Text, WiFi, vCard, Email, SMS, Event, Phone, Crypto, Location, PayPal, App Store",
-      "Download as PNG (custom resolution), SVG (vector), or PDF (300 DPI)",
+      "17 content types: URL, Text, WiFi, vCard, Email, SMS, WhatsApp, Event, Phone, UPI, Crypto, Location, PayPal, App Store, Google Play, Socials, Google Review",
+      `Download as PNG (up to ${STUDIO_METRICS.maxPngPx}px), SVG (vector), PDF (300 DPI), or animated GIF`,
       "Transparent background export",
-      "Batch generation up to 500 QR codes from CSV",
       "Per-eye independent styling for all 3 corners",
-      "Background image with blend modes",
+      "Background image with halftone blend modes",
       "Copy to clipboard",
-      "100% free, no signup required, no watermarks"
+      "Free to use with zero watermarks or mandatory account registration"
     ],
     "screenshot": resolvedOgImage
   })} />
@@ -221,7 +221,7 @@ const isApp = !isArticle && (
       "width": 180,
       "height": 180
     },
-    "description": "Free custom QR code generator with logo embedding, 40+ dot styles, and vector SVG/PDF export.",
+    "description": `Custom QR code generator with logo embedding, ${STUDIO_METRICS.dotCount} dot styles, and vector SVG/PDF export.`,
     "foundingDate": "2025",
     "sameAs": [],
     "contactPoint": {

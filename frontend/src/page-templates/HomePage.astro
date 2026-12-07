@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content';
 import { type Locale } from '../i18n/config';
 import { getPageSeo, getLocalizedUrl, t } from '../i18n/utils';
 import { getLocalizedPostData } from '../i18n/blogTranslations';
+import { STUDIO_METRICS, interpolateStudioMetrics } from '../data/metrics';
 
 interface Props {
   locale: Locale;
@@ -18,17 +19,52 @@ const allPosts = await getCollection('blog');
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const recentPosts = sortedPosts.slice(0, 3);
 
-const breadcrumbs = [
-  { name: t(locale, 'nav.generator'), url: getLocalizedUrl(locale, '/') }
-];
-
 const howTo = {
-  name: seo.howToName || "How to Create a Custom QR Code",
-  description: seo.howToDesc || "Design and generate a fully customized QR code with logo in under 2 minutes — 100% free.",
-  steps: seo.steps || []
+  name: interpolateStudioMetrics(seo.howToName || "How to Create a Custom QR Code"),
+  description: interpolateStudioMetrics(seo.howToDesc || "Design and generate a custom QR code in minutes."),
+  steps: (seo.steps || []).map((step: { name: string; text: string }) => ({
+    name: interpolateStudioMetrics(step.name),
+    text: interpolateStudioMetrics(step.text),
+  })),
 };
 
-const faqs = seo.faqs || [];
+const faqs = (seo.faqs || []).map((faq: { q: string; a: string }) => ({
+  q: interpolateStudioMetrics(faq.q),
+  a: interpolateStudioMetrics(faq.a),
+}));
+
+const showcaseTemplates = [
+  {
+    name: 'Dark Minimal WiFi',
+    image: '/previews/templates/dark_minimal_wifi.png?v=8',
+    category: t(locale, 'studio.templateCategories.wifi'),
+  },
+  {
+    name: 'Instagram Sunset Card',
+    image: '/previews/templates/instagram_sunset_card.png?v=8',
+    category: t(locale, 'studio.templateCategories.social'),
+  },
+  {
+    name: 'Spotify Soundwave',
+    image: '/previews/templates/spotify_soundwave.png?v=8',
+    category: t(locale, 'studio.templateCategories.social'),
+  },
+  {
+    name: 'Gold Foil Luxury',
+    image: '/previews/templates/gold_foil_luxury.png?v=8',
+    category: t(locale, 'studio.templateCategories.premium'),
+  },
+  {
+    name: 'Coffee Mug Frame',
+    image: '/previews/templates/coffee_mug_frame.png?v=8',
+    category: t(locale, 'studio.templateCategories.restaurant'),
+  },
+  {
+    name: 'Blue Circle Sprinkles',
+    image: '/previews/templates/blue_circle_sprinkles.png?v=8',
+    category: t(locale, 'studio.templateCategories.marketing'),
+  },
+];
 
 const formatCards = [
   {
@@ -128,292 +164,367 @@ const formatCards = [
     desc: t(locale, 'landing.formats.items.appstoreDesc'),
   },
 ];
+
+const capabilityCards: Array<{
+  icon: string;
+  title: string;
+  desc: string;
+  href?: string;
+  studioTab?: string;
+  comingSoon: boolean;
+}> = [
+  {
+    icon: 'palette',
+    title: t(locale, 'landing.features.card1Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card1Desc', STUDIO_METRICS),
+    studioTab: 'Design',
+    comingSoon: false,
+  },
+  {
+    icon: 'image',
+    title: t(locale, 'landing.features.card2Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card2Desc', STUDIO_METRICS),
+    href: getLocalizedUrl(locale, '/qr-code-with-logo'),
+    comingSoon: false,
+  },
+  {
+    icon: 'download',
+    title: t(locale, 'landing.features.card3Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card3Desc', STUDIO_METRICS),
+    href: getLocalizedUrl(locale, '/free-qr-code-generator'),
+    comingSoon: false,
+  },
+  {
+    icon: 'crop_free',
+    title: t(locale, 'landing.features.card4Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card4Desc', STUDIO_METRICS),
+    studioTab: 'Frames',
+    comingSoon: false,
+  },
+  {
+    icon: 'style',
+    title: t(locale, 'landing.features.card5Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card5Desc', STUDIO_METRICS),
+    studioTab: 'Templates',
+    comingSoon: false,
+  },
+  {
+    icon: 'dataset',
+    title: t(locale, 'landing.features.card6Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card6Desc', STUDIO_METRICS),
+    comingSoon: true,
+  },
+];
 ---
 <BaseLayout
   locale={locale}
-  title={seo.title}
-  description={seo.description}
+  title={interpolateStudioMetrics(seo.title)}
+  description={interpolateStudioMetrics(seo.description)}
   keywords={seo.keywords}
   howTo={howTo}
   faqs={faqs}
 >
-  <!-- Import global styles -->
-  <style is:global>
-    @import '../styles/global.css';
-  </style>
-
-  <!-- 
-    The entire QR Generator app loads as a React "client island".
-    client:load = hydrates immediately on page load (needed for interactive tool).
-  -->
+  <!-- Interactive QR Studio -->
   <main id="generator">
-    <h1 class="sr-only">{seo.title}</h1>
+    <h1 class="sr-only">{t(locale, 'landing.introTitle')} — {t(locale, 'landing.introSub')}</h1>
     <QRGeneratorApp client:load locale={locale} />
   </main>
 
-  <!-- 
-    ======================================================
-    EPIC SHOWCASE SECTION (BELOW GENERATOR)
-    ======================================================
-  -->
-
-  <!-- 1. HERO STATS BAR -->
-  <section class="border-y border-outline-variant/50 bg-surface-container-lowest/80 backdrop-blur-md py-6 sm:py-8">
+  <!-- 1. TECHNICAL SPEC STRIP & TRUST GUARANTEES -->
+  <section class="border-b border-outline-variant bg-surface-container-lowest py-6 sm:py-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
-        <div class="p-3 sm:p-4 rounded-2xl bg-surface/50 border border-outline-variant/30 hover:border-primary/30 transition-all">
-          <span class="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight block">39</span>
-          <span class="text-xs sm:text-sm font-semibold text-on-surface-variant mt-1 block">{t(locale, 'landing.stats.dotStyles')}</span>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
+          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.dotCount}</span>
+          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.dotStyles')}</span>
         </div>
-        <div class="p-3 sm:p-4 rounded-2xl bg-surface/50 border border-outline-variant/30 hover:border-primary/30 transition-all">
-          <span class="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight block">51</span>
-          <span class="text-xs sm:text-sm font-semibold text-on-surface-variant mt-1 block">{t(locale, 'landing.stats.frames')}</span>
+        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
+          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.textStyleCount}</span>
+          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.frames')}</span>
         </div>
-        <div class="p-3 sm:p-4 rounded-2xl bg-surface/50 border border-outline-variant/30 hover:border-primary/30 transition-all">
-          <span class="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight block">121</span>
-          <span class="text-xs sm:text-sm font-semibold text-on-surface-variant mt-1 block">{t(locale, 'landing.stats.presets')}</span>
+        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
+          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.templateCount}</span>
+          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.presets')}</span>
         </div>
-        <div class="p-3 sm:p-4 rounded-2xl bg-surface/50 border border-outline-variant/30 hover:border-primary/30 transition-all">
-          <span class="text-2xl sm:text-4xl font-extrabold text-emerald-600 tracking-tight block">100%</span>
-          <span class="text-xs sm:text-sm font-semibold text-on-surface-variant mt-1 block">{t(locale, 'landing.stats.free')}</span>
+        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
+          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">8K / SVG</span>
+          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.printSpec')}</span>
         </div>
       </div>
 
-      <!-- Trust Guarantees Bar -->
-      <div class="mt-6 pt-6 border-t border-outline-variant/30 grid grid-cols-2 lg:grid-cols-4 gap-3 text-center sm:text-left">
-        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-semibold text-on-surface-variant">
-          <span class="material-symbols-outlined text-emerald-600 text-lg sm:text-xl shrink-0" aria-hidden="true">check_circle</span>
+      <!-- Unified Monochrome Trust Row -->
+      <div class="mt-5 pt-5 border-t border-outline-variant/70 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
+          <span class="material-symbols-outlined text-accent text-lg shrink-0" aria-hidden="true">check_circle</span>
           <span>{t(locale, 'landing.trust.trusted')}</span>
         </div>
-        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-semibold text-on-surface-variant">
-          <span class="material-symbols-outlined text-primary text-lg sm:text-xl shrink-0" aria-hidden="true">verified</span>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
+          <span class="material-symbols-outlined text-on-surface text-lg shrink-0" aria-hidden="true">verified</span>
           <span>{t(locale, 'landing.trust.iso')}</span>
         </div>
-        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-semibold text-on-surface-variant">
-          <span class="material-symbols-outlined text-indigo-500 text-lg sm:text-xl shrink-0" aria-hidden="true">lock</span>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
+          <span class="material-symbols-outlined text-on-surface text-lg shrink-0" aria-hidden="true">lock</span>
           <span>{t(locale, 'landing.trust.private')}</span>
         </div>
-        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-semibold text-on-surface-variant">
-          <span class="material-symbols-outlined text-amber-500 text-lg sm:text-xl shrink-0" aria-hidden="true">workspace_premium</span>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
+          <span class="material-symbols-outlined text-on-surface text-lg shrink-0" aria-hidden="true">workspace_premium</span>
           <span>{t(locale, 'landing.trust.commercial')}</span>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-16 sm:space-y-20">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
 
-    <!-- 2. SUPPORTED FORMATS GRID -->
-    <section id="formats" class="space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
-        <span class="px-3 py-1 bg-surface-container-high text-on-surface text-xs font-bold rounded-full uppercase tracking-wider border border-outline-variant/40">
+    <!-- 2. INTERACTIVE REAL-QR TEMPLATE SHOWCASE -->
+    <section id="showcase" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
+            {t(locale, 'landing.showcase.kicker')}
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+            {t(locale, 'landing.showcase.title', STUDIO_METRICS)}
+          </h2>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            {t(locale, 'landing.showcase.sub')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="window.dispatchEvent(new CustomEvent('open-studio-tab', { detail: { tab: 'Templates' } }));"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover transition-colors shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <span>{t(locale, 'landing.showcase.browseAll', STUDIO_METRICS)}</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        {showcaseTemplates.map((tpl) => {
+          const localizedName = t(locale, `studio.templateNames.${tpl.name}`, undefined, tpl.name);
+          return (
+            <button
+              type="button"
+              data-template-name={tpl.name}
+              onclick={`window.dispatchEvent(new CustomEvent('apply-qr-template', { detail: { name: '${tpl.name}' } }));`}
+              class="group text-left bg-surface-container-lowest border border-outline-variant hover:border-accent/60 rounded-2xl p-3 transition-all hover:-translate-y-0.5 hover:shadow-sm flex flex-col justify-between gap-2.5 cursor-pointer"
+            >
+              <div class="aspect-square w-full rounded-xl bg-surface-container-low p-2.5 flex items-center justify-center overflow-hidden">
+                <img
+                  src={tpl.image}
+                  alt={localizedName}
+                  loading="lazy"
+                  width={180}
+                  height={180}
+                  class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
+                />
+              </div>
+              <div class="space-y-0.5 min-w-0">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant block truncate">
+                  {tpl.category}
+                </span>
+                <div class="text-xs font-bold text-on-surface group-hover:text-accent transition-colors truncate">
+                  {localizedName}
+                </div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-accent pt-0.5">
+                  <span>{t(locale, 'landing.showcase.applyCta')}</span>
+                  <span class="material-symbols-outlined text-[12px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true">arrow_forward</span>
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 3. SUPPORTED FORMATS DIRECTORY (true 4-column desktop grid) -->
+    <section id="formats" class="space-y-6 pt-4 border-t border-outline-variant/70">
+      <div class="max-w-2xl space-y-1.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
           {t(locale, 'landing.formats.badge')}
         </span>
-        <h2 class="text-2xl sm:text-3xl font-black text-on-surface tracking-tight">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
           {t(locale, 'landing.formats.title')}
         </h2>
-        <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+        <p class="text-sm text-on-surface-variant leading-relaxed">
           {t(locale, 'landing.formats.sub')}
         </p>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {formatCards.map((card) => (
           <a
             href={card.url}
             onclick={`window.dispatchEvent(new CustomEvent('select-qr-content-type', { detail: { type: '${card.id}' } })); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' });`}
-            class="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/90 shadow-2xs hover:shadow-lg hover:border-zinc-900/40 hover:-translate-y-0.5 transition-all duration-200 group flex flex-col justify-between cursor-pointer"
+            class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all duration-150 group flex items-start gap-3 cursor-pointer"
           >
-            <div>
-              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-100 text-zinc-900 group-hover:bg-zinc-950 group-hover:text-white flex items-center justify-center transition-all duration-200 shadow-2xs">
-                <span class="material-symbols-outlined text-xl sm:text-2xl" aria-hidden="true">{card.icon}</span>
+            <div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{card.icon}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-on-surface group-hover:text-accent transition-colors truncate">
+                  {card.title}
+                </h3>
+                <span class="material-symbols-outlined text-[15px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all shrink-0" aria-hidden="true">arrow_forward</span>
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight mt-3 group-hover:text-primary transition-colors">
-                {card.title}
-              </h3>
-              <p class="text-[11px] sm:text-xs text-zinc-500 leading-snug mt-1 line-clamp-2">
+              <p class="text-xs text-on-surface-variant leading-snug mt-0.5 line-clamp-2">
                 {card.desc}
               </p>
-            </div>
-            
-            <div class="mt-3 pt-2 flex items-center gap-1 text-[11px] sm:text-xs font-bold text-zinc-900 group-hover:text-primary transition-all duration-200 border-t border-zinc-100">
-              <span>{t(locale, 'landing.formats.makeCta', { type: t(locale, `landing.formats.types.${card.id}`) || card.type })}</span>
-              <span class="material-symbols-outlined text-[14px] sm:text-[16px] group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
             </div>
           </a>
         ))}
       </div>
     </section>
 
-    <!-- 3. FEATURE HIGHLIGHTS GRID -->
-    <section id="features" class="space-y-12">
-      <div class="text-center max-w-2xl mx-auto space-y-4">
-        <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full uppercase tracking-wider">
+    <!-- 4. CORE CAPABILITIES (true 3-column grid, unified icons, zero rainbow boxes) -->
+    <section id="features" class="space-y-6 pt-4 border-t border-outline-variant/70">
+      <div class="max-w-2xl space-y-1.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
           {t(locale, 'landing.features.badge')}
         </span>
-        <h2 class="text-3xl sm:text-4xl font-black text-on-surface tracking-tight">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
           {t(locale, 'landing.featuresHeading')}
         </h2>
-        <p class="text-base text-on-surface-variant leading-relaxed">
+        <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
           {t(locale, 'landing.featuresSub')}
         </p>
       </div>
 
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Card 1 -->
-        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm hover-lift space-y-4 group">
-          <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">palette</span>
-          </div>
-          <h3 class="text-lg font-bold text-on-surface">{t(locale, 'landing.features.card1Title')}</h3>
-          <p class="text-sm text-on-surface-variant leading-relaxed">
-            {t(locale, 'landing.features.card1Desc')}
-          </p>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm hover-lift space-y-4 group flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span class="material-symbols-outlined text-2xl" aria-hidden="true">image</span>
-            </div>
-            <h3 class="text-lg font-bold text-on-surface">{t(locale, 'landing.features.card2Title')}</h3>
-            <p class="text-sm text-on-surface-variant leading-relaxed">
-              {t(locale, 'landing.features.card2Desc')}
-            </p>
-          </div>
-          <a href={getLocalizedUrl(locale, '/qr-code-with-logo')} class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-2">
-            <span>{t(locale, 'landing.features.card2Title')}</span>
-            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-          </a>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm hover-lift space-y-4 group flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span class="material-symbols-outlined text-2xl" aria-hidden="true">download</span>
-            </div>
-            <h3 class="text-lg font-bold text-on-surface">{t(locale, 'landing.features.card3Title')}</h3>
-            <p class="text-sm text-on-surface-variant leading-relaxed">
-              {t(locale, 'landing.features.card3Desc')}
-            </p>
-          </div>
-          <a href={getLocalizedUrl(locale, '/free-qr-code-generator')} class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:underline pt-2">
-            <span>{t(locale, 'landing.features.card3Title')}</span>
-            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-          </a>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm hover-lift space-y-4 group">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">crop_free</span>
-          </div>
-          <h3 class="text-lg font-bold text-on-surface">{t(locale, 'landing.features.card4Title')}</h3>
-          <p class="text-sm text-on-surface-variant leading-relaxed">
-            {t(locale, 'landing.features.card4Desc')}
-          </p>
-        </div>
-
-        <!-- Card 5 -->
-        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm hover-lift space-y-4 group">
-          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">style</span>
-          </div>
-          <h3 class="text-lg font-bold text-on-surface">{t(locale, 'landing.features.card5Title')}</h3>
-          <p class="text-sm text-on-surface-variant leading-relaxed">
-            {t(locale, 'landing.features.card5Desc')}
-          </p>
-        </div>
-
-        <!-- Card 6 -->
-        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm hover-lift space-y-4 group">
-          <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">dataset</span>
-          </div>
-          <h3 class="text-lg font-bold text-on-surface">{t(locale, 'landing.features.card6Title')}</h3>
-          <p class="text-sm text-on-surface-variant leading-relaxed">
-            {t(locale, 'landing.features.card6Desc')}
-          </p>
-        </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        {capabilityCards.map((card) => {
+          const isInteractive = Boolean(card.href || card.studioTab);
+          const Tag = card.href ? 'a' : card.studioTab ? 'button' : 'div';
+          const interactiveProps = card.href
+            ? { href: card.href }
+            : card.studioTab
+              ? {
+                  type: 'button' as const,
+                  onclick: `window.dispatchEvent(new CustomEvent('open-studio-tab', { detail: { tab: '${card.studioTab}' } }));`,
+                }
+              : {};
+          return (
+            <Tag
+              {...interactiveProps}
+              class={`p-5 sm:p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3 group transition-all text-left w-full ${isInteractive ? 'hover:border-accent/60 hover:shadow-xs block cursor-pointer' : ''}`}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class={`w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center transition-colors ${isInteractive ? 'group-hover:text-accent' : ''}`}>
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{card.icon}</span>
+                </div>
+                {card.comingSoon && (
+                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant">
+                    {t(locale, 'studio.download.soon')}
+                  </span>
+                )}
+                {isInteractive && (
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" aria-hidden="true">
+                    north_east
+                  </span>
+                )}
+              </div>
+              <h3 class={`text-base font-bold text-on-surface transition-colors ${isInteractive ? 'group-hover:text-accent' : ''}`}>
+                {card.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                {card.desc}
+              </p>
+            </Tag>
+          );
+        })}
       </div>
     </section>
 
-    <!-- 4. STEP-BY-STEP HOW-TO -->
-    <section id="how-to-guide" class="space-y-12">
-      <div class="text-center max-w-2xl mx-auto space-y-4">
-        <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full uppercase tracking-wider">
+    <!-- 5. 5-STEP WORKFLOW STRIP -->
+    <section id="how-to-guide" class="space-y-6 pt-4 border-t border-outline-variant/70">
+      <div class="max-w-2xl space-y-1.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
           {t(locale, 'landing.tutorial.badge')}
         </span>
-        <h2 class="text-3xl sm:text-4xl font-black text-on-surface tracking-tight">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
           {howTo.name}
         </h2>
-        <p class="text-base text-on-surface-variant leading-relaxed">
+        <p class="text-sm text-on-surface-variant leading-relaxed">
           {howTo.description}
         </p>
       </div>
 
-      <div class="grid md:grid-cols-5 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3.5">
         {howTo.steps.map((step, i) => (
-          <div class="p-6 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 space-y-3 relative">
-            <div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-black text-sm flex items-center justify-center">
-              {i + 1}
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2.5 flex flex-col">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-on-surface bg-surface-container border border-outline-variant px-2 py-0.5 rounded-md">
+                {String(i + 1).padStart(2, '0')}
+              </span>
             </div>
-            <h3 class="font-bold text-on-surface text-base">{step.name}</h3>
+            <h3 class="font-bold text-on-surface text-sm">{step.name}</h3>
             <p class="text-xs text-on-surface-variant leading-relaxed">{step.text}</p>
           </div>
         ))}
       </div>
     </section>
 
-    <!-- 5. FAQ ACCORDION -->
-    <section id="faq" class="space-y-8 max-w-3xl mx-auto">
-      <div class="text-center space-y-4">
-        <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full uppercase tracking-wider">
-          {t(locale, 'landing.faq.badge')}
-        </span>
-        <h2 class="text-3xl sm:text-4xl font-black text-on-surface tracking-tight">
-          {t(locale, 'landing.faqHeading')}
-        </h2>
-      </div>
+    <!-- 6. SPLIT-COLUMN FAQ -->
+    <section id="faq" class="pt-4 border-t border-outline-variant/70">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
+            {t(locale, 'landing.faq.badge')}
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+            {t(locale, 'landing.faqHeading')}
+          </h2>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            {t(locale, 'landing.faq.sub')}
+          </p>
+          <a
+            href={getLocalizedUrl(locale, '/how-to-use')}
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline pt-1"
+          >
+            <span>{t(locale, 'landing.faq.guideLink')}</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
 
-      <div class="space-y-4">
-        {faqs.map((faq) => (
-          <details class="group bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 open:bg-surface-container-low transition-all">
-            <summary class="flex justify-between items-center font-bold text-on-surface cursor-pointer list-none gap-4">
-              <span>{faq.q}</span>
-              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">
-                expand_more
-              </span>
-            </summary>
-            <p class="text-sm text-on-surface-variant mt-3 leading-relaxed border-t border-outline-variant/30 pt-3">
-              {faq.a}
-            </p>
-          </details>
-        ))}
+        <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden">
+          {faqs.map((faq) => (
+            <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
+              <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
+                <span>{faq.q}</span>
+                <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0">
+                  expand_more
+                </span>
+              </summary>
+              <p class="text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">
+                {faq.a}
+              </p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
 
+    <!-- 7. LATEST FROM THE BLOG -->
     {recentPosts.length > 0 && (
-      <section class="space-y-8">
-        <div class="flex items-center justify-between">
-          <h2 class="text-2xl font-black text-on-surface">{t(locale, 'blog.latestFromBlog')}</h2>
-          <a href={getLocalizedUrl(locale, '/blog')} class="text-sm font-bold text-primary hover:underline flex items-center gap-1">
-            {t(locale, 'blog.viewAllGuides')} <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      <section class="space-y-6 pt-4 border-t border-outline-variant/70">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-2xl font-extrabold text-on-surface tracking-tight">{t(locale, 'blog.latestFromBlog')}</h2>
+          <a href={getLocalizedUrl(locale, '/blog')} class="text-sm font-semibold text-accent hover:text-accent-hover flex items-center gap-1 shrink-0">
+            {t(locale, 'blog.viewAllGuides')} <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
-        <div class="grid sm:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {recentPosts.map((post) => {
             const locData = getLocalizedPostData(post.id, locale, post);
             const catLabel = t(locale, `blog.categories.${post.data.category}`) || post.data.category;
             return (
-              <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="p-5 rounded-3xl bg-surface-container-lowest border border-outline-variant/60 hover-lift space-y-3 block">
-                <span class="px-2 py-0.5 rounded-md bg-surface text-[10px] font-bold text-primary uppercase">
+              <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all space-y-2.5 block group">
+                <span class="text-[10px] font-mono font-semibold text-on-surface-variant uppercase tracking-wider block">
                   {catLabel}
                 </span>
-                <h3 class="font-bold text-on-surface text-base line-clamp-2">{locData.title}</h3>
-                <p class="text-xs text-on-surface-variant line-clamp-2">{locData.description}</p>
+                <h3 class="font-bold text-on-surface group-hover:text-accent transition-colors text-base leading-snug line-clamp-2">{locData.title}</h3>
+                <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-2">{locData.description}</p>
               </a>
             );
           })}

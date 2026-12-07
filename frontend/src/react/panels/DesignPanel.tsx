@@ -23,7 +23,7 @@ export function DesignPanel() {
   const isGradientActive = settings.gradient_type && settings.gradient_type !== "Solid Color";
 
   return (
-    <div className="bg-white rounded-xl border border-outline-variant space-y-6 p-6">
+    <div className="space-y-6">
       {isGradientActive && (
         <div className="flex items-center gap-2 p-3 bg-primary/5 border border-primary/15 rounded-lg text-xs font-medium text-primary">
           <span className="material-symbols-outlined text-base">palette</span>
@@ -74,7 +74,7 @@ export function DesignPanel() {
         <div className="flex flex-col h-full">
           <div className="flex justify-between items-center gap-1 mb-2">
             <div className="section-label block truncate">{t("studio.design.background")}</div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2 py-1 rounded-full bg-surface-variant text-on-surface-variant hover:bg-outline-variant/30 transition-colors shrink-0">
+            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors shrink-0">
               <input name="input_field_f5329e44" aria-label="Input Field"
                 type="checkbox"
                 checked={settings.bg_transparent || false}
@@ -101,18 +101,18 @@ export function DesignPanel() {
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-outline-variant/30 pt-4 mt-4">
+      <div className="space-y-2 border-t border-outline-variant/60 pt-5">
         <div className="section-label block mb-1">{t("studio.design.dotPattern")}</div>
-        <div className="relative group">
+        <div className="relative group/carousel">
           <button
             type="button"
             onClick={() => handleScroll(dotsScrollRef, "left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
             aria-label="Scroll left"
           >
             <span className="material-symbols-outlined text-xs leading-none font-bold text-on-surface">arrow_back_ios_new</span>
           </button>
-          <div ref={dotsScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
+          <div ref={dotsScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
             {DOT_STYLES.map((style) => (
               <div key={style} className="w-[88px] sm:w-[98px] shrink-0 snap-start p-0.5">
                 <StylePreviewCard
@@ -128,7 +128,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(dotsScrollRef, "right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
             aria-label="Scroll right"
           >
             <span className="material-symbols-outlined text-xs leading-none font-bold text-on-surface">arrow_forward_ios</span>
@@ -136,10 +136,10 @@ export function DesignPanel() {
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-outline-variant/30 pt-4 mt-4">
+      <div className="space-y-2 border-t border-outline-variant/60 pt-5">
         <div className="flex justify-between items-center mb-1">
           <div className="section-label block">{t("studio.design.customEyes") || "Eyes Customization"}</div>
-          <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-variant text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
+          <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
             <input name="input_field_dfafa1b6" aria-label="Input Field"
               type="checkbox"
               checked={settings.link_eyes !== false}
@@ -162,7 +162,7 @@ export function DesignPanel() {
                 onClick={() => setActiveCorner(corner as any)}
                 className={`flex-1 py-1.5 px-2 text-xs rounded-lg border font-medium transition-colors ${activeCorner === corner
                     ? 'bg-primary/10 border-primary text-primary font-bold shadow-sm'
-                    : 'bg-surface border-outline-variant text-on-surface-variant hover:bg-surface-variant'
+                    : 'bg-surface border-outline-variant text-on-surface-variant hover:bg-surface-container'
                   }`}
               >
                 {corner === 'tl' ? (t("studio.design.cornerTL") || 'Top Left') : corner === 'tr' ? (t("studio.design.cornerTR") || 'Top Right') : (t("studio.design.cornerBL") || 'Bottom Left')}
@@ -172,16 +172,16 @@ export function DesignPanel() {
         )}
 
         <div className="text-xs font-semibold text-on-surface-variant mb-1 block">{t("studio.design.eyeFrameStyle") || "Frame Style"}</div>
-        <div className="relative group mb-4">
+        <div className="relative group/carousel mb-2.5">
           <button
             type="button"
             onClick={() => handleScroll(eyeFrameScrollRef, "left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
             aria-label="Scroll left"
           >
             <span className="material-symbols-outlined text-xs leading-none font-bold text-on-surface">arrow_back_ios_new</span>
           </button>
-          <div ref={eyeFrameScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
+          <div ref={eyeFrameScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
             {EYE_FRAME_STYLES.map((style) => {
               const isActiveStyle = (settings.link_eyes !== false || activeCorner === "all")
                 ? settings.eye_frame_style === style
@@ -209,7 +209,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(eyeFrameScrollRef, "right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
             aria-label="Scroll right"
           >
             <span className="material-symbols-outlined text-xs leading-none font-bold text-on-surface">arrow_forward_ios</span>
@@ -217,16 +217,16 @@ export function DesignPanel() {
         </div>
 
         <div className="text-xs font-semibold text-on-surface-variant mb-1 block">{t("studio.design.eyeballStyle") || "Eyeball Style"}</div>
-        <div className="relative group mb-4">
+        <div className="relative group/carousel mb-2.5">
           <button
             type="button"
             onClick={() => handleScroll(eyeballScrollRef, "left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
             aria-label="Scroll left"
           >
             <span className="material-symbols-outlined text-xs leading-none font-bold text-on-surface">arrow_back_ios_new</span>
           </button>
-          <div ref={eyeballScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
+          <div ref={eyeballScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
             {EYEBALL_STYLES.map((style) => {
               const isActiveStyle = (settings.link_eyes !== false || activeCorner === "all")
                 ? settings.eyeball_style === style
@@ -254,7 +254,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(eyeballScrollRef, "right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
             aria-label="Scroll right"
           >
             <span className="material-symbols-outlined text-xs leading-none font-bold text-on-surface">arrow_forward_ios</span>

@@ -79,7 +79,7 @@ export function FramesPanel() {
   const shapeCount = Math.max(0, visibleSilhouettes.length - 1);
 
   return (
-    <div className="bg-white rounded-xl border border-outline-variant space-y-6 p-6">
+    <div className="space-y-6">
       {/* Silhouette Camouflage (Shape-Morph) Section */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -122,7 +122,7 @@ export function FramesPanel() {
           className={
             showAllSilhouettes
               ? "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 px-1 pt-2 pb-2"
-              : "flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5"
+              : "flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5"
           }
         >
           {visibleSilhouettes.map((style) => (
@@ -350,7 +350,7 @@ export function FramesPanel() {
 
       <div className="space-y-3 pt-4 border-t border-outline-variant/30">
         <div className="section-label block mb-1">{t("studio.frames.frameStyle") || "Layout Frame Style"}</div>
-        <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
+        <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
           {FRAME_STYLES.map((style) => (
             <div key={style} className="w-[88px] sm:w-[98px] shrink-0 snap-start p-0.5">
               <StylePreviewCard
@@ -437,7 +437,7 @@ export function FramesPanel() {
             </span>
           )}
         </div>
-        <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-5 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
+        <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
           {TEXT_STYLES.map((style) => {
             const isSilCompat = SILHOUETTE_COMPATIBLE_TEXT_STYLES.has(style);
             return (

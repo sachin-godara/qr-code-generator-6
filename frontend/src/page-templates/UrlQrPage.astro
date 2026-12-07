@@ -302,7 +302,7 @@ const howTo = {
     <!-- Hero Header -->
     <div class="text-center max-w-3xl mx-auto space-y-3">
       <span class="inline-block text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 px-3.5 py-1.5 rounded-full">{pageMeta.badge}</span>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight">{pageMeta.title}</h1>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-on-surface tracking-tight">{pageMeta.title}</h1>
       <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl mx-auto">
         {pageMeta.desc}
       </p>
@@ -330,7 +330,7 @@ const howTo = {
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {pageMeta.steps.map((step, idx) => (
           <div class="text-center p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300 shadow-xs">
-            <div class="w-10 h-10 mx-auto mb-3 rounded-full bg-primary/10 text-primary font-black text-sm flex items-center justify-center">
+            <div class="w-10 h-10 mx-auto mb-3 rounded-full bg-primary/10 text-primary font-extrabold text-sm flex items-center justify-center">
               {idx + 1}
             </div>
             <h3 class="font-bold text-sm text-on-surface mb-1">{step.title}</h3>

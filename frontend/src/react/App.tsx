@@ -10,6 +10,8 @@ import { useDebounce, useSmartQRSettingsDebounce } from "@/hooks/useDebounce"
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers"
 import { useHybridQRPreview } from "@/hooks/useHybridQRPreview"
 import { useDownloadStore } from "@/store/useDownloadStore"
+import { inferStudioContentType } from "./scanner/scannerUtils"
+import { PRESET_TEMPLATES } from "@/data/templates"
 import { fetchQRPreview } from "@/services/qrApi"
 import { 
   ContentPanel, 
@@ -65,9 +67,9 @@ function App() {
     const queryType = urlParams.get('type') as any;
 
     if (queryText) {
-      const isUrl = queryText.startsWith('http://') || queryText.startsWith('https://');
+      const detectedType = inferStudioContentType(queryText, queryType);
       useQRStore.getState().updateSettings({
-        contentType: queryType || (isUrl ? 'url' : 'text'),
+        contentType: detectedType as any,
         contentData: queryText
       });
       return;
@@ -108,6 +110,57 @@ function App() {
     window.addEventListener("select-qr-content-type", handleSelectContentType as EventListener);
     return () => {
       window.removeEventListener("select-qr-content-type", handleSelectContentType as EventListener);
+    };
+  }, []);
+
+  // Listen for Astro-to-React template showcase clicks
+  useEffect(() => {
+    const handleApplyTemplate = (e: CustomEvent<{ name?: string }>) => {
+      const tplName = e.detail?.name;
+      if (!tplName) return;
+      const tpl = PRESET_TEMPLATES.find((item) => item.name === tplName);
+      if (!tpl) return;
+      useQRStore.getState().applyTemplate(tpl.settings);
+      const tplAnim = tpl.settings.animation_style;
+      if (tplAnim && tplAnim !== "none") {
+        useDownloadStore.getState().setDownloadFormat("GIF");
+        const curSize = useDownloadStore.getState().downloadSize;
+        if (!curSize || curSize > 1024) {
+          useDownloadStore.getState().setDownloadSize(560);
+        }
+      } else if (useDownloadStore.getState().downloadFormat === "GIF") {
+        useDownloadStore.getState().setDownloadFormat("PNG");
+      }
+      setActiveTab("Design");
+      handleMobileTabChange("design");
+      setToast({
+        message: t("studio.labels.templateApplied", { name: tpl.name }, `Applied ${tpl.name}`),
+        icon: "style",
+      });
+      document.getElementById("generator")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.addEventListener("apply-qr-template", handleApplyTemplate as EventListener);
+    return () => {
+      window.removeEventListener("apply-qr-template", handleApplyTemplate as EventListener);
+    };
+  }, [t]);
+
+  // Listen for Astro-to-React tab navigation events (e.g. "Browse all presets")
+  useEffect(() => {
+    const handleOpenTab = (e: CustomEvent<{ tab?: string }>) => {
+      const targetTab = e.detail?.tab;
+      if (!targetTab) return;
+      setActiveTab(targetTab);
+      if (['Templates', 'Design', 'Frames'].includes(targetTab)) setMobileMainTab('design');
+      else if (['Effects', 'Advanced'].includes(targetTab)) setMobileMainTab('more');
+      else if (targetTab === 'Logo') setMobileMainTab('logo');
+      else if (targetTab === 'Download') setMobileMainTab('download');
+      else setMobileMainTab('content');
+      document.getElementById("generator")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.addEventListener("open-studio-tab", handleOpenTab as EventListener);
+    return () => {
+      window.removeEventListener("open-studio-tab", handleOpenTab as EventListener);
     };
   }, []);
 
@@ -195,8 +248,8 @@ function App() {
       const currentTab = sidebarTabs[currentIndex];
       const nextTab = sidebarTabs[currentIndex + 1];
       return (
-        <div className="mt-8 pt-6 border-t border-outline-variant/30 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 animate-in fade-in duration-500">
-          <div className="text-sm text-on-surface-variant font-medium hidden sm:block">
+        <div className="mt-6 pt-5 border-t border-outline-variant/60 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+          <div className="text-xs sm:text-sm text-on-surface-variant font-medium hidden sm:block">
             {t("studio.buttons.doneWith", { tab: currentTab.label })}
           </div>
           <div className="flex items-center gap-2.5 flex-col sm:flex-row w-full sm:w-auto">
@@ -206,18 +259,18 @@ function App() {
                   setActiveTab("Download");
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-outline-variant/60 hover:border-primary/40 text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-all hover:bg-surface-container-low"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-outline-variant hover:border-outline text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-all hover:bg-surface-container-low cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">download</span>
-                <span>{t("studio.buttons.skipToDownload") || "Direkt zum Download"}</span>
+                <span>{t("studio.buttons.skipToDownload") || "Skip to Download"}</span>
               </button>
             )}
             <button
               onClick={() => goToNextTab(currentTabName)}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-xl font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-5 py-2.5 rounded-xl text-sm font-semibold shadow-xs transition-all cursor-pointer"
             >
               <span>{t("studio.buttons.continueTo", { tab: nextTab.label })}</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span className="material-symbols-outlined text-[17px]">arrow_forward</span>
             </button>
           </div>
         </div>
@@ -272,15 +325,15 @@ function App() {
   const meta = TAB_META[activeTab] ?? TAB_META["Content"]
 
   return (
-    <div className="lg:min-h-screen flex flex-col font-body-md text-on-surface bg-background antialiased pt-14 sm:pt-16">
+    <div className="flex flex-col font-body-md text-on-surface bg-surface antialiased pt-14 border-b border-outline-variant">
       
       {/* TopNavBar with mobile hamburger */}
-      <nav className="fixed w-full top-0 z-50 bg-surface-container-lowest border-b border-outline-variant shadow-sm backdrop-blur-md bg-opacity-95 safe-top">
-        <div className="flex justify-between items-center h-14 sm:h-16 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
+      <nav className="fixed w-full top-0 z-50 bg-surface-container-lowest/95 border-b border-outline-variant backdrop-blur-md safe-top">
+        <div className="flex justify-between items-center h-14 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
           <div className="flex items-center gap-4 sm:gap-8">
-            {/* Premium Brand Wordmark */}
+            {/* Brand Wordmark */}
             <a href={getLocalizedUrl(locale, '/')} className="flex items-center gap-2.5 group shrink-0" title="GenerateCustomQR — Home">
-              <div className="w-8 h-8 flex-shrink-0">
+              <div className="w-7 h-7 flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm group-hover:drop-shadow-md transition-all">
                   <defs>
                     <mask id="app-logo-mask">
@@ -302,36 +355,33 @@ function App() {
                   </g>
                 </svg>
               </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-[14px] font-bold tracking-tight bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent whitespace-nowrap">GenerateCustomQR</span>
-                <span className="text-[9px] font-medium text-on-surface-variant tracking-wider hidden sm:block whitespace-nowrap">{t("nav.brandTagline", {}, "40+ styles · 100% free")}</span>
-              </div>
+              <span className="text-[15px] font-bold tracking-tight text-on-surface whitespace-nowrap">GenerateCustomQR</span>
             </a>
             <div className="hidden md:flex items-center gap-5 lg:gap-6">
               <button
                 onClick={() => setActiveTab("Content")}
-                className={`text-sm font-semibold transition-colors duration-200 ${activeTab === "Content" && settings.contentType !== "batch" ? "text-on-surface border-b-2 border-primary pb-1" : "text-on-surface-variant hover:text-on-surface"}`}
+                className={`text-sm font-semibold transition-colors duration-200 py-1.5 border-b-2 cursor-pointer ${activeTab === "Content" && settings.contentType !== "batch" ? "text-on-surface border-accent" : "text-on-surface-variant border-transparent hover:text-on-surface"}`}
                 aria-current="page"
               >
                 {t("nav.generator")}
               </button>
               <a
                 href={getLocalizedUrl(locale, '/how-to-use')}
-                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface flex items-center gap-1.5"
+                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 py-1.5 border-b-2 border-transparent"
               >
                 <span className="material-symbols-outlined text-[16px]">help_outline</span>
                 {t("nav.guide")}
               </a>
               <a
                 href={getLocalizedUrl(locale, '/blog')}
-                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface flex items-center gap-1.5"
+                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 py-1.5 border-b-2 border-transparent"
               >
                 <span className="material-symbols-outlined text-[16px]">rss_feed</span>
                 {t("nav.blog")}
               </a>
               <a
                 href={getLocalizedUrl(locale, '/qr-code-scanner')}
-                className="text-sm font-bold transition-colors flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-on-surface hover:text-primary hover:bg-surface-container border-outline-variant/30"
+                className="text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-full border border-outline-variant text-on-surface hover:border-outline hover:bg-surface-container-low"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">crop_free</span>
                 {t("nav.scan")}
@@ -395,23 +445,22 @@ function App() {
       </nav>
 
       {isOffline && (
-        <div className="bg-error text-error-on-container px-4 py-2 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-md z-40 animate-in slide-in-from-top-2 duration-300">
+        <div className="bg-error text-on-error px-4 py-2 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-md z-40">
           <span className="material-symbols-outlined text-[18px]">wifi_off</span>
           {t("studio.labels.offlineMessage") || "You are offline. QR code updates are paused until connection is restored."}
         </div>
       )}
       
-      <div className="flex flex-1 w-full relative">
-        {/* Desktop Sidebar */}
-        <aside className="w-20 xl:w-72 border-r border-outline-variant bg-surface-container-lowest hidden lg:flex flex-col py-6 px-2 xl:px-4 gap-2 sticky top-16 h-[calc(100vh-4rem)] transition-all duration-300">
-          <div className="mb-3 px-1 xl:px-2 flex flex-col items-center xl:items-start text-center xl:text-left overflow-hidden">
-            <p className="text-xs xl:text-sm font-semibold text-on-surface tracking-tight truncate w-full">
+      <div className="flex flex-1 w-full max-w-[1400px] mx-auto relative">
+        {/* Desktop Sidebar — Compact transparent floating rail (zero dead white slab) */}
+        <aside className="w-16 xl:w-52 bg-transparent border-r-0 hidden lg:flex flex-col pt-5 pb-6 pl-4 xl:pl-6 pr-2 gap-1 self-start sticky top-[60px] shrink-0">
+          <div className="mb-2 px-1 xl:px-2 flex flex-col items-center xl:items-start text-center xl:text-left overflow-hidden">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant truncate w-full">
               <span className="xl:hidden">{t("studio.labels.tools") || "Tools"}</span>
               <span className="hidden xl:inline">{t("studio.labels.customization") || "Customization"}</span>
             </p>
-            <p className="hidden xl:block text-xs text-on-surface-variant mt-0.5">{t("studio.labels.personalize") || "Personalize your QR code"}</p>
           </div>
-          <div className="space-y-1 flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="space-y-0.5">
             {sidebarTabs.map((tab) => (
               <button
                 key={tab.name}
@@ -419,13 +468,13 @@ function App() {
                   setActiveTab(tab.name);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                title={tab.name}
-                className={`w-full flex items-center justify-center xl:justify-start gap-3 px-0 xl:px-3 py-2.5 rounded-lg text-[13px] font-medium tab-spring relative sidebar-item ${activeTab === tab.name
+                title={tab.label}
+                className={`w-full flex items-center justify-center xl:justify-start gap-2.5 px-0 xl:px-3 py-2 rounded-lg text-[13px] font-medium tab-spring relative sidebar-item cursor-pointer ${activeTab === tab.name
                     ? "sidebar-item-active"
-                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                    : "text-on-surface-variant hover:text-on-surface"
                   }`}
               >
-                <span className={`material-symbols-outlined text-[22px] xl:text-[18px] transition-colors ${activeTab === tab.name ? "text-primary" : "text-on-surface-variant"}`}>{tab.icon}</span>
+                <span className={`material-symbols-outlined text-[20px] xl:text-[18px] transition-colors ${activeTab === tab.name ? "text-accent" : "text-on-surface-variant"}`}>{tab.icon}</span>
                 <span className="hidden xl:inline whitespace-nowrap">{tab.label}</span>
               </button>
             ))}
@@ -433,78 +482,76 @@ function App() {
         </aside>
 
         {/* Workspace panel */}
-        <div className="flex-1 min-w-0 max-w-full lg:p-margin-desktop bg-surface lg:pb-margin-desktop">
-          <div className="max-w-container-max mx-auto w-full max-w-full">
+        <div className="flex-1 min-w-0 max-w-full bg-surface">
+          <div className="w-full max-w-full">
             {/* DESKTOP LAYOUT (lg and above) */}
-            <div className="hidden lg:grid lg:grid-cols-12 gap-6 xl:gap-8 items-start p-margin-desktop max-w-full">
-              {/* Left Column: Desktop Config Forms */}
-              <div className="lg:col-span-7 space-y-8 max-w-full">
-                <header className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-outline-variant/30">
-                  <div className="min-w-0">
-                    {/* Step progress pills */}
-                    <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-                      {sidebarTabs.map((tab, i) => (
-                        <button
-                          key={tab.name}
-                          onClick={() => {
-                            setActiveTab(tab.name);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          title={tab.label}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            tab.name === activeTab
-                              ? 'w-6 bg-primary'
-                              : i < sidebarTabs.findIndex(t => t.name === activeTab)
-                                ? 'w-3 bg-primary/40'
-                                : 'w-3 bg-outline-variant'
-                          }`}
-                        />
-                      ))}
-                      <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest ml-1">
-                        {t("studio.labels.step", { current: meta.step, total: sidebarTabs.length }) || `Step ${meta.step} / ${sidebarTabs.length}`}
-                      </span>
-                      <span className="ml-auto hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-bold">
-                        <span className="material-symbols-outlined text-[14px]">verified</span>
-                        {t("studio.labels.trustPill") || "100% Free · No Signup · Permanent"}
-                      </span>
+            <div className="hidden lg:grid lg:grid-cols-12 gap-5 xl:gap-6 items-start pt-5 pb-6 px-4 xl:px-6 max-w-full">
+              {/* Left Column: Desktop Config Card */}
+              <div className="lg:col-span-7 max-w-full">
+                <div className="bg-surface-container-lowest rounded-2xl surface-ring-vercel max-w-full">
+                  <header className="flex items-start justify-between gap-4 px-5 md:px-6 pt-4 md:pt-5 pb-3.5 border-b border-outline-variant/60">
+                    <div className="flex-1 min-w-0">
+                      {/* Step progress dashes */}
+                      <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                        {sidebarTabs.map((tab, i) => (
+                          <button
+                            key={tab.name}
+                            onClick={() => {
+                              setActiveTab(tab.name);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            title={tab.label}
+                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                              tab.name === activeTab
+                                ? 'w-6 bg-accent'
+                                : i < sidebarTabs.findIndex(t => t.name === activeTab)
+                                  ? 'w-3 bg-accent/40'
+                                  : 'w-3 bg-outline-variant'
+                            }`}
+                          />
+                        ))}
+                        <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-widest ml-1">
+                          {t("studio.labels.step", { current: meta.step, total: sidebarTabs.length }) || `Step ${meta.step} / ${sidebarTabs.length}`}
+                        </span>
+                      </div>
+                      <div className="text-lg font-bold text-on-surface tracking-tight panel-enter" key={`h-${activeTab}`}>{meta.headline}</div>
+                      <p className="text-xs sm:text-sm text-on-surface-variant mt-0.5 panel-enter" key={`s-${activeTab}`}>
+                        {meta.sub}
+                      </p>
                     </div>
-                    <div className="text-xl font-semibold text-on-surface tracking-tight panel-enter" key={`h-${activeTab}`}>{meta.headline}</div>
-                    <p className="text-sm text-on-surface-variant mt-1 panel-enter" key={`s-${activeTab}`}>
-                      {meta.sub}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 bg-surface-container-low p-1.5 rounded-xl border border-outline-variant/50 shadow-2xs shrink-0 select-none">
-                    <button
-                      onClick={undo}
-                      disabled={historyIndex <= 0}
-                      className="p-2 rounded-lg bg-surface hover:bg-surface-container-high text-on-surface-variant disabled:opacity-40 disabled:pointer-events-none transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center border border-outline-variant/30 shadow-2xs group"
-                      title={t("studio.buttons.undo")}
-                    >
-                      <span className="material-symbols-outlined text-[18px] group-active:-rotate-45 transition-transform duration-200">undo</span>
-                    </button>
-                    <button
-                      onClick={redo}
-                      disabled={historyIndex >= history.length - 1}
-                      className="p-2 rounded-lg bg-surface hover:bg-surface-container-high text-on-surface-variant disabled:opacity-40 disabled:pointer-events-none transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center border border-outline-variant/30 shadow-2xs group"
-                      title={t("studio.buttons.redo")}
-                    >
-                      <span className="material-symbols-outlined text-[18px] group-active:rotate-45 transition-transform duration-200">redo</span>
-                    </button>
-                    <div className="w-[1px] h-5 bg-outline-variant/50 mx-1"></div>
-                    <button
-                      onClick={resetSettings}
-                      className="py-1.5 px-3 rounded-lg bg-error-container/20 hover:bg-error-container/40 text-error font-semibold text-xs transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1.5 shadow-2xs group"
-                      title={t("studio.buttons.reset")}
-                    >
-                      <span className="material-symbols-outlined text-[16px] group-hover:rotate-180 transition-transform duration-300">restart_alt</span>
-                      <span>{t("studio.buttons.reset")}</span>
-                    </button>
-                  </div>
-                </header>
+                    <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl border border-outline-variant/80 shrink-0 select-none">
+                      <button
+                        onClick={undo}
+                        disabled={historyIndex <= 0}
+                        className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant disabled:opacity-35 disabled:pointer-events-none transition-colors flex items-center justify-center group cursor-pointer"
+                        title={t("studio.buttons.undo")}
+                      >
+                        <span className="material-symbols-outlined text-[17px] group-active:-rotate-45 transition-transform duration-150">undo</span>
+                      </button>
+                      <button
+                        onClick={redo}
+                        disabled={historyIndex >= history.length - 1}
+                        className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant disabled:opacity-35 disabled:pointer-events-none transition-colors flex items-center justify-center group cursor-pointer"
+                        title={t("studio.buttons.redo")}
+                      >
+                        <span className="material-symbols-outlined text-[17px] group-active:rotate-45 transition-transform duration-150">redo</span>
+                      </button>
+                      <div className="w-[1px] h-4 bg-outline-variant mx-0.5"></div>
+                      <button
+                        onClick={resetSettings}
+                        className="py-1.5 px-2.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/60 font-medium text-xs transition-colors flex items-center gap-1 group cursor-pointer"
+                        title={t("studio.buttons.reset")}
+                      >
+                        <span className="material-symbols-outlined text-[15px] group-hover:rotate-180 transition-transform duration-300">restart_alt</span>
+                        <span>{t("studio.buttons.reset")}</span>
+                      </button>
+                    </div>
+                  </header>
 
-                <div className="bg-white rounded-2xl p-6 md:p-8 surface-ring-vercel max-w-full min-h-[520px] panel-enter" key={activeTab}>
-                  {renderPanelContent(activeTab)}
-                  {renderNextStepButton(activeTab)}
+                  <div className="p-5 md:p-6 min-h-[380px] panel-enter" key={activeTab}>
+                    {renderPanelContent(activeTab)}
+                    {renderNextStepButton(activeTab)}
+                  </div>
                 </div>
               </div>
 
@@ -551,7 +598,7 @@ function App() {
                     className="flex flex-col gap-4"
                   >
                     <div className="flex items-center gap-2 pb-1">
-                      <div className="w-6 h-6 rounded-full bg-primary/10 text-primary border border-primary flex items-center justify-center text-xs font-black shrink-0">1</div>
+                      <div className="w-6 h-6 rounded-full bg-accent-soft text-accent border border-accent flex items-center justify-center text-xs font-bold shrink-0">1</div>
                       <div>
                         <p className="text-sm font-bold text-on-surface">{t("studio.labels.enterContent") || "Enter your content"}</p>
                         <p className="text-[11px] text-on-surface-variant">{t("studio.labels.enterContentSub") || "Pick a type below, then fill in your data"}</p>
@@ -570,7 +617,7 @@ function App() {
                   >
                     {/* Step indicator */}
                     <div className="flex items-center gap-2 pb-1">
-                      <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-400 flex items-center justify-center text-xs font-black shrink-0">✓</div>
+                      <div className="w-6 h-6 rounded-full bg-accent-soft text-accent border border-accent/40 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
                       <div>
                         <p className="text-sm font-bold text-on-surface">{t("studio.labels.saveQR") || "Save your QR code"}</p>
                         <p className="text-[11px] text-on-surface-variant">{t("studio.labels.saveQRSub") || "Choose a format and download"}</p>
@@ -706,7 +753,7 @@ function App() {
       />
       
       {toast && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 z-50 animate-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 z-50 popover-enter">
           <span className="material-symbols-outlined">{toast.icon}</span>
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>

@@ -33,7 +33,7 @@ export const Slider: React.FC<SliderProps> = ({
       onChange={(e) => onChange(parseFloat(e.target.value))}
       className={`w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none transition-all ${className}`}
       style={{
-        background: `linear-gradient(to right, var(--color-primary, #4f46e5) ${percentage}%, var(--color-outline-variant, #e4e4e7) ${percentage}%)`,
+        background: `linear-gradient(to right, var(--color-accent, #18181b) ${percentage}%, var(--color-outline-variant, #e4e4e7) ${percentage}%)`,
       }}
       {...props}
     />

@@ -98,7 +98,7 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
 
       {isOpen && (
         <div
-          className="absolute right-0 mt-1.5 w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-md"
+          className="absolute right-0 mt-1.5 w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md"
           role="menu"
           aria-orientation="vertical"
         >

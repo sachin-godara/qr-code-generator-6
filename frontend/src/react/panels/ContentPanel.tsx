@@ -10,27 +10,31 @@ import {
 
 const contentCategoryDefs = [
   {
-    id: "basic",
-    titleKey: "basic",
-    title: "Basic",
+    id: "essentials",
+    titleKey: "essentials",
+    title: "Essentials",
     icon: "bolt",
     items: [
-      { id: "url",      labelKey: "url",      label: "URL",      icon: "link",         popular: true },
-      { id: "text",    labelKey: "text",    label: "Text",     icon: "subject",      popular: false },
-      { id: "phone",   labelKey: "phone",   label: "Phone",    icon: "phone",        popular: false },
-      { id: "sms",     labelKey: "sms",     label: "SMS",      icon: "sms",          popular: false },
-      { id: "whatsapp",labelKey: "whatsapp",label: "WhatsApp", icon: "chat",         popular: false },
-      { id: "email",   labelKey: "email",   label: "Email",    icon: "mail",         popular: false },
-      { id: "vcard",   labelKey: "vcard",   label: "vCard",    icon: "contact_page", popular: true },
+      { id: "url",   labelKey: "url",   label: "URL",    icon: "link" },
+      { id: "text",  labelKey: "text",  label: "Text",   icon: "subject" },
+      { id: "wifi",  labelKey: "wifi",  label: "Wi-Fi",  icon: "wifi" },
+      { id: "vcard", labelKey: "vcard", label: "vCard",  icon: "contact_page" },
+      { id: "email", labelKey: "email", label: "Email",  icon: "mail" },
+      { id: "phone", labelKey: "phone", label: "Phone",  icon: "phone" },
     ]
   },
   {
-    id: "network",
-    titleKey: "network",
-    title: "Network",
-    icon: "wifi",
+    id: "messagingApps",
+    titleKey: "messagingApps",
+    title: "Messaging & Apps",
+    icon: "apps",
     items: [
-      { id: "wifi", labelKey: "wifi", label: "Wi-Fi", icon: "wifi", popular: true },
+      { id: "whatsapp",      labelKey: "whatsapp",     label: "WhatsApp",      icon: "chat" },
+      { id: "sms",           labelKey: "sms",          label: "SMS",           icon: "sms" },
+      { id: "social",        labelKey: "social",       label: "Socials",       icon: "share" },
+      { id: "google_review", labelKey: "googleReview", label: "Google Review", icon: "star_rate" },
+      { id: "appstore",      labelKey: "appstore",     label: "App Store",     icon: "apps" },
+      { id: "googleplay",    labelKey: "googleplay",   label: "Play Store",    icon: "play_arrow" },
     ]
   },
   {
@@ -39,40 +43,20 @@ const contentCategoryDefs = [
     title: "Location & Events",
     icon: "location_on",
     items: [
-      { id: "location", labelKey: "location", label: "Location", icon: "location_on", popular: false },
-      { id: "event",    labelKey: "event",    label: "Event",    icon: "event",        popular: false },
+      { id: "location", labelKey: "location", label: "Location", icon: "location_on" },
+      { id: "event",    labelKey: "event",    label: "Event",    icon: "event" },
     ]
   },
   {
     id: "payments",
     titleKey: "payments",
-    title: "Payments",
+    title: "Payments & Batch",
     icon: "payments",
     items: [
-      { id: "upi",    labelKey: "upi",    label: "UPI",    icon: "account_balance",   popular: false },
-      { id: "crypto", labelKey: "crypto", label: "Crypto", icon: "currency_bitcoin", popular: false },
-      { id: "paypal", labelKey: "paypal", label: "PayPal", icon: "payments",         popular: false },
-    ]
-  },
-  {
-    id: "appsSocial",
-    titleKey: "appsSocial",
-    title: "Apps & Social",
-    icon: "apps",
-    items: [
-      { id: "appstore",      labelKey: "appstore",      label: "App Store",     icon: "apps",       popular: false },
-      { id: "googleplay",    labelKey: "googleplay",    label: "Google Play",   icon: "play_arrow", popular: false },
-      { id: "social",        labelKey: "social",        label: "Social",        icon: "share",      popular: false },
-      { id: "google_review", labelKey: "googleReview",  label: "Google Review", icon: "star_rate",  popular: true },
-    ]
-  },
-  {
-    id: "advanced",
-    titleKey: "advanced",
-    title: "Advanced",
-    icon: "dataset",
-    items: [
-      { id: "batch", labelKey: "batch", label: "Batch CSV", icon: "dataset", popular: false, comingSoon: true },
+      { id: "upi",    labelKey: "upi",    label: "UPI Pay",   icon: "account_balance" },
+      { id: "crypto", labelKey: "crypto", label: "Crypto",    icon: "currency_bitcoin" },
+      { id: "paypal", labelKey: "paypal", label: "PayPal",    icon: "payments" },
+      { id: "batch",  labelKey: "batch",  label: "Batch CSV", icon: "dataset", comingSoon: true },
     ]
   }
 ];
@@ -90,7 +74,7 @@ export function ContentPanel() {
     updateBatchColumn
   } = useQRStore();
   
-  const [contentCategoryTab, setContentCategoryTab] = useState<string>('basic');
+  const [contentCategoryTab, setContentCategoryTab] = useState<string>('essentials');
 
   useEffect(() => {
     const activeCategory = contentCategoryDefs.find(c => c.items.some(i => i.id === settings.contentType));
@@ -131,33 +115,34 @@ export function ContentPanel() {
 
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Content Type Selector */}
-      <div className="space-y-4">
-        {/* Category Tabs */}
-        <div className="flex gap-2 p-1.5 bg-surface-container-low rounded-xl overflow-x-auto custom-scrollbar">
+      <div className="space-y-3.5">
+        {/* Category Tabs — wrapping clean segmented track with zero horizontal clipping */}
+        <div className="flex flex-wrap gap-1 p-1 bg-surface-container rounded-xl border border-outline-variant/60">
           {contentCategoryDefs.map((cat) => {
-            const categoryTitle = t(`studio.content.categories.${cat.titleKey}`) || cat.title;
+            const categoryTitle = t(`studio.content.categories.${cat.titleKey}`, {}, cat.title);
+            const isTabActive = contentCategoryTab === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setContentCategoryTab(cat.id)}
-                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold transition-colors whitespace-nowrap outline-none ${
-                  contentCategoryTab === cat.id
-                    ? "text-primary"
-                    : "text-on-surface-variant hover:text-on-surface hover:bg-black/5"
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap outline-none ${
+                  isTabActive
+                    ? "text-on-surface"
+                    : "text-on-surface-variant hover:text-on-surface hover:bg-on-surface/[0.04]"
                 }`}
               >
-                {contentCategoryTab === cat.id && (
+                {isTabActive && (
                   <motion.div
                     layoutId="content-category-tab"
-                    className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-lg"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    className="absolute inset-0 bg-surface-container-lowest shadow-xs ring-1 ring-on-surface/10 rounded-lg"
+                    transition={{ type: "spring", bounce: 0.18, duration: 0.45 }}
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">{cat.icon}</span>
+                  <span className={`material-symbols-outlined text-[15px] ${isTabActive ? "text-accent" : ""}`}>{cat.icon}</span>
                   {categoryTitle}
                 </span>
               </button>
@@ -166,34 +151,34 @@ export function ContentPanel() {
         </div>
 
         {/* Category Items */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {contentCategoryDefs
             .find(c => c.id === contentCategoryTab)
             ?.items
             .map(type => {
               const isSelected = settings.contentType === type.id;
-              const typeLabel = t(`studio.content.types.${type.labelKey}`) || type.label;
+              const typeLabel = t(`studio.content.types.${type.labelKey}`, {}, type.label);
               return (
                 <button
                   key={type.id}
                   type="button"
                   disabled={(type as any).comingSoon}
                   onClick={() => updateSettings({ contentType: type.id as any, contentData: "" })}
-                  className={`flex items-center justify-between gap-2 px-4 py-3 rounded-xl border transition-colors outline-none font-bold text-sm ${
+                  className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border transition-colors outline-none font-semibold text-xs sm:text-sm ${
                     (type as any).comingSoon
-                      ? "opacity-60 cursor-not-allowed bg-surface-container-low border-outline-variant/30 text-on-surface-variant/50"
+                      ? "opacity-55 cursor-not-allowed bg-surface-container-low border-outline-variant/50 text-on-surface-variant"
                       : isSelected
-                        ? "border-primary bg-primary/5 text-primary"
-                        : "border-outline-variant/50 bg-white text-on-surface-variant hover:border-outline hover:bg-surface-container-lowest"
+                        ? "border-accent bg-accent-soft/70 text-on-surface ring-1 ring-accent/25"
+                        : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-outline hover:text-on-surface"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-lg">{type.icon}</span>
-                    {typeLabel}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`material-symbols-outlined text-[18px] shrink-0 ${isSelected ? "text-accent" : ""}`}>{type.icon}</span>
+                    <span className="truncate">{typeLabel}</span>
                   </div>
                   {(type as any).comingSoon && (
-                    <span className="text-[9px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md uppercase tracking-wider">
-                      Soon
+                    <span className="text-[9px] font-bold bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 border border-outline-variant">
+                      {t("studio.download.soon", {}, "Soon")}
                     </span>
                   )}
                 </button>
@@ -202,22 +187,20 @@ export function ContentPanel() {
         </div>
       </div>
 
-      {/* Beginner hint */}
+      {/* Localized Beginner Hint */}
       {!settings.contentData && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-primary/5 border border-primary/15 text-sm">
-          <span className="material-symbols-outlined text-primary text-lg mt-0.5 shrink-0">lightbulb</span>
+        <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-accent-soft/60 border border-accent/20 text-xs sm:text-sm">
+          <span className="material-symbols-outlined text-accent text-lg mt-0.5 shrink-0">lightbulb</span>
           <p className="text-on-surface-variant leading-relaxed">
-            {settings.contentType === 'url' && 'Paste a website link below and your QR code will update instantly!'}
-            {settings.contentType === 'text' && 'Type any message below — it will be encoded into your QR code.'}
-            {settings.contentType === 'wifi' && 'Enter your Wi-Fi network details. Anyone who scans can connect instantly!'}
-            {settings.contentType === 'vcard' && 'Fill in contact details. Scanning this QR will save the contact to a phone.'}
-            {!['url', 'text', 'wifi', 'vcard'].includes(settings.contentType) && 'Fill in the details below. Your QR code updates live as you type!'}
+            {t(
+              `studio.content.hints.${settings.contentType === "url" || settings.contentType === "text" || settings.contentType === "wifi" || settings.contentType === "vcard" || settings.contentType === "whatsapp" || settings.contentType === "email" ? settings.contentType : "default"}`
+            )}
           </p>
         </div>
       )}
 
-      {/* Input Card */}
-      <div className="bg-white rounded-xl border border-outline-variant space-y-6 p-4 sm:p-6">
+      {/* Input Form Section (flattened inside primary studio panel) */}
+      <div className="pt-5 border-t border-outline-variant/70 space-y-5">
         {settings.contentType === "url" && <UrlForm />}
         {settings.contentType === "text" && <TextForm />}
         {settings.contentType === "phone" && <PhoneForm />}
@@ -239,8 +222,8 @@ export function ContentPanel() {
         {settings.contentType === "batch" && (
           <div className="space-y-4">
             <div>
-              <h3 className="font-headline-sm text-on-surface font-bold">Batch ZIP Generation</h3>
-              <p className="text-on-surface-variant font-label-md text-label-md mt-1">
+              <h3 className="text-base text-on-surface font-bold">Batch ZIP Generation</h3>
+              <p className="text-on-surface-variant text-xs mt-1">
                 Upload a CSV file to generate up to 500 QR codes in a single ZIP file.
               </p>
             </div>

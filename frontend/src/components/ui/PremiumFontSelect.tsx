@@ -67,7 +67,7 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white/90 backdrop-blur-xl border border-white/40 shadow-[0_12px_40px_-10px_rgb(0,0,0,0.15)] rounded-2xl overflow-hidden max-h-72 flex flex-col custom-scrollbar ring-1 ring-black/5 animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute z-50 w-full mt-2 bg-white/95 backdrop-blur-xl border border-outline-variant shadow-[0_12px_40px_-10px_rgb(0,0,0,0.15)] rounded-2xl overflow-hidden max-h-72 flex flex-col custom-scrollbar popover-enter">
           <div className="p-2 flex flex-col gap-1 overflow-y-auto">
             {fonts.map((font) => {
               const fontFamily = font.split(" (")[0];

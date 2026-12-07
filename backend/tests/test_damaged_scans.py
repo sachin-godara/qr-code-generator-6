@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import pytest
 import qrcode
-from services.scan_service import deep_scan_qr, pad_quiet_zone
+from services.scan_service import deep_scan_qr, deep_scan_qr_detailed, deep_scan_pdf_detailed, pad_quiet_zone
 
 PAYLOAD = "https://damaged-qr-test.com/payload-secure-12345"
 
@@ -88,3 +88,83 @@ def test_starved_broken_modules(base_qr_cv):
     starved = cv2.dilate(base_qr_cv, kernel)
     res = deep_scan_qr(encode_png_bytes(starved))
     assert res == PAYLOAD
+
+def test_multi_qr_detailed_detection():
+    payload_a = "https://example.com/multi-a"
+    payload_b = "https://example.com/multi-b"
+
+    def make_qr_rgb(text: str) -> np.ndarray:
+        qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4, box_size=6)
+        qr.add_data(text)
+        qr.make(fit=True)
+        return np.array(qr.make_image(fill_color="black", back_color="white").convert("RGB"))[:, :, ::-1].copy()
+
+    img_a = make_qr_rgb(payload_a)
+    img_b = make_qr_rgb(payload_b)
+    h = max(img_a.shape[0], img_b.shape[0]) + 80
+    w = img_a.shape[1] + img_b.shape[1] + 120
+    canvas = np.full((h, w, 3), 255, dtype=np.uint8)
+    canvas[40:40 + img_a.shape[0], 40:40 + img_a.shape[1]] = img_a
+    x_b = 80 + img_a.shape[1]
+    canvas[40:40 + img_b.shape[0], x_b:x_b + img_b.shape[1]] = img_b
+
+    matches = deep_scan_qr_detailed(encode_png_bytes(canvas))
+    texts = {m["text"] for m in matches}
+    assert payload_a in texts
+    assert payload_b in texts
+    assert all(m["format"] == "QR_CODE" for m in matches)
+
+def test_transparent_png_alpha_compositing():
+    payload = "https://example.com/transparent-qr"
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, border=2, box_size=8)
+    qr.add_data(payload)
+    qr.make(fit=True)
+    gray = np.array(qr.make_image(fill_color="black", back_color="white").convert("L"))
+    rgba = np.zeros((gray.shape[0], gray.shape[1], 4), dtype=np.uint8)
+    dark_mask = gray < 128
+    rgba[dark_mask] = [0, 0, 0, 255]
+    rgba[~dark_mask] = [255, 255, 255, 0]
+
+    _, buf = cv2.imencode(".png", rgba)
+    matches = deep_scan_qr_detailed(buf.tobytes())
+    assert matches[0]["text"] == payload
+    assert matches[0]["format"] == "QR_CODE"
+
+def test_pdf_multi_page_detection():
+    import pymupdf as fitz
+    payload = "https://example.com/pdf-page-2"
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, border=4, box_size=8)
+    qr.add_data(payload)
+    qr.make(fit=True)
+    img_buf = io.BytesIO()
+    qr.make_image(fill_color="black", back_color="white").convert("RGB").save(img_buf, format="PNG")
+
+    doc = fitz.open()
+    p1 = doc.new_page(width=595, height=842)
+    p1.insert_text((72, 72), "Invoice Header Page 1")
+    p2 = doc.new_page(width=595, height=842)
+    p2.insert_image(fitz.Rect(100, 100, 320, 320), stream=img_buf.getvalue())
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    matches = deep_scan_pdf_detailed(pdf_bytes)
+    assert matches == [{"text": payload, "format": "QR_CODE", "page": 2}]
+
+def test_pdf_max_pages_limit():
+    import pymupdf as fitz
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4, box_size=6)
+    qr.add_data("https://example.com/page-6-only")
+    qr.make(fit=True)
+    img_buf = io.BytesIO()
+    qr.make_image(fill_color="black", back_color="white").convert("RGB").save(img_buf, format="PNG")
+
+    doc = fitz.open()
+    for i in range(6):
+        page = doc.new_page(width=400, height=400)
+        if i == 5:
+            page.insert_image(fitz.Rect(50, 50, 250, 250), stream=img_buf.getvalue())
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    with pytest.raises(ValueError):
+        deep_scan_pdf_detailed(pdf_bytes, max_pages=5)

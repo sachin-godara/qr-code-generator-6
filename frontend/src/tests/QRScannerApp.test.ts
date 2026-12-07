@@ -1,5 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { parseQRContent, getCreatorUrl, prepareImageForScanning } from '../react/scanner/scannerUtils';
+import {
+  parseQRContent,
+  evaluateURLSafety,
+  getCreatorUrl,
+  inferStudioContentType,
+  prepareImageForScanning,
+  normalizeImageForScan,
+  serializeHistoryToCsv,
+  getHistoryTagLabel,
+  generateLocalQRSvg
+} from '../react/scanner/scannerUtils';
 
 describe('parseQRContent Parser', () => {
   it('correctly parses WiFi payloads', () => {
@@ -165,6 +175,90 @@ END:VEVENT`;
     expect(parsed.safety?.reasonKeys).toContain('scanner.safety.unencryptedHttp');
     expect(parsed.safety?.reasonKeys).toContain('scanner.safety.directIp');
   });
+
+  it('flags Quishing threats: @ credential spoofing, Punycode IDN, executable downloads, and ports', () => {
+    const spoofed = evaluateURLSafety('https://trusted-bank.com@evil.example/signin');
+    expect(spoofed.status).toBe('caution');
+    expect(spoofed.reasonKeys).toContain('scanner.safety.userinfoCreds');
+
+    const punycode = evaluateURLSafety('https://xn--pple-43d.com/account');
+    expect(punycode.status).toBe('warning');
+    expect(punycode.reasonKeys).toContain('scanner.safety.punycodeDomain');
+
+    const apk = evaluateURLSafety('https://cdn.example.org/payload/update.apk');
+    expect(apk.status).toBe('caution');
+    expect(apk.reasonKeys).toContain('scanner.safety.executableDownload');
+
+    const portUrl = evaluateURLSafety('https://example.com:8443/panel');
+    expect(portUrl.status).toBe('warning');
+    expect(portUrl.reasonKeys).toContain('scanner.safety.nonStandardPort');
+
+    const shortener = evaluateURLSafety('https://rebrand.ly/promo1');
+    expect(shortener.status).toBe('warning');
+    expect(shortener.isShortener).toBe(true);
+  });
+
+  it('correctly parses 2FA otpauth:// payloads without leaking secrets in title', () => {
+    const raw = 'otpauth://totp/GitHub:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=GitHub&digits=6&period=30';
+    const parsed = parseQRContent(raw);
+    expect(parsed.type).toBe('otpauth');
+    expect(parsed.title).toBe('GitHub');
+    expect(parsed.otpauth?.method).toBe('totp');
+    expect(parsed.otpauth?.issuer).toBe('GitHub');
+    expect(parsed.otpauth?.account).toBe('alice@example.com');
+    expect(parsed.otpauth?.secret).toBe('JBSWY3DPEHPK3PXP');
+  });
+
+  it('correctly parses UPI and cryptocurrency payment payloads', () => {
+    const upiRaw = 'upi://pay?pa=studio@upi&pn=Vector%20Lab&am=450.00&cu=INR&tn=Print%20Order';
+    const parsedUpi = parseQRContent(upiRaw);
+    expect(parsedUpi.type).toBe('payment');
+    expect(parsedUpi.payment?.scheme).toBe('upi');
+    expect(parsedUpi.payment?.recipient).toBe('studio@upi');
+    expect(parsedUpi.payment?.name).toBe('Vector Lab');
+    expect(parsedUpi.payment?.amount).toBe('450.00');
+    expect(parsedUpi.payment?.currency).toBe('INR');
+    expect(parsedUpi.payment?.note).toBe('Print Order');
+
+    const btcRaw = 'bitcoin:bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh?amount=0.025&label=Deposit';
+    const parsedBtc = parseQRContent(btcRaw);
+    expect(parsedBtc.type).toBe('payment');
+    expect(parsedBtc.payment?.scheme).toBe('bitcoin');
+    expect(parsedBtc.payment?.currency).toBe('BTC');
+    expect(parsedBtc.payment?.amount).toBe('0.025');
+  });
+
+  it('honors explicit detected symbology formats for alphanumeric barcodes', () => {
+    const parsed = parseQRContent('SKU-90210-BLK', 'CODE_128');
+    expect(parsed.type).toBe('barcode');
+    expect(parsed.format).toBe('CODE_128');
+    expect(parsed.barcode?.format).toBe('Code 128');
+    expect(parsed.barcode?.code).toBe('SKU-90210-BLK');
+  });
+
+  it('decodes global EMVCo TLV retail payment payloads cleanly', () => {
+    const emvco =
+      '00020101021126300014br.gov.bcb.pix010812345678520400005303986540519.505802BR5911Cafe Vector6009Sao Paulo6304ABCD';
+    const parsed = parseQRContent(emvco);
+    expect(parsed.type).toBe('payment');
+    expect(parsed.payment?.scheme).toBe('emvco');
+    expect(parsed.payment?.name).toBe('Cafe Vector');
+    expect(parsed.payment?.recipient).toBe('Sao Paulo, BR');
+    expect(parsed.payment?.amount).toBe('19.50');
+    expect(parsed.payment?.currency).toBe('BRL');
+  });
+
+  it('detects valid structured JSON and falls back cleanly on malformed JSON', () => {
+    const parsed = parseQRContent('{"service":"vector","version":2}');
+    expect(parsed.type).toBe('text');
+    expect(parsed.isJson).toBe(true);
+    expect(parsed.formattedJson).toContain('\n  "service": "vector"');
+    expect(getHistoryTagLabel('text', undefined, true)).toBe('JSON');
+
+    const malformed = parseQRContent('{not-valid-json');
+    expect(malformed.type).toBe('text');
+    expect(malformed.isJson).toBeUndefined();
+  });
 });
 
 describe('prepareImageForScanning Pre-Scaler', () => {
@@ -280,6 +374,225 @@ describe('prepareImageForScanning Pre-Scaler', () => {
     } finally {
       globalThis.Image = originalImage;
     }
+  });
+});
+
+describe('Scanner Utils Helpers', () => {
+  it('maps parsed types to concise monospace history tags', () => {
+    expect(getHistoryTagLabel('url')).toBe('URL');
+    expect(getHistoryTagLabel('whatsapp')).toBe('wa.me');
+    expect(getHistoryTagLabel('wifi')).toBe('WPA');
+    expect(getHistoryTagLabel('vcard')).toBe('.vcf');
+    expect(getHistoryTagLabel('event')).toBe('.ics');
+    expect(getHistoryTagLabel('geo')).toBe('GPS');
+    expect(getHistoryTagLabel('otpauth')).toBe('2FA');
+    expect(getHistoryTagLabel('payment')).toBe('PAY');
+    expect(getHistoryTagLabel('barcode', 'CODE_128')).toBe('Code 128');
+    expect(getHistoryTagLabel('text')).toBe('RAW');
+  });
+
+  it('composites onto white background and pads synthetic quiet zone in normalizeImageForScan', async () => {
+    const originalImage = globalThis.Image;
+    const originalCreateElement = document.createElement.bind(document);
+
+    try {
+      class MockImage {
+        width = 400;
+        height = 400;
+        naturalWidth = 400;
+        naturalHeight = 400;
+        onload: (() => void) | null = null;
+        set src(_val: string) {
+          setTimeout(() => this.onload && this.onload(), 0);
+        }
+      }
+      (globalThis as any).Image = MockImage;
+
+      let fillRectCalls: any[] = [];
+      let drawCalls: any[] = [];
+      let canvasW = 0;
+      let canvasH = 0;
+
+      vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+        if (tagName === 'canvas') {
+          const mockCanvas: any = {
+            set width(val: number) { canvasW = val; },
+            get width() { return canvasW; },
+            set height(val: number) { canvasH = val; },
+            get height() { return canvasH; },
+            getContext: () => ({
+              fillStyle: '',
+              filter: 'none',
+              imageSmoothingEnabled: false,
+              imageSmoothingQuality: 'low',
+              fillRect: (...args: any[]) => fillRectCalls.push(args),
+              drawImage: (...args: any[]) => drawCalls.push(args)
+            }),
+            toBlob: (cb: (blob: Blob | null) => void) => {
+              cb(new Blob(['padded-png'], { type: 'image/png' }));
+            }
+          };
+          return mockCanvas;
+        }
+        return originalCreateElement(tagName);
+      });
+
+      const file = new File(['png-bytes'], 'tight.png', { type: 'image/png' });
+      const res = await normalizeImageForScan(file, {
+        maxDim: 1000,
+        quietZonePx: 32,
+        cropRect: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 }
+      });
+
+      expect(res.name).toBe('tight_crop_padded.png');
+      expect(canvasW).toBe(200 + 64);
+      expect(canvasH).toBe(200 + 64);
+      expect(fillRectCalls[0]).toEqual([0, 0, 264, 264]);
+      expect(drawCalls[0]).toEqual([expect.any(MockImage), 100, 100, 200, 200, 32, 32, 200, 200]);
+    } finally {
+      globalThis.Image = originalImage;
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('generates standalone vector SVG markup locally', () => {
+    const svg = generateLocalQRSvg('https://generatecustomqr.com');
+    expect(svg).toContain('<svg xmlns="http://www.w3.org/2000/svg"');
+    expect(svg).toContain('shape-rendering="crispEdges"');
+    expect(svg).toContain('fill="#ffffff"');
+    expect(svg).toContain('fill="#000000"');
+  });
+
+  it('neutralizes spreadsheet formula injection in CSV history exports', () => {
+    const csv = serializeHistoryToCsv([
+      {
+        id: '1',
+        raw: '=CMD|" /C calc"!A0',
+        type: 'text',
+        title: '@SUM(A1)',
+        timestamp: 1700000000000
+      }
+    ]);
+    expect(csv).toContain('"\'=CMD|"" /C calc""!A0"');
+    expect(csv).toContain('"\'@SUM(A1)"');
+  });
+
+  it('swaps oriented canvas dimensions for 90-degree rotated normalizeImageForScan', async () => {
+    const originalImage = globalThis.Image;
+    const originalCreateElement = document.createElement.bind(document);
+
+    try {
+      class MockImage {
+        width = 600;
+        height = 300;
+        naturalWidth = 600;
+        naturalHeight = 300;
+        onload: (() => void) | null = null;
+        set src(_val: string) {
+          setTimeout(() => this.onload && this.onload(), 0);
+        }
+      }
+      (globalThis as any).Image = MockImage;
+
+      const createdSizes: Array<{ w: number; h: number }> = [];
+      vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+        if (tagName === 'canvas') {
+          let cw = 0;
+          let ch = 0;
+          const mockCanvas: any = {
+            set width(val: number) { cw = val; },
+            get width() { return cw; },
+            set height(val: number) { ch = val; createdSizes.push({ w: cw, h: ch }); },
+            get height() { return ch; },
+            getContext: () => ({
+              fillStyle: '',
+              filter: 'none',
+              imageSmoothingEnabled: false,
+              imageSmoothingQuality: 'low',
+              fillRect: vi.fn(),
+              translate: vi.fn(),
+              rotate: vi.fn(),
+              drawImage: vi.fn()
+            }),
+            toBlob: (cb: (blob: Blob | null) => void) => {
+              cb(new Blob(['rot-png'], { type: 'image/png' }));
+            }
+          };
+          return mockCanvas;
+        }
+        return originalCreateElement(tagName);
+      });
+
+      const file = new File(['png-bytes'], 'wide.png', { type: 'image/png' });
+      await normalizeImageForScan(file, { maxDim: 1200, quietZonePx: 32, rotateDeg: 90 });
+
+      expect(createdSizes).toContainEqual({ w: 300, h: 600 });
+      expect(createdSizes).toContainEqual({ w: 364, h: 664 });
+    } finally {
+      globalThis.Image = originalImage;
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('decodes European EPC SEPA GiroCode and Swiss QR-Bill payment invoices', () => {
+    const epcRaw = [
+      'BCD',
+      '002',
+      '1',
+      'SCT',
+      'COBADEFFXXX',
+      'Studio Vector GmbH',
+      'DE89370400440532013000',
+      'EUR149.90',
+      '',
+      '',
+      'Invoice #INV-2026-44'
+    ].join('\n');
+    const epcParsed = parseQRContent(epcRaw);
+    expect(epcParsed.type).toBe('payment');
+    expect(epcParsed.payment?.scheme).toBe('epc');
+    expect(epcParsed.payment?.name).toBe('Studio Vector GmbH');
+    expect(epcParsed.payment?.recipient).toBe('DE89370400440532013000');
+    expect(epcParsed.payment?.amount).toBe('149.90');
+    expect(epcParsed.payment?.currency).toBe('EUR');
+    expect(epcParsed.payment?.note).toBe('Invoice #INV-2026-44');
+
+    const swissLines = Array(31).fill('');
+    swissLines[0] = 'SPC';
+    swissLines[1] = '0200';
+    swissLines[2] = '1';
+    swissLines[3] = 'CH4431999123000889012';
+    swissLines[5] = 'Helvetia Print AG';
+    swissLines[18] = '320.50';
+    swissLines[19] = 'CHF';
+    swissLines[28] = 'QRR-990123';
+    swissLines[29] = 'Design Retainer';
+    const swissParsed = parseQRContent(swissLines.join('\n'));
+    expect(swissParsed.type).toBe('payment');
+    expect(swissParsed.payment?.scheme).toBe('swiss');
+    expect(swissParsed.payment?.name).toBe('Helvetia Print AG');
+    expect(swissParsed.payment?.currency).toBe('CHF');
+    expect(swissParsed.payment?.amount).toBe('320.50');
+    expect(swissParsed.payment?.note).toContain('Design Retainer');
+  });
+
+  it('generates structured Studio round-trip URLs and infers query content types', () => {
+    expect(getCreatorUrl('WIFI:S:Lab;T:WPA;P:pass;;', 'de', 'wifi')).toBe(
+      '/de/?text=WIFI%3AS%3ALab%3BT%3AWPA%3BP%3Apass%3B%3B&type=wifi'
+    );
+    expect(getCreatorUrl('geo:47.3769,8.5417', 'en', 'geo')).toBe(
+      '/?text=geo%3A47.3769%2C8.5417&type=location'
+    );
+    expect(getCreatorUrl('upi://pay?pa=lab@upi', 'en', 'payment', 'upi')).toBe(
+      '/?text=upi%3A%2F%2Fpay%3Fpa%3Dlab%40upi&type=upi'
+    );
+
+    expect(inferStudioContentType('WIFI:S:Office;T:WPA;P:secret;;')).toBe('wifi');
+    expect(inferStudioContentType('BEGIN:VCARD\nVERSION:3.0\nFN:Ada\nEND:VCARD')).toBe('vcard');
+    expect(inferStudioContentType('geo:12.34,56.78')).toBe('location');
+    expect(inferStudioContentType('https://wa.me/15551234567')).toBe('whatsapp');
+    expect(inferStudioContentType('hello world', 'invalid_type')).toBe('text');
+    expect(inferStudioContentType('hello world', 'email')).toBe('email');
   });
 });
 

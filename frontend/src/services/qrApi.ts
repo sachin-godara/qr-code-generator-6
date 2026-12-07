@@ -188,8 +188,20 @@ export async function generateBatch(settings: QRSettings, items: BatchItem[], fo
   return await response.blob();
 }
 
-/** Fallback Deep Scan via Backend */
-export async function scanQRImageBackend(file: File): Promise<string> {
+export interface ScanMatchItem {
+  rawValue: string;
+  format: string;
+  page?: number;
+}
+
+export interface ResolvedUrlResponse {
+  finalUrl: string;
+  hops: string[];
+  hopCount: number;
+}
+
+/** Fallback Deep Scan via Backend (multi-code & format-aware) */
+export async function scanQRImageDetailedBackend(file: File): Promise<ScanMatchItem[]> {
   const formData = new FormData();
   formData.append("file", file);
 
@@ -197,7 +209,7 @@ export async function scanQRImageBackend(file: File): Promise<string> {
     const response = await fetch(`${API_BASE}/api/generator/scan`, {
       method: "POST",
       body: formData,
-      signal: AbortSignal.timeout(15000),
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined,
     });
 
     if (!response.ok) {
@@ -208,7 +220,7 @@ export async function scanQRImageBackend(file: File): Promise<string> {
         try {
           const data = await response.json();
           if (data.detail) errMessage = data.detail;
-        } catch (e) {
+        } catch {
           // Ignore
         }
       }
@@ -216,17 +228,72 @@ export async function scanQRImageBackend(file: File): Promise<string> {
     }
 
     const data = await response.json();
-    if (!data.success || !data.text) {
+    if (!data.success) {
       throw new Error("Backend could not find a valid QR code");
     }
 
-    return data.text;
+    if (Array.isArray(data.results) && data.results.length > 0) {
+      const normalized = data.results
+        .filter((r: any) => r && typeof r.text === "string" && r.text.length > 0)
+        .map((r: any) => ({
+          rawValue: r.text as string,
+          format: typeof r.format === "string" ? r.format : "QR_CODE",
+          page: typeof r.page === "number" ? r.page : undefined,
+        }));
+      if (normalized.length > 0) {
+        return normalized;
+      }
+    }
+
+    if (typeof data.text === "string" && data.text.length > 0) {
+      return [{ rawValue: data.text, format: typeof data.format === "string" ? data.format : "QR_CODE" }];
+    }
+
+    throw new Error("Backend could not find a valid QR code");
   } catch (err: any) {
     if (err?.name === "TimeoutError") {
       throw new Error("Scan request timed out after 15s. Please try a clearer screenshot.");
     }
     throw err;
   }
+}
+
+/** Fallback Deep Scan via Backend (backward-compatible single string wrapper) */
+export async function scanQRImageBackend(file: File): Promise<string> {
+  const matches = await scanQRImageDetailedBackend(file);
+  return matches[0].rawValue;
+}
+
+/** Explicit opt-in URL shortener / redirect destination checker */
+export async function resolveShortUrlBackend(url: string): Promise<ResolvedUrlResponse> {
+  const response = await fetch(`${API_BASE}/api/generator/resolve-url`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+    signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
+  });
+
+  if (!response.ok) {
+    let message = "Could not inspect destination URL.";
+    try {
+      const errData = await response.json();
+      if (errData?.detail) message = errData.detail;
+    } catch {
+      // Ignore
+    }
+    throw new Error(message);
+  }
+
+  const data = await response.json();
+  if (!data?.success || !data?.final_url) {
+    throw new Error("Could not resolve destination URL.");
+  }
+
+  return {
+    finalUrl: data.final_url,
+    hops: Array.isArray(data.hops) ? data.hops : [],
+    hopCount: typeof data.hop_count === "number" ? data.hop_count : 0,
+  };
 }
 
 export interface HalftoneVerifyResponse {

@@ -1,25 +1,61 @@
 {
   "home": {
     "title": "Free Custom QR Code Generator with Logo — No Watermark",
-    "description": "Create custom QR codes 100% free with logo embedding, 40+ dot styles, and color gradients. Download in vector SVG, PDF, or high-res PNG with no watermark.",
+    "description": "Create custom QR codes with logo embedding, {dotCount} dot styles, and color gradients. Download in vector SVG, PDF, or PNG up to {maxPngPx}px.",
     "keywords": "custom qr code generator, free custom qr code with logo, qr code maker no watermark, aesthetic qr code generator, vector svg qr code, 300 dpi printable qr, client-side private qr maker, bulk qr code generator, create qr code online, printable qr code high resolution",
     "howToName": "How to Create a Custom QR Code",
-    "howToDesc": "Design and generate a fully customized QR code with logo, colors, gradients, and frames in under 2 minutes — 100% free.",
+    "howToDesc": "Design and export a custom QR code with logo, colors, gradients, and frames in under 2 minutes.",
     "steps": [
-      { "name": "Enter your content", "text": "Choose a content type (URL, text, WiFi, vCard, email, SMS, event, etc.) and enter the data you want to encode." },
-      { "name": "Customize the design", "text": "Choose from 40+ dot styles, 19 eye frames, 23 eyeball patterns, and apply color gradients to create a unique look." },
-      { "name": "Add a logo", "text": "Upload your own logo or choose from 46 preset brand icons with automatic background removal and dot clearance control." },
-      { "name": "Pick a frame", "text": "Wrap your QR code in one of 51 decorative text frames with custom CTA text, fonts, and colors." },
-      { "name": "Download for free", "text": "Export your QR code in PNG (up to 4096px), SVG (vector), or PDF (300 DPI) — completely free, no watermark, no signup." }
+      {
+        "name": "Enter your content",
+        "text": "Choose from 17 content types (URL, text, WiFi, vCard, email, SMS, event, UPI, etc.) and enter the data you want to encode."
+      },
+      {
+        "name": "Customize the design",
+        "text": "Choose from {dotCount} dot styles, {eyeFrameCount} eye frames, {eyeballCount} eyeball patterns, and apply color gradients."
+      },
+      {
+        "name": "Add a logo",
+        "text": "Upload your own logo or choose from {logoCount} preset brand icons with automatic background removal and dot clearance control."
+      },
+      {
+        "name": "Pick a frame",
+        "text": "Wrap your QR code in {textStyleCount} decorative text frames or {silhouetteCount} silhouettes with custom CTA text and fonts."
+      },
+      {
+        "name": "Download for free",
+        "text": "Export your QR code in PNG (up to {maxPngPx}px), SVG (vector), PDF (300 DPI), or animated GIF — no watermark, no signup."
+      }
     ],
     "faqs": [
-      { "q": "How do I create a custom QR code?", "a": "Enter your URL, text, or contact information, choose from 40+ dot styles and 28 eye patterns, customize colors and gradients, add a logo from 46 presets or upload your own, pick a decorative frame, and download your QR code in PNG, SVG, or PDF format — completely free." },
-      { "q": "Is the QR code generator free?", "a": "Yes, GenerateCustomQR is 100% free with all features unlocked — no signup, no watermarks, no usage limits. You get full access to 40+ dot styles, 51 text frames, 121 templates, logo embedding, batch generation, and PNG/SVG/PDF export at no cost." },
-      { "q": "What types of QR codes can I create?", "a": "You can create QR codes for 12 different content types: URLs, plain text, WiFi credentials, vCards (contact cards), emails, SMS messages, calendar events, phone numbers, cryptocurrency addresses, Google Maps locations, PayPal payment links, and App Store links." },
-      { "q": "Can I add a logo to my QR code?", "a": "Yes, you can upload your own logo or choose from 46 preset brand icons including Instagram, WhatsApp, YouTube, Facebook, and more. Features include automatic background removal, adjustable dot clearance around the logo, multiple card shapes, and brand or custom color modes." },
-      { "q": "What download formats are available?", "a": "You can download QR codes in three formats: PNG (up to 4096×4096 pixels for print), SVG (infinitely scalable vector for designers), and PDF (300 DPI print-ready). All formats are free with no watermarks. You can also copy the QR code directly to your clipboard." },
-      { "q": "Can I generate QR codes in bulk?", "a": "Yes, GenerateCustomQR supports batch generation of up to 500 QR codes at once. Upload a CSV file with your data, map the columns, choose your design settings, and download all QR codes as a ZIP file in PNG, SVG, or PDF format." },
-      { "q": "Do QR codes created here expire?", "a": "No! All QR codes generated on GenerateCustomQR are static and permanent. The data is encoded directly into the QR code image, so it works forever without any server, subscription, or tracking dependency." }
+      {
+        "q": "How do I create a custom QR code?",
+        "a": "Enter your URL, text, or contact information, choose from {dotCount} dot styles and {eyeFrameCount} eye frames, customize colors and gradients, add a logo from {logoCount} presets or upload your own, pick a decorative frame, and download in PNG, SVG, PDF, or GIF format."
+      },
+      {
+        "q": "Is the QR code generator free?",
+        "a": "Yes, GenerateCustomQR is free with core features unlocked — no signup, no watermarks, and no expiration. You get access to {dotCount} dot styles, {textStyleCount} text frames, {templateCount} templates, logo embedding, and PNG/SVG/PDF export."
+      },
+      {
+        "q": "What types of QR codes can I create?",
+        "a": "You can create QR codes for 17 active content types: URLs, plain text, WiFi credentials, vCards, emails, SMS messages, WhatsApp chats, calendar events, phone calls, UPI, crypto wallets, Google Maps locations, PayPal links, App Store, Google Play, social handles, and Google Reviews."
+      },
+      {
+        "q": "Can I add a logo to my QR code?",
+        "a": "Yes, you can upload your own logo or choose from {logoCount} preset brand icons including Instagram, WhatsApp, YouTube, and Facebook. Features include automatic background removal, adjustable dot clearance, card shapes, and brand or custom color modes."
+      },
+      {
+        "q": "What download formats are available?",
+        "a": "You can download QR codes in PNG (up to {maxPngPx}×{maxPngPx} pixels for print), SVG (scalable vector), PDF (300 DPI print-ready), or animated GIF. You can also copy the QR image to your clipboard."
+      },
+      {
+        "q": "Can I generate QR codes in bulk?",
+        "a": "Batch CSV ZIP export (up to 50 rows per archive) is currently in final preparation and marked as Coming Soon inside the Content panel."
+      },
+      {
+        "q": "Do QR codes created here expire?",
+        "a": "No. All QR codes generated on GenerateCustomQR are static and permanent. The data is encoded directly into the QR code matrix, so it works without any server, subscription, or tracking dependency."
+      }
     ]
   },
   "scanner": {
@@ -27,12 +63,30 @@
     "description": "Instantly scan and read QR codes & barcodes online in your browser. Scan QR code on Android, iPhone, PC, or upload screenshots (Ctrl+V) — 100% free & private.",
     "keywords": "qr code scanner, scan qr code online, how to scan qr code on android, how to scan qr code in iphone, scan qr code from image, scan qr code from screenshot, qr code reader from photo, scan qr code without app, scan qr code on pc, barcode scanner online, whatsapp web qr code scanner, read qr code online",
     "faqs": [
-      { "q": "How do I scan a QR code without downloading an app?", "a": "You do not need to install any app. Modern iOS and Android phones have QR readers built into their native Camera apps. On PC, Mac, laptops, or tablets, open GenerateCustomQR Web Scanner to scan instantly with your webcam, upload a photo, or paste a screenshot with Ctrl+V." },
-      { "q": "Can you scan a QR code from a screenshot or saved image?", "a": "Yes! Switch to the 'Upload Image' tab on this page to select any saved PNG, JPG, WebP, or SVG file, or simply press Ctrl+V to paste a screenshot directly from your clipboard. Our scanner decodes it in milliseconds." },
-      { "q": "How do I scan a QR code on an iPhone or iPad?", "a": "Open the native Camera app from your Home Screen or Control Center, hold your camera steadily over the QR code, and tap the yellow notification banner that appears at the bottom of the viewfinder." },
-      { "q": "How do I scan a QR code on Android and Samsung devices?", "a": "Open your native Camera app or swipe down from the top of your screen to tap 'Scan QR code' in Quick Settings. You can also use Google Lens or our free web scanner in Google Chrome." },
-      { "q": "Where is the WhatsApp Web QR code scanner?", "a": "Open WhatsApp on your phone, go to Settings (iOS) or tap the Three Dots menu (Android), tap 'Linked Devices', and tap 'Link a Device'. Point your camera at the QR code displayed on web.whatsapp.com." },
-      { "q": "Is this online QR code scanner private and secure?", "a": "Yes, 100%. All decoding runs client-side directly inside your browser via WebAssembly. Your images and video feed are processed locally on your device and are never uploaded, stored, or tracked." }
+      {
+        "q": "How do I scan a QR code without downloading an app?",
+        "a": "You do not need to install any app. Modern iOS and Android phones have QR readers built into their native Camera apps. On PC, Mac, laptops, or tablets, open GenerateCustomQR Web Scanner to scan instantly with your webcam, upload a photo, or paste a screenshot with Ctrl+V."
+      },
+      {
+        "q": "Can you scan a QR code from a screenshot or saved image?",
+        "a": "Yes! Switch to the 'Upload Image' tab on this page to select any saved PNG, JPG, WebP, or SVG file, or simply press Ctrl+V to paste a screenshot directly from your clipboard. Our scanner decodes it in milliseconds."
+      },
+      {
+        "q": "How do I scan a QR code on an iPhone or iPad?",
+        "a": "Open the native Camera app from your Home Screen or Control Center, hold your camera steadily over the QR code, and tap the yellow notification banner that appears at the bottom of the viewfinder."
+      },
+      {
+        "q": "How do I scan a QR code on Android and Samsung devices?",
+        "a": "Open your native Camera app or swipe down from the top of your screen to tap 'Scan QR code' in Quick Settings. You can also use Google Lens or our free web scanner in Google Chrome."
+      },
+      {
+        "q": "Where is the WhatsApp Web QR code scanner?",
+        "a": "Open WhatsApp on your phone, go to Settings (iOS) or tap the Three Dots menu (Android), tap 'Linked Devices', and tap 'Link a Device'. Point your camera at the QR code displayed on web.whatsapp.com."
+      },
+      {
+        "q": "Is this online QR code scanner private and secure?",
+        "a": "Yes, 100%. All decoding runs client-side directly inside your browser via WebAssembly. Your images and video feed are processed locally on your device and are never uploaded, stored, or tracked."
+      }
     ]
   }
 }

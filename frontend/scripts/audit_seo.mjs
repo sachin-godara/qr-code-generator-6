@@ -194,6 +194,96 @@ scanForRatings(templatesDir);
 scanForRatings(componentsDir);
 scanForRatings(localesDir);
 
+// 7. Audit Feature Count Parity & Required UI Keys Across 5 Locales
+console.log('🔍 Auditing Studio Metric Parity & Required Landing/Studio Keys...');
+const optionsPath = path.resolve('src/data/options.ts');
+const templatesPath = path.resolve('src/data/templates.ts');
+const logosPath = path.resolve('src/data/presetLogoSvgs.ts');
+
+const optionsSrc = fs.readFileSync(optionsPath, 'utf8');
+const templatesSrc = fs.readFileSync(templatesPath, 'utf8');
+const logosSrc = fs.readFileSync(logosPath, 'utf8');
+
+const countArrayItems = (src, exportName, excludeNone = false) => {
+  const m = src.match(new RegExp(`export const ${exportName}\\s*=\\s*\\[([\\s\\S]*?)\\]`));
+  if (!m) return 0;
+  const items = m[1].match(/"([^"]+)"/g) || [];
+  return excludeNone ? items.filter((i) => i !== '"none"').length : items.length;
+};
+
+const actualMetrics = {
+  dotCount: countArrayItems(optionsSrc, 'DOT_STYLES'),
+  eyeFrameCount: countArrayItems(optionsSrc, 'EYE_FRAME_STYLES'),
+  eyeballCount: countArrayItems(optionsSrc, 'EYEBALL_STYLES'),
+  frameCount: countArrayItems(optionsSrc, 'FRAME_STYLES', true),
+  textStyleCount: countArrayItems(optionsSrc, 'TEXT_STYLES', true),
+  silhouetteCount: countArrayItems(optionsSrc, 'SILHOUETTE_STYLES', true),
+  templateCount: (templatesSrc.match(/^\s{2}\{\s*\r?\n\s{4}name:\s*"/gm) || []).length,
+  logoCount: ((logosSrc.match(/export const PRESET_LOGO_BRAND_COLORS[\s\S]*?=\s*\{([\s\S]*?)\};/)?.[1] || '').match(/^\s*[A-Za-z0-9_]+\s*:/gm) || []).length,
+};
+
+console.log(
+  `   Live engine counts: ${actualMetrics.dotCount} dots, ${actualMetrics.eyeFrameCount} eye frames, ` +
+  `${actualMetrics.eyeballCount} eyeballs, ${actualMetrics.textStyleCount} CTA frames, ` +
+  `${actualMetrics.templateCount} templates, ${actualMetrics.logoCount} logos`
+);
+
+const requiredKeys = [
+  'nav.brandTagline',
+  'studio.content.categories.essentials',
+  'studio.content.categories.messagingApps',
+  'studio.labels.templateApplied',
+  'landing.introTitle',
+  'landing.introSub',
+  'landing.stats.printSpec',
+  'landing.showcase.kicker',
+  'landing.showcase.title',
+  'landing.showcase.applyCta',
+  'landing.showcase.browseAll',
+  'landing.faq.sub',
+  'landing.faq.guideLink',
+];
+
+const staleCountPatterns = [
+  { re: /\b39\b/, label: 'stale count 39' },
+  { re: /\b51\b/, label: 'stale count 51' },
+  { re: /\b121\b/, label: 'stale count 121' },
+  { re: /\b4096\b/, label: 'stale max PNG 4096' },
+  { re: /\b40\+/, label: 'stale 40+ count' },
+  { re: /\b19\s+(?:eye|marcos|molduras|Augen|göz)/i, label: 'stale 19 eye frames' },
+  { re: /\b23\s+(?:eyeball|patrones|formatos|Augen|göz)/i, label: 'stale 23 eyeballs' },
+  { re: /\b28\s+(?:eye|göz)/i, label: 'stale 28 eye patterns' },
+  { re: /\b(?:up to|hasta|até|bis zu)\s+500\b|500['’]e\s+kadar/i, label: 'stale 500 batch claim' },
+];
+
+locales.forEach((loc) => {
+  const locData = JSON.parse(fs.readFileSync(path.join(localesDir, `${loc}.json`), 'utf8'));
+  const seoData = JSON.parse(fs.readFileSync(path.join(seoDir, `${loc}.json`), 'utf8'));
+
+  requiredKeys.forEach((dotKey) => {
+    totalChecks += 1;
+    const val = dotKey.split('.').reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), locData);
+    if (typeof val !== 'string' || val.trim().length === 0) {
+      errors.push(`[i18n/${loc}.json] Missing required key: ${dotKey}`);
+    }
+  });
+
+  const scopedText = JSON.stringify({
+    landing_intro: locData.landing?.introTitle,
+    landing_stats: locData.landing?.stats,
+    landing_showcase: locData.landing?.showcase,
+    landing_features: locData.landing?.features,
+    seo_home: seoData.home,
+  });
+
+  staleCountPatterns.forEach(({ re, label }) => {
+    totalChecks += 1;
+    if (re.test(scopedText)) {
+      errors.push(`[parity/${loc}] Found ${label} in landing/seo copy — use dynamic {dotCount}/{templateCount}/etc. placeholders`);
+    }
+  });
+});
+
 console.log('\n===================================================');
 console.log(`TOTAL AUDIT CHECKS: ${totalChecks}`);
 console.log(`ERRORS: ${errors.length}`);

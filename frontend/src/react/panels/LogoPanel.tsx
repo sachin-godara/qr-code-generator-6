@@ -34,7 +34,7 @@ export function LogoPanel() {
   const hasLogo = settings.preset_logo !== "None" || !!settings.logo_image;
 
   return (
-    <div className="bg-white rounded-xl border border-outline-variant space-y-6 p-6">
+    <div className="space-y-6">
       {/* Custom Premium Drag-and-Drop Zone */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row items-center justify-center border-2 border-dashed border-outline-variant hover:border-primary/40 rounded-2xl p-4 sm:p-5 bg-surface/40 hover:bg-primary/5 transition-all duration-300 cursor-pointer relative group overflow-hidden gap-3">
@@ -93,17 +93,13 @@ export function LogoPanel() {
         </div>
       </div>
 
-      <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-outline-variant/50"></div>
-        <span className="flex-shrink-0 mx-4 text-[10px] text-on-surface-variant uppercase font-bold tracking-wider">{t("studio.logo.choosePreset")}</span>
-        <div className="flex-grow border-t border-outline-variant/50"></div>
-      </div>
-      
-      {/* Visual Theme Style Selector (Inspired by Phosphor Icons & iOS 18) */}
-      <div className="space-y-2 p-3.5 bg-gradient-to-br from-surface-container-lowest via-surface/60 to-surface-container-low rounded-2xl border border-outline-variant/60 shadow-2xs">
+      <div className="border-t border-outline-variant/60" />
+
+      {/* Visual Theme Style Selector */}
+      <div className="space-y-2 p-3.5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80">
         <div className="text-xs font-bold text-on-surface flex items-center justify-between">
           <span className="flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-sm text-primary">auto_awesome</span>
+            <span className="material-symbols-outlined text-sm text-primary">tune</span>
             Icon Visual Style
           </span>
         </div>
@@ -182,8 +178,8 @@ export function LogoPanel() {
           </div>
         </div>
 
-        {/* Scrollable Category Filter Pills */}
-        <div className="flex overflow-x-auto gap-1 p-1 bg-surface-container-low rounded-xl custom-scrollbar snap-x mb-2 border border-outline-variant/30">
+        {/* Category Filter Pills (wrapping cleanly without horizontal clipping) */}
+        <div className="flex flex-wrap gap-1 p-1 bg-surface-container-low rounded-xl mb-2 border border-outline-variant/40">
           {LOGO_CATEGORIES.map((category) => {
             const catKeyMap: Record<string, string> = {
               "All": "all",
@@ -198,7 +194,7 @@ export function LogoPanel() {
                 key={category}
                 type="button"
                 onClick={() => setActiveLogoCategory(category)}
-                className={`relative px-4 py-2 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 flex items-center justify-center snap-start outline-none ${activeLogoCategory === category
+                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-200 flex items-center justify-center outline-none cursor-pointer ${activeLogoCategory === category
                     ? "text-primary"
                     : "text-on-surface-variant hover:text-on-surface hover:bg-black/5"
                   }`}
@@ -429,7 +425,7 @@ export function LogoPanel() {
                     onClick={() => updateSettings({ logo_card_shape: shape as any })}
                     className={`py-2.5 px-1 sm:p-3 border rounded-xl text-xs flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-all duration-200 overflow-hidden text-center touch-press ${isSelected
                       ? "bg-primary/10 text-primary border-primary font-bold shadow-sm ring-2 ring-primary/15"
-                      : "bg-white hover:bg-muted border-outline-variant text-on-surface"
+                      : "bg-white hover:bg-surface-container border-outline-variant text-on-surface"
                       }`}
                   >
                     {shape === "None" && <span className="material-symbols-outlined text-base sm:text-sm shrink-0">block</span>}

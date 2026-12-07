@@ -36,7 +36,7 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16 space-y-12">
     
     <!-- Footer Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.8fr] gap-8 lg:gap-10">
       
       <!-- Brand & Description -->
       <div class="space-y-4 lg:col-span-1">
@@ -63,7 +63,7 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
               </g>
             </svg>
           </div>
-          <span class="text-xl font-black tracking-tight text-on-surface">GenerateCustomQR</span>
+          <span class="text-lg font-extrabold tracking-tight text-on-surface">GenerateCustomQR</span>
         </a>
         <p class="text-sm text-on-surface-variant leading-relaxed">
           {t(currentLocale, 'footer.desc')}
@@ -83,7 +83,7 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
           <li><a href={eventQrUrl} class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">{t(currentLocale, 'footer.eventQR')}</a></li>
           <li><a href={emailQrUrl} class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">{t(currentLocale, 'footer.emailQR')}</a></li>
           <li><a href={freeGenUrl} class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">{t(currentLocale, 'footer.freeGenerator')}</a></li>
-          <li><a href={scannerUrl} class="text-sm font-bold text-primary hover:text-primary-hover transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">crop_free</span> {t(currentLocale, 'footer.scanner')}</a></li>
+          <li><a href={scannerUrl} class="text-sm font-semibold text-on-surface hover:underline transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">crop_free</span> {t(currentLocale, 'footer.scanner')}</a></li>
         </ul>
       </nav>
 
@@ -123,8 +123,8 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
         <p class="text-xs text-on-surface-variant font-medium">{t(currentLocale, 'footer.copyright', { year: currentYear })}</p>
       </div>
 
-      <div class="flex items-center gap-2 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
-        <span class="material-symbols-outlined text-[14px]">verified</span>
+      <div class="flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full border border-outline-variant">
+        <span class="material-symbols-outlined text-[14px] text-accent">verified</span>
         <span>{t(currentLocale, 'footer.isoBadge')}</span>
       </div>
     </div>

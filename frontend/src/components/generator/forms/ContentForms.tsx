@@ -8,11 +8,11 @@ const Input = ({ label, id: propId, name: propName, ...props }: any) => {
   const name = propName || id;
   return (
     <div className="space-y-1">
-      {label && <label htmlFor={id} className="text-xs font-medium text-muted-foreground">{label}</label>}
+      {label && <label htmlFor={id} className="text-xs font-semibold text-on-surface-variant">{label}</label>}
       <input 
         id={id}
         name={name}
-        className="w-full p-3 sm:p-2.5 text-base sm:text-sm rounded-lg border border-input bg-background placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
+        className="w-full p-3 sm:p-2.5 text-base sm:text-sm rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 hover:border-outline focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all"
         {...props}
       />
     </div>
@@ -25,11 +25,11 @@ const Textarea = ({ label, id: propId, name: propName, ...props }: any) => {
   const name = propName || id;
   return (
     <div className="space-y-1">
-      {label && <label htmlFor={id} className="text-xs font-medium text-muted-foreground">{label}</label>}
+      {label && <label htmlFor={id} className="text-xs font-semibold text-on-surface-variant">{label}</label>}
       <textarea 
         id={id}
         name={name}
-        className="w-full p-2.5 text-sm rounded-lg border border-input bg-background placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow min-h-[80px]"
+        className="w-full p-2.5 text-sm rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 hover:border-outline focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all min-h-[80px]"
         {...props}
       />
     </div>
@@ -42,11 +42,11 @@ const Select = ({ label, children, id: propId, name: propName, ...props }: any) 
   const name = propName || id;
   return (
     <div className="space-y-1">
-      {label && <label htmlFor={id} className="text-xs font-medium text-muted-foreground">{label}</label>}
+      {label && <label htmlFor={id} className="text-xs font-semibold text-on-surface-variant">{label}</label>}
       <select 
         id={id}
         name={name}
-        className="w-full p-2.5 text-sm rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
+        className="w-full p-2.5 text-sm rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-outline focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all"
         {...props}
       >
         {children}
@@ -596,7 +596,7 @@ export const GoogleReviewForm = () => {
         value={inputVal}
         onChange={(e: any) => setInputVal(e.target.value)}
       />
-      <p className="text-xs text-muted-foreground leading-relaxed">
+      <p className="text-xs text-on-surface-variant leading-relaxed">
         {t(
           "studio.forms.googleReview.hint",
           {},
@@ -604,8 +604,8 @@ export const GoogleReviewForm = () => {
         )}
       </p>
       {resolvedUrl && (
-        <div className="p-2.5 rounded-lg bg-muted/50 border border-border text-xs break-all">
-          <span className="font-semibold text-foreground mr-1.5">
+        <div className="p-2.5 rounded-lg bg-surface-container border border-outline-variant text-xs break-all">
+          <span className="font-semibold text-on-surface mr-1.5">
             {t("studio.forms.googleReview.resolvedLabel", {}, "Target URL:")}
           </span>
           <span className="font-mono text-primary">{resolvedUrl}</span>

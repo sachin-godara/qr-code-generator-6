@@ -31,14 +31,14 @@ export function TemplatesPanel() {
   );
 
   return (
-    <div className="bg-surface-container-lowest p-gutter rounded-2xl border border-outline-variant shadow-sm space-y-4">
-      <div className="hidden sm:flex overflow-x-auto gap-1 p-1 bg-surface-container-low rounded-xl custom-scrollbar snap-x mb-2 border border-outline-variant/30">
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1 p-1 bg-surface-container-low rounded-xl mb-2 border border-outline-variant/40">
         {TEMPLATE_CATEGORIES.map(cat => (
           <button
             key={cat.id}
             type="button"
             onClick={() => setActiveTemplateCategory(cat.id)}
-            className={`relative px-4 py-2 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 flex items-center justify-center snap-start outline-none ${activeTemplateCategory === cat.id
+            className={`relative px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-200 flex items-center justify-center outline-none cursor-pointer ${activeTemplateCategory === cat.id
                 ? "text-primary"
                 : "text-on-surface-variant hover:text-on-surface hover:bg-black/5"
               }`}
@@ -96,19 +96,6 @@ export function TemplatesPanel() {
                     GIF
                   </span>
                 )}
-                {/* Overlay dots for primary colors */}
-                <div className="absolute bottom-1 right-1 flex gap-0.5 bg-white/90 backdrop-blur-[2px] p-0.5 rounded-full shadow-sm border border-outline-variant/30 opacity-80 group-hover/template:opacity-100 transition-opacity">
-                  <span
-                    className="w-2 h-2 rounded-full border border-black/10"
-                    style={{ backgroundColor: template.settings.dots_color || "#000" }}
-                    title={`Foreground: ${template.settings.dots_color}`}
-                  />
-                  <span
-                    className="w-2 h-2 rounded-full border border-black/10"
-                    style={{ backgroundColor: template.settings.bg_color || "#fff" }}
-                    title={`Background: ${template.settings.bg_color}`}
-                  />
-                </div>
               </div>
             </StylePreviewCard>
           );

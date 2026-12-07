@@ -9,9 +9,10 @@ from limiter import limiter
 from fastapi import APIRouter, HTTPException, Request, UploadFile, File
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 
-from services.scan_service import deep_scan_qr
+from services.scan_service import deep_scan_qr_detailed, deep_scan_pdf_detailed
+from services.url_resolver_service import resolve_short_url
 from engines.frames.silhouette import SILHOUETTE_SPECS
 from engines.halftone import verify_and_tune_halftone
 
@@ -354,31 +355,48 @@ async def generate_batch(payload: BatchQRRequest, request: Request):
         logger.exception("Batch QR generation failed")
         raise HTTPException(status_code=500, detail="Batch generation failed due to internal error")
 
-ALLOWED_IMAGE_MIMES = {
+ALLOWED_SCAN_MIMES = {
     "image/png", "image/jpeg", "image/jpg", "image/webp",
-    "image/gif", "image/bmp", "image/tiff", "application/octet-stream"
+    "image/gif", "image/bmp", "image/tiff", "application/pdf",
+    "application/octet-stream"
 }
 
 @router.post("/scan")
 @limiter.limit("60/minute")
 async def scan_qr_file(request: Request, file: UploadFile = File(...)):
     try:
-        if file.content_type and file.content_type.lower() not in ALLOWED_IMAGE_MIMES:
+        content_type = (file.content_type or "").lower()
+        if content_type and content_type not in ALLOWED_SCAN_MIMES:
             raise HTTPException(
                 status_code=400,
-                detail="Invalid file type. Please upload a valid image file (PNG, JPEG, WebP, GIF, BMP)."
+                detail="Invalid file type. Please upload a valid image or PDF file (PNG, JPEG, WebP, GIF, BMP, PDF)."
             )
 
         file_bytes = await file.read()
         if len(file_bytes) == 0:
             raise HTTPException(status_code=400, detail="Uploaded file is empty.")
         if len(file_bytes) > 10 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail="File too large. Maximum scan image size is 10 MB.")
+            raise HTTPException(status_code=413, detail="File too large. Maximum scan file size is 10 MB.")
 
-        # Run computer vision processing in threadpool so it doesn't block async event loop
-        decoded_text = await run_in_threadpool(deep_scan_qr, file_bytes)
+        filename = (file.filename or "").lower()
+        looks_like_pdf = (
+            content_type == "application/pdf"
+            or filename.endswith(".pdf")
+            or file_bytes.lstrip()[:5] == b"%PDF-"
+        )
+        if looks_like_pdf and file_bytes.lstrip()[:5] != b"%PDF-":
+            raise HTTPException(status_code=400, detail="Invalid PDF file header.")
+
+        # Run computer vision or PDF rendering in threadpool so it doesn't block async event loop
+        scanner_fn = deep_scan_pdf_detailed if looks_like_pdf else deep_scan_qr_detailed
+        matches = await run_in_threadpool(scanner_fn, file_bytes)
         
-        return {"success": True, "text": decoded_text}
+        return {
+            "success": True,
+            "text": matches[0]["text"],
+            "format": matches[0]["format"],
+            "results": matches,
+        }
     except HTTPException:
         raise
     except ValueError as ve:
@@ -386,3 +404,23 @@ async def scan_qr_file(request: Request, file: UploadFile = File(...)):
     except Exception as e:
         logger.exception("Failed to deep scan QR image")
         raise HTTPException(status_code=500, detail="Failed to analyze image for QR code")
+
+
+class ResolveUrlRequest(BaseModel):
+    url: HttpUrl
+
+
+@router.post("/resolve-url")
+@limiter.limit("30/minute")
+async def resolve_shortened_url(request: Request, body: ResolveUrlRequest):
+    try:
+        resolved = await run_in_threadpool(resolve_short_url, str(body.url))
+        return {
+            "success": True,
+            **resolved,
+        }
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception:
+        logger.exception("Failed to resolve destination URL")
+        raise HTTPException(status_code=502, detail="Could not reach destination URL.")
