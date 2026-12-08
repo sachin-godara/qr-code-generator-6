@@ -1,7 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const DIST_DIR = path.resolve('frontend/dist');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_DIR = path.resolve(__dirname, '../dist');
 
 function getAllHtmlFiles(dir, list = []) {
   if (!fs.existsSync(dir)) return list;

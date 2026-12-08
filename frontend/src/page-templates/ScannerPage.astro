@@ -1,10 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
-import QRScannerApp from '../react/scanner/QRScannerApp';
+import QRScannerEn from '../react/islands/QRScanner.en';
+import QRScannerEs from '../react/islands/QRScanner.es';
+import QRScannerPt from '../react/islands/QRScanner.pt';
+import QRScannerDe from '../react/islands/QRScanner.de';
+import QRScannerTr from '../react/islands/QRScanner.tr';
 import Footer from '../components/layout/Footer.astro';
 import { type Locale } from '../i18n/config';
 import { getPageSeo, getLocalizedUrl, t } from '../i18n/utils';
+import AstroIcon from '../components/ui/AstroIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -44,7 +49,17 @@ const faqs = seo.faqs || [];
         </p>
       </div>
 
-      <QRScannerApp client:load locale={locale} />
+      {locale === 'es' ? (
+        <QRScannerEs client:load />
+      ) : locale === 'pt' ? (
+        <QRScannerPt client:load />
+      ) : locale === 'de' ? (
+        <QRScannerDe client:load />
+      ) : locale === 'tr' ? (
+        <QRScannerTr client:load />
+      ) : (
+        <QRScannerEn client:load />
+      )}
     </section>
 
     <!-- 2. MOBILE CAMERA STEPS & SUPPORTED FORMATS -->
@@ -133,12 +148,10 @@ const faqs = seo.faqs || [];
                 <details class="group py-4">
                   <summary class="flex items-center justify-between gap-4 cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm">
                     <span class="text-sm sm:text-[15px] font-semibold text-on-surface">{faq.q}</span>
-                    <span
-                      class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-150 group-open:rotate-180 shrink-0"
-                      aria-hidden="true"
-                    >
-                      expand_more
-                    </span>
+                    <AstroIcon
+                      name="chevron-down"
+                      class="w-5 h-5 text-on-surface-variant transition-transform duration-150 group-open:rotate-180 shrink-0"
+                    />
                   </summary>
                   <div class="pt-2.5 pr-8">
                     <p class="text-[13px] text-on-surface-variant leading-relaxed">{faq.a}</p>

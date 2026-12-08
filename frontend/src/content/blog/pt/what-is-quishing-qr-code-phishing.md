@@ -38,30 +38,18 @@ Ao contrário do phishing clássico por e-mail, o quishing mascara os links crim
 
 ---
 
-## O Quishing em Números: Cenário de Ameaças em 2026
+## Por Que o Quishing Contorna Defesas Tradicionais
 
-Relatórios de inteligência das principais empresas de segurança digital revelam o crescimento explosivo desses ataques:
+Quatro fatores técnicos explicam por que golpes com QR codes superam filtros comuns de e-mail:
 
-<div class="blog-stat-grid">
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-red-600">+340%</div>
-    <div class="blog-stat-label">Aumento Global de Quishing (2024–2026)</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-amber-600">89%</div>
-    <div class="blog-stat-label">Empresas Atacadas Anualmente</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-blue-600">0.4s</div>
-    <div class="blog-stat-label">Tempo Médio de Resolução da Câmera</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-emerald-600">US$ 4,8M</div>
-    <div class="blog-stat-label">Custo Médio de Vazamento Corporativo</div>
-  </div>
-</div>
+| Fator de Risco | Phishing Clássico por Link | Ataque Quishing Óptico | Defesa Técnica |
+|---|---|---|---|
+| **Inspeção de E-mail** | Gateways analisam texto de URLs e links HTML | O link vai embutido em imagens PNG ou PDFs | Decodificação óptica e OCR nos filtros de e-mail |
+| **Dispositivo Alvo** | Computador corporativo protegido com EDR | Celular pessoal sem controle de segurança da empresa | Filtragem DNS via MDM e chaves físicas FIDO2 |
+| **Verificação Visual** | Usuário confere o link ao passar o mouse | O olho humano não consegue decifrar módulos QR | Validar sempre o domínio exibido pela câmera antes de tocar |
+| **Persistência Física** | Campanhas digitais passageiras | Adesivos falsos colados em parquímetros ou placas | Conferir fisicamente sinais de adesivo sobreposto |
 
-O sucesso do quishing deve-se a um fator psicológico: as pessoas confiam naturalmente em códigos visuais porque o olho humano não consegue ler os dados da matriz diretamente.
+A força psicológica do quishing está na combinação de confiança visual e troca para o celular pessoal fora da rede corporativa.
 
 ---
 
@@ -128,13 +116,13 @@ Códigos espalhados em eventos promovendo "Wi-Fi Grátis" que conectam a roteado
 
 ---
 
-## Casos Reais de Grande Impacto
+## Cenários Típicos e Mecânica do Golpe
 
-### Caso A: Ataque ao Setor Energético
-No final de 2024, mais de 1.000 contas corporativas de um grupo de energia foram comprometidas em menos de 4 horas através de QR codes em arquivos PDF.
+### Cenário 1: Alertas Urgentes de RH ou Autenticação em Anexo PDF
+Golpistas enviam PDFs com QR codes simulando expiração de MFA ou avisos internos. Ao escanear no celular, o usuário cai em um proxy reverso (AiTM) idêntico ao portal corporativo, capturando senha e cookie de sessão caso chaves FIDO2/WebAuthn não sejam exigidas.
 
-### Caso B: Golpe dos Parquímetros Urbanos
-Milhares de parquímetros em grandes cidades foram adulterados com adesivos falsos, causando prejuízos médios de US$ 350 por motorista.
+### Cenário 2: Adesivos Falsos em Parquímetros e Placas de Pagamento
+Criminosos aplicam adesivos maliciosos diretamente sobre QR codes legítimos em estacionamentos ou pontos de venda. O motorista é redirecionado a páginas falsas solicitando dados de cartão fora do domínio oficial do serviço.
 
 ---
 
@@ -215,7 +203,7 @@ Milhares de parquímetros em grandes cidades foram adulterados com adesivos fals
       </li>
       <li class="blog-checklist-item">
         <span class="material-symbols-outlined icon-check text-[18px]">check</span>
-        Verifique códigos suspeitos com um leitor privado sem servidores
+        Verifique códigos suspeitos com um leitor privado local antes de abrir links
       </li>
     </ul>
   </div>
@@ -248,19 +236,21 @@ Milhares de parquímetros em grandes cidades foram adulterados com adesivos fals
 
 ---
 
-## Por Que QR Codes Estáticos e Sem Servidor são Mais Seguros
+## Por Que QR Codes Estáticos Diretos são Mais Seguros
 
-No **[GenerateCustomQR](/pt/)** toda a codificação é feita 100% no seu navegador, sem servidores intermediários:
+Riscos corporativos também surgem quando empresas dependem de redirecionadores dinâmicos de terceiros. Se a plataforma intermediária for invadida ou desativada, todos os códigos impressos podem ser desviados para destinos maliciosos.
 
-- **100% Soberano e Direto:** A carga de dados aponta diretamente para o seu domínio oficial sem passar por servidores de redirecionamento de terceiros.
-- **Sem Logs de Telemetria:** Nenhuma informação de acesso, endereço IP ou geolocalização dos usuários é coletada ou gravada em bancos de dados externos.
-- **Imune a Sequestro de Links:** Como os dados são codificados permanentemente no arquivo gráfico, eles nunca podem ser alterados ou redirecionados por falhas de terceiros.
+No **[GenerateCustomQR](/pt/)**, os códigos estáticos gravam o destino diretamente na matriz sem servidores proxy de redirecionamento na leitura (e a pré-visualização e exportação PNG rodam localmente no seu navegador):
+
+- **Destino Direto ao Seu Domínio:** Os dados apontam diretamente para o endereço oficial, sem redirecionadores de rastreamento.
+- **Sem Logs de Escaneamento:** Nenhuma informação de data, IP ou localização de leitura é gravada no momento do scan.
+- **Imune a Sequestro de Redirecionamento:** Como os dados ficam gravados no desenho, não podem ser alterados remotamente por invasões em contas terceiras.
 
 ---
 
 ## Conclusão e Recomendações
 
-1. **Treinamento:** Conscientize os funcionários sobre golpes ópticos via QR code.
-2. **Proteção FIDO2:** Adote chaves físicas para proteger contas importantes.
-3. **Gerador Confiável:** Crie QR codes seguros e permanentes no **[GenerateCustomQR](/pt/)**.
-4. **Leitor Privado:** Utilize nosso **[Scanner de QR Code](/pt/escanear-qr-code/)** para verificar links com total privacidade antes de abri-los.
+1. **Treinamento:** Conscientize os funcionários a checar o domínio real ao abrir links via QR code.
+2. **Proteção FIDO2:** Adote chaves físicas vinculadas ao domínio para bloquear proxies de phishing.
+3. **Códigos Estáticos Diretos:** Crie QR codes permanentes no **[GenerateCustomQR](/pt/)** sem servidores intermediários de redirecionamento.
+4. **Inspeção Segura:** Utilize nosso **[Scanner de QR Code](/pt/escanear-qr-code/)** (com opção *Somente Local*) para conferir o conteúdo bruto antes de abrir links desconhecidos.

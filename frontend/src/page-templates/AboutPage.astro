@@ -2,6 +2,9 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import { STUDIO_METRICS } from '../data/metrics';
+import AstroIcon from '../components/ui/AstroIcon.astro';
+import { type AstroIconName } from '../lib/astroIcons';
 
 interface Props {
   locale: Locale;
@@ -18,7 +21,7 @@ const metaMap: Record<Locale, {
   missionP1: string;
   missionP2: string;
   diffTitle: string;
-  diffItems: Array<{ icon: string; title: string; desc: string }>;
+  diffItems: Array<{ icon: AstroIconName; title: string; desc: string }>;
   ctaBtn: string;
 }> = {
   en: {
@@ -33,22 +36,22 @@ const metaMap: Record<Locale, {
     diffTitle: "What Makes Us Different?",
     diffItems: [
       {
-        icon: "money_off",
+        icon: "circle-dollar-sign",
         title: "Truly Free, No Subscriptions",
         desc: "We don't do bait-and-switch. You won't spend 10 minutes designing a QR code only to be hit with a paywall when you click download."
       },
       {
-        icon: "no_accounts",
+        icon: "user-x",
         title: "No Account Required",
         desc: "Jump straight into creating. We don't harvest your email address or force you to sign up to use our tools."
       },
       {
-        icon: "shield_lock",
+        icon: "shield-check",
         title: "Privacy First",
         desc: "We generate static QR codes. This means the data is encoded directly into the image. We don't use intermediary tracking links, and we don't store your data."
       },
       {
-        icon: "palette",
+        icon: "swatch-book",
         title: "Unmatched Customization",
         desc: "With granular control over dots, eyes, frames, gradients, and logo placement, you can create a QR code that perfectly aligns with your design system."
       }
@@ -67,22 +70,22 @@ const metaMap: Record<Locale, {
     diffTitle: "¿Qué nos hace diferentes?",
     diffItems: [
       {
-        icon: "money_off",
+        icon: "circle-dollar-sign",
         title: "100% Gratis Sin Suscripciones",
         desc: "Sin sorpresas. Nunca te pediremos datos de pago al terminar de diseñar tu código."
       },
       {
-        icon: "no_accounts",
+        icon: "user-x",
         title: "Sin Registro Obligatorio",
         desc: "Empieza a crear de inmediato sin introducir tu correo electrónico ni crear cuentas."
       },
       {
-        icon: "shield_lock",
+        icon: "shield-check",
         title: "Privacidad Garantizada",
-        desc: "Códigos QR estáticos sin intermediarios. Tu información nunca sale de tu navegador."
+        desc: "Códigos QR estáticos sin enlaces de seguimiento ni bases de datos de usuario."
       },
       {
-        icon: "palette",
+        icon: "swatch-book",
         title: "Personalización Total",
         desc: "Control absoluto de formas, colores, marcos y logos para cuidar la identidad de tu marca."
       }
@@ -101,22 +104,22 @@ const metaMap: Record<Locale, {
     diffTitle: "Por Que Escolher o GenerateCustomQR?",
     diffItems: [
       {
-        icon: "money_off",
+        icon: "circle-dollar-sign",
         title: "100% Gratuito de Verdade",
         desc: "Sem pegadinhas ou cobranças ocultas na hora do download."
       },
       {
-        icon: "no_accounts",
+        icon: "user-x",
         title: "Sem Necessidade de Conta",
         desc: "Crie instantaneamente sem formulários de cadastro."
       },
       {
-        icon: "shield_lock",
+        icon: "shield-check",
         title: "Privacidade em Primeiro Lugar",
         desc: "QR codes estáticos sem redirecionamentos suspeitos. Seus dados são exclusivamente seus."
       },
       {
-        icon: "palette",
+        icon: "swatch-book",
         title: "Design Sem Limites",
         desc: "Dezenas de estilos de pontos, molduras e inclusão de logotipo para destacar sua marca."
       }
@@ -135,22 +138,22 @@ const metaMap: Record<Locale, {
     diffTitle: "Was zeichnet uns aus?",
     diffItems: [
       {
-        icon: "money_off",
+        icon: "circle-dollar-sign",
         title: "Vollkommen kostenlos",
         desc: "Keine Abonnements, keine Wasserzeichen und keine Bezahlschranken beim Download."
       },
       {
-        icon: "no_accounts",
+        icon: "user-x",
         title: "Kein Account erforderlich",
         desc: "Sofort loslegen ohne Registrierung. Wir erfassen keine E-Mail-Adressen für die Nutzung unserer Tools."
       },
       {
-        icon: "shield_lock",
+        icon: "shield-check",
         title: "Datenschutz an erster Stelle",
         desc: "Wir erzeugen statische QR-Codes. Die Daten liegen direkt im Bildmuster ohne externe Umleitungs-Server."
       },
       {
-        icon: "palette",
+        icon: "swatch-book",
         title: "Maximale Gestaltungsfreiheit",
         desc: "Vollständige Kontrolle über Punkte, Rahmen, Farben und Logo-Einbettung passend zu Ihrem Corporate Design."
       }
@@ -169,22 +172,22 @@ const metaMap: Record<Locale, {
     diffTitle: "Bizi Farklı Kılan Nedir?",
     diffItems: [
       {
-        icon: "money_off",
+        icon: "circle-dollar-sign",
         title: "Tamamen Ücretsiz, Abonelik Yok",
         desc: "Sürpriz ödemeler yapmıyoruz. 10 dakika boyunca tasarladığınız bir QR kodunu indirmek için ödeme duvarıyla karşılaşmazsınız."
       },
       {
-        icon: "no_accounts",
+        icon: "user-x",
         title: "Kayıt Gerekmez",
         desc: "Doğrudan oluşturmaya başlayın. E-posta adresinizi toplamıyor ve araçlarımızı kullanmanız için kaydolmaya zorlamıyoruz."
       },
       {
-        icon: "shield_lock",
+        icon: "shield-check",
         title: "Önce Gizlilik",
         desc: "Statik QR kodları üretiyoruz. Bu, verilerin doğrudan görüntüye kodlandığı anlamına gelir. Araya takip bağlantısı koymuyoruz."
       },
       {
-        icon: "palette",
+        icon: "swatch-book",
         title: "Eşsiz Özelleştirme",
         desc: "Noktalar, gözler, çerçeveler, degradeler ve logo yerleşimi üzerinde ayrıntılı kontrol ile marka kimliğinize kusursuz uyum sağlar."
       }
@@ -216,20 +219,20 @@ const breadcrumbs = [
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/30 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 shadow-xs hover:shadow-md">
-      <span class="block text-3xl font-extrabold text-primary mb-1">39</span>
+    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
+      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">{STUDIO_METRICS.dotCount}</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.dotStyles')}</span>
     </div>
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/30 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 shadow-xs hover:shadow-md">
-      <span class="block text-3xl font-extrabold text-primary mb-1">51</span>
+    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
+      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">{STUDIO_METRICS.textStyleCount}</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.frames')}</span>
     </div>
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/30 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 shadow-xs hover:shadow-md">
-      <span class="block text-3xl font-extrabold text-primary mb-1">121</span>
+    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
+      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">{STUDIO_METRICS.templateCount}</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.presets')}</span>
     </div>
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/30 hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300 shadow-xs hover:shadow-md">
-      <span class="block text-3xl font-extrabold text-emerald-600 mb-1">100%</span>
+    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
+      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">100%</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.free')}</span>
     </div>
   </div>
@@ -243,7 +246,7 @@ const breadcrumbs = [
     {pageMeta.diffItems.map((item) => (
       <div class="flex gap-4 items-start p-4 rounded-2xl bg-surface-container/50 border border-outline-variant/30 hover:border-primary/30 hover:bg-surface-container transition-all duration-200">
         <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined">{item.icon}</span>
+          <AstroIcon name={item.icon} class="w-5 h-5 shrink-0" />
         </div>
         <div>
           <h3 class="text-base font-bold text-on-surface mb-1">{item.title}</h3>
@@ -259,7 +262,7 @@ const breadcrumbs = [
       class="inline-flex items-center gap-2 bg-primary !text-white px-8 py-4 rounded-xl font-bold hover:bg-primary-hover transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 cursor-pointer no-underline"
     >
       <span class="!text-white">{pageMeta.ctaBtn}</span>
-      <span class="material-symbols-outlined text-[20px] !text-white">arrow_forward</span>
+      <AstroIcon name="arrow-right" class="w-5 h-5 !text-white shrink-0" />
     </a>
   </div>
 </LegalLayout>

@@ -4,6 +4,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import { defaultLocale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import AstroIcon from '../components/ui/AstroIcon.astro';
 
 const locale = defaultLocale;
 ---
@@ -13,55 +14,43 @@ const locale = defaultLocale;
   description="The page you are looking for does not exist. Return to the homepage to generate a free QR code."
   noindex={true}
 >
-  <style is:global>
-    @import '../styles/global.css';
-  </style>
-
-  <div class="min-h-screen bg-surface flex flex-col relative selection:bg-primary/20 selection:text-primary">
+  <div class="min-h-screen bg-surface flex flex-col">
     <Header locale={locale} />
-    
-    <!-- Decorative Background Elements -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] rounded-full bg-primary/5 blur-[80px]"></div>
-      <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] rounded-full bg-secondary/5 blur-[100px]"></div>
-    </div>
 
-    <!-- Main Content Area -->
-    <main class="flex-grow flex items-center justify-center p-6 relative z-10 min-h-[70vh]">
-      <div class="max-w-2xl w-full text-center">
-        <!-- Giant 404 Graphic -->
-        <div class="relative inline-block mb-8">
-          <h1 class="text-[120px] sm:text-[180px] font-extrabold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-primary/80 to-secondary/80 select-none">
-            404
-          </h1>
-          <div class="absolute inset-0 flex items-center justify-center backdrop-blur-[2px] bg-white/10 rounded-[3rem] -z-10 transform scale-110"></div>
-          <div class="absolute -bottom-4 right-0 w-24 h-24 bg-surface-container rounded-2xl shadow-xl flex items-center justify-center transform rotate-12 border border-outline-variant/50">
-            <span class="material-symbols-outlined text-[48px] text-primary">broken_image</span>
+    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-16">
+      <div class="max-w-lg w-full bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 sm:p-10 text-center space-y-6 surface-ring-vercel">
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface">
+            <AstroIcon name="compass" class="w-6 h-6 shrink-0" strokeWidth={1.65} />
           </div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant text-on-surface-variant">
+            404
+          </span>
         </div>
 
-        <h2 class="text-3xl sm:text-4xl font-bold text-on-surface mb-4 tracking-tight">
-          {t(locale, 'errors.title404', undefined, "Page Not Found")}
-        </h2>
-        
-        <p class="text-lg text-on-surface-variant max-w-lg mx-auto mb-12">
-          {t(locale, 'errors.desc404', undefined, "The page you are looking for has vanished, moved, or never existed. Let's get you back on track.")}
-        </p>
+        <div class="space-y-2">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+            {t(locale, 'errors.title404', undefined, 'Page Not Found')}
+          </h1>
+          <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
+            {t(locale, 'errors.desc404', undefined, "The page you are looking for has vanished, moved, or never existed. Let's get you back on track.")}
+          </p>
+        </div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <a
             href={getLocalizedUrl(locale, '/')}
-            class="w-full sm:w-auto px-8 py-4 bg-primary text-white font-bold rounded-2xl hover:bg-primary-hover hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2"
+            class="w-full sm:w-auto px-5 py-2.5 bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
           >
-            <span class="material-symbols-outlined">qr_code_2</span>
-            {t(locale, 'nav.generator')}
+            <AstroIcon name="qr-code" class="w-[18px] h-[18px] shrink-0" />
+            <span>{t(locale, 'nav.generator')}</span>
           </a>
           <a
             href={getLocalizedUrl(locale, '/qr-code-scanner')}
-            class="w-full sm:w-auto px-8 py-4 bg-surface-container-high text-on-surface font-bold rounded-2xl hover:bg-surface-container-highest hover:scale-105 active:scale-95 transition-all duration-300 border border-outline-variant/50 shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+            class="w-full sm:w-auto px-5 py-2.5 bg-surface-container-low hover:bg-surface-container text-on-surface text-sm font-semibold rounded-xl border border-outline-variant transition-colors flex items-center justify-center gap-2"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">crop_free</span>
-            {t(locale, 'nav.scan')}
+            <AstroIcon name="scan-qr-code" class="w-[18px] h-[18px] shrink-0" />
+            <span>{t(locale, 'nav.scan')}</span>
           </a>
         </div>
       </div>

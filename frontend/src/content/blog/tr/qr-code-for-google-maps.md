@@ -143,7 +143,7 @@ Sade bir karekod yerine net bir mesaj içeren çerçeve kullanın:
 - *"Bizi Haritada Bulun"*
 - *"Mekana Navigasyon Başlat"*
 
-GenerateCustomQR, özelleştirilebilir yazı tipi ve renklere sahip **51 farklı metin çerçevesi** sunar.
+GenerateCustomQR, özelleştirilebilir yazı tipi ve renklere sahip **57 farklı metin çerçevesi** sunar.
 
 ## Baskı İçin Boyutlandırma Rehberi
 

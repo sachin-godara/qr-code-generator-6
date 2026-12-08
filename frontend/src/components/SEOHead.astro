@@ -54,16 +54,7 @@ const xDefaultUrl = alternateUrls.find((a) => a.locale === 'en')?.url || `${site
 const isArticle = pageType === 'article' || (Astro.url.pathname.includes('/blog/') && !Astro.url.pathname.endsWith('/blog') && !Astro.url.pathname.endsWith('/blog/'));
 const isScanner = pageType === 'scanner' || Astro.url.pathname.includes('/qr-code-scanner') || Astro.url.pathname.includes('/qr-kod-okuyucu') || Astro.url.pathname.includes('/qr-code-scannen') || Astro.url.pathname.includes('/escanear-codigo-qr') || Astro.url.pathname.includes('/escanear-qr-code');
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/es/' || Astro.url.pathname === '/pt/' || Astro.url.pathname === '/de/' || Astro.url.pathname === '/tr/' || Astro.url.pathname === '/es' || Astro.url.pathname === '/pt' || Astro.url.pathname === '/de' || Astro.url.pathname === '/tr';
-const isApp = !isArticle && (
-  pageType === 'generator' || pageType === 'scanner' || isHome || isScanner ||
-  canonicalPath.includes('/free-qr-code-generator') ||
-  canonicalPath.endsWith('/wifi-qr-code') || canonicalPath.endsWith('/wifi-qr-code/') ||
-  canonicalPath.includes('/vcard-qr-code') ||
-  canonicalPath.includes('/qr-code-with-logo') ||
-  canonicalPath.includes('/url-qr-code-generator') ||
-  canonicalPath.includes('/email-qr-code') ||
-  canonicalPath.includes('/event-qr-code')
-);
+const isApp = !isArticle && (pageType === 'generator' || pageType === 'scanner' || isHome || isScanner);
 ---
 
 <!-- Primary Meta Tags -->
@@ -126,7 +117,7 @@ const isApp = !isArticle && (
     "name": "GenerateCustomQR",
     "url": "https://generatecustomqr.com",
     "inLanguage": currentLocaleInfo.hreflang,
-    "description": "Free custom QR code generator with logo, 40+ dot styles, and vector SVG/PDF export.",
+    "description": `Free custom QR code generator with logo, ${STUDIO_METRICS.dotCount} dot styles, and vector SVG/PDF export.`,
     "potentialAction": {
       "@type": "SearchAction",
       "target": `${siteUrl}${currentLocale === 'en' ? '' : '/' + currentLocale}/blog/?q={search_term_string}`,

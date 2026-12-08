@@ -48,7 +48,7 @@ Der häufigste Grund für Scan-Probleme ist eine **zu geringe Druckgröße**. Ka
 
 Bildschirmauflösungen (72–96 DPI) sind für Druckerzeugnisse ungeeignet. Verwenden Sie stets professionelle Druckauflösungen:
 
-- **PNG:** Mindestens **300 DPI**. GenerateCustomQR bietet hochauflösende PNG-Dateien mit bis zu **4096 × 4096 Pixeln**.
+- **PNG:** Mindestens **300 DPI**. GenerateCustomQR bietet hochauflösende PNG-Dateien mit bis zu **8192 × 8192 Pixeln (8K)**.
 - **SVG:** Der Goldstandard für Grafiker. Das Vektorformat lässt sich verlustfrei auf jede beliebige Größe skalieren.
 - **PDF:** 300 DPI druckfertiges Dokument, direkt kompatibel mit allen Online-Druckereien.
 
@@ -164,7 +164,7 @@ QR-Codes bieten vier Redundanzstufen:
 
 ## Druckfertige QR-Codes kostenlos erstellen
 
-[GenerateCustomQR](/de/) exportiert in **SVG**, **PDF** (300 DPI) und **PNG** (bis 4K) — 100% kostenlos und ohne Wasserzeichen.
+[GenerateCustomQR](/de/) exportiert in **SVG**, **PDF** (300 DPI) und **PNG** (bis 8K) mit 47 Punkt-Stilen — 100% kostenlos und ohne Wasserzeichen.
 
 - [Druckfertigen QR-Code erstellen](/de/)
 - [Logo in QR-Code einbinden](/de/qr-code-with-logo/)

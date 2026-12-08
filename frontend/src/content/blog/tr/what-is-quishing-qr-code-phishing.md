@@ -38,30 +38,18 @@ E-posta metninde düz bağlantılara dayanan klasik oltalama saldırılarının 
 
 ---
 
-## Rakamlarla Quishing: 2026 Tehdit Haritası
+## Quishing Neden Geleneksel Güvenlik Duvarlarını Aşar?
 
-Önde gelen siber güvenlik kuruluşlarının tehdit istihbaratı raporları, QR tabanlı saldırıların tehlikeli boyutunu gözler önüne seriyor:
+Dört teknik etken, QR kod tabanlı oltalama saldırılarını klasik e-posta oltalamasından daha zor yakalanır hale getirir:
 
-<div class="blog-stat-grid">
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-red-600">+%340</div>
-    <div class="blog-stat-label">Quishing Artış Oranı (2024–2026)</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-amber-600">%89</div>
-    <div class="blog-stat-label">Hedef Alınan Kurum Oranı</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-blue-600">0.4sn</div>
-    <div class="blog-stat-label">Ortalama Kamera Odaklama Süresi</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-emerald-600">4.8M $</div>
-    <div class="blog-stat-label">Ortalama Kurumsal İhlal Maliyeti</div>
-  </div>
-</div>
+| Risk Etkeni | Klasik Bağlantılı Oltalama | Optik Quishing Saldırısı | Teknik Savunma |
+|---|---|---|---|
+| **E-posta Denetimi** | Güvenlik ağ geçitleri metin URL'leri tarar | Hedef bağlantı PNG veya PDF görsellerin içine gizlenir | Ağ geçitlerinde optik QR çözümleme (OCR) |
+| **Çalışma Cihazı** | EDR ve güvenlik duvarlı şirket bilgisayarı | Yönetilmeyen kişisel akıllı telefon | Kurumsal MDM DNS filtreleme ve FIDO2 anahtarları |
+| **Görsel Kontrol** | Kullanıcı fareyle üzerine gelerek linki görür | İnsan gözü QR noktalarını doğrudan okuyamaz | Tarama sonrası kamera ekranındaki tam alan adını inceleyin |
+| **Fiziksel Kalıcılık** | Geçici dijital kampanyalar | Otopark otomatı veya afişlere yapıştırılan sahte etiketler | Açık alandaki kodlarda üst üste yapıştırma kontrolü yapın |
 
-Quishing saldırılarının bu denli hızlı büyümesinin ardında psikolojik bir avantaj yatar: İnsanlar çıplak gözle okuyamadıkları görsel karekodlara doğal olarak güvenirler.
+Quishing saldırılarının temel gücü, kullanıcıyı denetimli şirket bilgisayarından kişisel telefonuna geçirerek güvenlik katmanlarının dışına çıkarmasıdır.
 
 ---
 
@@ -128,13 +116,13 @@ Havalimanları ve otellerde "Ücretsiz Yüksek Hızlı İnternet" vadeden kareko
 
 ---
 
-## Gerçek Dünyadan Vaka Analizleri: Yüksek Etkili Quishing Olayları
+## Yaygın Quishing Saldırı Senaryoları ve Mekanizması
 
-### Vaka Analizi A: Enerji Sektöründe Kimlik Bilgisi Hırsızlığı Kampanyası
-2024 yılı sonunda ABD'deki büyük bir enerji holdingi hedefli bir quishing saldırısına uğradı. Saldırganlar, çalışanlara kişiselleştirilmiş QR kodlar içeren "Zorunlu Yan Haklar Kaydı" başlıklı PDF ekleri gönderdi. Bilgi işlem ekibi müdahale edene kadar 4 saat içinde 1.000'den fazla kurumsal kimlik bilgisi çalındı.
+### Senaryo 1: Acil İK veya MFA Yenileme Ekli PDF Mesajları
+Saldırganlar sahte MFA süresi dolumu veya maaş/hak güncellemesi temalı PDF eklerinin içine QR kodlar yerleştirir. Kişisel telefondan tarandığında kurumun giriş sayfasını taklit eden bir ters vekil sunucu (AiTM), FIDO2 donanım anahtarı zorunlu değilse hem parolayı hem de oturum çerezini ele geçirir.
 
-### Vaka Analizi B: Çok Şehirli Otopark Otomatı Saldırısı
-Teksas ve Kaliforniya genelindeki belediye ulaşım yetkilileri, binlerce otopark otomatının üzerine sürücüleri sahte ödeme sayfalarına yönlendiren kötü niyetli QR çıkartmalar yapıştırıldığını tespit etti. Mağdurlar kişi başı ortalama 350 $ yetkisiz kredi kartı harcamasıyla karşılaştı.
+### Senaryo 2: Ödeme ve Otopark Noktalarına Yapıştırılan Sahte Etiketler
+Dolandırıcılar halka açık otopark veya şarj istasyonlarındaki orijinal QR kodların üzerine sahte çıkartmalar yapıştırır. Kodu okutan sürücüler resmi kurum alan adı yerine taklit `.cc` veya `.top` ödeme sayfalarına yönlendirilir.
 
 ---
 
@@ -250,19 +238,21 @@ Teknik bağlantı yapılarını anlamak sahte kodları tanımanızı sağlar:
 
 ---
 
-## Statik ve Sunucusuz QR Kodlar Neden Çok Daha Güvenlidir?
+## Doğrudan Statik QR Kodlama Yönlendirme Saldırılarına Karşı Neden Daha Güvenlidir?
 
-**[GenerateCustomQR](/tr/)** platformunda tüm kodlama işlemleri aracı bir sunucu olmadan %100 tarayıcınız içinde gerçekleşir:
+Kurumsal güvenlik açıklarının önemli bir kısmı aracı dinamik yönlendirme platformlarından kaynaklanır. Trafik üçüncü taraf bir sunucu üzerinden geçtiğinde, o servisin ele geçirilmesi basılı tüm kodların başka adreslere yönlendirilmesine yol açabilir.
 
-- **Doğrudan ve Bağımsız:** Kodlanan veri üçüncü taraf yönlendirme sunucularından geçmeden doğrudan resmi alan adınıza işaret eder.
-- **Sıfır Veri Kaydı:** Kullanıcı tarama saatleri, IP adresleri veya konum bilgileri asla kaydedilmez.
-- **Yönlendirme Saldırılarına Karşı Bağışık:** Statik kodlar değiştirilemez veriler içerdiğinden, üçüncü taraf bir sunucu hacklense bile kodunuz asla manipüle edilemez.
+**[GenerateCustomQR](/tr/)** ile oluşturulan statik kodlar, hedefinizi tarama anında aracı yönlendirme sunucusu olmadan doğrudan QR matrisinin içine kodlar (canlı önizleme ve PNG üretimi doğrudan tarayıcınızda çalışır):
+
+- **Doğrudan Alan Adı Hedefi:** Kodlanan veri, aracı izleme bağlantıları olmadan doğrudan resmi adresinize gider.
+- **Tarama Telemetrisi Tutulmaz:** Tarama anında zaman damgası, IP adresi veya konum kaydı oluşturulmaz.
+- **Yönlendirme Ele Geçirmesine Kapalı:** Statik içerik basıldıktan sonra sabit kalır; dış bir hesap ele geçirilse bile uzaktan değiştirilemez.
 
 ---
 
 ## Özet ve Güvenlik Adımları
 
-1. **Personeli Eğitin:** Optik oltalama eklerinin işaretlerini tanımalarını sağlayın.
-2. **Kimlik Doğrulamayı Güçlendirin:** FIDO2 donanım anahtarlarına geçiş yapın.
-3. **Güvenilir QR Oluşturucu Kullanın:** **[GenerateCustomQR](/tr/)** ile aracı sunucusuz, kurcalamaya karşı dayanıklı statik kodlar oluşturun.
-4. **Gizlilik Odaklı Tarayıcı Kullanın:** Bilinmeyen bağlantıları açmadan önce **[QR Kod Tarayıcımızı](/tr/qr-kod-okuyucu/)** kullanarak ham içeriği güvenle inceleyin.
+1. **Personeli Eğitin:** E-posta eklerindeki QR kodlardan açılan sayfalarda alan adını kontrol etmeyi alışkanlık haline getirin.
+2. **Kimlik Doğrulamayı Güçlendirin:** FIDO2 donanım anahtarlarına geçerek vekil sunucu oltalamasını engelleyin.
+3. **Doğrudan Statik Kodları Seçin:** **[GenerateCustomQR](/tr/)** üzerinden yönlendirme sunucusuna bağımlı olmayan kalıcı statik kodlar oluşturun.
+4. **Güvenli Ön İnceleme Yapın:** Bilinmeyen bağlantıları açmadan önce ham içeriği **[QR Kod Tarayıcımız](/tr/qr-kod-okuyucu/)** (*Yalnızca Yerel Mod* seçeneğiyle) üzerinden kontrol edin.

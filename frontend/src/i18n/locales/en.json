@@ -103,7 +103,13 @@
     "logoStyles": {
       "badge": "Brand Badge",
       "duotone": "Soft Glass",
-      "glyph": "Pure Glyph"
+      "glyph": "Pure Glyph",
+      "sculpted": "Sculpted Solid",
+      "editorial": "Editorial Duotone",
+      "diecut": "Vinyl Die-Cut",
+      "swiss": "Swiss Seal",
+      "stamp": "Postage Stamp",
+      "foil": "Foil Ink Seal"
     },
     "content": {
       "categories": {
@@ -269,6 +275,25 @@
         "platformLabel": "Platform",
         "handleLabel": "Username / Handle",
         "handlePlaceholder": "username"
+      },
+      "batch": {
+        "heading": "Batch ZIP Generation (Coming Soon)",
+        "sub": "Upload a CSV file to generate up to 500 QR codes in a single ZIP archive.",
+        "uploadCsv": "Upload CSV",
+        "downloadSample": "Download Sample CSV",
+        "fileTooLarge": "CSV file size exceeds 5MB limit.",
+        "rowsLoaded": "{count} rows loaded",
+        "selectCsvPrompt": "Select or drag CSV file",
+        "clickReplace": "Click or drag to replace",
+        "maxRowsHint": "Max 500 rows supported",
+        "dataColumnLabel": "QR Data Column (Required)",
+        "selectColumnOption": "Select column...",
+        "filenameColumnLabel": "File Name Column (Optional)",
+        "autoFilenameOption": "Auto-generate names (QR_Item_001)",
+        "dataPreview": "Data Preview (First 5 rows)",
+        "totalRowsCount": "{count} total rows",
+        "zipSuccess": "Batch ZIP downloaded successfully",
+        "zipError": "Error generating batch ZIP"
       }
     },
     "design": {
@@ -321,7 +346,7 @@
     "logo": {
       "uploadCustom": "Upload Custom Logo",
       "choosePreset": "Choose Preset Icon",
-      "searchIcons": "Search 46+ brand icons...",
+      "searchIcons": "Search 70+ brand icons...",
       "removeBg": "Remove Logo Background",
       "cardShape": "Logo Badge Shape",
       "shapeNone": "None (Raw)",
@@ -349,7 +374,8 @@
       "colorTolerance": "Color Tolerance",
       "noIconsMatch": "No icons match \"{query}\"",
       "clearFilters": "Clear all filters",
-      "squareShort": "Square"
+      "squareShort": "Square",
+      "iconVisualStyle": "Icon Visual Style"
     },
     "frames": {
       "frameStyle": "Frame Design",
@@ -507,7 +533,7 @@
       "sourceMonogram": "Initials",
       "sourceUpload": "Upload Photo",
       "disableArt": "Turn Off",
-      "searchLogos": "Search 45 icons...",
+      "searchLogos": "Search 46 icons...",
       "logoMaskLabel": "Select Icon Mask",
       "monogramLabel": "Initials / Monogram (1–3 chars)",
       "monogramPlaceholder": "QR",
@@ -550,7 +576,7 @@
       "downloadGif": "Download GIF",
       "copyClipboard": "Copy to Clipboard",
       "batchMode": "Batch CSV Generation",
-      "batchDesc": "Generate up to 500 QR codes from a single spreadsheet",
+      "batchDesc": "Generate multiple QR codes from a CSV spreadsheet (Coming Soon)",
       "title": "Export & Download",
       "selectFormat": "1. Select Format",
       "outputResolution": "2. Output Resolution",
@@ -605,7 +631,16 @@
       "exportOptions": "Advanced export options",
       "scannabilityWarningTitle": "Scan Check",
       "friendlyTipTitle": "Quick Tip",
-      "friendlyTipDesc": "Scan your downloaded QR code once with your phone camera before printing."
+      "friendlyTipDesc": "Scan your downloaded QR code once with your phone camera before printing.",
+      "gifProgress": "GIF ({size}px): {stage} ({percent}%)",
+      "gifDownloaded": "Downloaded {size}px as GIF",
+      "resProgress": "{res}: {stage} ({percent}%)",
+      "downloadedAs": "Downloaded {res} as {format}",
+      "serverRequesting": "Requesting {res} from server (20%)...",
+      "serverGenerating": "Generating {res} {format} on server ({percent}%)...",
+      "serverFinalizing": "Finalizing {res} file stream (95%)...",
+      "clipboardCopied": "Copied to Clipboard!",
+      "clipboardFailed": "Failed to Copy"
     },
     "preview": {
       "livePreview": "Live Preview",
@@ -1059,8 +1094,57 @@
       "simpleDesc": "Essential steps only",
       "proDesc": "All templates, effects & photo art",
       "proToolsSection": "Pro Studio Tools",
-      "switchToPro": "Want gradients, shadows, photo art, or all 121 templates?",
+      "switchToPro": "Want gradients, shadows, photo art, or all 159 templates?",
       "unlockProBtn": "Switch to Pro Studio"
+    },
+    "a11y": {
+      "dotsColorPicker": "QR dot color picker",
+      "dotsColorHex": "QR dot hex color code",
+      "dotsColorEndPicker": "Gradient end color picker",
+      "dotsColorEndHex": "Gradient end hex color code",
+      "bgTransparentToggle": "Transparent background",
+      "bgColorPicker": "Background color picker",
+      "bgColorHex": "Background hex color code",
+      "linkEyesToggle": "Link corner eye styles",
+      "eyeFrameColorPicker": "Eye frame color picker",
+      "eyeFrameColorHex": "Eye frame hex color code",
+      "eyeballColorPicker": "Eyeball color picker",
+      "eyeballColorHex": "Eyeball hex color code",
+      "logoUpload": "Upload custom logo image",
+      "logoColorPicker": "Custom icon color picker",
+      "logoColorHex": "Custom icon hex color code",
+      "logoBgRemovePicker": "Logo background color to remove",
+      "logoSizeSlider": "Logo size percentage",
+      "logoClearanceSlider": "Dot clearance around logo",
+      "logoCardPaddingSlider": "Logo badge padding",
+      "logoBgToleranceSlider": "Background color removal tolerance",
+      "gradientTypeSelect": "Module gradient direction",
+      "gradientStartColorPicker": "Gradient start color picker",
+      "gradientStartColorHex": "Gradient start hex color code",
+      "gradientEndColorPicker": "Gradient end color picker",
+      "gradientEndColorHex": "Gradient end hex color code",
+      "shadowColorPicker": "Shadow or glow color picker",
+      "shadowColorHex": "Shadow or glow hex color code",
+      "borderColorPicker": "Outer accent border color picker",
+      "borderColorHex": "Outer accent border hex color code",
+      "canvasRadiusSlider": "Canvas corner rounding radius",
+      "canvasBorderWidthSlider": "Outer accent border thickness",
+      "frameColorPicker": "Layout frame color picker",
+      "frameTextInput": "Call to action frame text",
+      "textFrameColorPicker": "Text frame badge color picker",
+      "frameTextColorPicker": "Frame text color picker",
+      "framePaddingSlider": "Layout frame padding",
+      "frameRadiusSlider": "Layout frame corner radius",
+      "frameBorderSlider": "Layout frame border thickness",
+      "frameTextSizeSlider": "Frame label font size",
+      "silhouetteDensitySlider": "Camouflage dot density",
+      "halftoneDotCoreSlider": "Halftone dot core safety percentage",
+      "halftoneMaskSizeSlider": "Halftone emblem mask size",
+      "csvUpload": "Upload CSV file for batch generation",
+      "batchDataColSelect": "Select QR data column",
+      "batchFilenameColSelect": "Select filename column",
+      "nativeResToggle": "Use native module resolution without stretching",
+      "customFilenameInput": "Custom download file name"
     }
   },
   "blog": {
@@ -1078,7 +1162,7 @@
     "viewAllGuides": "View All Guides",
     "latestFromBlog": "Latest from the Blog",
     "ctaTitle": "Ready to Create Your QR Code?",
-    "ctaDesc": "Put what you've learned into practice. Design custom QR codes with 40+ styles, logos, and frames — 100% free.",
+    "ctaDesc": "Put what you've learned into practice. Design custom QR codes with {dotCount} dot styles, logos, and frames — 100% free.",
     "ctaButton": "Create QR Code Now",
     "postCtaTitle": "Create Your Custom QR Code Now",
     "postCtaDesc": "Design free high-resolution QR codes with logos, colors, and frames in under 2 minutes.",
@@ -1091,7 +1175,7 @@
     "shareOnTwitter": "Share on X",
     "shareOnWhatsApp": "Share on WhatsApp",
     "shareOnLinkedIn": "Share on LinkedIn",
-    "factChecked": "Fact-Checked & Verified",
+    "factChecked": "Technical Reference",
     "updatedFor": "Updated for 2026",
     "backToBlog": "Back to Blog",
     "quickTryTitle": "Try It in GenerateCustomQR",
@@ -1127,7 +1211,7 @@
     "subtitle": "Scan with camera, upload image files, or paste screenshots directly.",
     "features": {
       "privateTitle": "Local WebAssembly",
-      "privateDesc": "Zero server uploads",
+      "privateDesc": "Local-first · Optional Local-only",
       "instantTitle": "Multi-Format Engine",
       "instantDesc": "QR, barcodes & raw payloads",
       "aiTitle": "Low-Light Recovery",
@@ -1482,7 +1566,7 @@
   },
   "landing": {
     "heroTitle": "Free Custom QR Code Generator with Logo",
-    "heroSub": "Create stunning, high-resolution custom QR codes with 40+ dot styles, text frames, and brand logos. 100% free with vector SVG and PDF export.",
+    "heroSub": "Create custom QR codes with 47 dot styles, 57 text frames, and brand logos. Free with vector SVG and PDF export.",
     "stats": {
       "dotStyles": "Matrix Dot Styles",
       "frames": "Custom Text Frames",
@@ -1627,67 +1711,62 @@
     "steps": [
       {
         "number": "01",
-        "emoji": "📝",
         "title": "Choose Your Content Type",
-        "description": "Select from 12 content types: URL, Plain Text, WiFi credentials, vCard contact, Email, SMS, Phone, App Store link, Event (iCal), Crypto wallet, or batch CSV upload.",
+        "description": "Select from 17 active content types: URL, Plain Text, WiFi credentials, vCard contact, Email, SMS, WhatsApp, Phone, App Store, Play Store, Socials, Event (iCal), Location, UPI, Crypto, PayPal, or Google Review.",
         "tags": [
           "URL",
           "WiFi",
           "vCard",
           "Email",
           "SMS",
-          "Batch CSV"
+          "Batch CSV (Soon)"
         ],
         "hint": "Tip: Use vCard to create a scannable digital business card instantly."
       },
       {
         "number": "02",
-        "emoji": "🎨",
         "title": "Design Your QR Style",
-        "description": "Choose from 39 dot patterns (squares, circles, rounded, fluid, leaves, diamonds, and more), 28 eye frame shapes, and matching eyeball styles.",
+        "description": "Choose from 47 dot patterns (squares, circles, rounded, fluid, leaves, diamonds, and more), 38 eye frame shapes, and 34 eyeball styles.",
         "tags": [
-          "39 Dot Styles",
-          "28 Eye Frames",
+          "47 Dot Styles",
+          "38 Eye Frames",
           "Custom Colors"
         ],
-        "hint": "Tip: Use rounded or circular dots for a modern, premium feel."
+        "hint": "Tip: Use rounded or circular dots for a clean, legible style."
       },
       {
         "number": "03",
-        "emoji": "🖼️",
         "title": "Add Your Logo",
-        "description": "Upload a custom PNG/JPG/SVG logo or pick from 46 preset brand icons. Set logo size, padding color, and shape (square or circle).",
+        "description": "Upload a custom PNG/JPG/SVG logo or pick from 70 preset brand icons. Set logo size, padding color, and shape (square or circle).",
         "tags": [
           "Custom Upload",
-          "46 Presets",
+          "70 Presets",
           "Auto Error Correction"
         ],
         "hint": "Tip: Use a white or matching background pad around dark logos."
       },
       {
         "number": "04",
-        "emoji": "✨",
         "title": "Apply Frames & Effects",
-        "description": "Wrap your QR code in one of 51 text frames with custom label text and fonts. Add shadow effects, rounded corners, and background images.",
+        "description": "Wrap your QR code in one of 57 CTA text frames with custom label text and fonts. Add shadow effects, rounded corners, and background images.",
         "tags": [
-          "51 Text Frames",
+          "57 Text Frames",
           "Shadow Effects",
           "Background Canvas"
         ],
-        "hint": "Tip: A simple bold frame with your website URL boosts engagement."
+        "hint": "Tip: A simple bold frame with a clear label boosts scan clarity."
       },
       {
         "number": "05",
-        "emoji": "⬇️",
         "title": "Download & Share",
-        "description": "Export in PNG (up to 8K resolution), SVG (infinite vector scale), or PDF (print-ready). Batch mode exports all codes as a ZIP.",
+        "description": "Export in PNG (up to 8192px), SVG (vector), 300 DPI PDF, or animated GIF89a.",
         "tags": [
           "PNG up to 8K",
           "SVG Vector",
           "PDF Print-Ready",
-          "Batch ZIP"
+          "GIF89a"
         ],
-        "hint": "Tip: Use SVG for print materials — scales to any size perfectly."
+        "hint": "Tip: Use SVG or PDF for print materials — scales cleanly."
       }
     ]
   },

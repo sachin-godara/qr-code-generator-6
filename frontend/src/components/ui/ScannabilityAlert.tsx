@@ -1,4 +1,5 @@
 import React from "react";
+import { SlidersHorizontal } from "lucide-react";
 
 export const ScannabilityAlert = ({ show, message, compact = false }: { show: boolean, message: React.ReactNode, compact?: boolean }) => {
   if (!show) return null;
@@ -17,9 +18,7 @@ export const ScannabilityAlert = ({ show, message, compact = false }: { show: bo
   return (
     <div className="flex items-start bg-primary/5 border border-primary/20 rounded-xl gap-3 p-4 mt-3 shadow-sm">
       <div className="bg-primary/10 p-1.5 rounded-lg shrink-0 flex items-center justify-center">
-        <span className="material-symbols-outlined text-primary text-[18px]">
-          tune
-        </span>
+        <SlidersHorizontal className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <div className="space-y-1">
         <p className="text-sm font-bold text-primary dark:text-primary">

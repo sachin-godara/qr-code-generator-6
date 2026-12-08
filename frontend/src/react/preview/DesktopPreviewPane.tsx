@@ -1,5 +1,19 @@
 import { useState, type RefObject } from "react";
-import { Loader2 } from "lucide-react";
+import {
+  Columns2,
+  Download,
+  Expand,
+  Loader2,
+  Pause,
+  Play,
+  Printer,
+  Scan,
+  Scaling,
+  Share2,
+  ShieldCheck,
+  WifiOff,
+  ZoomIn,
+} from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
@@ -92,9 +106,11 @@ export function DesktopPreviewPane({
                 className="px-2.5 py-1 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors"
                 title={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
               >
-                <span className="material-symbols-outlined text-[13px]">
-                  {isAnimPaused ? "play_arrow" : "pause"}
-                </span>
+                {isAnimPaused ? (
+                  <Play className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Pause className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                )}
                 <span>{t("studio.animation.liveGifBadge", {}, "LIVE GIF")}</span>
               </button>
             )}
@@ -150,7 +166,7 @@ export function DesktopPreviewPane({
             {isError && (
               <div className="absolute inset-0 rounded-xl overflow-hidden flex items-center justify-center pointer-events-none">
                 <div className="bg-error/90 text-white px-3 py-2 rounded-lg flex flex-col items-center shadow-lg backdrop-blur-sm">
-                  <span className="material-symbols-outlined text-xl mb-0.5">wifi_off</span>
+                  <WifiOff className="w-5 h-5 mb-0.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span className="text-[10px] font-bold uppercase tracking-wider">{t("studio.preview.offline") || "Offline"}</span>
                 </div>
               </div>
@@ -176,7 +192,7 @@ export function DesktopPreviewPane({
               title={t("studio.preview.zoom100") || "Zoom 100%"}
               aria-label={t("studio.preview.zoom100") || "Zoom 100%"}
             >
-              <span className="material-symbols-outlined text-[17px]">fit_screen</span>
+              <Scan className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
               onClick={() => setZoomLevel(2)}
@@ -184,7 +200,7 @@ export function DesktopPreviewPane({
               title={t("studio.preview.zoom200") || "Zoom 200%"}
               aria-label={t("studio.preview.zoom200") || "Zoom 200%"}
             >
-              <span className="material-symbols-outlined text-[17px]">zoom_in</span>
+              <ZoomIn className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
             <div className="w-[1px] h-4 bg-outline-variant mx-1"></div>
@@ -195,7 +211,7 @@ export function DesktopPreviewPane({
               title={t("studio.preview.fullscreen") || "Full Screen"}
               aria-label={t("studio.preview.fullscreen") || "Full Screen"}
             >
-              <span className="material-symbols-outlined text-[17px]">fullscreen</span>
+              <Expand className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
               onClick={() => setIsComparing(!isComparing)}
@@ -203,7 +219,7 @@ export function DesktopPreviewPane({
               title={t("studio.preview.compareRaw") || "Compare Raw"}
               aria-label={t("studio.preview.compareRaw") || "Compare Raw"}
             >
-              <span className="material-symbols-outlined text-[17px]">compare</span>
+              <Columns2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
               onClick={handleShare}
@@ -211,7 +227,7 @@ export function DesktopPreviewPane({
               title={t("studio.preview.share") || "Share"}
               aria-label={t("studio.preview.share") || "Share"}
             >
-              <span className="material-symbols-outlined text-[17px]">share</span>
+              <Share2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -219,17 +235,17 @@ export function DesktopPreviewPane({
         {/* Metadata Specs */}
         <div className="pt-3 border-t border-outline-variant/60 flex items-center justify-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface">
-            <span className="material-symbols-outlined text-[14px] text-on-surface-variant">aspect_ratio</span>
+            <Scaling className="w-[13px] h-[13px] text-on-surface-variant shrink-0" strokeWidth={1.65} aria-hidden="true" />
             <span className="font-mono text-[11px]">{targetResolution}</span>
           </div>
 
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface">
-            <span className="material-symbols-outlined text-[14px] text-on-surface-variant">shield_locked</span>
+            <ShieldCheck className="w-[13px] h-[13px] text-on-surface-variant shrink-0" strokeWidth={1.65} aria-hidden="true" />
             <span className="text-[11px]">Level {settings.error_correction || "H"}</span>
           </div>
           {printSizeCm && (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface" title={t("studio.preview.printSizeTooltip") || "Approximate print size at 300 DPI"}>
-              <span className="material-symbols-outlined text-[14px] text-on-surface-variant">print</span>
+              <Printer className="w-[13px] h-[13px] text-on-surface-variant shrink-0" strokeWidth={1.65} aria-hidden="true" />
               <span className="text-[11px]">~{printSizeCm}cm {t("studio.preview.print") || "print"}</span>
             </div>
           )}
@@ -249,7 +265,7 @@ export function DesktopPreviewPane({
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-[19px] group-hover:-translate-y-0.5 transition-transform duration-150">download</span>
+                <Download className="w-[17px] h-[17px] shrink-0 group-hover:-translate-y-0.5 transition-transform duration-150" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t("studio.buttons.quickDownload") || "Download QR Code"}</span>
               </>
             )}

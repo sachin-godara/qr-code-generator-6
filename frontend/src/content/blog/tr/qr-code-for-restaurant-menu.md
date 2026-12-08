@@ -15,7 +15,7 @@ faqs:
   - q: "Masa kartları için bir restoran QR kodu hangi boyutta olmalıdır?"
     a: "Masa üstü standları için QR kodları en az 4×4 cm boyutunda basın. Güvenilir tarama için mutlak minimum boyut 2×2 cm'dir. Her boyutta kayıpsız ölçekleme için SVG veya PDF dışa aktarın."
   - q: "Menü QR koduma restoranımın logosunu ekleyebilir miyim?"
-    a: "Evet. GenerateCustomQR, restoran logonuzu QR kodun tam merkezine yerleştirmenizi sağlar. Logonun okunabilirliği etkilememesi için hata düzeltme seviyesini H (%30) olarak ayarlayın."
+    a: "Evet. GenerateCustomQR, restoran logonuzu H seviyesi hata düzeltme (%30'a kadar Reed-Solomon kurtarma kapasitesi) kullanarak QR kodun ortasına yerleştirmenizi sağlar; güvenilir kamera taraması için logonuzu kod alanının %20–25'i içinde tutmanız önerilir."
   - q: "Restoran baskısı için en iyi QR kod formatı hangisidir?"
     a: "Restoran baskısı için SVG veya PDF formatını kullanın. Her ikisi de piksellenme olmadan her boyuta ölçeklenen vektörel formatlardır ve masa kartlarında 300 DPI netlik sağlar."
   - q: "Bir müşterinin telefonu QR kodu okumazsa ne yapılmalıdır?"
@@ -64,7 +64,7 @@ Dijital menülere geçiş, restoran operasyonlarını ve misafir memnuniyetini k
 </div>
 
 - **Anlık fiyat ve ürün güncellemeleri** — Biten yemekleri veya değişen fiyatları tek bir kağıt yeniden basmadan saniyeler içinde güncelleyin.
-- **Daha hızlı masa devir hızı** — Misafirler garson beklemeden anında menüyü inceleyebilir; sipariş süreleri %15–20 kısalır.
+- **Daha hızlı masa devir hızı** — Misafirler kağıt menü beklemeden oturdukları anda dijital menüyü inceleyebilir.
 - **Sıfır kağıt israfı ve masrafı** — Statik doğrudan QR kodlar asla süresi dolmaz ve aylık bakım ücreti gerektirmez.
 - **Çok dilli çeviri desteği** — Yabancı turistlerin menünüzü kendi ana dillerinde okumasına olanak tanıyın.
 
@@ -85,7 +85,7 @@ Bir QR kod oluşturmadan önce menünüzün internet üzerinde erişilebilir bir
 
 1. [URL QR Kod Oluşturucuyu](/tr/url-qr-code-generator/) (veya [Logolu QR Kod Oluşturucuyu](/tr/qr-code-with-logo/)) açın
 2. Çevrimiçi menü bağlantınızı yapıştırın
-3. Tasarımı özelleştirin — restoran kimliğinize uygun 40+ nokta stili, kurumsal renkler ve restoran logonuzu ekleyin
+3. Tasarımı özelleştirin — restoran kimliğinize uygun 47 nokta stili, kurumsal renkler ve restoran logonuzu ekleyin
 4. Matbaa için en net baskıyı sunan **SVG** veya **PDF** formatında indirin
 
 ### Restoran QR Kodları İçin Tasarım İpuçları

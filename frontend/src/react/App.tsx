@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react"
-import { motion } from "framer-motion"
+import { useState, useEffect, useRef, lazy, Suspense } from "react"
+import { ArrowRight, Download, Redo2, RotateCcw, Undo2, WifiOff } from "lucide-react"
 import { useQuery, keepPreviousData } from "@tanstack/react-query"
 import { useQRStore } from "@/store/useQRStore"
 import { useToast } from "@/hooks/useToast"
@@ -11,22 +11,50 @@ import { useDownloadHandlers } from "@/hooks/useDownloadHandlers"
 import { useHybridQRPreview } from "@/hooks/useHybridQRPreview"
 import { useDownloadStore } from "@/store/useDownloadStore"
 import { inferStudioContentType } from "./scanner/scannerUtils"
-import { PRESET_TEMPLATES } from "@/data/templates"
 import { fetchQRPreview } from "@/services/qrApi"
-import { 
-  ContentPanel, 
-  TemplatesPanel, 
-  DesignPanel, 
-  LogoPanel, 
-  FramesPanel, 
-  EffectsPanel, 
-  AdvancedPanel, 
-  DownloadPanel 
-} from "./panels"
+import { ContentPanel } from "./panels/ContentPanel"
+
+const TemplatesPanel = lazy(() => import("./panels/TemplatesPanel").then((m) => ({ default: m.TemplatesPanel })));
+const DesignPanel = lazy(() => import("./panels/DesignPanel").then((m) => ({ default: m.DesignPanel })));
+const LogoPanel = lazy(() => import("./panels/LogoPanel").then((m) => ({ default: m.LogoPanel })));
+const FramesPanel = lazy(() => import("./panels/FramesPanel").then((m) => ({ default: m.FramesPanel })));
+const EffectsPanel = lazy(() => import("./panels/EffectsPanel").then((m) => ({ default: m.EffectsPanel })));
+const AdvancedPanel = lazy(() => import("./panels/AdvancedPanel").then((m) => ({ default: m.AdvancedPanel })));
+const DownloadPanel = lazy(() => import("./panels/DownloadPanel").then((m) => ({ default: m.DownloadPanel })));
+
+function PanelLoadingSkeleton() {
+  return (
+    <div className="space-y-4 py-2 animate-pulse" aria-hidden="true">
+      <div className="h-5 w-1/3 rounded-md bg-surface-container-high" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="h-20 rounded-xl bg-surface-container" />
+        <div className="h-20 rounded-xl bg-surface-container" />
+        <div className="h-20 rounded-xl bg-surface-container" />
+      </div>
+      <div className="h-12 w-full rounded-xl bg-surface-container" />
+    </div>
+  );
+}
 import { DesktopPreviewPane, MobileBottomBar, FullscreenLightbox } from "./preview"
 import { useTranslation } from "@/i18n/useTranslation"
 import { ReactLanguageSwitcher } from "./components/ReactLanguageSwitcher"
-import { getLocalizedUrl } from "@/i18n/utils"
+import {
+  BookGuideIcon,
+  CloseIcon,
+  JournalIcon,
+  MenuIcon,
+  ScanReticleIcon,
+  TabAdvancedIcon,
+  TabContentIcon,
+  TabDesignIcon,
+  TabDownloadIcon,
+  TabEffectsIcon,
+  TabFramesIcon,
+  TabLogoIcon,
+  TabTemplatesIcon,
+  ToastIcon,
+} from "./components/StudioIcons"
+import { getLocalizedUrl } from "@/i18n/urlUtils"
 
 function App() {
   const { t, locale } = useTranslation()
@@ -115,9 +143,11 @@ function App() {
 
   // Listen for Astro-to-React template showcase clicks
   useEffect(() => {
-    const handleApplyTemplate = (e: CustomEvent<{ name?: string }>) => {
+    const handleApplyTemplate = async (ev: Event) => {
+      const e = ev as CustomEvent<{ name?: string }>;
       const tplName = e.detail?.name;
       if (!tplName) return;
+      const { PRESET_TEMPLATES } = await import("@/data/templates");
       const tpl = PRESET_TEMPLATES.find((item) => item.name === tplName);
       if (!tpl) return;
       useQRStore.getState().applyTemplate(tpl.settings);
@@ -135,13 +165,13 @@ function App() {
       handleMobileTabChange("design");
       setToast({
         message: t("studio.labels.templateApplied", { name: tpl.name }, `Applied ${tpl.name}`),
-        icon: "style",
+        icon: "template",
       });
       document.getElementById("generator")?.scrollIntoView({ behavior: "smooth" });
     };
-    window.addEventListener("apply-qr-template", handleApplyTemplate as EventListener);
+    window.addEventListener("apply-qr-template", handleApplyTemplate);
     return () => {
-      window.removeEventListener("apply-qr-template", handleApplyTemplate as EventListener);
+      window.removeEventListener("apply-qr-template", handleApplyTemplate);
     };
   }, [t]);
 
@@ -215,14 +245,14 @@ function App() {
   }
 
   const sidebarTabs = [
-    { name: "Content", label: t("studio.tabs.content"), icon: "qr_code" },
-    { name: "Templates", label: t("studio.tabs.templates"), icon: "style" },
-    { name: "Design", label: t("studio.tabs.design"), icon: "palette" },
-    { name: "Logo", label: t("studio.tabs.logo"), icon: "image" },
-    { name: "Frames", label: t("studio.tabs.frames"), icon: "crop_free" },
-    { name: "Effects", label: t("studio.tabs.effects"), icon: "auto_awesome" },
-    { name: "Advanced", label: t("studio.tabs.advanced"), icon: "tune" },
-    { name: "Download", label: t("studio.tabs.download"), icon: "download" },
+    { name: "Content", label: t("studio.tabs.content"), Icon: TabContentIcon },
+    { name: "Templates", label: t("studio.tabs.templates"), Icon: TabTemplatesIcon },
+    { name: "Design", label: t("studio.tabs.design"), Icon: TabDesignIcon },
+    { name: "Logo", label: t("studio.tabs.logo"), Icon: TabLogoIcon },
+    { name: "Frames", label: t("studio.tabs.frames"), Icon: TabFramesIcon },
+    { name: "Effects", label: t("studio.tabs.effects"), Icon: TabEffectsIcon },
+    { name: "Advanced", label: t("studio.tabs.advanced"), Icon: TabAdvancedIcon },
+    { name: "Download", label: t("studio.tabs.download"), Icon: TabDownloadIcon },
   ]
 
   const goToNextTab = (currentTabName: string) => {
@@ -261,7 +291,7 @@ function App() {
                 }}
                 className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-outline-variant hover:border-outline text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-all hover:bg-surface-container-low cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">download</span>
+                <Download className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t("studio.buttons.skipToDownload") || "Skip to Download"}</span>
               </button>
             )}
@@ -270,7 +300,7 @@ function App() {
               className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-5 py-2.5 rounded-xl text-sm font-semibold shadow-xs transition-all cursor-pointer"
             >
               <span>{t("studio.buttons.continueTo", { tab: nextTab.label })}</span>
-              <span className="material-symbols-outlined text-[17px]">arrow_forward</span>
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -280,23 +310,29 @@ function App() {
   };
 
   const renderPanelContent = (tabName: string) => {
-    switch (tabName) {
-      case "Content": return <ContentPanel />;
-      case "Templates": return <TemplatesPanel />;
-      case "Design": return <DesignPanel />;
-      case "Logo": return <LogoPanel />;
-      case "Frames": return <FramesPanel />;
-      case "Effects": return <EffectsPanel />;
-      case "Advanced": return <AdvancedPanel />;
-      case "Download": 
-        return (
-          <DownloadPanel onNavigateToContent={() => {
-            setActiveTab("Content");
-            setMobileMainTab("content");
-          }} />
-        );
-      default: return null;
-    }
+    if (tabName === "Content") return <ContentPanel />;
+    return (
+      <Suspense fallback={<PanelLoadingSkeleton />}>
+        {(() => {
+          switch (tabName) {
+            case "Templates": return <TemplatesPanel />;
+            case "Design": return <DesignPanel />;
+            case "Logo": return <LogoPanel />;
+            case "Frames": return <FramesPanel />;
+            case "Effects": return <EffectsPanel />;
+            case "Advanced": return <AdvancedPanel />;
+            case "Download":
+              return (
+                <DownloadPanel onNavigateToContent={() => {
+                  setActiveTab("Content");
+                  setMobileMainTab("content");
+                }} />
+              );
+            default: return null;
+          }
+        })()}
+      </Suspense>
+    );
   };
 
   // Global Keyboard Shortcuts
@@ -367,23 +403,21 @@ function App() {
               </button>
               <a
                 href={getLocalizedUrl(locale, '/how-to-use')}
-                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 py-1.5 border-b-2 border-transparent"
+                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface py-1.5 border-b-2 border-transparent"
               >
-                <span className="material-symbols-outlined text-[16px]">help_outline</span>
                 {t("nav.guide")}
               </a>
               <a
                 href={getLocalizedUrl(locale, '/blog')}
-                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 py-1.5 border-b-2 border-transparent"
+                className="text-sm font-semibold transition-colors duration-200 text-on-surface-variant hover:text-on-surface py-1.5 border-b-2 border-transparent"
               >
-                <span className="material-symbols-outlined text-[16px]">rss_feed</span>
                 {t("nav.blog")}
               </a>
               <a
                 href={getLocalizedUrl(locale, '/qr-code-scanner')}
                 className="text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-full border border-outline-variant text-on-surface hover:border-outline hover:bg-surface-container-low"
               >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">crop_free</span>
+                <ScanReticleIcon className="w-4 h-4 shrink-0" />
                 {t("nav.scan")}
               </a>
             </div>
@@ -399,9 +433,11 @@ function App() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu-react"
             >
-              <span className="material-symbols-outlined text-on-surface">
-                {mobileMenuOpen ? 'close' : 'menu'}
-              </span>
+              {mobileMenuOpen ? (
+                <CloseIcon className="w-5 h-5 text-on-surface" />
+              ) : (
+                <MenuIcon className="w-5 h-5 text-on-surface" />
+              )}
             </button>
           </div>
         </div>
@@ -412,7 +448,7 @@ function App() {
               className={`w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold ${activeTab === "Content" && settings.contentType !== "batch" ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
               aria-current="page"
             >
-              <span className="material-symbols-outlined text-[20px]">qr_code_2</span>
+              <TabContentIcon className="w-[18px] h-[18px] shrink-0" />
               {t("nav.generator")}
             </button>
             <a
@@ -420,7 +456,7 @@ function App() {
               className="w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold text-on-surface-variant hover:bg-surface-container"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <span className="material-symbols-outlined text-[20px]">help_outline</span>
+              <BookGuideIcon className="w-[18px] h-[18px] shrink-0" />
               {t("nav.guide")}
             </a>
             <a
@@ -428,7 +464,7 @@ function App() {
               className="w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold text-on-surface-variant hover:bg-surface-container"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <span className="material-symbols-outlined text-[20px]">rss_feed</span>
+              <JournalIcon className="w-[18px] h-[18px] shrink-0" />
               {t("nav.blog")}
             </a>
             <a
@@ -436,7 +472,7 @@ function App() {
               className="w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold text-primary bg-primary/5 border border-primary/20"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">crop_free</span>
+              <ScanReticleIcon className="w-[18px] h-[18px] shrink-0" />
               {t("nav.scanQR")}
             </a>
           </div>
@@ -446,7 +482,7 @@ function App() {
 
       {isOffline && (
         <div className="bg-error text-on-error px-4 py-2 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-md z-40">
-          <span className="material-symbols-outlined text-[18px]">wifi_off</span>
+          <WifiOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           {t("studio.labels.offlineMessage") || "You are offline. QR code updates are paused until connection is restored."}
         </div>
       )}
@@ -461,23 +497,30 @@ function App() {
             </p>
           </div>
           <div className="space-y-0.5">
-            {sidebarTabs.map((tab) => (
-              <button
-                key={tab.name}
-                onClick={() => {
-                  setActiveTab(tab.name);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                title={tab.label}
-                className={`w-full flex items-center justify-center xl:justify-start gap-2.5 px-0 xl:px-3 py-2 rounded-lg text-[13px] font-medium tab-spring relative sidebar-item cursor-pointer ${activeTab === tab.name
-                    ? "sidebar-item-active"
-                    : "text-on-surface-variant hover:text-on-surface"
-                  }`}
-              >
-                <span className={`material-symbols-outlined text-[20px] xl:text-[18px] transition-colors ${activeTab === tab.name ? "text-accent" : "text-on-surface-variant"}`}>{tab.icon}</span>
-                <span className="hidden xl:inline whitespace-nowrap">{tab.label}</span>
-              </button>
-            ))}
+            {sidebarTabs.map((tab) => {
+              const isActive = activeTab === tab.name;
+              const TabIcon = tab.Icon;
+              return (
+                <button
+                  key={tab.name}
+                  onClick={() => {
+                    setActiveTab(tab.name);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  title={tab.label}
+                  className={`w-full flex items-center justify-center xl:justify-start gap-2.5 px-0 xl:px-3 py-2 rounded-lg text-[13px] font-medium tab-spring relative sidebar-item cursor-pointer ${isActive
+                      ? "sidebar-item-active"
+                      : "text-on-surface-variant hover:text-on-surface"
+                    }`}
+                >
+                  <TabIcon
+                    active={isActive}
+                    className={`w-[20px] h-[20px] xl:w-[18px] xl:h-[18px] shrink-0 transition-colors ${isActive ? "text-accent" : "text-on-surface-variant"}`}
+                  />
+                  <span className="hidden xl:inline whitespace-nowrap">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </aside>
 
@@ -526,7 +569,7 @@ function App() {
                         className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant disabled:opacity-35 disabled:pointer-events-none transition-colors flex items-center justify-center group cursor-pointer"
                         title={t("studio.buttons.undo")}
                       >
-                        <span className="material-symbols-outlined text-[17px] group-active:-rotate-45 transition-transform duration-150">undo</span>
+                        <Undo2 className="w-[15px] h-[15px] group-active:-rotate-45 transition-transform duration-150" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                       <button
                         onClick={redo}
@@ -534,7 +577,7 @@ function App() {
                         className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant disabled:opacity-35 disabled:pointer-events-none transition-colors flex items-center justify-center group cursor-pointer"
                         title={t("studio.buttons.redo")}
                       >
-                        <span className="material-symbols-outlined text-[17px] group-active:rotate-45 transition-transform duration-150">redo</span>
+                        <Redo2 className="w-[15px] h-[15px] group-active:rotate-45 transition-transform duration-150" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                       <div className="w-[1px] h-4 bg-outline-variant mx-0.5"></div>
                       <button
@@ -542,7 +585,7 @@ function App() {
                         className="py-1.5 px-2.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/60 font-medium text-xs transition-colors flex items-center gap-1 group cursor-pointer"
                         title={t("studio.buttons.reset")}
                       >
-                        <span className="material-symbols-outlined text-[15px] group-hover:rotate-180 transition-transform duration-300">restart_alt</span>
+                        <RotateCcw className="w-[14px] h-[14px] group-hover:-rotate-180 transition-transform duration-300" strokeWidth={1.75} aria-hidden="true" />
                         <span>{t("studio.buttons.reset")}</span>
                       </button>
                     </div>
@@ -590,13 +633,7 @@ function App() {
             {/* The Mobile Content area follows underneath the sticky header */}
             <div className="lg:hidden p-4 sm:p-5 pb-24 sm:pb-28 bg-surface-container-lowest min-h-[50vh] relative z-0">
                 {mobileMainTab === 'content' ? (
-                  <motion.div 
-                    key="content"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="flex flex-col gap-4"
-                  >
+                  <div key="content" className="panel-enter flex flex-col gap-4">
                     <div className="flex items-center gap-2 pb-1">
                       <div className="w-6 h-6 rounded-full bg-accent-soft text-accent border border-accent flex items-center justify-center text-xs font-bold shrink-0">1</div>
                       <div>
@@ -606,15 +643,9 @@ function App() {
                     </div>
                     {renderPanelContent('Content')}
                     {renderNextStepButton('Content')}
-                  </motion.div>
+                  </div>
                 ) : mobileMainTab === 'download' ? (
-                  <motion.div 
-                    key="download"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="flex flex-col gap-4"
-                  >
+                  <div key="download" className="panel-enter flex flex-col gap-4">
                     {/* Step indicator */}
                     <div className="flex items-center gap-2 pb-1">
                       <div className="w-6 h-6 rounded-full bg-accent-soft text-accent border border-accent/40 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
@@ -625,104 +656,88 @@ function App() {
                     </div>
                     {renderPanelContent('Download')}
                     {renderNextStepButton('Download')}
-                  </motion.div>
+                  </div>
                 ) : mobileMainTab === 'logo' ? (
-                  <motion.div 
-                    key="logo"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="flex flex-col gap-4"
-                  >
+                  <div key="logo" className="panel-enter flex flex-col gap-4">
                     {renderPanelContent('Logo')}
                     {renderNextStepButton('Logo')}
-                  </motion.div>
+                  </div>
                 ) : mobileMainTab === 'design' ? (
-                  <motion.div 
-                    key="design"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="flex flex-col gap-4"
-                  >
+                  <div key="design" className="panel-enter flex flex-col gap-4">
                     <div className="flex bg-surface-container rounded-lg p-1 border border-outline-variant/50">
                       {([
-                        { id: "Templates", label: t("studio.tabs.templates") || "Templates", icon: "dashboard" },
-                        { id: "Design",    label: t("studio.tabs.style") || "Style",         icon: "palette" },
-                        { id: "Frames",    label: t("studio.tabs.frames") || "Frames",       icon: "crop_free" }
-                      ] as const).map(tab => (
-                        <button
-                          key={tab.id}
-                          onClick={() => {
-                            setActiveTab(tab.id);
-                          }}
-                          className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md font-bold transition-colors text-xs outline-none ${
-                            activeTab === tab.id
-                              ? 'text-primary'
-                              : 'text-on-surface-variant hover:text-on-surface'
-                          }`}
-                        >
-                          {activeTab === tab.id && (
-                            <motion.div
-                              layoutId="mobile-design-subnav"
-                              className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md"
-                              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                            />
-                          )}
-                          <div className="relative z-10 flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[14px]">{tab.icon}</span>
-                            <span>{tab.label}</span>
-                          </div>
-                        </button>
-                      ))}
+                        { id: "Templates", label: t("studio.tabs.templates") || "Templates", Icon: TabTemplatesIcon },
+                        { id: "Design",    label: t("studio.tabs.style") || "Style",         Icon: TabDesignIcon },
+                        { id: "Frames",    label: t("studio.tabs.frames") || "Frames",       Icon: TabFramesIcon }
+                      ] as const).map(tab => {
+                        const SubIcon = tab.Icon;
+                        const isSelected = activeTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            onClick={() => {
+                              setActiveTab(tab.id);
+                            }}
+                            className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md font-bold transition-colors text-xs outline-none ${
+                              isSelected
+                                ? 'text-primary'
+                                : 'text-on-surface-variant hover:text-on-surface'
+                            }`}
+                          >
+                            {isSelected && (
+                              <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md transition-all duration-200" />
+                            )}
+                            <div className="relative z-10 flex items-center gap-1.5">
+                              <SubIcon active={isSelected} className="w-3.5 h-3.5 shrink-0" />
+                              <span>{tab.label}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                     <div key={activeTab} className="panel-enter flex flex-col gap-4">
                       {renderPanelContent(activeTab)}
                       {renderNextStepButton(activeTab)}
                     </div>
-                  </motion.div>
+                  </div>
                 ) : (
-                  <motion.div 
-                    key="more"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="flex flex-col gap-4"
-                  >
+                  <div key="more" className="panel-enter flex flex-col gap-4">
                     <div className="flex bg-surface-container rounded-lg p-1 border border-outline-variant/50 relative">
                       {([
-                        { id: "Effects",  label: t("studio.tabs.effects") || "Effects",   icon: "auto_awesome" },
-                        { id: "Advanced", label: t("studio.tabs.advanced") || "Advanced", icon: "tune" },
-                      ] as const).map(tab => (
-                        <button
-                          key={tab.id}
-                          onClick={() => {
-                            setActiveTab(tab.id);
-                          }}
-                          className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md font-bold transition-colors text-xs z-10 ${
-                            activeTab === tab.id
-                              ? 'text-primary'
-                              : 'text-on-surface-variant hover:text-on-surface'
-                          }`}
-                        >
-                          {activeTab === tab.id && (
-                            <motion.div
-                              layoutId="activeSubTabIndicator"
-                              className="absolute inset-0 bg-white shadow-sm rounded-md"
-                              style={{ zIndex: -1 }}
-                              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                            />
-                          )}
-                          <span className="material-symbols-outlined text-[14px]">{tab.icon}</span>
-                          <span>{tab.label}</span>
-                        </button>
-                      ))}
+                        { id: "Effects",  label: t("studio.tabs.effects") || "Effects",   Icon: TabEffectsIcon },
+                        { id: "Advanced", label: t("studio.tabs.advanced") || "Advanced", Icon: TabAdvancedIcon },
+                      ] as const).map(tab => {
+                        const SubIcon = tab.Icon;
+                        const isSelected = activeTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            onClick={() => {
+                              setActiveTab(tab.id);
+                            }}
+                            className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md font-bold transition-colors text-xs z-10 ${
+                              isSelected
+                                ? 'text-primary'
+                                : 'text-on-surface-variant hover:text-on-surface'
+                            }`}
+                          >
+                            {isSelected && (
+                              <div
+                                className="absolute inset-0 bg-white shadow-sm rounded-md transition-all duration-200"
+                                style={{ zIndex: -1 }}
+                              />
+                            )}
+                            <SubIcon active={isSelected} className="w-3.5 h-3.5 shrink-0" />
+                            <span>{tab.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                     <div key={activeTab} className="panel-enter flex flex-col gap-4">
                       {renderPanelContent(activeTab)}
                       {renderNextStepButton(activeTab)}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
             </div>
 
@@ -754,7 +769,7 @@ function App() {
       
       {toast && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 z-50 popover-enter">
-          <span className="material-symbols-outlined">{toast.icon}</span>
+          <ToastIcon name={toast.icon} />
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}

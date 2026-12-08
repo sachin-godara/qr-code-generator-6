@@ -114,7 +114,7 @@ Sık değişen promosyon kampanyaları, ambalaj üzeri yönlendirmeler ve detayl
 
 ## Ücretsiz Statik QR Kodunuzu Oluşturun
 
-[GenerateCustomQR](/tr/); 40+ nokta stili, logo yerleşimi, metin çerçeveleri ve yüksek çözünürlüklü PNG/SVG/PDF indirme seçenekleriyle **yüksek kaliteli statik QR kodlarda** uzmanlaşmıştır. Tamamen ücretsizdir, kayıt gerektirmez ve kodlarınızın süresi asla dolmaz.
+[GenerateCustomQR](/tr/); 47 nokta stili, logo yerleşimi, metin çerçeveleri ve yüksek çözünürlüklü PNG/SVG/PDF indirme seçenekleriyle **yüksek kaliteli statik QR kodlarda** uzmanlaşmıştır. Tamamen ücretsizdir, kayıt gerektirmez ve kodlarınızın süresi asla dolmaz.
 
 - [Özel QR Kod Oluşturun →](/tr/)
 - [Ücretsiz Oluşturucu Hakkında Bilgi →](/tr/free-qr-code-generator/)

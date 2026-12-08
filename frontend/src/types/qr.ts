@@ -118,11 +118,11 @@ export interface QRSettings {
   
   // Logo
   logo_image?: string | null;
-  preset_logo: "None" | "Link" | "Location" | "WiFi" | "Vcard" | "Email" | "Scan" | "WhatsApp" | "Instagram" | "Facebook" | "YouTube" | "Phone" | "Coffee" | "Shopping" | "Music" | "Globe" | "Heart" | "Star" | "Calendar" | "Payment" | "Store" | "Chat" | "App" | "Discord" | "Amazon" | "TikTok" | "X" | "LinkedIn" | "Telegram" | "PayPal" | "Spotify" | "PDF" | string;
+  preset_logo: "None" | "Link" | "Location" | "WiFi" | "Vcard" | "Email" | "Scan" | "WhatsApp" | "Instagram" | "Facebook" | "YouTube" | "Phone" | "Coffee" | "Shopping" | "Music" | "Globe" | "Heart" | "Star" | "Calendar" | "Payment" | "Store" | "Chat" | "App" | "Discord" | "Amazon" | "TikTok" | "X" | "LinkedIn" | "Telegram" | "PayPal" | "Spotify" | "PDF" | "Dining" | "Cocktail" | "Ticket" | "RealEstate" | "Gift" | "Podcast" | "Verified" | "Book" | "Download" | "TipJar" | "Pizza" | "Camera" | "Apple" | "Crypto" | "Slack" | "VideoCall" | "Coupon" | "Delivery" | "Receipt" | "Eco" | "Parking" | "Hotel" | "Medical" | "Education" | string;
   preset_logo_color?: string;
   logo_color_mode?: "default" | "custom";
   logo_custom_color?: string;
-  logo_icon_style?: "badge" | "duotone" | "glyph";
+  logo_icon_style?: "sculpted" | "editorial" | "diecut" | "swiss" | "badge" | "duotone" | "glyph";
   remove_logo_bg: boolean;
   logo_card_shape: "None" | "Circle" | "Rounded Square";
   logo_size_ratio: number;

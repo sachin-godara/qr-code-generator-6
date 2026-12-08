@@ -2,7 +2,7 @@
   "home": {
     "title": "Gerador de QR Code Grátis com Logo — Sem Marca d'Água",
     "description": "Crie QR codes personalizados grátis com logo, {dotCount} estilos de pontos e degradês. Baixe em SVG vetorial, PDF ou PNG até {maxPngPx}px.",
-    "keywords": "gerador de qr code, criar qr code personalizado com logo, gerador de qr code gratis, fazer qr code online, gerador de qr code para imprimir, baixar qr code em svg, qr code em pdf, criar qr code sem cadastro",
+    "keywords": "gerador de qr code, qr code com logo, qr code em svg, qr code estatico, qr code para imprimir",
     "howToName": "Como Criar um QR Code Personalizado",
     "howToDesc": "Crie e exporte um QR code personalizado com logo, cores, degradês e molduras em menos de 2 minutos.",
     "steps": [
@@ -61,7 +61,7 @@
   "scanner": {
     "title": "Leitor de QR Code Online — Ler com Câmera e Imagem",
     "description": "Leitor de QR code online grátis para ler QR code no celular ou PC. Saiba como ler QR code no próprio celular, envie fotos ou cole com Ctrl+V — rápido e seguro.",
-    "keywords": "leitor de qr code, leitor qr code, ler qr code, ler qr code online, como ler qr code, como ler qr code no celular, como ler qr code no próprio celular, como ler qr code de uma foto, leitor qr code online, leitor de qr code online, whatsapp web qr code, codigo qr, escanear qr code online, leitor qr code pc",
+    "keywords": "leitor de qr code online, escanear qr code, ler qr code de foto, leitor de codigo de barras, leitor qr web",
     "faqs": [
       {
         "q": "Preciso baixar um aplicativo para ler QR Code?",
@@ -85,7 +85,7 @@
       },
       {
         "q": "É seguro escanear QR codes neste site?",
-        "a": "Sim, 100% seguro. Toda a decodificação ocorre localmente no seu navegador via WebAssembly sem que nenhuma imagem seja enviada ou armazenada em servidores."
+        "a": "Sim. A decodificação roda primeiro localmente no seu navegador via WebAssembly e BarcodeDetector. Para imagens muito danificadas ou PDFs complexos, a recuperação opcional em servidor sem estado auxilia apenas se o modo 'Somente local' estiver desativado, e nenhuma imagem é armazenada."
       }
     ]
   }

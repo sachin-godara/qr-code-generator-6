@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QRGeneratorEn from '../react/islands/QRGenerator.en';
+import QRGeneratorEs from '../react/islands/QRGenerator.es';
+import QRGeneratorPt from '../react/islands/QRGenerator.pt';
+import QRGeneratorDe from '../react/islands/QRGenerator.de';
+import QRGeneratorTr from '../react/islands/QRGenerator.tr';
+import Footer from '../components/layout/Footer.astro';
+import { type Locale } from '../i18n/config';
+import { getLocalizedUrl, t } from '../i18n/utils';
+import { TOOL_LANDING_MAP, type ToolLandingId } from '../data/toolLanding';
+import AstroIcon from '../components/ui/AstroIcon.astro';
+import { type AstroIconName } from '../lib/astroIcons';
+
+interface Props {
+  locale: Locale;
+  tool: ToolLandingId;
+}
+
+const { locale, tool } = Astro.props;
+const config = TOOL_LANDING_MAP[tool];
+const pageMeta = config.locales[locale] || config.locales.en;
+
+const breadcrumbs = [
+  { name: t(locale, 'nav.generator'), url: getLocalizedUrl(locale, '/') },
+  { name: t(locale, config.footerKey), url: getLocalizedUrl(locale, config.canonicalSlug) },
+];
+
+const relatedTools: Array<{ id: string; icon: AstroIconName; title: string; url: string }> = [
+  { id: 'url', icon: 'link-2', title: t(locale, 'footer.urlQR'), url: getLocalizedUrl(locale, '/url-qr-code-generator') },
+  { id: 'wifi', icon: 'wifi', title: t(locale, 'footer.wifiQR'), url: getLocalizedUrl(locale, '/wifi-qr-code') },
+  { id: 'vcard', icon: 'contact', title: t(locale, 'footer.vcardQR'), url: getLocalizedUrl(locale, '/vcard-qr-code') },
+  { id: 'logo', icon: 'image', title: t(locale, 'footer.logoQR'), url: getLocalizedUrl(locale, '/qr-code-with-logo') },
+  { id: 'email', icon: 'mail', title: t(locale, 'footer.emailQR'), url: getLocalizedUrl(locale, '/email-qr-code') },
+  { id: 'event', icon: 'calendar', title: t(locale, 'footer.eventQR'), url: getLocalizedUrl(locale, '/event-qr-code') },
+  { id: 'scanner', icon: 'scan-qr-code', title: t(locale, 'footer.scanner'), url: getLocalizedUrl(locale, '/qr-code-scanner') },
+]
+  .filter((item) => item.id !== tool)
+  .slice(0, 6);
+
+const howTo = {
+  name: pageMeta.stepsTitle,
+  description: pageMeta.desc,
+  steps: pageMeta.steps.map((s, idx) => ({ name: `${idx + 1}. ${s.title}`, text: s.desc })),
+};
+---
+<BaseLayout
+  locale={locale}
+  title={pageMeta.title}
+  description={pageMeta.desc}
+  keywords={pageMeta.keywords}
+  breadcrumbs={breadcrumbs}
+  howTo={howTo}
+  faqs={pageMeta.faqs}
+>
+  <main id="generator">
+    {locale === 'es' ? (
+      <QRGeneratorEs client:load />
+    ) : locale === 'pt' ? (
+      <QRGeneratorPt client:load />
+    ) : locale === 'de' ? (
+      <QRGeneratorDe client:load />
+    ) : locale === 'tr' ? (
+      <QRGeneratorTr client:load />
+    ) : (
+      <QRGeneratorEn client:load />
+    )}
+  </main>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14 text-on-surface" id="about">
+    <!-- 1. Concise Page Header -->
+    <header class="max-w-3xl mx-auto text-center space-y-3">
+      <span class="inline-block text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant bg-surface-container-low border border-outline-variant px-3 py-1 rounded-full">
+        {pageMeta.badge}
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-on-surface tracking-tight text-balance">
+        {pageMeta.title}
+      </h1>
+      <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl mx-auto">
+        {pageMeta.desc}
+      </p>
+    </header>
+
+    <!-- 2. 4-Step Setup Strip -->
+    <section class="border-t border-outline-variant/70 pt-10 space-y-6">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.stepsTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {pageMeta.steps.map((step, idx) => (
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2.5">
+            <span class="inline-block font-mono text-xs font-bold text-on-surface bg-surface-container border border-outline-variant px-2 py-0.5 rounded-md">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <h3 class="font-bold text-sm text-on-surface">{step.title}</h3>
+            <p class="text-xs text-on-surface-variant leading-relaxed">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3. Tool-Specific Technical Specification -->
+    <section class="border-t border-outline-variant/70 pt-10 space-y-5">
+      <div class="max-w-3xl space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.specSection.title}</h2>
+        <p class="text-sm text-on-surface-variant leading-relaxed">{pageMeta.specSection.summary}</p>
+      </div>
+
+      {pageMeta.specSection.syntaxExample && (
+        <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 space-y-2">
+          {pageMeta.specSection.syntaxLabel && (
+            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant block">
+              {pageMeta.specSection.syntaxLabel}
+            </span>
+          )}
+          <pre class="font-mono text-xs text-on-surface bg-surface-container-low border border-outline-variant/80 rounded-xl p-3.5 overflow-x-auto leading-relaxed"><code>{pageMeta.specSection.syntaxExample}</code></pre>
+        </div>
+      )}
+
+      <div class="overflow-x-auto rounded-2xl border border-outline-variant bg-surface-container-lowest">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-surface-container-low border-b border-outline-variant">
+              <th class="py-3 px-4 font-semibold text-on-surface">{pageMeta.specSection.columns.field}</th>
+              <th class="py-3 px-4 font-semibold text-on-surface">{pageMeta.specSection.columns.value}</th>
+              <th class="py-3 px-4 font-semibold text-on-surface">{pageMeta.specSection.columns.notes}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/70">
+            {pageMeta.specSection.rows.map((row) => (
+              <tr>
+                <td class="py-3 px-4 font-semibold text-on-surface whitespace-nowrap">{row.field}</td>
+                <td class="py-3 px-4 font-mono text-xs text-on-surface">{row.value}</td>
+                <td class="py-3 px-4 text-on-surface-variant">{row.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Practical Best Practices -->
+    <section class="border-t border-outline-variant/70 pt-10 space-y-6">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.tipsTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {pageMeta.tips.map((tip) => (
+          <div class="p-4 sm:p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2">
+            <div class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center">
+              <AstroIcon name={tip.icon} class="w-[18px] h-[18px] shrink-0" />
+            </div>
+            <h3 class="font-bold text-sm text-on-surface">{tip.title}</h3>
+            <p class="text-xs text-on-surface-variant leading-relaxed">{tip.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 5. Companion Guide Link (when applicable) -->
+    {pageMeta.guide && (
+      <section class="border-t border-outline-variant/70 pt-10">
+        <div class="p-6 sm:p-8 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div class="space-y-1.5 max-w-xl">
+            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant block">
+              {pageMeta.guide.badge}
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-on-surface tracking-tight">{pageMeta.guide.title}</h2>
+            <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pageMeta.guide.desc}</p>
+          </div>
+          <a
+            href={getLocalizedUrl(locale, pageMeta.guide.path)}
+            class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm transition-colors"
+          >
+            <span>{pageMeta.guide.btn}</span>
+            <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
+          </a>
+        </div>
+      </section>
+    )}
+
+    <!-- 6. Sibling Tools -->
+    <section class="border-t border-outline-variant/70 pt-10 space-y-5">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.otherToolsTitle}</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {relatedTools.map((item) => (
+          <a
+            href={item.url}
+            class="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 transition-colors text-center group flex flex-col items-center gap-2"
+          >
+            <div class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors">
+              <AstroIcon name={item.icon} class="w-[18px] h-[18px] shrink-0" />
+            </div>
+            <span class="font-semibold text-xs text-on-surface group-hover:text-accent transition-colors">{item.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 7. FAQs Accordion -->
+    <section class="border-t border-outline-variant/70 pt-10 space-y-5">
+      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.faqsTitle}</h2>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden max-w-3xl">
+        {pageMeta.faqs.map((faq) => (
+          <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
+            <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
+              <span>{faq.q}</span>
+              <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0" />
+            </summary>
+            <p class="text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">
+              {faq.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- 8. Monochrome Footer CTA -->
+    <section class="rounded-2xl bg-primary text-on-primary p-7 sm:p-9 border border-primary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+      <div class="space-y-1.5 max-w-xl">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">{pageMeta.ctaTitle}</h2>
+        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">{pageMeta.ctaDesc}</p>
+      </div>
+      <a
+        href="#generator"
+        onclick="event.preventDefault(); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' });"
+        class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-900 font-semibold text-xs sm:text-sm hover:bg-zinc-100 transition-colors"
+      >
+        <AstroIcon name="arrow-up" class="w-4 h-4 shrink-0" />
+        <span>{pageMeta.ctaBtn}</span>
+      </a>
+    </section>
+  </div>
+
+  <Footer locale={locale} />
+</BaseLayout>
+

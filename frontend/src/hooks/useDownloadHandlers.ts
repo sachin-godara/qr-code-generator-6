@@ -99,8 +99,8 @@ export function useDownloadHandlers() {
             noStretching,
             onProgress: (percent, stage) => {
               setToast({
-                message: `GIF (${gifSize}px): ${stage} (${percent}%)`,
-                icon: "gif_box",
+                message: t("studio.download.gifProgress", { size: gifSize, stage, percent }, `GIF (${gifSize}px): ${stage} (${percent}%)`),
+                icon: "gif",
                 persistent: true,
               });
             },
@@ -114,7 +114,7 @@ export function useDownloadHandlers() {
             a.click();
             URL.revokeObjectURL(url);
             setDownloadSuccess(true);
-            setToast({ message: `Downloaded ${gifSize}px as GIF`, icon: "download_done", duration: 5000 });
+            setToast({ message: t("studio.download.gifDownloaded", { size: gifSize }, `Downloaded ${gifSize}px as GIF`), icon: "done", duration: 5000 });
             setTimeout(() => setDownloadSuccess(false), 3000);
             return;
           }
@@ -131,8 +131,8 @@ export function useDownloadHandlers() {
             noStretching,
             onProgress: (percent, stage) => {
               setToast({
-                message: `${resLabel}: ${stage} (${percent}%)`,
-                icon: "hourglass_top",
+                message: t("studio.download.resProgress", { res: resLabel, stage, percent }, `${resLabel}: ${stage} (${percent}%)`),
+                icon: "loading",
                 persistent: true,
               });
             },
@@ -146,7 +146,7 @@ export function useDownloadHandlers() {
             a.click();
             URL.revokeObjectURL(url);
             setDownloadSuccess(true);
-            setToast({ message: `Downloaded ${resLabel} as PNG`, icon: "download_done", duration: 5000 });
+            setToast({ message: t("studio.download.downloadedAs", { res: resLabel, format: "PNG" }, `Downloaded ${resLabel} as PNG`), icon: "done", duration: 5000 });
             setTimeout(() => setDownloadSuccess(false), 3000);
             return;
           }
@@ -162,7 +162,7 @@ export function useDownloadHandlers() {
             a.click();
             URL.revokeObjectURL(url);
             setDownloadSuccess(true);
-            setToast({ message: t('studio.download.success') || 'Downloaded!', icon: 'download_done', duration: 5000 });
+            setToast({ message: t('studio.download.success') || 'Downloaded!', icon: 'done', duration: 5000 });
             setTimeout(() => setDownloadSuccess(false), 3000);
             return;
           } catch (mainThreadErr) {
@@ -174,8 +174,8 @@ export function useDownloadHandlers() {
       // For server fallbacks and non-PNG exports (SVG, PDF) at high resolutions, show progressive feedback
       if (downloadSize >= 2048) {
         setToast({
-          message: `Requesting ${resLabel} from server (20%)...`,
-          icon: "hourglass_top",
+          message: t("studio.download.serverRequesting", { res: resLabel }, `Requesting ${resLabel} from server (20%)...`),
+          icon: "loading",
           persistent: true
         });
 
@@ -184,8 +184,8 @@ export function useDownloadHandlers() {
           currentProgress += 15;
           if (currentProgress < 85) {
             setToast({
-              message: `Generating ${resLabel} ${downloadFormat} on server (${currentProgress}%)...`,
-              icon: "hourglass_top",
+              message: t("studio.download.serverGenerating", { res: resLabel, format: downloadFormat, percent: currentProgress }, `Generating ${resLabel} ${downloadFormat} on server (${currentProgress}%)...`),
+              icon: "loading",
               persistent: true
             });
           } else {
@@ -228,8 +228,8 @@ export function useDownloadHandlers() {
       if (progressTimer) clearInterval(progressTimer);
       if (downloadSize >= 2048) {
         setToast({
-          message: `Finalizing ${resLabel} file stream (95%)...`,
-          icon: "hourglass_bottom",
+          message: t("studio.download.serverFinalizing", { res: resLabel }, `Finalizing ${resLabel} file stream (95%)...`),
+          icon: "loading",
           persistent: true
         });
       }
@@ -241,7 +241,7 @@ export function useDownloadHandlers() {
       a.click();
       URL.revokeObjectURL(url);
       setDownloadSuccess(true);
-      setToast({ message: `Downloaded ${resLabel} as ${ext.toUpperCase()}`, icon: "download_done", duration: 5000 });
+      setToast({ message: t("studio.download.downloadedAs", { res: resLabel, format: ext.toUpperCase() }, `Downloaded ${resLabel} as ${ext.toUpperCase()}`), icon: "done", duration: 5000 });
       setTimeout(() => setDownloadSuccess(false), 3000);
     } catch (e) {
       console.error(e);
@@ -294,11 +294,11 @@ export function useDownloadHandlers() {
       ]);
 
       setCopySuccess(true);
-      setToast({ message: "Copied to Clipboard!", icon: "content_copy" });
+      setToast({ message: t("studio.download.clipboardCopied", {}, "Copied to Clipboard!"), icon: "copy" });
       setTimeout(() => setCopySuccess(false), 2500);
     } catch (e) {
       console.error("Clipboard copy failed:", e);
-      setToast({ message: "Failed to Copy", icon: "error" });
+      setToast({ message: t("studio.download.clipboardFailed", {}, "Failed to Copy"), icon: "error" });
     } finally {
       setIsCopying(false);
     }
@@ -341,10 +341,10 @@ export function useDownloadHandlers() {
       a.download = "batch_qrcodes.zip";
       a.click();
       URL.revokeObjectURL(url);
-      setToast({ message: "Batch ZIP downloaded successfully", icon: "download_done", duration: 4000 });
+      setToast({ message: t("studio.forms.batch.zipSuccess", {}, "Batch ZIP downloaded successfully"), icon: "done", duration: 4000 });
     } catch (err: any) {
       console.error(err);
-      setToast({ message: err?.message || "Error generating batch ZIP", icon: "error" });
+      setToast({ message: err?.message || t("studio.forms.batch.zipError", {}, "Error generating batch ZIP"), icon: "error" });
     } finally {
       setIsBatchGenerating(false);
     }

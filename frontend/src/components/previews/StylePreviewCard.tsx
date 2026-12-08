@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 
 interface StylePreviewCardProps {
@@ -32,7 +33,7 @@ export function StylePreviewCard({ title, isSelected, onClick, children }: Style
       {/* Selected Indicator — small, clean checkmark */}
       {isSelected && (
         <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-accent text-on-accent rounded-full flex items-center justify-center shadow-sm z-20 animate-celebrate">
-          <span className="material-symbols-outlined text-[10px] font-bold">check</span>
+          <Check className="w-2.5 h-2.5 shrink-0" strokeWidth={2.75} aria-hidden="true" />
         </div>
       )}
 

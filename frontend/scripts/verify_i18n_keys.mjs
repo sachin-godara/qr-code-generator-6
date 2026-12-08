@@ -1,11 +1,16 @@
 import fs from 'fs';
 import path from 'path';
 
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const srcDir = path.resolve(__dirname, '../src');
+
 const locales = ['en', 'es', 'pt', 'de', 'tr'];
 const dicts = {};
 
 locales.forEach(loc => {
-  dicts[loc] = JSON.parse(fs.readFileSync(`src/i18n/locales/${loc}.json`, 'utf8'));
+  dicts[loc] = JSON.parse(fs.readFileSync(path.join(srcDir, `i18n/locales/${loc}.json`), 'utf8'));
 });
 
 function getVal(dict, key) {
@@ -21,10 +26,15 @@ function getVal(dict, key) {
   return typeof curr === 'string' ? curr : undefined;
 }
 
-const reactDir = path.resolve('src/react');
+const scanRoots = [
+  path.join(srcDir, 'react'),
+  path.join(srcDir, 'components'),
+  path.join(srcDir, 'hooks'),
+];
 const allKeys = new Set();
 
 function scanDir(dir) {
+  if (!fs.existsSync(dir)) return;
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
@@ -40,7 +50,7 @@ function scanDir(dir) {
   }
 }
 
-scanDir(reactDir);
+scanRoots.forEach(scanDir);
 
 console.log(`Found ${allKeys.size} unique translation keys across React components.`);
 

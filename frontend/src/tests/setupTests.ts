@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+import { dictionaries } from '../i18n/utils'
+
+// Provide full dictionaries synchronously to React components in Vitest JSDOM
+;(globalThis as any).__TEST_I18N_DICTS__ = dictionaries;
 
 // Mock IntersectionObserver
 class IntersectionObserverMock {

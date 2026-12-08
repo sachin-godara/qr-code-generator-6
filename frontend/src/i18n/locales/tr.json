@@ -103,7 +103,13 @@
     "logoStyles": {
       "badge": "Marka Rozeti",
       "duotone": "Yumuşak Cam",
-      "glyph": "Saf Simge"
+      "glyph": "Saf Simge",
+      "sculpted": "Heykelsi Düz",
+      "editorial": "Editoryal Çift Ton",
+      "diecut": "Vinil Kesim",
+      "swiss": "İsviçre Mührü",
+      "stamp": "Posta Pulu",
+      "foil": "Varak Mühür"
     },
     "content": {
       "categories": {
@@ -269,6 +275,25 @@
         "platformLabel": "Platform",
         "handleLabel": "Kullanıcı Adı",
         "handlePlaceholder": "kullaniciadi"
+      },
+      "batch": {
+        "heading": "Toplu ZIP Üretimi (Yakında)",
+        "sub": "Tek bir ZIP arşivinde 500 adede kadar QR kod üretmek için CSV dosyası yükleyin.",
+        "uploadCsv": "CSV Yükle",
+        "downloadSample": "Örnek CSV İndir",
+        "fileTooLarge": "CSV dosya boyutu 5 MB sınırını aşıyor.",
+        "rowsLoaded": "{count} satır yüklendi",
+        "selectCsvPrompt": "CSV dosyası seçin veya sürükleyin",
+        "clickReplace": "Değiştirmek için tıklayın veya sürükleyin",
+        "maxRowsHint": "En fazla 500 satır desteklenir",
+        "dataColumnLabel": "QR Veri Sütunu (Zorunlu)",
+        "selectColumnOption": "Sütun seçin...",
+        "filenameColumnLabel": "Dosya Adı Sütunu (İsteğe Bağlı)",
+        "autoFilenameOption": "Otomatik adlandır (QR_Item_001)",
+        "dataPreview": "Veri Önizleme (İlk 5 satır)",
+        "totalRowsCount": "Toplam {count} satır",
+        "zipSuccess": "Toplu ZIP başarıyla indirildi",
+        "zipError": "Toplu ZIP oluşturulurken hata oluştu"
       }
     },
     "design": {
@@ -321,7 +346,7 @@
     "logo": {
       "uploadCustom": "Özel Logo Yükle",
       "choosePreset": "Hazır Simge Seç",
-      "searchIcons": "46+ marka simgesi ara...",
+      "searchIcons": "70+ marka simgesi ara...",
       "removeBg": "Logo Arka Planını Kaldır",
       "cardShape": "Logo Rozet Şekli",
       "shapeNone": "Yok (Ham)",
@@ -349,7 +374,8 @@
       "colorTolerance": "Renk Toleransı",
       "noIconsMatch": "\"{query}\" ile eşleşen simge yok",
       "clearFilters": "Filtreleri temizle",
-      "squareShort": "Kare"
+      "squareShort": "Kare",
+      "iconVisualStyle": "Simge Görsel Stili"
     },
     "frames": {
       "frameStyle": "Çerçeve Tasarımı",
@@ -507,7 +533,7 @@
       "sourceMonogram": "Baş Harfler",
       "sourceUpload": "Fotoğraf Yükle",
       "disableArt": "Kapat",
-      "searchLogos": "45 simgede ara...",
+      "searchLogos": "46 simgede ara...",
       "logoMaskLabel": "Simge Maskesi Seç",
       "monogramLabel": "Baş Harfler / Monogram (1–3 karakter)",
       "monogramPlaceholder": "QR",
@@ -550,7 +576,7 @@
       "downloadGif": "GIF İndir",
       "copyClipboard": "Panoya Kopyala",
       "batchMode": "Toplu CSV Üretimi",
-      "batchDesc": "Tek bir tablodan 500'e kadar QR kodu üretin",
+      "batchDesc": "CSV dosyasından toplu QR kod oluşturun (Yakında)",
       "title": "Dışa Aktar & İndir",
       "selectFormat": "1. Format Seçin",
       "outputResolution": "2. Çıktı Çözünürlüğü",
@@ -605,7 +631,16 @@
       "exportOptions": "Gelişmiş dışa aktarma seçenekleri",
       "scannabilityWarningTitle": "Tarama Kontrolü",
       "friendlyTipTitle": "Kısa İpucu",
-      "friendlyTipDesc": "Baskıdan önce indirdiğiniz QR kodu telefon kameranızla bir kez test edin."
+      "friendlyTipDesc": "Baskıdan önce indirdiğiniz QR kodu telefon kameranızla bir kez test edin.",
+      "gifProgress": "GIF ({size}px): {stage} (%{percent})",
+      "gifDownloaded": "{size}px GIF indirildi",
+      "resProgress": "{res}: {stage} (%{percent})",
+      "downloadedAs": "{res} ({format}) olarak indirildi",
+      "serverRequesting": "Sunucudan {res} isteniyor (%20)...",
+      "serverGenerating": "Sunucuda {res} {format} oluşturuluyor (%{percent})...",
+      "serverFinalizing": "{res} dosyası tamamlanıyor (%95)...",
+      "clipboardCopied": "Panoya kopyalandı!",
+      "clipboardFailed": "Kopyalanamadı"
     },
     "preview": {
       "livePreview": "Canlı Önizleme",
@@ -1059,8 +1094,57 @@
       "simpleDesc": "Yalnızca temel adımlar",
       "proDesc": "121 şablon, efekt ve sanat",
       "proToolsSection": "Pro Araçlar",
-      "switchToPro": "Degrade, gölge, fotoğraf sanatı veya 121 şablon mu gerekiyor?",
+      "switchToPro": "Degrade, gölge, fotoğraf sanatı veya 159 şablonun tamamını mı arıyorsunuz?",
       "unlockProBtn": "Pro Stüdyoyu Aç"
+    },
+    "a11y": {
+      "dotsColorPicker": "QR nokta rengi seçici",
+      "dotsColorHex": "QR nokta onaltılık renk kodu",
+      "dotsColorEndPicker": "Degrade bitiş rengi seçici",
+      "dotsColorEndHex": "Degrade bitiş onaltılık renk kodu",
+      "bgTransparentToggle": "Şeffaf arka plan",
+      "bgColorPicker": "Arka plan rengi seçici",
+      "bgColorHex": "Arka plan onaltılık renk kodu",
+      "linkEyesToggle": "Köşe göz stillerini bağla",
+      "eyeFrameColorPicker": "Göz çerçevesi rengi seçici",
+      "eyeFrameColorHex": "Göz çerçevesi onaltılık renk kodu",
+      "eyeballColorPicker": "Göz bebeği rengi seçici",
+      "eyeballColorHex": "Göz bebeği onaltılık renk kodu",
+      "logoUpload": "Özel logo görseli yükle",
+      "logoColorPicker": "Özel simge rengi seçici",
+      "logoColorHex": "Özel simge onaltılık renk kodu",
+      "logoBgRemovePicker": "Kaldırılacak logo arka plan rengi",
+      "logoSizeSlider": "Logo boyut yüzdesi",
+      "logoClearanceSlider": "Logo çevresi nokta boşluğu",
+      "logoCardPaddingSlider": "Logo kartı dolgu boşluğu",
+      "logoBgToleranceSlider": "Arka plan rengi kaldırma toleransı",
+      "gradientTypeSelect": "Modül renk degrade yönü",
+      "gradientStartColorPicker": "Degrade başlangıç rengi seçici",
+      "gradientStartColorHex": "Degrade başlangıç onaltılık renk kodu",
+      "gradientEndColorPicker": "Degrade bitiş rengi seçici",
+      "gradientEndColorHex": "Degrade bitiş onaltılık renk kodu",
+      "shadowColorPicker": "Gölge veya parlama rengi seçici",
+      "shadowColorHex": "Gölge veya parlama onaltılık renk kodu",
+      "borderColorPicker": "Dış vurgu kenarlık rengi seçici",
+      "borderColorHex": "Dış vurgu kenarlık onaltılık renk kodu",
+      "canvasRadiusSlider": "Tuval köşe yuvarlama yarıçapı",
+      "canvasBorderWidthSlider": "Dış vurgu kenarlık kalınlığı",
+      "frameColorPicker": "Düzen çerçevesi rengi seçici",
+      "frameTextInput": "Harekete geçirici çerçeve metni",
+      "textFrameColorPicker": "Metin çerçevesi rozet rengi seçici",
+      "frameTextColorPicker": "Çerçeve metin rengi seçici",
+      "framePaddingSlider": "Düzen çerçevesi iç boşluğu",
+      "frameRadiusSlider": "Düzen çerçevesi köşe yarıçapı",
+      "frameBorderSlider": "Düzen çerçevesi kenarlık kalınlığı",
+      "frameTextSizeSlider": "Çerçeve etiket yazı boyutu",
+      "silhouetteDensitySlider": "Silüet nokta yoğunluğu",
+      "halftoneDotCoreSlider": "Yarım ton nokta çekirdeği oranı",
+      "halftoneMaskSizeSlider": "Amblem maske boyutu",
+      "csvUpload": "Toplu üretim için CSV dosyası yükle",
+      "batchDataColSelect": "QR veri sütununu seçin",
+      "batchFilenameColSelect": "Dosya adı sütununu seçin",
+      "nativeResToggle": "Esnetme olmadan doğal modül çözünürlüğü kullan",
+      "customFilenameInput": "Özel indirme dosya adı"
     }
   },
   "blog": {
@@ -1078,7 +1162,7 @@
     "viewAllGuides": "Tüm Rehberleri Gör",
     "latestFromBlog": "Blogdan En Son Yazılar",
     "ctaTitle": "QR Kodunuzu Oluşturmaya Hazır mısınız?",
-    "ctaDesc": "Öğrendiklerinizi uygulamaya dökün. 40+ stil, logo ve çerçeveyle özel QR kodları tasarlayın — %100 ücretsiz.",
+    "ctaDesc": "Öğrendiklerinizi uygulamaya dökün. {dotCount} nokta stili, logo ve çerçeveyle özel QR kodları tasarlayın — %100 ücretsiz.",
     "ctaButton": "Hemen QR Kod Oluştur",
     "postCtaTitle": "Özel QR Kodunuzu Hemen Oluşturun",
     "postCtaDesc": "Logo, renkler ve çerçevelerle 2 dakikadan kısa sürede ücretsiz yüksek çözünürlüklü QR kodları tasarlayın.",
@@ -1091,7 +1175,7 @@
     "shareOnTwitter": "X'te Paylaş",
     "shareOnWhatsApp": "WhatsApp'ta Paylaş",
     "shareOnLinkedIn": "LinkedIn'de Paylaş",
-    "factChecked": "Doğrulanmış ve Güvenilir",
+    "factChecked": "Teknik Rehber",
     "updatedFor": "2026 İçin Güncellendi",
     "backToBlog": "Bloga Geri Dön",
     "quickTryTitle": "GenerateCustomQR'da Deneyin",
@@ -1127,7 +1211,7 @@
     "subtitle": "Kamera ile tarayın, resim dosyası yükleyin veya doğrudan ekran görüntüsü yapıştırın.",
     "features": {
       "privateTitle": "Yerel WebAssembly",
-      "privateDesc": "Sunucuya yükleme yok",
+      "privateDesc": "Yerel öncelikli · İsteğe bağlı Yalnızca Yerel",
       "instantTitle": "Çoklu Format Motoru",
       "instantDesc": "QR, barkod ve ham veri",
       "aiTitle": "Düşük Işık İyileştirme",
@@ -1482,7 +1566,7 @@
   },
   "landing": {
     "heroTitle": "Logolu Ücretsiz Özel QR Kod Oluşturucu",
-    "heroSub": "40+ nokta stili, metin çerçeveleri ve marka logolarıyla çarpıcı, yüksek çözünürlüklü özel QR kodları oluşturun. Vektörel SVG ve PDF dışa aktarma ile %100 ücretsiz.",
+    "heroSub": "47 nokta stili, 57 metin çerçevesi ve marka logolarıyla yüksek çözünürlüklü özel QR kodları oluşturun. Vektör SVG ve PDF indirme ile ücretsiz.",
     "stats": {
       "dotStyles": "Matris Nokta Stili",
       "frames": "Özel Metin Çerçevesi",
@@ -1627,67 +1711,62 @@
     "steps": [
       {
         "number": "01",
-        "emoji": "📝",
         "title": "İçerik Türünüzü Seçin",
-        "description": "12 içerik türü arasından seçim yapın: URL, Düz Metin, WiFi kimlik bilgileri, vCard kişisi, E-posta, SMS, Telefon, App Store bağlantısı, Etkinlik (iCal), Kripto cüzdanı veya toplu CSV yükleme.",
+        "description": "17 aktif içerik türü arasından seçim yapın: URL, Metin, WiFi, vCard, E-posta, SMS, WhatsApp, Telefon, App Store, Play Store, Sosyal Medya, Etkinlik (iCal), Konum, UPI, Kripto, PayPal veya Google Yorum.",
         "tags": [
           "URL",
           "WiFi",
           "vCard",
           "E-posta",
           "SMS",
-          "Toplu CSV"
+          "Toplu CSV (Yakında)"
         ],
         "hint": "İpucu: Anında taranabilir dijital bir kartvizit oluşturmak için vCard kullanın."
       },
       {
         "number": "02",
-        "emoji": "🎨",
         "title": "QR Stilinizi Tasarlayın",
-        "description": "39 nokta deseni (kareler, daireler, yuvarlatılmış, akıcı, yapraklar, elmaslar ve daha fazlası), 28 göz çerçevesi şekli ve uyumlu göz bebeği stilleri arasından seçim yapın.",
+        "description": "47 nokta deseni, 38 göz çerçevesi ve 34 göz bebeği stili arasından seçim yapın.",
         "tags": [
-          "39 Nokta Stili",
-          "28 Göz Çerçevesi",
+          "47 Nokta Stili",
+          "38 Göz Çerçevesi",
           "Özel Renkler"
         ],
-        "hint": "İpucu: Modern ve birinci sınıf bir his için yuvarlak veya dairesel noktalar kullanın."
+        "hint": "İpucu: Modern ve okunaklı bir görünüm için yuvarlak veya dairesel noktalar kullanın."
       },
       {
         "number": "03",
-        "emoji": "🖼️",
         "title": "Logonuzu Ekleyin",
-        "description": "Özel bir PNG/JPG/SVG logosu yükleyin veya 46 hazır marka simgesi arasından seçim yapın. Logo boyutunu, dolgu rengini ve şeklini (kare veya daire) ayarlayın.",
+        "description": "Özel bir PNG/JPG/SVG logosu yükleyin veya 70 hazır marka simgesi arasından seçin. Boyut, dolgu rengi ve şekli ayarlayın.",
         "tags": [
           "Özel Yükleme",
-          "46 Hazır Simge",
+          "70 Hazır Simge",
           "Otomatik Hata Düzeltme"
         ],
-        "hint": "İpucu: Koyu renkli logoların etrafında beyaz veya uyumlu bir arka plan pedi kullanın."
+        "hint": "İpucu: Koyu renkli logoların etrafında beyaz veya uyumlu bir dolgu kullanın."
       },
       {
         "number": "04",
-        "emoji": "✨",
         "title": "Çerçeveler ve Efektler Uygulayın",
-        "description": "QR kodunuzu özel etiket metni ve yazı tipleri içeren 51 metin çerçevesinden biriyle sarın. Gölge efektleri, yuvarlatılmış köşeler ve arka plan resimleri ekleyin.",
+        "description": "QR kodunuzu 57 farklı metin çerçevesinden biriyle sarın, gölge ve köşe yuvarlama ekleyin.",
         "tags": [
-          "51 Metin Çerçevesi",
+          "57 Metin Çerçevesi",
           "Gölge Efektleri",
           "Tuval Arka Planı"
         ],
-        "hint": "İpucu: Web sitenizin URL'sini içeren basit ve kalın bir çerçeve etkileşimi artırır."
+        "hint": "İpucu: Net bir yönlendirme etiketi içeren çerçeveler tarama netliğini artırır."
       },
       {
         "number": "05",
-        "emoji": "⬇️",
         "title": "İndirin ve Paylaşın",
-        "description": "PNG (8K çözünürlüğe kadar), SVG (sonsuz vektör ölçeği) veya PDF (baskıya hazır) formatında dışa aktarın. Toplu mod tüm kodları bir ZIP olarak dışa aktarır.",
+        "description": "PNG (8192 px’e kadar), vektörel SVG, 300 DPI PDF veya animasyonlu GIF89a olarak dışa aktarın.",
         "tags": [
-          "8K'ya Kadar PNG",
+          "8K’ya Kadar PNG",
           "SVG Vektör",
           "Baskıya Hazır PDF",
-          "Toplu ZIP"
+          "GIF89a"
         ],
-        "hint": "İpucu: Baskı materyalleri için SVG kullanın — her boyuta mükemmel şekilde ölçeklenir."
+        "hint": "İpucu: Baskı materyalleri için her boyuta net ölçeklenen SVG veya PDF kullanın."
       }
     ]
   },

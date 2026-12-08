@@ -1,0 +1,28 @@
+---
+import { ASTRO_ICON_NODES, type AstroIconName } from '../../lib/astroIcons';
+
+interface Props {
+  name: AstroIconName;
+  class?: string;
+  strokeWidth?: number;
+}
+
+const {
+  name,
+  class: className = 'w-4 h-4 shrink-0',
+  strokeWidth = 1.75,
+} = Astro.props;
+
+const nodes = ASTRO_ICON_NODES[name] ?? ASTRO_ICON_NODES['circle-alert'];
+---
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  set:html={nodes}
+/>

@@ -1,5 +1,29 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import {
+  AlignLeft,
+  Bitcoin,
+  Calendar,
+  Contact,
+  CreditCard,
+  FileSpreadsheet,
+  FileText,
+  Landmark,
+  LayoutGrid,
+  Lightbulb,
+  Link2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  MessageSquare,
+  Phone,
+  Play,
+  QrCode,
+  Share2,
+  Star,
+  Upload,
+  Wifi,
+  Zap,
+} from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useTranslation } from "@/i18n/useTranslation";
 import {
@@ -13,50 +37,50 @@ const contentCategoryDefs = [
     id: "essentials",
     titleKey: "essentials",
     title: "Essentials",
-    icon: "bolt",
+    Icon: Zap,
     items: [
-      { id: "url",   labelKey: "url",   label: "URL",    icon: "link" },
-      { id: "text",  labelKey: "text",  label: "Text",   icon: "subject" },
-      { id: "wifi",  labelKey: "wifi",  label: "Wi-Fi",  icon: "wifi" },
-      { id: "vcard", labelKey: "vcard", label: "vCard",  icon: "contact_page" },
-      { id: "email", labelKey: "email", label: "Email",  icon: "mail" },
-      { id: "phone", labelKey: "phone", label: "Phone",  icon: "phone" },
+      { id: "url",   labelKey: "url",   label: "URL",    Icon: Link2 },
+      { id: "text",  labelKey: "text",  label: "Text",   Icon: AlignLeft },
+      { id: "wifi",  labelKey: "wifi",  label: "Wi-Fi",  Icon: Wifi },
+      { id: "vcard", labelKey: "vcard", label: "vCard",  Icon: Contact },
+      { id: "email", labelKey: "email", label: "Email",  Icon: Mail },
+      { id: "phone", labelKey: "phone", label: "Phone",  Icon: Phone },
     ]
   },
   {
     id: "messagingApps",
     titleKey: "messagingApps",
     title: "Messaging & Apps",
-    icon: "apps",
+    Icon: LayoutGrid,
     items: [
-      { id: "whatsapp",      labelKey: "whatsapp",     label: "WhatsApp",      icon: "chat" },
-      { id: "sms",           labelKey: "sms",          label: "SMS",           icon: "sms" },
-      { id: "social",        labelKey: "social",       label: "Socials",       icon: "share" },
-      { id: "google_review", labelKey: "googleReview", label: "Google Review", icon: "star_rate" },
-      { id: "appstore",      labelKey: "appstore",     label: "App Store",     icon: "apps" },
-      { id: "googleplay",    labelKey: "googleplay",   label: "Play Store",    icon: "play_arrow" },
+      { id: "whatsapp",      labelKey: "whatsapp",     label: "WhatsApp",      Icon: MessageCircle },
+      { id: "sms",           labelKey: "sms",          label: "SMS",           Icon: MessageSquare },
+      { id: "social",        labelKey: "social",       label: "Socials",       Icon: Share2 },
+      { id: "google_review", labelKey: "googleReview", label: "Google Review", Icon: Star },
+      { id: "appstore",      labelKey: "appstore",     label: "App Store",     Icon: LayoutGrid },
+      { id: "googleplay",    labelKey: "googleplay",   label: "Play Store",    Icon: Play },
     ]
   },
   {
     id: "locationEvents",
     titleKey: "locationEvents",
     title: "Location & Events",
-    icon: "location_on",
+    Icon: MapPin,
     items: [
-      { id: "location", labelKey: "location", label: "Location", icon: "location_on" },
-      { id: "event",    labelKey: "event",    label: "Event",    icon: "event" },
+      { id: "location", labelKey: "location", label: "Location", Icon: MapPin },
+      { id: "event",    labelKey: "event",    label: "Event",    Icon: Calendar },
     ]
   },
   {
     id: "payments",
     titleKey: "payments",
     title: "Payments & Batch",
-    icon: "payments",
+    Icon: CreditCard,
     items: [
-      { id: "upi",    labelKey: "upi",    label: "UPI Pay",   icon: "account_balance" },
-      { id: "crypto", labelKey: "crypto", label: "Crypto",    icon: "currency_bitcoin" },
-      { id: "paypal", labelKey: "paypal", label: "PayPal",    icon: "payments" },
-      { id: "batch",  labelKey: "batch",  label: "Batch CSV", icon: "dataset", comingSoon: true },
+      { id: "upi",    labelKey: "upi",    label: "UPI Pay",   Icon: Landmark },
+      { id: "crypto", labelKey: "crypto", label: "Crypto",    Icon: Bitcoin },
+      { id: "paypal", labelKey: "paypal", label: "PayPal",    Icon: CreditCard },
+      { id: "batch",  labelKey: "batch",  label: "Batch CSV", Icon: FileSpreadsheet, comingSoon: true },
     ]
   }
 ];
@@ -135,14 +159,10 @@ export function ContentPanel() {
                 }`}
               >
                 {isTabActive && (
-                  <motion.div
-                    layoutId="content-category-tab"
-                    className="absolute inset-0 bg-surface-container-lowest shadow-xs ring-1 ring-on-surface/10 rounded-lg"
-                    transition={{ type: "spring", bounce: 0.18, duration: 0.45 }}
-                  />
+                  <div className="absolute inset-0 bg-surface-container-lowest shadow-xs ring-1 ring-on-surface/10 rounded-lg transition-all duration-200" />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
-                  <span className={`material-symbols-outlined text-[15px] ${isTabActive ? "text-accent" : ""}`}>{cat.icon}</span>
+                  <cat.Icon className={`w-3.5 h-3.5 shrink-0 ${isTabActive ? "text-accent" : ""}`} strokeWidth={1.75} aria-hidden="true" />
                   {categoryTitle}
                 </span>
               </button>
@@ -173,7 +193,7 @@ export function ContentPanel() {
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className={`material-symbols-outlined text-[18px] shrink-0 ${isSelected ? "text-accent" : ""}`}>{type.icon}</span>
+                    <type.Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-accent" : ""}`} strokeWidth={1.75} aria-hidden="true" />
                     <span className="truncate">{typeLabel}</span>
                   </div>
                   {(type as any).comingSoon && (
@@ -190,7 +210,7 @@ export function ContentPanel() {
       {/* Localized Beginner Hint */}
       {!settings.contentData && (
         <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-accent-soft/60 border border-accent/20 text-xs sm:text-sm">
-          <span className="material-symbols-outlined text-accent text-lg mt-0.5 shrink-0">lightbulb</span>
+          <Lightbulb className="w-4 h-4 text-accent mt-0.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <p className="text-on-surface-variant leading-relaxed">
             {t(
               `studio.content.hints.${settings.contentType === "url" || settings.contentType === "text" || settings.contentType === "wifi" || settings.contentType === "vcard" || settings.contentType === "whatsapp" || settings.contentType === "email" ? settings.contentType : "default"}`
@@ -222,23 +242,23 @@ export function ContentPanel() {
         {settings.contentType === "batch" && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-base text-on-surface font-bold">Batch ZIP Generation</h3>
+              <h3 className="text-base text-on-surface font-bold">{t("studio.forms.batch.heading")}</h3>
               <p className="text-on-surface-variant text-xs mt-1">
-                Upload a CSV file to generate up to 500 QR codes in a single ZIP file.
+                {t("studio.forms.batch.sub")}
               </p>
             </div>
 
             <div className="space-y-3">
               <div className="section-label flex justify-between items-center mb-1">
-                <span className="font-bold flex items-center gap-1.5"><span className="material-symbols-outlined text-primary text-sm">upload_file</span>Upload CSV</span>
-                <button type="button" onClick={downloadSampleCSV} className="text-xs text-primary font-bold hover:underline">Download Sample CSV</button>
+                <span className="font-bold flex items-center gap-1.5"><Upload className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />{t("studio.forms.batch.uploadCsv")}</span>
+                <button type="button" onClick={downloadSampleCSV} className="text-xs text-primary font-bold hover:underline">{t("studio.forms.batch.downloadSample")}</button>
               </div>
               <div className="flex flex-col items-center justify-center border-2 border-dashed border-outline-variant hover:border-primary/40 rounded-3xl p-8 bg-surface/40 hover:bg-primary/5 transition-all cursor-pointer relative group overflow-hidden">
-                <input name="input_field_dd0ea10a" aria-label="Input Field" type="file" accept=".csv" onChange={(e) => {
+                <input name="batch_csv_upload" aria-label={t("studio.a11y.csvUpload")} type="file" accept=".csv" onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) {
                     if (file.size > 5 * 1024 * 1024) {
-                      alert("CSV file size exceeds 5MB limit.");
+                      alert(t("studio.forms.batch.fileTooLarge"));
                       return;
                     }
                     const reader = new FileReader();
@@ -249,11 +269,11 @@ export function ContentPanel() {
 
                 <div className="flex flex-col items-center gap-3 text-center">
                   <div className="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center shadow-sm">
-                    <span className="material-symbols-outlined text-2xl">dataset</span>
+                    <FileSpreadsheet className="w-6 h-6 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-on-surface">{batchCsvRows.length > 0 ? `${batchCsvRows.length} rows loaded` : "Select or drag CSV file"}</p>
-                    <p className="text-xs text-on-surface-variant mt-1">{batchCsvRows.length > 0 ? "Click or drag to replace" : "Max 500 rows supported"}</p>
+                    <p className="text-sm font-bold text-on-surface">{batchCsvRows.length > 0 ? t("studio.forms.batch.rowsLoaded", { count: batchCsvRows.length }) : t("studio.forms.batch.selectCsvPrompt")}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">{batchCsvRows.length > 0 ? t("studio.forms.batch.clickReplace") : t("studio.forms.batch.maxRowsHint")}</p>
                   </div>
                 </div>
               </div>
@@ -263,16 +283,16 @@ export function ContentPanel() {
               <div className="space-y-4 pt-4 border-t border-outline-variant">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-on-surface-variant">QR Data Column (Required)</div>
-                    <select name="input_field_f7330c0b" aria-label="Input Field" value={batchDataColumn} onChange={(e) => updateBatchColumn('data', e.target.value)} className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-sm outline-none focus:border-primary">
-                      <option value="">Select column...</option>
+                    <div className="text-xs font-bold text-on-surface-variant">{t("studio.forms.batch.dataColumnLabel")}</div>
+                    <select name="batch_data_column" aria-label={t("studio.a11y.batchDataColSelect")} value={batchDataColumn} onChange={(e) => updateBatchColumn('data', e.target.value)} className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-sm outline-none focus:border-primary">
+                      <option value="">{t("studio.forms.batch.selectColumnOption")}</option>
                       {batchCsvHeaders.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-on-surface-variant">File Name Column (Optional)</div>
-                    <select name="input_field_7d95655f" aria-label="Input Field" value={batchFilenameColumn} onChange={(e) => updateBatchColumn('filename', e.target.value)} className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-sm outline-none focus:border-primary">
-                      <option value="">Auto-generate names (QR_Item_001)</option>
+                    <div className="text-xs font-bold text-on-surface-variant">{t("studio.forms.batch.filenameColumnLabel")}</div>
+                    <select name="batch_filename_column" aria-label={t("studio.a11y.batchFilenameColSelect")} value={batchFilenameColumn} onChange={(e) => updateBatchColumn('filename', e.target.value)} className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-sm outline-none focus:border-primary">
+                      <option value="">{t("studio.forms.batch.autoFilenameOption")}</option>
                       {batchCsvHeaders.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
                   </div>
@@ -280,8 +300,8 @@ export function ContentPanel() {
 
                 <div className="rounded-xl border border-outline-variant overflow-hidden">
                   <div className="bg-surface-container-low px-4 py-2 border-b border-outline-variant text-xs font-bold flex justify-between">
-                    <span>Data Preview (First 5 rows)</span>
-                    <span className="text-primary">{batchCsvRows.length} total rows</span>
+                    <span>{t("studio.forms.batch.dataPreview")}</span>
+                    <span className="text-primary">{t("studio.forms.batch.totalRowsCount", { count: batchCsvRows.length })}</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
@@ -289,9 +309,11 @@ export function ContentPanel() {
                         <tr className="bg-surface">
                           {batchCsvHeaders.map(h => (
                             <th key={h} className="p-2 border-b border-outline-variant font-semibold text-on-surface-variant whitespace-nowrap">
-                              {h}
-                              {h === batchDataColumn && <span className="ml-1 text-primary material-symbols-outlined text-[10px]">qr_code</span>}
-                              {h === batchFilenameColumn && <span className="ml-1 text-primary material-symbols-outlined text-[10px]">description</span>}
+                              <span className="inline-flex items-center gap-1">
+                                <span>{h}</span>
+                                {h === batchDataColumn && <QrCode className="w-3 h-3 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />}
+                                {h === batchFilenameColumn && <FileText className="w-3 h-3 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />}
+                              </span>
                             </th>
                           ))}
                         </tr>

@@ -1,6 +1,7 @@
 ---
 import { getLocaleFromUrl, getLocalizedUrl, t } from '../../i18n/utils';
 import { type Locale } from '../../i18n/config';
+import AstroIcon from '../ui/AstroIcon.astro';
 
 interface Props {
   locale?: Locale;
@@ -83,7 +84,7 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
           <li><a href={eventQrUrl} class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">{t(currentLocale, 'footer.eventQR')}</a></li>
           <li><a href={emailQrUrl} class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">{t(currentLocale, 'footer.emailQR')}</a></li>
           <li><a href={freeGenUrl} class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors">{t(currentLocale, 'footer.freeGenerator')}</a></li>
-          <li><a href={scannerUrl} class="text-sm font-semibold text-on-surface hover:underline transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">crop_free</span> {t(currentLocale, 'footer.scanner')}</a></li>
+          <li><a href={scannerUrl} class="text-sm font-semibold text-on-surface hover:underline transition-colors flex items-center gap-1.5"><AstroIcon name="scan-qr-code" class="w-4 h-4 shrink-0" /> {t(currentLocale, 'footer.scanner')}</a></li>
         </ul>
       </nav>
 
@@ -124,7 +125,7 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
       </div>
 
       <div class="flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full border border-outline-variant">
-        <span class="material-symbols-outlined text-[14px] text-accent">verified</span>
+        <AstroIcon name="badge-check" class="w-3.5 h-3.5 text-accent shrink-0" />
         <span>{t(currentLocale, 'footer.isoBadge')}</span>
       </div>
     </div>

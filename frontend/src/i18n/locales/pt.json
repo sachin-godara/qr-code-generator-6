@@ -103,7 +103,13 @@
     "logoStyles": {
       "badge": "Emblema de Marca",
       "duotone": "Efeito Vidro",
-      "glyph": "Ícone Puro"
+      "glyph": "Ícone Puro",
+      "sculpted": "Sólido Esculpido",
+      "editorial": "Duotono Editorial",
+      "diecut": "Adesivo Vinil",
+      "swiss": "Selo Suíço",
+      "stamp": "Selo Postal",
+      "foil": "Selo Metálico"
     },
     "content": {
       "categories": {
@@ -269,6 +275,25 @@
         "platformLabel": "Plataforma",
         "handleLabel": "Usuário / @",
         "handlePlaceholder": "usuario"
+      },
+      "batch": {
+        "heading": "Geração em Lote ZIP (Em breve)",
+        "sub": "Envie um arquivo CSV para gerar até 500 QR codes em um arquivo ZIP.",
+        "uploadCsv": "Enviar CSV",
+        "downloadSample": "Baixar CSV de exemplo",
+        "fileTooLarge": "O arquivo CSV excede o limite de 5 MB.",
+        "rowsLoaded": "{count} linhas carregadas",
+        "selectCsvPrompt": "Selecione ou arraste o arquivo CSV",
+        "clickReplace": "Clique ou arraste para substituir",
+        "maxRowsHint": "Máximo de 500 linhas suportadas",
+        "dataColumnLabel": "Coluna de Dados QR (Obrigatório)",
+        "selectColumnOption": "Selecionar coluna...",
+        "filenameColumnLabel": "Coluna de Nome de Arquivo (Opcional)",
+        "autoFilenameOption": "Gerar nomes automaticamente (QR_Item_001)",
+        "dataPreview": "Pré-visualização (Primeiras 5 linhas)",
+        "totalRowsCount": "{count} linhas no total",
+        "zipSuccess": "ZIP em lote baixado com sucesso",
+        "zipError": "Erro ao gerar ZIP em lote"
       }
     },
     "design": {
@@ -321,7 +346,7 @@
     "logo": {
       "uploadCustom": "Enviar Logo Próprio",
       "choosePreset": "Escolher Ícone Pronto",
-      "searchIcons": "Buscar entre mais de 46 ícones de marcas...",
+      "searchIcons": "Buscar entre mais de 70 ícones de marcas...",
       "removeBg": "Remover Fundo do Logo",
       "cardShape": "Formato do Fundo do Logo",
       "shapeNone": "Nenhum (Direto)",
@@ -349,7 +374,8 @@
       "colorTolerance": "Tolerância",
       "noIconsMatch": "Nenhum ícone encontrado para \"{query}\"",
       "clearFilters": "Limpar filtros",
-      "squareShort": "Quadrado"
+      "squareShort": "Quadrado",
+      "iconVisualStyle": "Estilo Visual do Ícone"
     },
     "frames": {
       "frameStyle": "Design da Moldura",
@@ -507,7 +533,7 @@
       "sourceMonogram": "Iniciais",
       "sourceUpload": "Enviar Foto",
       "disableArt": "Desativar",
-      "searchLogos": "Buscar 45 ícones...",
+      "searchLogos": "Buscar 46 ícones...",
       "logoMaskLabel": "Escolha uma Máscara de Ícone",
       "monogramLabel": "Iniciais / Monograma (1–3 caracteres)",
       "monogramPlaceholder": "QR",
@@ -550,7 +576,7 @@
       "downloadGif": "Baixar GIF",
       "copyClipboard": "Copiar para Área de Transferência",
       "batchMode": "Geração em Massa via CSV",
-      "batchDesc": "Gere até 500 QR codes a partir de uma planilha",
+      "batchDesc": "Gere múltiplos QR codes a partir de uma planilha CSV (Em breve)",
       "title": "Exportar e Baixar",
       "selectFormat": "1. Selecionar Formato",
       "outputResolution": "2. Resolução da Imagem",
@@ -605,7 +631,16 @@
       "exportOptions": "Opções avançadas de exportação",
       "scannabilityWarningTitle": "Verificação de Leitura",
       "friendlyTipTitle": "Dica Rápida",
-      "friendlyTipDesc": "Escaneie o QR Code baixado uma vez com seu celular antes de imprimir."
+      "friendlyTipDesc": "Escaneie o QR Code baixado uma vez com seu celular antes de imprimir.",
+      "gifProgress": "GIF ({size}px): {stage} ({percent}%)",
+      "gifDownloaded": "GIF de {size}px baixado",
+      "resProgress": "{res}: {stage} ({percent}%)",
+      "downloadedAs": "Baixado em {res} como {format}",
+      "serverRequesting": "Solicitando {res} ao servidor (20%)...",
+      "serverGenerating": "Gerando {format} em {res} ({percent}%)...",
+      "serverFinalizing": "Finalizando arquivo {res} (95%)...",
+      "clipboardCopied": "Copiado para a área de transferência!",
+      "clipboardFailed": "Falha ao copiar"
     },
     "preview": {
       "livePreview": "Pré-visualização em Tempo Real",
@@ -1059,8 +1094,57 @@
       "simpleDesc": "Apenas etapas essenciais",
       "proDesc": "121 modelos, efeitos e arte",
       "proToolsSection": "Ferramentas Pro",
-      "switchToPro": "Quer degradês, sombras, arte em foto ou todos os 121 modelos?",
+      "switchToPro": "Quer degradês, sombras, arte em foto ou todos os 159 modelos?",
       "unlockProBtn": "Abrir Estúdio Pro"
+    },
+    "a11y": {
+      "dotsColorPicker": "Seletor de cor dos pontos do QR",
+      "dotsColorHex": "Código hexadecimal de cor dos pontos",
+      "dotsColorEndPicker": "Seletor de cor final do degradê",
+      "dotsColorEndHex": "Código hexadecimal final do degradê",
+      "bgTransparentToggle": "Fundo transparente",
+      "bgColorPicker": "Seletor de cor de fundo",
+      "bgColorHex": "Código hexadecimal da cor de fundo",
+      "linkEyesToggle": "Vincular estilos dos cantos",
+      "eyeFrameColorPicker": "Seletor de cor da moldura do olho",
+      "eyeFrameColorHex": "Código hexadecimal da moldura do olho",
+      "eyeballColorPicker": "Seletor de cor do centro do olho",
+      "eyeballColorHex": "Código hexadecimal do centro do olho",
+      "logoUpload": "Enviar imagem de logotipo personalizada",
+      "logoColorPicker": "Seletor de cor personalizada do ícone",
+      "logoColorHex": "Código hexadecimal de cor do ícone",
+      "logoBgRemovePicker": "Cor de fundo do logotipo a remover",
+      "logoSizeSlider": "Porcentagem de tamanho do logotipo",
+      "logoClearanceSlider": "Espaçamento de pontos ao redor do logotipo",
+      "logoCardPaddingSlider": "Preenchimento da base do logotipo",
+      "logoBgToleranceSlider": "Tolerância de remoção da cor de fundo",
+      "gradientTypeSelect": "Direção do degradê dos módulos",
+      "gradientStartColorPicker": "Seletor de cor inicial do degradê",
+      "gradientStartColorHex": "Código hexadecimal inicial do degradê",
+      "gradientEndColorPicker": "Seletor de cor final do degradê",
+      "gradientEndColorHex": "Código hexadecimal final do degradê",
+      "shadowColorPicker": "Seletor de cor da sombra ou brilho",
+      "shadowColorHex": "Código hexadecimal da sombra ou brilho",
+      "borderColorPicker": "Seletor de cor da borda externa",
+      "borderColorHex": "Código hexadecimal da borda externa",
+      "canvasRadiusSlider": "Raio dos cantos da tela",
+      "canvasBorderWidthSlider": "Espessura da borda externa",
+      "frameColorPicker": "Seletor de cor da moldura",
+      "frameTextInput": "Texto de chamada na moldura",
+      "textFrameColorPicker": "Seletor de cor do selo de texto",
+      "frameTextColorPicker": "Seletor de cor do texto da moldura",
+      "framePaddingSlider": "Margem interna da moldura",
+      "frameRadiusSlider": "Raio dos cantos da moldura",
+      "frameBorderSlider": "Espessura da borda da moldura",
+      "frameTextSizeSlider": "Tamanho da fonte na moldura",
+      "silhouetteDensitySlider": "Densidade de pontos da silhueta",
+      "halftoneDotCoreSlider": "Porcentagem do núcleo de meio-tom",
+      "halftoneMaskSizeSlider": "Tamanho da máscara do emblema",
+      "csvUpload": "Enviar arquivo CSV para geração em lote",
+      "batchDataColSelect": "Selecionar coluna de dados QR",
+      "batchFilenameColSelect": "Selecionar coluna de nome do arquivo",
+      "nativeResToggle": "Usar resolução nativa sem esticar",
+      "customFilenameInput": "Nome personalizado do arquivo"
     }
   },
   "blog": {
@@ -1078,7 +1162,7 @@
     "viewAllGuides": "Ver Todos os Guias",
     "latestFromBlog": "Últimas do Blog",
     "ctaTitle": "Pronto para Criar seu QR Code?",
-    "ctaDesc": "Coloque o aprendizado em prática. Desenvolva QR codes personalizados com mais de 40 estilos, logos e molduras: 100% grátis.",
+    "ctaDesc": "Coloque o aprendizado em prática. Desenvolva QR codes personalizados com {dotCount} estilos de pontos, logos e molduras: 100% grátis.",
     "ctaButton": "Criar QR Code Agora",
     "postCtaTitle": "Crie seu QR Code Personalizado Agora",
     "postCtaDesc": "Gere QR codes em alta resolução com logotipo, cores e molduras em menos de 2 minutos.",
@@ -1091,7 +1175,7 @@
     "shareOnTwitter": "Compartilhar no X",
     "shareOnWhatsApp": "Compartilhar no WhatsApp",
     "shareOnLinkedIn": "Compartilhar no LinkedIn",
-    "factChecked": "Revisado e Verificado",
+    "factChecked": "Referência Técnica",
     "updatedFor": "Atualizado para 2026",
     "backToBlog": "Voltar ao Blog",
     "quickTryTitle": "Experimente no GenerateCustomQR",
@@ -1127,7 +1211,7 @@
     "subtitle": "Escaneie com a câmera do celular, envie arquivos de imagem ou cole capturas de tela.",
     "features": {
       "privateTitle": "WebAssembly Local",
-      "privateDesc": "Sem envio ao servidor",
+      "privateDesc": "Local primeiro · Modo Somente Local opcional",
       "instantTitle": "Motor Multiformato",
       "instantDesc": "QR, códigos de barras e dados",
       "aiTitle": "Recuperação de Baixa Luz",
@@ -1482,7 +1566,7 @@
   },
   "landing": {
     "heroTitle": "Gerador de QR Code Grátis com Logo",
-    "heroSub": "Crie QR codes personalizados em alta resolução com mais de 40 estilos de pontos, molduras de texto e logotipos. 100% grátis com exportação vetorial em SVG e PDF.",
+    "heroSub": "Crie QR codes personalizados em alta resolução com 47 estilos de pontos, 57 molduras de texto e logotipos. Grátis em SVG vetorial e PDF.",
     "stats": {
       "dotStyles": "Estilos de Pontos",
       "frames": "Molduras de Texto",
@@ -1627,67 +1711,62 @@
     "steps": [
       {
         "number": "01",
-        "emoji": "📝",
         "title": "Escolha o Tipo de Conteúdo",
-        "description": "Selecione entre 12 formatos: URL, texto, Wi-Fi, vCard, e-mail, SMS, telefone, link de app, evento de calendário, cripto ou lote CSV.",
+        "description": "Selecione entre 17 formatos ativos: URL, texto, Wi-Fi, vCard, e-mail, SMS, WhatsApp, telefone, App Store, Play Store, redes, evento (iCal), mapa, UPI, cripto, PayPal ou avaliação do Google.",
         "tags": [
           "URL",
           "Wi-Fi",
           "vCard",
           "E-mail",
           "SMS",
-          "Lote CSV"
+          "Lote CSV (Em breve)"
         ],
-        "hint": "Dica: Use vCard para gerar um cartão de visita digital e interativo."
+        "hint": "Dica: Use vCard para gerar um cartão de visita digital interativo."
       },
       {
         "number": "02",
-        "emoji": "🎨",
         "title": "Personalize o Design",
-        "description": "Escolha entre 39 padrões de pontos, 28 molduras para os cantos e centros combinando. Personalize cores e degradês.",
+        "description": "Escolha entre 47 padrões de pontos, 38 molduras para os cantos e 34 estilos de centro. Personalize cores e degradês.",
         "tags": [
-          "39 Pontos",
-          "28 Cantos",
+          "47 Pontos",
+          "38 Cantos",
           "Cores Exclusivas"
         ],
-        "hint": "Dica: Pontos arredondados dão um toque elegante e sofisticado."
+        "hint": "Dica: Pontos arredondados dão um visual limpo e fácil de escanear."
       },
       {
         "number": "03",
-        "emoji": "🖼️",
         "title": "Adicione seu Logotipo",
-        "description": "Envie um arquivo PNG, JPG ou SVG ou escolha entre 46 ícones prontos. Ajuste o tamanho e a margem de respiro.",
+        "description": "Envie um arquivo PNG, JPG ou SVG ou escolha entre 70 ícones prontos. Ajuste o tamanho, a margem e o formato.",
         "tags": [
           "Upload de Logo",
-          "46 Ícones",
+          "70 Ícones",
           "Alta Correção"
         ],
         "hint": "Dica: Mantenha um fundo branco em logos escuros para facilitar a leitura."
       },
       {
         "number": "04",
-        "emoji": "✨",
         "title": "Aplique Molduras e Efeitos",
-        "description": "Envolva seu código em molduras com texto chamativo, aplique sombras 3D ou brilhos neon para destacar seu QR code.",
+        "description": "Envolva seu código em 57 molduras de texto com chamada para ação, aplique sombras 3D ou brilhos.",
         "tags": [
-          "51 Molduras",
+          "57 Molduras",
           "Sombras 3D",
           "Fundos Estilizados"
         ],
-        "hint": "Dica: Uma moldura com o link do seu site aumenta muito o número de cliques."
+        "hint": "Dica: Uma moldura com chamada clara incentiva o escaneamento."
       },
       {
         "number": "05",
-        "emoji": "⬇️",
         "title": "Baixe e Compartilhe",
-        "description": "Exporte em PNG (até 8K), SVG vetorial ou PDF para impressão. 100% grátis e sem limites de validade.",
+        "description": "Exporte em PNG (até 8192 px), SVG vetorial, PDF 300 DPI ou GIF animado.",
         "tags": [
           "PNG até 8K",
           "Vetor SVG",
           "PDF Gráfica",
-          "ZIP em Lote"
+          "GIF89a"
         ],
-        "hint": "Dica: Utilize SVG para materiais impressos para manter resolução perfeita."
+        "hint": "Dica: Utilize SVG ou PDF em materiais impressos para manter nitidez total."
       }
     ]
   },

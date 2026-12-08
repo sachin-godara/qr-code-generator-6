@@ -147,7 +147,7 @@ Don't just print a bare QR code. Add a text frame with a clear call-to-action:
 - *"Find Us on Google Maps"*
 - *"Navigate to Venue"*
 
-GenerateCustomQR includes **51 CTA text frames** with customizable text, fonts, and colors.
+GenerateCustomQR includes **57 CTA text frames** with customizable text, fonts, and colors.
 
 ## Sizing for Print
 

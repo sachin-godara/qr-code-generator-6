@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-  <line x1="8.5" y1="15.5" x2="15.5" y2="8.5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-45 32 32)"><path d="M24 22 H17 C12.6 22 9 25.6 9 30 C9 34.4 12.6 38 17 38 H24" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M40 26 H47 C51.4 26 55 29.6 55 34 C55 38.4 51.4 42 47 42 H40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><line x1="22" y1="32" x2="42" y2="32" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></g></svg>

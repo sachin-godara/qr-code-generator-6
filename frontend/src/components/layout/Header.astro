@@ -2,6 +2,7 @@
 import { getLocaleFromUrl, getLocalizedUrl, t } from '../../i18n/utils';
 import { type Locale } from '../../i18n/config';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import HeaderNavIcons from './HeaderNavIcons.astro';
 
 interface Props {
   locale?: Locale;
@@ -59,18 +60,16 @@ const isScanner = currentPath.startsWith(scannerUrl);
         </a>
         <a
           href={howToUrl}
-          class={`text-sm font-semibold transition-colors duration-200 flex items-center gap-1.5 py-1.5 border-b-2 ${isHowTo ? "text-on-surface border-accent" : "text-on-surface-variant border-transparent hover:text-on-surface"}`}
+          class={`text-sm font-semibold transition-colors duration-200 py-1.5 border-b-2 ${isHowTo ? "text-on-surface border-accent" : "text-on-surface-variant border-transparent hover:text-on-surface"}`}
           {...(isHowTo ? { "aria-current": "page" } : {})}
         >
-          <span class="material-symbols-outlined text-[16px]">help_outline</span>
           {t(currentLocale, 'nav.guide')}
         </a>
         <a
           href={blogUrl}
-          class={`text-sm font-semibold transition-colors duration-200 flex items-center gap-1.5 py-1.5 border-b-2 ${isBlog ? "text-on-surface border-accent" : "text-on-surface-variant border-transparent hover:text-on-surface"}`}
+          class={`text-sm font-semibold transition-colors duration-200 py-1.5 border-b-2 ${isBlog ? "text-on-surface border-accent" : "text-on-surface-variant border-transparent hover:text-on-surface"}`}
           {...(isBlog ? { "aria-current": "page" } : {})}
         >
-          <span class="material-symbols-outlined text-[16px]">rss_feed</span>
           {t(currentLocale, 'nav.blog')}
         </a>
         <a
@@ -78,7 +77,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
           class={`text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-full border ${isScanner ? "text-on-surface bg-surface-container border-outline" : "text-on-surface border-outline-variant hover:border-outline hover:bg-surface-container-low"}`}
           {...(isScanner ? { "aria-current": "page" } : {})}
         >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">crop_free</span>
+          <HeaderNavIcons name="scan" class="w-4 h-4 shrink-0" />
           {t(currentLocale, 'nav.scan')}
         </a>
       </div>
@@ -96,12 +95,8 @@ const isScanner = currentPath.startsWith(scannerUrl);
         aria-expanded="false"
         aria-controls="mobile-menu"
       >
-        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <HeaderNavIcons id="menu-icon-open" name="menu" class="w-5 h-5" />
+        <HeaderNavIcons id="menu-icon-close" name="close" class="w-5 h-5 hidden" />
       </button>
     </div>
   </div>
@@ -112,28 +107,28 @@ const isScanner = currentPath.startsWith(scannerUrl);
       href={homeUrl}
       class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isHome ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
     >
-      <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+      <HeaderNavIcons name="qr" class="w-[18px] h-[18px] shrink-0" />
       {t(currentLocale, 'nav.generator')}
     </a>
     <a
       href={howToUrl}
       class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isHowTo ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
     >
-      <span class="material-symbols-outlined text-[20px]">help_outline</span>
+      <HeaderNavIcons name="guide" class="w-[18px] h-[18px] shrink-0" />
       {t(currentLocale, 'nav.guide')}
     </a>
     <a
       href={blogUrl}
       class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isBlog ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
     >
-      <span class="material-symbols-outlined text-[20px]">rss_feed</span>
+      <HeaderNavIcons name="blog" class="w-[18px] h-[18px] shrink-0" />
       {t(currentLocale, 'nav.blog')}
     </a>
     <a
       href={scannerUrl}
       class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isScanner ? "text-primary bg-primary/5 border border-primary/20" : "text-on-surface-variant hover:bg-surface-container"}`}
     >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">crop_free</span>
+      <HeaderNavIcons name="scan" class="w-[18px] h-[18px] shrink-0" />
       {t(currentLocale, 'nav.scanQR')}
     </a>
   </div>

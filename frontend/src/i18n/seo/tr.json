@@ -2,7 +2,7 @@
   "home": {
     "title": "Ücretsiz Özel QR Kod Oluşturucu — Logolu & Filigransız",
     "description": "Logo, {dotCount} nokta stili ve renk geçişleriyle özel QR kodları ücretsiz oluşturun. Vektörel SVG, PDF veya {maxPngPx}px'e kadar PNG indirin.",
-    "keywords": "qr kod oluşturucu, ücretsiz qr kod yapma, logolu qr kod oluşturucu, filigransız qr kod, karekod oluşturucu, vektör svg qr kod, 300 dpi baskıya hazır qr kod, toplu qr kod oluşturma, online qr kod yap, yüksek çözünürlüklü qr kod",
+    "keywords": "qr kod olusturucu, logolu qr kod, vektor svg qr kod, statik karekod, 300 dpi baski qr",
     "howToName": "Özel QR Kod Nasıl Oluşturulur",
     "howToDesc": "Logo, renkler, degradeler ve çerçevelerle 2 dakikadan kısa sürede özel QR kodunuzu tasarlayıp dışa aktarın.",
     "steps": [
@@ -61,7 +61,7 @@
   "scanner": {
     "title": "QR Kod Okuyucu Online — İndirmeden Karekod Okutma",
     "description": "Kameradan veya ekran görüntüsünden (Ctrl+V) indirmeden anında karekod okutun. PC ve mobilde %100 ücretsiz, gizli ve güvenli online QR okuyucu.",
-    "keywords": "qr kod okuyucu, karekod okutma, qr okuyucu, karekod, karekod okuyucu, karekod okuma, qr kod okuyucu online, uygulamasiz qr kod okuyucu, indirmeden karekod okutma, pc qr kod okuyucu, ekran goruntusunden qr kod okuma, resimden qr kod okuma, online karekod okuyucu, programsiz karekod okuma",
+    "keywords": "qr kod okuyucu online, karekod okutma, ekran goruntusunden qr okuma, barkod okuyucu, tarayici qr okuyucu",
     "faqs": [
       {
         "q": "Uygulama indirmeden QR kodu nasıl tararım?",
@@ -85,7 +85,7 @@
       },
       {
         "q": "Bu online QR kod okuyucu güvenli ve gizli mi?",
-        "a": "Evet, %100 güvenlidir. Tüm kod çözme işlemi WebAssembly aracılığıyla doğrudan tarayıcınızın içinde istemci tarafında çalışır. Resimleriniz ve video akışınız cihazınızda yerel olarak işlenir ve asla sunucuya yüklenmez, saklanmaz veya izlenmez."
+        "a": "Evet. Kod çözme işlemi öncelikle WebAssembly ve BarcodeDetector ile doğrudan tarayıcınızda yerel olarak başlar. Çok hasarlı görseller veya PDF dosyaları için 'Yalnızca yerel' modu kapalıyken durumsuz (stateless) sunucu desteği devreye girebilir; hiçbir görüntü kaydedilmez veya saklanmaz."
       }
     ]
   }

@@ -109,13 +109,15 @@ frontend/src/
 
 ```
 frontend/scripts/
-├── audit_seo.mjs             # Crawls static build output and checks meta titles, descriptions, canonical tags
-├── audit_seo_health.mjs      # Lightweight health auditor for H1 tags and image alt attributes
-├── compare_seo_commits.mjs   # Git commit diff analysis for SEO regression detection
-├── deep_analysis_all_pages.mjs# Deep content auditor calculating keyword density and readability
-├── fix_duplicate_h1.mjs      # AST transform script to deduplicate multiple H1 tags in templates
-├── seo_analyzer.mjs          # Schema.org structured JSON-LD validator
-└── verify_i18n_keys.mjs      # Key parity auditor verifying 100% key symmetry across en, es, de, pt
+├── audit_seo.mjs                   # Crawls static build output and checks meta titles, descriptions, canonical tags, and internal links
+├── seo_analyzer.mjs                # Extracts structured audit JSON report across dist/
+├── submit_indexnow.mjs             # IndexNow URL submission script
+├── test_i18n_hardcoded_strings.mjs # Guards React/Astro UI against leaked English strings
+├── test_scanner_utils.mjs          # Scanner parser & URL safety unit script
+├── validate_all_schemas.mjs        # JSON-LD Schema.org validator across built dist/ HTML pages
+├── verify_i18n_keys.mjs            # Key parity auditor verifying 100% key symmetry across en, es, pt, de, tr
+├── verify_production_seo.mjs       # Verifies canonical routes, noindex absence, and edge redirect rules
+└── verify_seo_geo.mjs              # Comprehensive sitemap, RSS, hreflang, _redirects/_headers, and aggregateRating guard
 ```
 
 ---
@@ -126,15 +128,10 @@ frontend/scripts/
 # Run Vitest test suite
 npm test
 
-# Run tests in watch mode
-npm run test:watch
+# Verify i18n key parity and hardcoded string rules
+npm run test:i18n
 
-# Run test coverage report
-npm run test:coverage
-
-# Verify i18n key parity across all 4 locales
-node scripts/verify_i18n_keys.mjs
-
-# Run SEO build audit
-node scripts/audit_seo.mjs
+# Run SEO, Schema & Geo build audits
+npm run test:seo
+npm run test:schemas
 ```

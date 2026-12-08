@@ -2,6 +2,8 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import AstroIcon from '../components/ui/AstroIcon.astro';
+import { type AstroIconName } from '../lib/astroIcons';
 
 interface Props {
   locale: Locale;
@@ -17,7 +19,7 @@ interface PageData {
   badge: string;
   lastUpdated: string;
   tocTitle: string;
-  highlights: Array<{ icon: string; title: string; desc: string }>;
+  highlights: Array<{ icon: AstroIconName; title: string; desc: string }>;
   toc: Array<{ id: string; title: string }>;
   s1Title: string;
   s1P1: string;
@@ -74,22 +76,22 @@ const metaMap: Record<Locale, PageData> = {
     tocTitle: "Table of Contents",
     highlights: [
       {
-        icon: "verified",
+        icon: "badge-check",
         title: "100% Free Commercial Use",
         desc: "All generated QR codes are free for commercial products, packaging, billboards, and client deliverables."
       },
       {
-        icon: "workspace_premium",
+        icon: "award",
         title: "Full Asset Ownership",
         desc: "You own all right, title, and interest to downloaded PNG, SVG, and PDF graphics with zero royalties."
       },
       {
-        icon: "all_inclusive",
+        icon: "infinity",
         title: "Permanent Static Codes",
         desc: "Data is encoded directly into matrix pixels. Codes never expire and never depend on our servers staying online."
       },
       {
-        icon: "print",
+        icon: "printer",
         title: "Pre-Press Testing Duty",
         desc: "Users are responsible for physical test-scanning proofs across multiple smartphone devices prior to mass printing."
       }
@@ -110,7 +112,7 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-13", title: "13. Governing Law, Severability & Contact" }
     ],
     s1Title: "1. Agreement to Terms & Contractual Scope",
-    s1P1: "These Terms and Conditions constitute a legally binding agreement between you (whether individually or on behalf of an entity) and GenerateCustomQR Media & Software Technologies ('GenerateCustomQR', 'we', 'us', or 'our', accessible via generatecustomqr.com) governing your access to and use of the GenerateCustomQR web application, vector rendering tools, and related services.",
+    s1P1: "These Terms and Conditions govern your access to and use of GenerateCustomQR ('we', 'us', or 'our', accessible via generatecustomqr.com), including the QR code studio, vector rendering tools, and related services.",
     s1P2: "By accessing our website, creating QR codes, or downloading generated graphics, you expressly acknowledge that you have read, understood, and agreed to be bound by all of these Terms. If you do not agree with any part of these Terms, you must immediately discontinue use of the service.",
     s2Title: "2. Commercial License & Ownership of Outputs",
     s2Lead: "We believe in empowering creators, agencies, and businesses without legal friction. We grant you broad, unrestricted commercial rights over the assets you generate:",
@@ -125,7 +127,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         title: "No Royalties or Recurring Fees",
-        desc: "You may print, publish, distribute, broadcast, broadcast on television, or incorporate your generated QR codes into commercial products without paying licensing fees or recurring royalties."
+        desc: "You may print, publish, distribute, display on television, or incorporate your generated QR codes into commercial products without paying licensing fees or recurring royalties."
       },
       {
         title: "No Attribution Requirement",
@@ -317,7 +319,7 @@ const metaMap: Record<Locale, PageData> = {
       }
     ],
     ctaTitle: "Ready to Create Your Print-Ready QR Code?",
-    ctaDesc: "Join thousands of designers, marketers, and businesses building custom, high-contrast QR codes with our 100% free studio.",
+    ctaDesc: "Create custom, high-contrast static QR codes for print and digital packaging in PNG, SVG, and PDF.",
     ctaBtn: "Launch QR Generator"
   },
   es: {
@@ -330,22 +332,22 @@ const metaMap: Record<Locale, PageData> = {
     tocTitle: "Índice de Contenidos",
     highlights: [
       {
-        icon: "verified",
+        icon: "badge-check",
         title: "Uso Comercial 100% Gratis",
         desc: "Todos los códigos QR son gratuitos para productos comerciales, packaging, vallas publicitarias y proyectos de clientes."
       },
       {
-        icon: "workspace_premium",
+        icon: "award",
         title: "Propiedad Total de los Archivos",
         desc: "Eres el dueño exclusivo de los archivos PNG, SVG y PDF descargados sin pagar regalías ni derechos de autor."
       },
       {
-        icon: "all_inclusive",
+        icon: "infinity",
         title: "Códigos Estáticos Permanentes",
         desc: "Los datos se codifican directamente en la matriz del código. No caducan nunca ni dependen de nuestros servidores."
       },
       {
-        icon: "print",
+        icon: "printer",
         title: "Obligación de Prueba de Impresión",
         desc: "El usuario es responsable de realizar pruebas de escaneo físicas con múltiples smartphones antes de imprimir en masa."
       }
@@ -366,7 +368,7 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-13", title: "13. Legislación Aplicable y Contacto" }
     ],
     s1Title: "1. Aceptación de los Términos y Ámbito Contractual",
-    s1P1: "Los presentes Términos y Condiciones constituyen un contrato legal vinculante entre tú (a título personal o en representación de una entidad comercial) y GenerateCustomQR Media & Software Technologies ('GenerateCustomQR', 'nosotros' o 'nuestro', accesible en generatecustomqr.com) para regular el acceso y uso de nuestras herramientas de generación y vectorización de códigos QR.",
+    s1P1: "Los presentes Términos y Condiciones regulan el acceso y uso de GenerateCustomQR ('nosotros' o 'nuestro', accesible en generatecustomqr.com), incluyendo el estudio de diseño, las herramientas de exportación vectorial y los servicios asociados.",
     s1P2: "Al acceder a nuestro sitio web, diseñar códigos QR o descargar archivos gráficos, reconoces expresamente haber leído, comprendido y aceptado quedar vinculado por la totalidad de estas condiciones. Si no estás de acuerdo, debes cesar el uso de la plataforma de inmediato.",
     s2Title: "2. Licencia Comercial y Propiedad de los Archivos Generados",
     s2Lead: "Nuestro compromiso es facilitar el trabajo de diseñadores, agencias y empresas con total libertad legal:",
@@ -586,22 +588,22 @@ const metaMap: Record<Locale, PageData> = {
     tocTitle: "Índice do Documento",
     highlights: [
       {
-        icon: "verified",
+        icon: "badge-check",
         title: "Uso Comercial 100% Grátis",
         desc: "Todos os QR codes gerados são gratuitos para produtos comerciais, embalagens, outdoors e entregas a clientes."
       },
       {
-        icon: "workspace_premium",
+        icon: "award",
         title: "Propriedade Integral dos Arquivos",
         desc: "Você possui todos os direitos sobre as imagens PNG, SVG e PDF baixadas, sem cobrança de royalties."
       },
       {
-        icon: "all_inclusive",
+        icon: "infinity",
         title: "Códigos Estáticos Permanentes",
         desc: "Os dados são gravados diretamente na matriz. Os códigos nunca expiram e não dependem dos nossos servidores."
       },
       {
-        icon: "print",
+        icon: "printer",
         title: "Responsabilidade de Prova de Impressão",
         desc: "O usuário é responsável por testar fisicamente as provas impressas em múltiplos celulares antes da produção em massa."
       }
@@ -622,7 +624,7 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-13", title: "13. Legislação Aplicável e Contato" }
     ],
     s1Title: "1. Aceitação dos Termos e Escopo Contratual",
-    s1P1: "Estes Termos e Condições constituem um contrato vinculante entre você (individualmente ou representando uma empresa) e a GenerateCustomQR Media & Software Technologies ('GenerateCustomQR', 'nós' ou 'nosso', acessível em generatecustomqr.com), regulando a utilização do nosso gerador e ferramentas de vetorização de QR code.",
+    s1P1: "Estes Termos e Condições regulam o acesso e a utilização do GenerateCustomQR ('nós' ou 'nosso', acessível em generatecustomqr.com), incluindo nosso gerador, leitor e ferramentas de exportação vetorial.",
     s1P2: "Ao utilizar nossos serviços ou baixar arquivos gráficos gerados, você declara ter lido, compreendido e concordado integralmente com estes Termos. Caso discorde de qualquer cláusula, solicitamos que interrompa o uso do serviço imediatamente.",
     s2Title: "2. Licença Comercial e Titularidade dos Arquivos Gerados",
     s2Lead: "Nossa missão é impulsionar designers, desenvolvedores e negócios com total segurança jurídica:",
@@ -842,22 +844,22 @@ const metaMap: Record<Locale, PageData> = {
     tocTitle: "Inhaltsübersicht",
     highlights: [
       {
-        icon: "verified",
+        icon: "badge-check",
         title: "100% Freie Kommerzielle Nutzung",
         desc: "Alle erzeugten QR-Codes sind uneingeschränkt für gewerbliche Produkte, Verpackungen, Plakate und Kundenaufträge nutzbar."
       },
       {
-        icon: "workspace_premium",
+        icon: "award",
         title: "Volles Eigentum an Bilddateien",
         desc: "Sie besitzen sämtliche Rechte an den heruntergeladenen PNG-, SVG- und PDF-Grafiken ohne Lizenzgebühren."
       },
       {
-        icon: "all_inclusive",
+        icon: "infinity",
         title: "Dauerhafte Statische Codes",
         desc: "Die Daten werden direkt in die Pixelmatrix codiert. Sie verfallen niemals und sind unabhängig von unseren Servern."
       },
       {
-        icon: "print",
+        icon: "printer",
         title: "Druckprüfpflicht des Nutzers",
         desc: "Der Nutzer ist verpflichtet, vor dem Massendruck physische Probescans auf mehreren Mobilgeräten durchzuführen."
       }
@@ -878,7 +880,7 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-13", title: "13. Anwendbares Recht, Salvatorische Klausel & Kontakt" }
     ],
     s1Title: "1. Geltungsbereich und Vertragsannahme",
-    s1P1: "Diese Nutzungsbedingungen stellen eine verbindliche Vereinbarung zwischen Ihnen (als Einzelperson oder als Vertreter eines Unternehmens) und GenerateCustomQR Media & Software Technologies ('GenerateCustomQR', 'wir', 'uns' oder 'unser', erreichbar unter generatecustomqr.com) dar, die den Zugriff auf und die Nutzung unseres QR-Code-Generators und unserer Vektortools regelt.",
+    s1P1: "Diese Nutzungsbedingungen regeln den Zugriff auf und die Nutzung von GenerateCustomQR ('wir', 'uns' oder 'unser', erreichbar unter generatecustomqr.com), einschließlich des QR-Studios und der Vektor-Exportfunktionen.",
     s1P2: "Durch den Zugriff auf unsere Website, das Erstellen von QR-Codes oder das Herunterladen von Bilddateien erklären Sie sich mit diesen Bedingungen uneingeschränkt einverstanden. Sollten Sie den Bedingungen nicht zustimmen, ist die Nutzung des Dienstes einzustellen.",
     s2Title: "2. Gewerbliche Lizenz & Rechte an erzeugten Bilddateien",
     s2Lead: "Wir gewähren Ihnen umfassende und rechtssichere Nutzungsrechte an allen erstellten Grafiken:",
@@ -1098,22 +1100,22 @@ const metaMap: Record<Locale, PageData> = {
     tocTitle: "İçindekiler",
     highlights: [
       {
-        icon: "verified",
+        icon: "badge-check",
         title: "%100 Ücretsiz Ticari Kullanım",
         desc: "Oluşturulan tüm QR kodları ticari ürünlerde, ambalajlarda, afişlerde ve müşteri projelerinde sınırsızca kullanılabilir."
       },
       {
-        icon: "workspace_premium",
+        icon: "award",
         title: "Görsel Dosyaların Tam Mülkiyeti",
         desc: "İndirilen PNG, SVG ve PDF dosyalarının tüm fikri hakları telifsiz olarak size aittir."
       },
       {
-        icon: "all_inclusive",
+        icon: "infinity",
         title: "Kalıcı Statik Kodlar",
         desc: "Veriler doğrudan piksel matrisine işlenir. Asla süreleri dolmaz ve sunucularımızdan tamamen bağımsız çalışırlar."
       },
       {
-        icon: "print",
+        icon: "printer",
         title: "Kullanıcının Baskı Öncesi Test Yükümlülüğü",
         desc: "Kullanıcı, seri baskıya girmeden önce fiziksel prova çıktılarını birden fazla cihazda test etmekle yükümlüdür."
       }
@@ -1134,7 +1136,7 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-13", title: "13. Uygulanacak Hukuk ve İletişim" }
     ],
     s1Title: "1. Kapsam ve Şartların Kabulü",
-    s1P1: "Bu Kullanım Şartları, siz (bireysel veya bir kuruluş temsilcisi olarak) ile GenerateCustomQR Media & Software Technologies ('GenerateCustomQR', 'biz', 'bize' veya 'bizim', generatecustomqr.com üzerinden erişilebilir) arasında yapılan yasal bir sözleşmedir.",
+    s1P1: "Bu Kullanım Şartları, GenerateCustomQR'a ('biz', 'bize' veya 'bizim', generatecustomqr.com üzerinden erişilebilir) ve sunduğumuz QR kod oluşturma ile vektör dışa aktarma araçlarına erişiminizi ve kullanımınızı düzenler.",
     s1P2: "Web sitemize erişerek, QR kodları oluşturarak veya görsel dosyaları indirerek bu şartlara tamamen bağlı kalmayı kabul etmiş olursunuz. Bu şartları kabul etmiyorsanız lütfen hizmeti kullanmayınız.",
     s2Title: "2. Ticari Lisans ve Üretilen Dosya Hakları",
     s2Lead: "Oluşturduğunuz tüm grafikler üzerinde size kapsamlı ve yasal güvenceli kullanım hakları tanıyoruz:",
@@ -1358,7 +1360,7 @@ const breadcrumbs = [
     {pageMeta.highlights.map((item) => (
       <div class="legal-highlight-card">
         <div class="legal-card-icon">
-          <span class="material-symbols-outlined text-xl">{item.icon}</span>
+          <AstroIcon name={item.icon} class="w-5 h-5 shrink-0" />
         </div>
         <div class="legal-card-heading">{item.title}</div>
         <p>{item.desc}</p>
@@ -1369,7 +1371,7 @@ const breadcrumbs = [
   <!-- Table of Contents -->
   <nav class="legal-toc-card not-prose" aria-label="Table of Contents">
     <div class="legal-toc-title">
-      <span class="material-symbols-outlined text-primary text-xl">list_alt</span>
+      <AstroIcon name="list" class="w-5 h-5 text-primary shrink-0" />
       <span>{pageMeta.tocTitle}</span>
     </div>
     <ul class="legal-toc-list">
@@ -1519,7 +1521,7 @@ const breadcrumbs = [
       <details class="legal-faq-item">
         <summary class="legal-faq-summary">
           <span>{faq.q}</span>
-          <span class="material-symbols-outlined legal-faq-chevron">expand_more</span>
+          <AstroIcon name="chevron-down" class="w-5 h-5 legal-faq-chevron shrink-0" />
         </summary>
         <div class="legal-faq-content">
           <p>{faq.a}</p>
@@ -1531,12 +1533,12 @@ const breadcrumbs = [
   <!-- Bottom CTA Card -->
   <div class="legal-cta-card not-prose">
     <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-      <span class="material-symbols-outlined text-2xl">qr_code_2</span>
+      <AstroIcon name="qr-code" class="w-6 h-6 shrink-0" />
     </div>
     <h3>{pageMeta.ctaTitle}</h3>
     <p>{pageMeta.ctaDesc}</p>
     <a href={getLocalizedUrl(locale, '/')} class="legal-btn-primary">
-      <span class="material-symbols-outlined text-lg">rocket_launch</span>
+      <AstroIcon name="rocket" class="w-[18px] h-[18px] shrink-0" />
       <span>{pageMeta.ctaBtn}</span>
     </a>
   </div>

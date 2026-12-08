@@ -2,7 +2,7 @@
   "home": {
     "title": "Generador de Códigos QR Gratis con Logo — Sin Marcas",
     "description": "Crea códigos QR personalizados gratis con logo, {dotCount} estilos de puntos y degradados. Descarga en SVG vectorial, PDF o PNG hasta {maxPngPx}px.",
-    "keywords": "generador de codigos qr, crear codigo qr, generador de qr, crear codigo qr gratis, codigo qr con logo, generador de codigo qr con logo, hacer codigo qr, codigo qr para whatsapp, codigo qr para wifi, codigo qr para menu, generador qr sin marca de agua, crear codigo qr personalizado",
+    "keywords": "generador de codigos qr, codigo qr con logo, qr svg vectorial, codigo qr estatico, qr para imprimir",
     "howToName": "Cómo Crear un Código QR Personalizado",
     "howToDesc": "Diseña y exporta un código QR personalizado con logo, colores, degradados y marcos en menos de 2 minutos.",
     "steps": [
@@ -61,7 +61,7 @@
   "scanner": {
     "title": "Lector QR Online Gratis — Escanear con Cámara e Imagen",
     "description": "Lector QR online y escáner de códigos QR gratis sin descargar app. Aprende cómo escanear un código QR desde mi celular, sube fotos o pega capturas con Ctrl+V.",
-    "keywords": "lector qr, lector qr online, como escanear un codigo qr, cómo escanear un código qr, como escanear un código qr desde mi celular, escanear codigo qr, escanear código qr, escaner qr, leer código qr online, lector de qr online, lector qr online sin descargar, lector de codigo qr, codigo qr escanear, whatsapp web código qr, escáner qr gratis",
+    "keywords": "lector qr online, escanear codigo qr, leer qr desde imagen, escaner de codigo de barras, lector qr sin app",
     "faqs": [
       {
         "q": "¿Necesito descargar una app para escanear códigos QR?",
@@ -85,7 +85,7 @@
       },
       {
         "q": "¿Es seguro escanear códigos QR en este sitio web?",
-        "a": "Sí, 100% seguro. Toda la decodificación se procesa localmente en tu navegador mediante WebAssembly sin almacenar ni enviar datos a ningún servidor."
+        "a": "Sí. La decodificación se ejecuta primero de forma local en tu navegador mediante WebAssembly y BarcodeDetector. Para imágenes muy dañadas o PDFs complejos, la recuperación opcional en servidor sin estado solo ayuda si no activas el modo 'Solo local', sin almacenar ni guardar tus imágenes."
       }
     ]
   }

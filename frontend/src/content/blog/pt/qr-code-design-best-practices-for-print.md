@@ -47,7 +47,7 @@ O motivo número um de falha em materiais gráficos é o **tamanho reduzido**. A
 
 Resoluções de tela (72–96 DPI) são insuficientes para a indústria gráfica. Exporte sempre em qualidade profissional:
 
-- **PNG:** Mínimo de **300 DPI**. O GenerateCustomQR oferece PNGs em ultra resolução de até **4096 × 4096 pixels**.
+- **PNG:** Mínimo de **300 DPI**. O GenerateCustomQR oferece PNGs em ultra resolução de até **8192 × 8192 pixels (8K)**.
 - **SVG:** O padrão ouro para designers. O formato vetorial pode ser ampliado do tamanho de um selo ao tamanho de um prédio sem perder qualidade.
 - **PDF:** Arquivo de 300 DPI pronto para envio direto às gráficas.
 
@@ -163,7 +163,7 @@ Os códigos QR possuem quatro níveis de redundância:
 
 ## Crie QR Codes Prontos para Impressão Gratuitamente
 
-O [GenerateCustomQR](/pt/) exporta em **SVG** (vetorial infinito), **PDF** (300 DPI) e **PNG** (até 4K) — 100% grátis e sem marcas d'água.
+O [GenerateCustomQR](/pt/) exporta em **SVG** (vetorial infinito), **PDF** (300 DPI) e **PNG** (até 8K) com 47 estilos de pontos — 100% grátis e sem marcas d'água.
 
 - [Criar QR Code para Impressão](/pt/)
 - [Como Adicionar Logo ao QR Code](/pt/qr-code-with-logo/)

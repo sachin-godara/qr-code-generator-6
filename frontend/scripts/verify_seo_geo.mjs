@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_DIR = path.resolve(__dirname, '../dist');
 
 console.log('╔═══════════════════════════════════════════════════════════════╗');
 console.log('║   GENERATECUSTOMQR — COMPREHENSIVE SEO & AUDIT SUITE          ║');
@@ -8,7 +11,7 @@ console.log('╚═════════════════════�
 let pass = true;
 
 // 1. SITEMAP VERIFICATION
-const sitemapFile = path.resolve('frontend/dist/sitemap-0.xml');
+const sitemapFile = path.join(DIST_DIR, 'sitemap-0.xml');
 if (!fs.existsSync(sitemapFile)) {
   console.error('❌ sitemap-0.xml not found!');
   pass = false;
@@ -28,11 +31,11 @@ if (!fs.existsSync(sitemapFile)) {
 // 2. RSS MULTI-LOCALE FEEDS
 console.log(`\n2. RSS MULTI-LOCALE FEEDS:`);
 const rssFeeds = [
-  { lang: 'en', file: 'frontend/dist/rss.xml', expectedLang: 'en-us' },
-  { lang: 'es', file: 'frontend/dist/es/rss.xml', expectedLang: 'es-es' },
-  { lang: 'pt', file: 'frontend/dist/pt/rss.xml', expectedLang: 'pt-br' },
-  { lang: 'de', file: 'frontend/dist/de/rss.xml', expectedLang: 'de-de' },
-  { lang: 'tr', file: 'frontend/dist/tr/rss.xml', expectedLang: 'tr-tr' },
+  { lang: 'en', file: path.join(DIST_DIR, 'rss.xml'), expectedLang: 'en-us' },
+  { lang: 'es', file: path.join(DIST_DIR, 'es/rss.xml'), expectedLang: 'es-es' },
+  { lang: 'pt', file: path.join(DIST_DIR, 'pt/rss.xml'), expectedLang: 'pt-br' },
+  { lang: 'de', file: path.join(DIST_DIR, 'de/rss.xml'), expectedLang: 'de-de' },
+  { lang: 'tr', file: path.join(DIST_DIR, 'tr/rss.xml'), expectedLang: 'tr-tr' },
 ];
 
 for (const feed of rssFeeds) {
@@ -56,7 +59,7 @@ for (const feed of rssFeeds) {
 
 // 3. ERROR PAGES ISOLATION AUDIT (404.html & 500.html)
 console.log(`\n3. ERROR PAGES NOINDEX & ISOLATION AUDIT:`);
-const errorPages = ['frontend/dist/404.html', 'frontend/dist/500.html'];
+const errorPages = [path.join(DIST_DIR, '404.html'), path.join(DIST_DIR, '500.html')];
 for (const ep of errorPages) {
   const epPath = path.resolve(ep);
   if (fs.existsSync(epPath)) {
@@ -83,11 +86,11 @@ for (const ep of errorPages) {
 // 4. STRUCTURED DATA (SCHEMA.ORG) AUDIT
 console.log(`\n4. SCHEMA.ORG SCOPING & HARDENING AUDIT:`);
 const nonAppPages = [
-  'frontend/dist/privacy-policy/index.html',
-  'frontend/dist/about/index.html',
-  'frontend/dist/terms/index.html',
-  'frontend/dist/contact/index.html',
-  'frontend/dist/blog/index.html',
+  path.join(DIST_DIR, 'privacy-policy/index.html'),
+  path.join(DIST_DIR, 'about/index.html'),
+  path.join(DIST_DIR, 'terms/index.html'),
+  path.join(DIST_DIR, 'contact/index.html'),
+  path.join(DIST_DIR, 'blog/index.html'),
 ];
 let webAppLeakCount = 0;
 for (const p of nonAppPages) {
@@ -107,7 +110,7 @@ if (webAppLeakCount === 0) {
 }
 
 // Check Article schema has image in blog post
-const samplePost = path.resolve('frontend/dist/blog/how-to-add-qr-code-to-business-card/index.html');
+const samplePost = path.join(DIST_DIR, 'blog/how-to-add-qr-code-to-business-card/index.html');
 const samplePostHtml = fs.readFileSync(samplePost, 'utf-8');
 const articleMatch = samplePostHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
 let hasArticleImage = false;
@@ -130,7 +133,7 @@ if (hasArticleImage) {
 }
 
 // Check Homepages have NO 1-item BreadcrumbList
-const homeHtml = fs.readFileSync(path.resolve('frontend/dist/index.html'), 'utf-8');
+const homeHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf-8');
 const homeBreadcrumbMatches = homeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
 let homeHasSingleBreadcrumb = false;
 for (const m of homeBreadcrumbMatches) {
@@ -161,7 +164,7 @@ if (orgContactSlash) {
 
 // 5. CLOUDFLARE EDGE FILES AUDIT (_redirects, _headers)
 console.log(`\n5. CLOUDFLARE PAGES EDGE FILES AUDIT:`);
-const redirectsFile = path.resolve('frontend/dist/_redirects');
+const redirectsFile = path.join(DIST_DIR, '_redirects');
 if (fs.existsSync(redirectsFile)) {
   const rContent = fs.readFileSync(redirectsFile, 'utf-8');
   const hasHostRule = rContent.includes('https://www.generatecustomqr.com');
@@ -174,7 +177,7 @@ if (fs.existsSync(redirectsFile)) {
   }
 }
 
-const headersFile = path.resolve('frontend/dist/_headers');
+const headersFile = path.join(DIST_DIR, '_headers');
 if (fs.existsSync(headersFile)) {
   const hContent = fs.readFileSync(headersFile, 'utf-8');
   const hasHsts = hContent.includes('Strict-Transport-Security: max-age=31536000; includeSubDomains');
@@ -189,7 +192,7 @@ if (fs.existsSync(headersFile)) {
 
 // 6. LLM GROUNDING & ROBOTS.TXT AUDIT
 console.log(`\n6. LLM GROUNDING & ROBOTS.TXT AUDIT:`);
-const llmsFull = fs.readFileSync(path.resolve('frontend/dist/llms-full.txt'), 'utf-8');
+const llmsFull = fs.readFileSync(path.join(DIST_DIR, 'llms-full.txt'), 'utf-8');
 const hasPrivacy404 = llmsFull.includes('https://generatecustomqr.com/privacy/');
 if (!hasPrivacy404 && llmsFull.includes('https://generatecustomqr.com/privacy-policy/')) {
   console.log(`   ✅ PASS: llms-full.txt links to /privacy-policy/ (0 broken links).`);
@@ -198,7 +201,7 @@ if (!hasPrivacy404 && llmsFull.includes('https://generatecustomqr.com/privacy-po
   pass = false;
 }
 
-const llms = fs.readFileSync(path.resolve('frontend/dist/llms.txt'), 'utf-8');
+const llms = fs.readFileSync(path.join(DIST_DIR, 'llms.txt'), 'utf-8');
 const unslashedToolUrls = llms.match(/https:\/\/generatecustomqr\.com\/[a-z0-9-]+(?=\)|:)/g) || [];
 if (unslashedToolUrls.length === 0) {
   console.log(`   ✅ PASS: All tool and guide URLs in llms.txt have canonical trailing slashes.`);
@@ -206,7 +209,7 @@ if (unslashedToolUrls.length === 0) {
   console.warn(`   ⚠️ Found ${unslashedToolUrls.length} unslashed URLs in llms.txt:`, unslashedToolUrls.slice(0, 3));
 }
 
-const robots = fs.readFileSync(path.resolve('frontend/dist/robots.txt'), 'utf-8');
+const robots = fs.readFileSync(path.join(DIST_DIR, 'robots.txt'), 'utf-8');
 const sitemapLines = robots.split('\n').filter(l => l.startsWith('Sitemap:'));
 const allValidXmlSitemaps = sitemapLines.every(l => l.includes('.xml') && !l.includes('rss.xml'));
 if (allValidXmlSitemaps && sitemapLines.length === 2) {
@@ -229,7 +232,7 @@ function getHtmlFiles(dir) {
     }
   }
 }
-getHtmlFiles(path.resolve('frontend/dist'));
+getHtmlFiles(DIST_DIR);
 let fakeRatings = 0;
 let asciiArtBlocks = 0;
 for (const f of allHtml) {

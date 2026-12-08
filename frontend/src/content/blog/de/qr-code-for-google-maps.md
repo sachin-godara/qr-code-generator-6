@@ -144,7 +144,7 @@ Universelle `maps.google.com` Links funktionieren zuverlässig auf allen Endger�
 - *"Standort auf Google Maps"*
 - *"Navigation starten"*
 
-GenerateCustomQR bietet **51 Textrahmen** mit frei wählbaren Schriften.
+GenerateCustomQR bietet **57 Textrahmen** mit frei wählbaren Schriften.
 
 ## Größenempfehlungen für den Druck
 

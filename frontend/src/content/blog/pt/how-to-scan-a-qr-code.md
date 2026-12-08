@@ -213,4 +213,4 @@ Pronto para criar seu próprio código? [Gerar QR code personalizado grátis →
 | Computador e PC | [Leitor Web](/pt/escanear-qr-code/) | No Navegador |
 | De print / imagem salva | [Leitor Web (Ctrl+V)](/pt/escanear-qr-code/) / Fotos | Sim |
 
-Escanear códigos QR hoje é mais rápido e prático do que nunca. E se você precisa gerar códigos para sua marca com leitura garantida em qualquer aparelho, o [GenerateCustomQR](/pt/) oferece mais de 40 estilos — 100% grátis.
+Escanear códigos QR hoje é mais rápido e prático do que nunca. E se você precisa gerar códigos para sua marca com leitura confiável em qualquer aparelho, o [GenerateCustomQR](/pt/) oferece 47 estilos de pontos — 100% grátis.

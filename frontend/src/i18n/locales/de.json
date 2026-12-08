@@ -103,7 +103,13 @@
     "logoStyles": {
       "badge": "Marken-Badge",
       "duotone": "Soft-Glass",
-      "glyph": "Pur-Icon"
+      "glyph": "Pur-Icon",
+      "sculpted": "Skulptural Solid",
+      "editorial": "Editorial Duoton",
+      "diecut": "Vinyl-Sticker",
+      "swiss": "Schweizer Siegel",
+      "stamp": "Briefmarke",
+      "foil": "Gold-Siegel"
     },
     "content": {
       "categories": {
@@ -269,6 +275,25 @@
         "platformLabel": "Plattform",
         "handleLabel": "Benutzername",
         "handlePlaceholder": "benutzername"
+      },
+      "batch": {
+        "heading": "ZIP-Stapelverarbeitung (Demnächst)",
+        "sub": "Laden Sie eine CSV-Datei hoch, um bis zu 500 QR-Codes als ZIP zu erstellen.",
+        "uploadCsv": "CSV hochladen",
+        "downloadSample": "Beispiel-CSV laden",
+        "fileTooLarge": "Die CSV-Datei überschreitet das 5-MB-Limit.",
+        "rowsLoaded": "{count} Zeilen geladen",
+        "selectCsvPrompt": "CSV-Datei auswählen oder hierher ziehen",
+        "clickReplace": "Klicken oder ziehen zum Ersetzen",
+        "maxRowsHint": "Maximal 500 Zeilen unterstützt",
+        "dataColumnLabel": "QR-Datenspalte (Erforderlich)",
+        "selectColumnOption": "Spalte wählen...",
+        "filenameColumnLabel": "Dateinamenspalte (Optional)",
+        "autoFilenameOption": "Automatisch benennen (QR_Item_001)",
+        "dataPreview": "Datenvorschau (Erste 5 Zeilen)",
+        "totalRowsCount": "{count} Zeilen gesamt",
+        "zipSuccess": "Stapel-ZIP erfolgreich heruntergeladen",
+        "zipError": "Fehler beim Erstellen der Stapel-ZIP"
       }
     },
     "design": {
@@ -321,7 +346,7 @@
     "logo": {
       "uploadCustom": "Eigenes Logo hochladen",
       "choosePreset": "Symbol aus Vorlagen wählen",
-      "searchIcons": "Über 46 Markensymbole durchsuchen...",
+      "searchIcons": "Über 70 Markensymbole durchsuchen...",
       "removeBg": "Logo-Hintergrund entfernen",
       "cardShape": "Form des Logo-Hintergrunds",
       "shapeNone": "Keine (Freigestellt)",
@@ -349,7 +374,8 @@
       "colorTolerance": "Farbtoleranz",
       "noIconsMatch": "Keine Symbole für \"{query}\"",
       "clearFilters": "Filter zurücksetzen",
-      "squareShort": "Quadrat"
+      "squareShort": "Quadrat",
+      "iconVisualStyle": "Visueller Symbol-Stil"
     },
     "frames": {
       "frameStyle": "Rahmendesign",
@@ -507,7 +533,7 @@
       "sourceMonogram": "Initialen",
       "sourceUpload": "Foto hochladen",
       "disableArt": "Ausschalten",
-      "searchLogos": "45 Symbole durchsuchen...",
+      "searchLogos": "46 Symbole durchsuchen...",
       "logoMaskLabel": "Symbol-Maske auswählen",
       "monogramLabel": "Initialen / Monogramm (1–3 Zeichen)",
       "monogramPlaceholder": "QR",
@@ -550,7 +576,7 @@
       "downloadGif": "GIF Herunterladen",
       "copyClipboard": "In Zwischenablage Kopieren",
       "batchMode": "Massen-Generierung via CSV",
-      "batchDesc": "Bis zu 500 QR-Codes aus einer Tabelle generieren",
+      "batchDesc": "Mehrere QR-Codes aus einer CSV-Tabelle erzeugen (Demnächst)",
       "title": "Exportieren & Herunterladen",
       "selectFormat": "1. Format Auswählen",
       "outputResolution": "2. Ausgabeauflösung",
@@ -605,7 +631,16 @@
       "exportOptions": "Erweiterte Export-Optionen",
       "scannabilityWarningTitle": "Scan-Hinweis",
       "friendlyTipTitle": "Kurzer Tipp",
-      "friendlyTipDesc": "Scannen Sie Ihren heruntergeladenen QR-Code vor dem Druck einmal mit der Handykamera."
+      "friendlyTipDesc": "Scannen Sie Ihren heruntergeladenen QR-Code vor dem Druck einmal mit der Handykamera.",
+      "gifProgress": "GIF ({size}px): {stage} ({percent}%)",
+      "gifDownloaded": "GIF ({size}px) heruntergeladen",
+      "resProgress": "{res}: {stage} ({percent}%)",
+      "downloadedAs": "Als {format} in {res} heruntergeladen",
+      "serverRequesting": "Fordere {res} vom Server an (20%)...",
+      "serverGenerating": "Erstelle {format} in {res} ({percent}%)...",
+      "serverFinalizing": "Schließe {res}-Datei ab (95%)...",
+      "clipboardCopied": "In Zwischenablage kopiert!",
+      "clipboardFailed": "Kopieren fehlgeschlagen"
     },
     "preview": {
       "livePreview": "Live-Vorschau",
@@ -1059,8 +1094,57 @@
       "simpleDesc": "Nur die wichtigsten Schritte",
       "proDesc": "121 Vorlagen, Effekte & Foto-Kunst",
       "proToolsSection": "Pro-Werkzeuge",
-      "switchToPro": "Verläufe, Schatten, Foto-Kunst oder alle 121 Vorlagen gewünscht?",
+      "switchToPro": "Verläufe, Schatten, Foto-Kunst oder alle 159 Vorlagen gewünscht?",
       "unlockProBtn": "Pro-Studio öffnen"
+    },
+    "a11y": {
+      "dotsColorPicker": "Farbauswahl für QR-Punkte",
+      "dotsColorHex": "Hex-Farbcode für QR-Punkte",
+      "dotsColorEndPicker": "Farbauswahl für Verlaufsende",
+      "dotsColorEndHex": "Hex-Farbcode für Verlaufsende",
+      "bgTransparentToggle": "Transparenter Hintergrund",
+      "bgColorPicker": "Farbauswahl für Hintergrund",
+      "bgColorHex": "Hex-Farbcode für Hintergrund",
+      "linkEyesToggle": "Eckenstile synchronisieren",
+      "eyeFrameColorPicker": "Farbauswahl für Augenrahmen",
+      "eyeFrameColorHex": "Hex-Farbcode für Augenrahmen",
+      "eyeballColorPicker": "Farbauswahl für Augenmittelpunkt",
+      "eyeballColorHex": "Hex-Farbcode für Augenmittelpunkt",
+      "logoUpload": "Eigenes Logo-Bild hochladen",
+      "logoColorPicker": "Farbauswahl für Symbolfarbe",
+      "logoColorHex": "Hex-Farbcode für Symbolfarbe",
+      "logoBgRemovePicker": "Zu entfernende Logo-Hintergrundfarbe",
+      "logoSizeSlider": "Logo-Größe in Prozent",
+      "logoClearanceSlider": "Punktfreihaltung um das Logo",
+      "logoCardPaddingSlider": "Innenabstand des Logo-Rahmens",
+      "logoBgToleranceSlider": "Toleranz für Hintergrundentfernung",
+      "gradientTypeSelect": "Farbverlaufsrichtung der Module",
+      "gradientStartColorPicker": "Startfarbe des Farbverlaufs wählen",
+      "gradientStartColorHex": "Hex-Code der Startfarbe",
+      "gradientEndColorPicker": "Endfarbe des Farbverlaufs wählen",
+      "gradientEndColorHex": "Hex-Code der Endfarbe",
+      "shadowColorPicker": "Schatten- oder Leuchtfarbe wählen",
+      "shadowColorHex": "Hex-Code für Schattenfarbe",
+      "borderColorPicker": "Rahmenfarbe außen wählen",
+      "borderColorHex": "Hex-Code für äußeren Rahmen",
+      "canvasRadiusSlider": "Abrundungsradius der Leinwand",
+      "canvasBorderWidthSlider": "Stärke des äußeren Akzentrahmens",
+      "frameColorPicker": "Layout-Rahmenfarbe wählen",
+      "frameTextInput": "Text für den QR-Rahmen",
+      "textFrameColorPicker": "Farbe des Textrahmens wählen",
+      "frameTextColorPicker": "Schriftfarbe des Rahmens wählen",
+      "framePaddingSlider": "Innenabstand des Layout-Rahmens",
+      "frameRadiusSlider": "Eckenradius des Layout-Rahmens",
+      "frameBorderSlider": "Randstärke des Layout-Rahmens",
+      "frameTextSizeSlider": "Schriftgröße des Rahmentextes",
+      "silhouetteDensitySlider": "Punktdichte der Silhouette",
+      "halftoneDotCoreSlider": "Halbton-Punktkern in Prozent",
+      "halftoneMaskSizeSlider": "Größe der Emblem-Maske",
+      "csvUpload": "CSV-Datei für Stapelerstellung hochladen",
+      "batchDataColSelect": "QR-Datenspalte auswählen",
+      "batchFilenameColSelect": "Dateinamenspalte auswählen",
+      "nativeResToggle": "Native Modulauflösung ohne Skalierung verwenden",
+      "customFilenameInput": "Benutzerdefinierter Dateiname"
     }
   },
   "blog": {
@@ -1078,7 +1162,7 @@
     "viewAllGuides": "Alle Leitfäden ansehen",
     "latestFromBlog": "Neues aus dem Blog",
     "ctaTitle": "Bereit, Ihren QR-Code zu erstellen?",
-    "ctaDesc": "Setzen Sie Ihr Wissen direkt um: Gestalten Sie individuelle QR-Codes mit über 40 Stilen, Logos und Rahmen — 100% kostenlos.",
+    "ctaDesc": "Setzen Sie Ihr Wissen direkt um: Gestalten Sie individuelle QR-Codes mit {dotCount} Punktstilen, Logos und Rahmen — 100% kostenlos.",
     "ctaButton": "Jetzt QR-Code erstellen",
     "postCtaTitle": "Erstellen Sie jetzt Ihren individuellen QR-Code",
     "postCtaDesc": "Kostenlose hochauflösende QR-Codes mit Logo, Farben und Rahmen in unter 2 Minuten erstellen.",
@@ -1091,7 +1175,7 @@
     "shareOnTwitter": "Auf X teilen",
     "shareOnWhatsApp": "Auf WhatsApp teilen",
     "shareOnLinkedIn": "Auf LinkedIn teilen",
-    "factChecked": "Geprüft & Verifiziert",
+    "factChecked": "Technischer Leitfaden",
     "updatedFor": "Aktualisiert für 2026",
     "backToBlog": "Zurück zum Blog",
     "quickTryTitle": "In GenerateCustomQR ausprobieren",
@@ -1127,7 +1211,7 @@
     "subtitle": "Mit der Kamera scannen, Bilddateien hochladen oder Screenshots direkt einfügen.",
     "features": {
       "privateTitle": "Lokales WebAssembly",
-      "privateDesc": "Kein Server-Upload",
+      "privateDesc": "Lokal zuerst · Optionaler Nur-Lokal-Modus",
       "instantTitle": "Multi-Format-Engine",
       "instantDesc": "QR, Barcodes & Rohdaten",
       "aiTitle": "Kontrast-Wiederherstellung",
@@ -1482,7 +1566,7 @@
   },
   "landing": {
     "heroTitle": "Kostenloser QR-Code Generator mit Logo",
-    "heroSub": "Erstellen Sie individuelle hochauflösende QR-Codes mit über 40 Punktstilen, Textrahmen und Firmenlogos. 100% kostenlos mit Vektor-SVG- und PDF-Export.",
+    "heroSub": "Erstellen Sie hochauflösende QR-Codes mit 47 Punktstilen, 57 Textrahmen und Firmenlogos. Kostenlos mit Vektor-SVG- und PDF-Export.",
     "stats": {
       "dotStyles": "Punktmuster-Stile",
       "frames": "Individuelle Rahmen",
@@ -1627,67 +1711,62 @@
     "steps": [
       {
         "number": "01",
-        "emoji": "📝",
         "title": "Inhaltstyp wählen",
-        "description": "Wählen Sie aus 12 Typen: URL, Text, WLAN, vCard-Kontakt, E-Mail, SMS, Telefon, App-Link, Termin (iCal), Krypto oder CSV-Stapelverarbeitung.",
+        "description": "Wählen Sie aus 17 aktiven Typen: URL, Text, WLAN, vCard, E-Mail, SMS, WhatsApp, Telefon, App Store, Play Store, Socials, Termin (iCal), Standort, UPI, Krypto, PayPal oder Google Review.",
         "tags": [
           "URL",
           "WLAN",
           "vCard",
           "E-Mail",
           "SMS",
-          "Stapel-CSV"
+          "Stapel-CSV (Bald)"
         ],
         "hint": "Tipp: Nutzen Sie vCard für eine sofort scanbare digitale Visitenkarte."
       },
       {
         "number": "02",
-        "emoji": "🎨",
         "title": "QR-Design anpassen",
-        "description": "Wählen Sie aus 39 Punktmustern, 28 Eckenrahmen und passenden Mittelpunkten. Passen Sie Farben und Verläufe nach Wunsch an.",
+        "description": "Wählen Sie aus 47 Punktmustern, 38 Eckenrahmen und 34 Mittelpunkten. Passen Sie Farben und Verläufe nach Wunsch an.",
         "tags": [
-          "39 Punktstile",
-          "28 Ecken",
+          "47 Punktstile",
+          "38 Ecken",
           "Eigene Farben"
         ],
-        "hint": "Tipp: Abgerundete Punkte wirken besonders modern und hochwertig."
+        "hint": "Tipp: Abgerundete Punkte wirken modern und lassen sich sicher scannen."
       },
       {
         "number": "03",
-        "emoji": "🖼️",
         "title": "Logo hinzufügen",
-        "description": "Laden Sie ein Logo (PNG, JPG, SVG) hoch oder wählen Sie aus 46 Vorlagen. Die Fehlerkorrektur wird automatisch auf Level H optimiert.",
+        "description": "Laden Sie ein Logo (PNG, JPG, SVG) hoch oder wählen Sie aus 70 Vorlagen. Größe, Abstand und Form sind frei anpassbar.",
         "tags": [
           "Eigenes Logo",
-          "46 Symbole",
+          "70 Symbole",
           "Hohe Fehlerkorrektur"
         ],
         "hint": "Tipp: Nutzen Sie einen weißen Schutzabstand um dunkle Logos."
       },
       {
         "number": "04",
-        "emoji": "✨",
         "title": "Rahmen & Effekte wählen",
-        "description": "Umrahmen Sie den QR-Code mit einem Textaufruf ('Scan Me'), fügen Sie sanfte Schatten oder 3D-Effekte hinzu.",
+        "description": "Umrahmen Sie den QR-Code mit einem von 57 Textrahmen, fügen Sie sanfte Schatten oder 3D-Effekte hinzu.",
         "tags": [
-          "51 Textrahmen",
+          "57 Textrahmen",
           "Schatteneffekte",
           "Hintergrund-Leinwand"
         ],
-        "hint": "Tipp: Ein Rahmen mit Ihrer Website-Adresse erhöht die Scan-Rate deutlich."
+        "hint": "Tipp: Ein klar beschrifteter Rahmen erhöht die Scan-Bereitschaft."
       },
       {
         "number": "05",
-        "emoji": "⬇️",
         "title": "Herunterladen & Teilen",
-        "description": "Exportieren Sie in PNG (bis 8K), Vektor-SVG oder PDF für die Druckerei. 100% kostenlos und dauerhaft ohne Ablaufdatum.",
+        "description": "Exportieren Sie als PNG (bis 8192 px), Vektor-SVG, 300-DPI-PDF oder animiertes GIF.",
         "tags": [
           "PNG bis 8K",
           "Vektor SVG",
           "Druckfertiges PDF",
-          "ZIP-Archiv"
+          "GIF89a"
         ],
-        "hint": "Tipp: Verwenden Sie SVG für Printmedien, um gestochen scharfe Kanten zu garantieren."
+        "hint": "Tipp: Verwenden Sie SVG oder PDF für Printmedien für gestochen scharfe Kanten."
       }
     ]
   },

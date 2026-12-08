@@ -113,7 +113,7 @@ Campanhas de marketing com atualização frequente de destino, embalagens de pro
 
 ## Crie Códigos QR Estáticos Profissionais
 
-O [GenerateCustomQR](/pt/) é especializado em **códigos QR estáticos de alta definição** com personalização completa — mais de 40 estilos de pontos, inclusão de logotipos, molduras elegantes e exportação em PNG, SVG e PDF sem marcas d'água.
+O [GenerateCustomQR](/pt/) é especializado em **códigos QR estáticos de alta definição** com personalização completa — 47 estilos de pontos, inclusão de logotipos, molduras elegantes e exportação em PNG, SVG e PDF sem marcas d'água.
 
 - [Criar um Código QR Gratuito →](/pt/)
 - [Saiba mais sobre nosso Gerador Grátis →](/pt/free-qr-code-generator/)

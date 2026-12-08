@@ -15,7 +15,7 @@ faqs:
   - q: "Qual tamanho deve ter o QR code para displays de mesa?"
     a: "Para displays de mesa, imprima com pelo menos 4×4 cm. O tamanho mínimo absoluto para leitura confiável é 2×2 cm. Use arquivos SVG ou PDF para manter a nitidez em qualquer tamanho."
   - q: "Posso adicionar o logotipo do restaurante no QR code do cardápio?"
-    a: "Sim. O GenerateCustomQR permite centralizar a logo do seu estabelecimento com correção de erro Nível H (30%), garantindo leitura perfeita mesmo com o logo no centro."
+    a: "Sim. O GenerateCustomQR permite centralizar a logo do seu estabelecimento com correção de erro Nível H (até ~30% de recuperação Reed-Solomon), mantendo o logotipo entre 20% e 25% da área para leitura confiável."
   - q: "Qual o melhor formato de arquivo para imprimir para restaurantes?"
     a: "Use SVG ou PDF. Ambos são formatos vetoriais que não perdem resolução e garantem impressão perfeita a 300 DPI em acrílicos, adesivos e papel."
   - q: "O que fazer se o celular de um cliente não conseguir ler o código?"
@@ -64,7 +64,7 @@ A transição para cardápios digitais melhora permanentemente a operação e a 
 </div>
 
 - **Atualização instantânea de preços e pratos** — Atualize itens esgotados sem reimprimir nada.
-- **Maior giro de mesas** — Clientes escolhem mais rápido, acelerando o tempo de pedido em 15% a 20%.
+- **Maior giro de mesas** — Clientes consultam o cardápio assim que se sentam, sem aguardar cardápios físicos.
 - **Zero desperdício de papel** — Códigos estáticos são permanentes e 100% gratuitos.
 - **Tradução multilíngue** — Turistas podem traduzir pratos no próprio navegador.
 

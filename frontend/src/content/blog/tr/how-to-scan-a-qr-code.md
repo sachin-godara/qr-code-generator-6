@@ -222,4 +222,4 @@ Kendi özel QR kodunuzu oluşturmaya hazır mısınız? [Ücretsiz özel QR kod 
 | Masaüstü & PC | [Web Tarayıcı](/tr/qr-kod-okuyucu/) | Tarayıcı Tabanlı |
 | Kayıtlı Görsel / Ekran Görüntüsü | [Web Tarayıcı (Ctrl+V)](/tr/qr-kod-okuyucu/) / Fotoğraflar | Evet |
 
-İster iPhone, ister Android, ister bilgisayar kullanıyor olun, QR kod taramak artık her zamankinden daha hızlı ve güvenlidir. Tüm cihazlarda sorunsuz taranan özel karekodlar üretmek için [GenerateCustomQR](/tr/) 40+ stil ile %100 ücretsiz hizmet vermektedir.
+İster iPhone, ister Android, ister bilgisayar kullanıyor olun, QR kod taramak artık her zamankinden daha hızlı ve güvenlidir. Tüm cihazlarda güvenle taranan özel karekodlar üretmek için [GenerateCustomQR](/tr/) 47 nokta stiliyle %100 ücretsiz hizmet vermektedir.

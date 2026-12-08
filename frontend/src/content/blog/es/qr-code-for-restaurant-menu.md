@@ -16,7 +16,7 @@ faqs:
   - q: "¿Qué tamaño debe tener el código QR en un soporte de mesa?"
     a: "Para soportes de mesa (table tents), imprime con un tamaño mínimo de 4×4 cm. El mínimo absoluto para escaneo fiable es 2×2 cm. Utiliza archivos SVG o PDF para escalar sin perder calidad a 300 DPI."
   - q: "¿Puedo añadir el logotipo de mi restaurante al código QR de la carta?"
-    a: "Sí. GenerateCustomQR permite colocar el logo de tu negocio en el centro con corrección de errores de Nivel H (30%), garantizando un escaneo perfecto sin afectar la lectura."
+    a: "Sí. GenerateCustomQR permite colocar el logo de tu negocio en el centro con corrección de errores de Nivel H (hasta ~30% de recuperación Reed-Solomon), manteniendo el logotipo entre el 20% y el 25% del área para un escaneo fiable."
   - q: "¿Qué formato es mejor para imprimir en hostelería?"
     a: "Usa SVG o PDF. Ambos son formatos vectoriales que no pierden nitidez y aseguran una salida impecable a 300 DPI en acrílicos, pegatinas y menús impresos."
   - q: "¿Qué pasa si el móvil de un cliente no puede escanear el código QR?"
@@ -65,7 +65,7 @@ El cambio al menú digital mejora de forma permanente la operativa del negocio y
 </div>
 
 - **Actualización inmediata de precios y platos agotados** — Modifica tu carta online sin gastar en imprenta.
-- **Mayor rotación de mesas** — Los comensales eligen más rápido, reduciendo los tiempos de espera entre un 15% y un 20%.
+- **Mayor rotación de mesas** — Los comensales consultan el menú al instante sin esperar cartas impresas.
 - **Cero desperdicio de papel** — Los códigos estáticos directos nunca caducan y no tienen cuotas mensuales.
 - **Traducción automática** — Los turistas internacionales pueden traducir los platos a su idioma nativo.
 
@@ -86,7 +86,7 @@ Antes de crear el código QR, tu menú debe estar alojado en la red:
 
 1. Abre el [Generador de URL a Código QR](/es/url-qr-code-generator/).
 2. Pega el enlace de tu menú online.
-3. Personaliza el diseño: elige estilo de puntos, colores corporativos y sube el logo de tu restaurante.
+3. Personaliza el diseño: elige entre 47 estilos de puntos, colores corporativos y sube el logo de tu restaurante.
 4. Descarga en formato **SVG** o **PDF** a 300 DPI para máxima calidad de impresión.
 
 ### Consejos de Diseño para Hostelería

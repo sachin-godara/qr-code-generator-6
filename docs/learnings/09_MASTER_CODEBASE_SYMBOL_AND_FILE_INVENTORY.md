@@ -60,14 +60,16 @@ QR Code Maker 6 Repository Topology
 │   ├── nginx.conf                          # Production Nginx reverse proxy configuration
 │   ├── Dockerfile                          # Frontend static build Dockerfile
 │   ├── public/                             # Static assets, favicon, preview thumbnails
-│   ├── scripts/                            # SEO & i18n analysis scripts (7 audit scripts)
-│   │   ├── audit_seo.mjs                   # Crawls build output for title/description/canonical
-│   │   ├── audit_seo_health.mjs            # H1 tag and image alt attribute health checker
-│   │   ├── compare_seo_commits.mjs         # Git commit diff analysis for SEO regressions
-│   │   ├── deep_analysis_all_pages.mjs     # Readability & keyword density auditor
-│   │   ├── fix_duplicate_h1.mjs            # AST transform script for H1 deduplication
-│   │   ├── seo_analyzer.mjs                # JSON-LD Schema.org microdata validator
-│   │   └── verify_i18n_keys.mjs            # Parity auditor ensuring 100% key symmetry (en/es/de/pt)
+│   ├── scripts/                            # SEO, Schema & i18n CI verification scripts
+│   │   ├── audit_seo.mjs                   # Crawls build output for title/description/canonical/internal links
+│   │   ├── seo_analyzer.mjs                # Exports complete SEO audit JSON report
+│   │   ├── submit_indexnow.mjs             # IndexNow URL submission script
+│   │   ├── test_i18n_hardcoded_strings.mjs # Guards React/Astro UI against leaked English strings
+│   │   ├── test_scanner_utils.mjs          # Scanner parser & URL safety verification script
+│   │   ├── validate_all_schemas.mjs        # JSON-LD Schema.org validator across built dist/
+│   │   ├── verify_i18n_keys.mjs            # Parity auditor ensuring 100% key symmetry (en/es/pt/de/tr)
+│   │   ├── verify_production_seo.mjs       # Verifies canonical scanner routes & edge redirect artifacts
+│   │   └── verify_seo_geo.mjs              # Comprehensive sitemap, RSS, hreflang, and aggregateRating gate
 │   └── src/
 │       ├── content.config.ts               # Astro Content Collection schema definitions
 │       ├── content/blog/                   # Multilingual Markdown articles (en, es, de, pt)

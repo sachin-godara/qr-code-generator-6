@@ -270,17 +270,58 @@ locales.forEach((loc) => {
 
   const scopedText = JSON.stringify({
     landing_intro: locData.landing?.introTitle,
+    landing_heroSub: locData.landing?.heroSub,
     landing_stats: locData.landing?.stats,
     landing_showcase: locData.landing?.showcase,
     landing_features: locData.landing?.features,
+    studio_mode: locData.studio?.mode?.switchToPro,
+    studio_logo: locData.studio?.logo?.searchIcons,
+    studio_halftone: locData.studio?.halftone?.searchLogos,
+    blog_cta: locData.blog?.ctaDesc,
+    how_to_use: locData.howToUse,
     seo_home: seoData.home,
   });
 
   staleCountPatterns.forEach(({ re, label }) => {
     totalChecks += 1;
     if (re.test(scopedText)) {
-      errors.push(`[parity/${loc}] Found ${label} in landing/seo copy — use dynamic {dotCount}/{templateCount}/etc. placeholders`);
+      errors.push(`[parity/${loc}] Found ${label} in locale/SEO copy — sync with STUDIO_METRICS`);
     }
+  });
+});
+
+// Scan Astro page templates and blog markdown content for leaked stale counts
+const contentStalePatterns = [
+  { re: /\b(?:39|51|121)\b/, label: 'stale metric count (39/51/121)' },
+  { re: /\b40\+|(?:über|más de|mais de)\s+40\b/i, label: 'stale 40+ count' },
+  { re: /\b28\s+(?:eye|forma|Augen|göz)/i, label: 'stale 28 eye patterns' },
+  { re: /\b4096\s*[×x]\s*4096\b/i, label: 'stale 4096x4096 max PNG claim' },
+];
+
+templateFiles.forEach((file) => {
+  const raw = fs.readFileSync(path.join(templatesDir, file), 'utf8')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/\bclass="[^"]*"/g, '');
+  contentStalePatterns.forEach(({ re, label }) => {
+    totalChecks += 1;
+    if (re.test(raw)) {
+      errors.push(`[parity/template/${file}] Found ${label} — sync with STUDIO_METRICS`);
+    }
+  });
+});
+
+blogDirs.forEach(({ locale, dir }) => {
+  if (!fs.existsSync(dir)) return;
+  fs.readdirSync(dir).filter(f => f.endsWith('.md')).forEach((file) => {
+    const cleaned = fs.readFileSync(path.join(dir, file), 'utf8')
+      .replace(/Code 39/gi, 'Code_Symbology')
+      .replace(/^\s*keywords:.*$/gmi, '');
+    contentStalePatterns.forEach(({ re, label }) => {
+      totalChecks += 1;
+      if (re.test(cleaned)) {
+        errors.push(`[parity/blog/${locale}/${file}] Found ${label}`);
+      }
+    });
   });
 });
 

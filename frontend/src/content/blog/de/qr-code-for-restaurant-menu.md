@@ -15,7 +15,7 @@ faqs:
   - q: "Welche Größe sollte ein QR-Code für Tischaufsteller haben?"
     a: "Drucken Sie QR-Codes für Tischaufsteller mindestens 4×4 cm groß. Das absolute Minimum für zuverlässiges Scannen liegt bei 2×2 cm. Nutzen Sie SVG- oder PDF-Dateien für verlustfreie Skalierung."
   - q: "Kann ich mein Restaurant-Logo in den QR-Code einbinden?"
-    a: "Ja. GenerateCustomQR ermöglicht das zentrierte Einfügen Ihres Logos. Wählen Sie Fehlerkorrektur Level H (30%), damit das Logo ohne Leseeinbußen integriert werden kann."
+    a: "Ja. GenerateCustomQR ermöglicht das zentrierte Einfügen Ihres Logos mit Fehlerkorrektur Level H (bis ~30% Reed-Solomon-Korrektur), wobei das Logo für sicheres Scannen höchstens 20–25% der Fläche abdecken sollte."
   - q: "Welches Format eignet sich am besten für den Druck in der Gastronomie?"
     a: "Nutzen Sie SVG oder PDF. Beide Formate sind Vektorgrafiken und garantieren 300 DPI Druckschärfe auf Acryl-Aufstellern, Speisekarten und Folien."
   - q: "Was tun, wenn ein Gast den Code nicht scannen kann?"
@@ -64,7 +64,7 @@ Der Wechsel zu digitalen Speisekarten optimiert Arbeitsabläufe und begeistert G
 </div>
 
 - **Preise & Tagesgerichte sofort anpassen** — Ausverkaufte Gerichte online streichen, ohne eine einzige Karte neu zu drucken.
-- **Schnellere Tischbelegung** — Gäste stöbern sofort im Menü; Bestellungen erfolgen 15–20% schneller.
+- **Schnellere Tischbelegung** — Gäste können sofort im Menü stöbern, ohne auf gedruckte Speisekarten zu warten.
 - **Kein Papiermüll & keine Abokosten** — Statische Direkt-Codes laufen niemals ab und kosten keinen Cent.
 - **Mehrsprachigkeit für Touristen** — Ausländische Gäste können das Menü in ihrer Landessprache lesen.
 
@@ -85,7 +85,7 @@ Bevor Sie den QR-Code erstellen, muss die Speisekarte online abrufbar sein:
 
 1. Öffnen Sie den [URL-QR-Code-Generator](/de/url-qr-code-generator/) (oder den [QR-Code-Generator mit Logo](/de/qr-code-with-logo/)).
 2. Fügen Sie Ihren Menü-Link ein.
-3. Passen Sie das Design an: Punkt-Muster, Farben passend zu Ihrem Restaurant und Firmenlogo.
+3. Passen Sie das Design an: 47 Punkt-Muster, Farben passend zu Ihrem Restaurant und Firmenlogo.
 4. Laden Sie den Code als **SVG** oder **PDF** für höchste Druckqualität herunter.
 
 ### Designtipps für Gastronomie-QR-Codes

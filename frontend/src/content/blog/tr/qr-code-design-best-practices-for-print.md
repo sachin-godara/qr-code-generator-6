@@ -48,7 +48,7 @@ Basılı QR kodların okunamamasının en yaygın nedeni **aşırı küçük bas
 
 Ekran çözünürlüğü (72–96 DPI) profesyonel baskı için fazlasıyla düşüktür. Her zaman matbaa standartlarında yüksek çözünürlüklü dışa aktarım yapın.
 
-- **PNG:** Minimum **300 DPI** çözünürlükte dışa aktarın. GenerateCustomQR, **4096 × 4096 px** çözünürlüğe kadar ultra yüksek çözünürlüklü PNG indirmeyi destekler.
+- **PNG:** Minimum **300 DPI** çözünürlükte dışa aktarın. GenerateCustomQR, **8192 × 8192 px (8K)** çözünürlüğe kadar ultra yüksek çözünürlüklü PNG indirmeyi destekler.
 - **SVG:** Baskının altın standardı. Kartvizitten bina cephesine kadar kaliteden ödün vermeden sonsuz ölçeklenir. **Profesyonel baskı için daima SVG kullanın.**
 - **PDF:** 300 DPI doğrudan baskıya hazır dosya formatı. Matbaalara doğrudan göndermek için idealdir.
 
@@ -176,7 +176,7 @@ Dosyanızı matbaaya göndermeden önce:
 
 ## Baskıya Hazır Ücretsiz QR Kodlar Oluşturun
 
-[GenerateCustomQR](/tr/); sonsuz vektör kalitesinde **SVG**, 300 DPI **PDF** ve 4K **PNG** formatlarında tamamen ücretsiz ve filigransız dışa aktarma sağlar. 40+ nokta stiliyle tasarlayın, logonuzu ekleyin ve saniyeler içinde indirin.
+[GenerateCustomQR](/tr/); sonsuz vektör kalitesinde **SVG**, 300 DPI **PDF** ve 8K **PNG** formatlarında tamamen ücretsiz ve filigransız dışa aktarma sağlar. 47 nokta stiliyle tasarlayın, logonuzu ekleyin ve saniyeler içinde indirin.
 
 - [Baskıya Hazır QR Kod Oluşturun](/tr/)
 - [Logolu QR Kod Oluşturma Rehberi](/tr/qr-code-with-logo/)

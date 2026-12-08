@@ -1,6 +1,7 @@
 ---
 import { type Locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
+import AstroIcon from '../ui/AstroIcon.astro';
 
 export interface HeadingItem {
   depth: number;
@@ -26,12 +27,10 @@ const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <details class="group">
         <summary class="flex items-center justify-between cursor-pointer font-bold text-sm text-on-surface select-none list-none">
           <span class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-base">format_list_bulleted</span>
+            <AstroIcon name="list" class="w-4 h-4 text-primary shrink-0" />
             <span>{t(locale, 'blog.tableOfContents')}</span>
           </span>
-          <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200 group-open:rotate-180 text-base">
-            expand_more
-          </span>
+          <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant transition-transform duration-200 group-open:rotate-180 shrink-0" />
         </summary>
         <ul class="mt-3 pt-3 border-t border-outline-variant/40 space-y-2 text-xs">
           {filteredHeadings.map((h) => (
@@ -52,7 +51,7 @@ const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     <div class="hidden lg:block">
       <div class="sticky top-28 bg-surface-container-lowest border border-outline-variant/60 rounded-3xl p-5 shadow-xs max-h-[calc(100vh-140px)] overflow-y-auto">
         <div class="flex items-center gap-2 pb-3 mb-3 border-b border-outline-variant/40">
-          <span class="material-symbols-outlined text-primary text-lg">menu_book</span>
+          <AstroIcon name="book-open" class="w-4 h-4 text-primary shrink-0" />
           <p class="text-xs font-black uppercase tracking-wider text-on-surface">
             {t(locale, 'blog.onThisPage')}
           </p>

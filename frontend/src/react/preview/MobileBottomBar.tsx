@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { ChevronDown, ChevronUp, Loader2, Maximize2, Redo2, RotateCcw, SlidersHorizontal, Undo2, WifiOff } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
 import { useTranslation } from "@/i18n/useTranslation";
+import { TabContentIcon, TabDesignIcon, TabDownloadIcon, TabLogoIcon } from "../components/StudioIcons";
 import { QRPreviewDisplay } from "./QRPreviewDisplay";
 
 interface MobileBottomBarProps {
@@ -54,7 +54,7 @@ export function MobileBottomBar({
                   aria-label={t("studio.buttons.undo") || "Undo"}
                   title={t("studio.buttons.undo") || "Undo"}
                 >
-                  <span className="material-symbols-outlined text-base">undo</span>
+                  <Undo2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </button>
                 <button
                   onClick={resetSettings}
@@ -62,7 +62,7 @@ export function MobileBottomBar({
                   aria-label={t("studio.buttons.reset") || "Reset"}
                   title={t("studio.buttons.reset") || "Reset"}
                 >
-                  <span className="material-symbols-outlined text-base">restart_alt</span>
+                  <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
 
@@ -81,7 +81,7 @@ export function MobileBottomBar({
                 )}
                 {isError && (
                   <div className="absolute inset-0 flex items-center justify-center bg-error/90 backdrop-blur-[2px] z-10 text-white rounded-2xl">
-                    <span className="material-symbols-outlined text-2xl">wifi_off</span>
+                    <WifiOff className="w-6 h-6 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                 )}
                 <QRPreviewDisplay
@@ -90,7 +90,7 @@ export function MobileBottomBar({
                   className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
                 />
                 <div className="absolute inset-0 bg-black/10 opacity-0 group-active:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-20 rounded-2xl">
-                  <span className="material-symbols-outlined text-black drop-shadow-sm text-3xl">open_in_full</span>
+                  <Maximize2 className="w-6 h-6 text-black drop-shadow-sm shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </div>
               </div>
 
@@ -103,7 +103,7 @@ export function MobileBottomBar({
                   aria-label={t("studio.buttons.redo") || "Redo"}
                   title={t("studio.buttons.redo") || "Redo"}
                 >
-                  <span className="material-symbols-outlined text-base">redo</span>
+                  <Redo2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </button>
                 <button
                   onClick={handleFullscreen}
@@ -111,7 +111,7 @@ export function MobileBottomBar({
                   aria-label={t("studio.preview.fullscreen") || "Fullscreen"}
                   title={t("studio.preview.fullscreen") || "Fullscreen"}
                 >
-                  <span className="material-symbols-outlined text-base">open_in_full</span>
+                  <Maximize2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -120,7 +120,7 @@ export function MobileBottomBar({
               onClick={() => setPreviewExpanded(false)}
               className="mx-auto mt-2 flex items-center gap-1 text-[10px] font-bold text-on-surface-variant/70 hover:text-on-surface-variant transition-colors"
             >
-              <span className="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
+              <ChevronUp className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
               {t("studio.preview.hidePreview") || "Hide preview"}
             </button>
           </div>
@@ -143,7 +143,7 @@ export function MobileBottomBar({
               />
             </div>
             <span className="text-xs font-bold text-on-surface-variant">{t("studio.preview.showPreview") || "Tap to show preview"}</span>
-            <span className="material-symbols-outlined text-[16px] text-on-surface-variant/60">keyboard_arrow_down</span>
+            <ChevronDown className="w-4 h-4 text-on-surface-variant/60 shrink-0" strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -163,13 +163,9 @@ export function MobileBottomBar({
           >
             <div className="relative px-3 py-1 rounded-full flex items-center justify-center">
               {mobileMainTab === 'content' && (
-                <motion.div
-                  layoutId="mobile-nav-pill"
-                  className="absolute inset-0 bg-primary/15 rounded-full"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
+                <div className="absolute inset-0 bg-primary/15 rounded-full transition-all duration-200" />
               )}
-              <span className={`relative z-10 material-symbols-outlined text-[20px] ${mobileMainTab === 'content' ? 'text-primary font-bold' : ''}`}>edit_document</span>
+              <TabContentIcon active={mobileMainTab === 'content'} className={`relative z-10 w-[19px] h-[19px] shrink-0 ${mobileMainTab === 'content' ? 'text-primary' : ''}`} />
             </div>
             <span className="text-[10px] font-bold">{t("studio.mobileTabs.content")}</span>
           </button>
@@ -182,13 +178,9 @@ export function MobileBottomBar({
           >
             <div className="relative px-3 py-1 rounded-full flex items-center justify-center">
               {mobileMainTab === 'design' && (
-                <motion.div
-                  layoutId="mobile-nav-pill"
-                  className="absolute inset-0 bg-primary/15 rounded-full"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
+                <div className="absolute inset-0 bg-primary/15 rounded-full transition-all duration-200" />
               )}
-              <span className={`relative z-10 material-symbols-outlined text-[20px] ${mobileMainTab === 'design' ? 'text-primary font-bold' : ''}`}>palette</span>
+              <TabDesignIcon active={mobileMainTab === 'design'} className={`relative z-10 w-[19px] h-[19px] shrink-0 ${mobileMainTab === 'design' ? 'text-primary' : ''}`} />
             </div>
             <span className="text-[10px] font-bold">{t("studio.mobileTabs.design")}</span>
           </button>
@@ -201,13 +193,9 @@ export function MobileBottomBar({
           >
             <div className="relative px-3 py-1 rounded-full flex items-center justify-center">
               {mobileMainTab === 'logo' && (
-                <motion.div
-                  layoutId="mobile-nav-pill"
-                  className="absolute inset-0 bg-primary/15 rounded-full"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
+                <div className="absolute inset-0 bg-primary/15 rounded-full transition-all duration-200" />
               )}
-              <span className={`relative z-10 material-symbols-outlined text-[20px] ${mobileMainTab === 'logo' ? 'text-primary font-bold' : ''}`}>add_photo_alternate</span>
+              <TabLogoIcon active={mobileMainTab === 'logo'} className={`relative z-10 w-[19px] h-[19px] shrink-0 ${mobileMainTab === 'logo' ? 'text-primary' : ''}`} />
             </div>
             <span className="text-[10px] font-bold">{t("studio.mobileTabs.logo")}</span>
           </button>
@@ -220,13 +208,9 @@ export function MobileBottomBar({
           >
             <div className="relative px-3 py-1 rounded-full flex items-center justify-center">
               {mobileMainTab === 'more' && (
-                <motion.div
-                  layoutId="mobile-nav-pill"
-                  className="absolute inset-0 bg-primary/15 rounded-full"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
+                <div className="absolute inset-0 bg-primary/15 rounded-full transition-all duration-200" />
               )}
-              <span className={`relative z-10 material-symbols-outlined text-[20px] ${mobileMainTab === 'more' ? 'text-primary font-bold' : ''}`}>more_horiz</span>
+              <SlidersHorizontal className={`relative z-10 w-[18px] h-[18px] shrink-0 ${mobileMainTab === 'more' ? 'text-primary' : ''}`} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <span className="text-[10px] font-bold">{t("studio.mobileTabs.more")}</span>
           </button>
@@ -239,13 +223,9 @@ export function MobileBottomBar({
           >
              <div className="relative px-3 py-1 rounded-full flex items-center justify-center">
               {mobileMainTab === 'download' && (
-                <motion.div
-                  layoutId="mobile-nav-pill"
-                  className="absolute inset-0 bg-emerald-600/15 rounded-full"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
+                <div className="absolute inset-0 bg-emerald-600/15 rounded-full transition-all duration-200" />
               )}
-              <span className={`relative z-10 material-symbols-outlined text-[20px] ${mobileMainTab === 'download' ? 'text-emerald-600 font-bold' : ''}`}>download</span>
+              <TabDownloadIcon active={mobileMainTab === 'download'} className={`relative z-10 w-[19px] h-[19px] shrink-0 ${mobileMainTab === 'download' ? 'text-emerald-600' : ''}`} />
             </div>
             <span className="text-[10px] font-bold">{t("studio.mobileTabs.download")}</span>
           </button>

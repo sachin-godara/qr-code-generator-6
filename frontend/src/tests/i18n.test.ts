@@ -71,7 +71,7 @@ describe('i18n utils', () => {
       expect(t('en', 'blog.onThisPage')).toBe('On This Page');
       expect(t('en', 'blog.shareArticle')).toBe('Share Article');
       expect(t('en', 'blog.copyLink')).toBe('Copy Link');
-      expect(t('en', 'blog.factChecked')).toBe('Fact-Checked & Verified');
+      expect(t('en', 'blog.factChecked')).toBe('Technical Reference');
       expect(t('en', 'blog.allCategories')).toBe('All');
 
       // Spanish
@@ -79,7 +79,7 @@ describe('i18n utils', () => {
       expect(t('es', 'blog.onThisPage')).toBe('En Esta Página');
       expect(t('es', 'blog.shareArticle')).toBe('Compartir Artículo');
       expect(t('es', 'blog.copyLink')).toBe('Copiar Enlace');
-      expect(t('es', 'blog.factChecked')).toBe('Verificado y Comprobado');
+      expect(t('es', 'blog.factChecked')).toBe('Guía Técnica');
       expect(t('es', 'blog.allCategories')).toBe('Todos');
 
       // German
@@ -87,7 +87,7 @@ describe('i18n utils', () => {
       expect(t('de', 'blog.onThisPage')).toBe('Auf Dieser Seite');
       expect(t('de', 'blog.shareArticle')).toBe('Artikel Teilen');
       expect(t('de', 'blog.copyLink')).toBe('Link Kopieren');
-      expect(t('de', 'blog.factChecked')).toBe('Geprüft & Verifiziert');
+      expect(t('de', 'blog.factChecked')).toBe('Technischer Leitfaden');
       expect(t('de', 'blog.allCategories')).toBe('Alle');
 
       // Portuguese
@@ -95,7 +95,7 @@ describe('i18n utils', () => {
       expect(t('pt', 'blog.onThisPage')).toBe('Nesta Página');
       expect(t('pt', 'blog.shareArticle')).toBe('Compartilhar Artigo');
       expect(t('pt', 'blog.copyLink')).toBe('Copiar Link');
-      expect(t('pt', 'blog.factChecked')).toBe('Revisado e Verificado');
+      expect(t('pt', 'blog.factChecked')).toBe('Referência Técnica');
       expect(t('pt', 'blog.allCategories')).toBe('Todos');
 
       // Turkish
@@ -103,7 +103,7 @@ describe('i18n utils', () => {
       expect(t('tr', 'blog.onThisPage')).toBe('Bu Sayfada');
       expect(t('tr', 'blog.shareArticle')).toBe('Makaleyi Paylaş');
       expect(t('tr', 'blog.copyLink')).toBe('Bağlantıyı Kopyala');
-      expect(t('tr', 'blog.factChecked')).toBe('Doğrulanmış ve Güvenilir');
+      expect(t('tr', 'blog.factChecked')).toBe('Teknik Rehber');
       expect(t('tr', 'blog.allCategories')).toBe('Tümü');
     });
 

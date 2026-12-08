@@ -12,7 +12,7 @@ faqs:
   - q: "O QR Code do Instagram abre o aplicativo oficial direto no celular?"
     a: "Sim. Ao ser lido pela câmera do iPhone ou Android, os links universais como https://instagram.com/usuario ou https://ig.me/m/usuario abrem automaticamente o aplicativo oficial do Instagram diretamente no seu perfil ou chat."
   - q: "Por que usar o GenerateCustomQR em vez do Nametag padrão do Instagram?"
-    a: "A ferramenta interna do Instagram exporta apenas imagens rasterizadas de baixa resolução com degradês básicos. O GenerateCustomQR oferece personalização total: paleta de cores personalizada, mais de 40 estilos de pontos, inserção da sua logo, molduras com texto de chamada para ação e exportação vetorial em SVG e PDF em 300 DPI."
+    a: "A ferramenta interna do Instagram exporta apenas imagens rasterizadas de baixa resolução com degradês básicos. O GenerateCustomQR oferece personalização total: paleta de cores personalizada, 47 estilos de pontos e 38 molduras de olhos, inserção da sua logo, molduras com texto de chamada para ação e exportação vetorial em SVG e PDF em 300 DPI."
   - q: "Como garantir que a logo central do Instagram não atrapalhe a leitura?"
     a: "Nosso gerador ajusta a Correção de Erro automaticamente para Nível H (30%) ao incluir uma logo no centro, garantindo leitura instantânea mesmo com a área central coberta."
   - q: "Posso criar um link direto para um Reel ou mensagem privada (DM)?"

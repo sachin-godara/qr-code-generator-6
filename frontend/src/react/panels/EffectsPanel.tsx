@@ -1,4 +1,20 @@
 import { useState } from "react";
+import {
+  Activity,
+  AudioLines,
+  Ban,
+  Blend,
+  Droplets,
+  Film,
+  HeartPulse,
+  Info,
+  Layers,
+  Orbit,
+  Square,
+  SquareRoundCorner,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { Slider } from "@/components/ui/Slider";
@@ -25,22 +41,22 @@ export function EffectsPanel() {
   const activeAnimation = settings.animation_style || "none";
   const animSpeed = settings.animation_speed || "normal";
 
-  const animationMeta: Record<string, { icon: string; name: string }> = {
-    none: { icon: "block", name: t("studio.animation.none", {}, "Static") },
-    equalizer_pulse: { icon: "equalizer", name: t("studio.animation.equalizerPulse", {}, "Equalizer Pulse") },
-    orbiting_seal: { icon: "motion_photos_on", name: t("studio.animation.orbitingSeal", {}, "Orbiting Seal") },
-    liquid_shimmer: { icon: "water_drop", name: t("studio.animation.liquidShimmer", {}, "Liquid Shimmer") },
-    heartbeat_pulse: { icon: "favorite", name: t("studio.animation.heartbeatPulse", {}, "Heartbeat Pulse") },
-    cyber_glitch: { icon: "bolt", name: t("studio.animation.cyberGlitch", {}, "Cyber Glitch") },
+  const animationMeta: Record<string, { Icon: LucideIcon; name: string }> = {
+    none: { Icon: Ban, name: t("studio.animation.none", {}, "Static") },
+    equalizer_pulse: { Icon: AudioLines, name: t("studio.animation.equalizerPulse", {}, "Equalizer Pulse") },
+    orbiting_seal: { Icon: Orbit, name: t("studio.animation.orbitingSeal", {}, "Orbiting Seal") },
+    liquid_shimmer: { Icon: Droplets, name: t("studio.animation.liquidShimmer", {}, "Liquid Shimmer") },
+    heartbeat_pulse: { Icon: HeartPulse, name: t("studio.animation.heartbeatPulse", {}, "Heartbeat Pulse") },
+    cyber_glitch: { Icon: Zap, name: t("studio.animation.cyberGlitch", {}, "Cyber Glitch") },
   };
 
-  const effectsGradientOptions: Array<{ label: string; value: QRSettings['gradient_type']; icon: string }> = [
-    { label: t("studio.effects.solid", {}, "Solid (No Effect)"), value: "Solid Color", icon: "format_color_fill" },
-    { label: t("studio.effects.verticalBlend", {}, "Vertical Blend"), value: "Vertical Gradient", icon: "gradient" },
-    { label: t("studio.effects.horizontalBlend", {}, "Horizontal Blend"), value: "Horizontal Gradient", icon: "linear_scale" },
-    { label: t("studio.effects.diagonalTlBr", {}, "Diagonal (TL ↘ BR)"), value: "Diagonal (TL to BR)", icon: "trending_down" },
-    { label: t("studio.effects.diagonalTrBl", {}, "Diagonal (TR ↙ BL)"), value: "Diagonal (TR to BL)", icon: "call_received" },
-    { label: t("studio.effects.radialGlow", {}, "Radial Glow"), value: "Radial Gradient", icon: "blur_circular" },
+  const effectsGradientOptions: Array<{ label: string; value: QRSettings['gradient_type'] }> = [
+    { label: t("studio.effects.solid", {}, "Solid (No Effect)"), value: "Solid Color" },
+    { label: t("studio.effects.verticalBlend", {}, "Vertical Blend"), value: "Vertical Gradient" },
+    { label: t("studio.effects.horizontalBlend", {}, "Horizontal Blend"), value: "Horizontal Gradient" },
+    { label: t("studio.effects.diagonalTlBr", {}, "Diagonal (TL ↘ BR)"), value: "Diagonal (TL to BR)" },
+    { label: t("studio.effects.diagonalTrBl", {}, "Diagonal (TR ↙ BL)"), value: "Diagonal (TR to BL)" },
+    { label: t("studio.effects.radialGlow", {}, "Radial Glow"), value: "Radial Gradient" },
   ];
   const isEffectsGradient = settings.gradient_type !== "Solid Color";
 
@@ -50,7 +66,7 @@ export function EffectsPanel() {
       <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="text-sm font-bold text-on-surface flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[20px]">gif_box</span>
+            <Film className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.animation.sectionTitle", {}, "Kinetic Motion & Animated GIF")}
           </div>
           <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
@@ -62,7 +78,8 @@ export function EffectsPanel() {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {ANIMATION_STYLES.map((style) => {
-            const meta = animationMeta[style] || { icon: "animation", name: style };
+            const meta = animationMeta[style] || { Icon: Activity, name: style };
+            const AnimIcon = meta.Icon;
             const isSelected = activeAnimation === style;
             return (
               <button
@@ -81,7 +98,7 @@ export function EffectsPanel() {
                     : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
                 }`}
               >
-                <span className="material-symbols-outlined text-[20px]">{meta.icon}</span>
+                <AnimIcon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="text-xs leading-tight">{meta.name}</span>
               </button>
             );
@@ -132,7 +149,7 @@ export function EffectsPanel() {
       <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
         <div className="flex items-center justify-between">
           <div className="text-sm font-bold text-on-surface flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[20px]">gradient</span>
+            <Blend className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.effects.gradientTitle", {}, "Module Color Gradient Effect")}
           </div>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
@@ -140,7 +157,7 @@ export function EffectsPanel() {
           </span>
         </div>
 
-        <select name="input_field_73355cd0" aria-label="Input Field"
+        <select name="gradient_type_select" aria-label={t("studio.a11y.gradientTypeSelect")}
           value={settings.gradient_type}
           onChange={(e) => updateSettings({
             gradient_type: e.target.value as any,
@@ -189,8 +206,7 @@ export function EffectsPanel() {
             {showCustomGradient && (
               <div className="space-y-4 p-3 bg-white rounded-xl border border-outline-variant">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <span className="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-primary text-base">palette</span>
+                  <span className="text-xs font-bold text-on-surface uppercase tracking-wider">
                     {t("studio.effects.livePreview", {}, "Live Preview:")}
                   </span>
                   <div
@@ -213,13 +229,13 @@ export function EffectsPanel() {
                   <div className="space-y-1.5">
                     <div className="text-xs font-bold text-on-surface-variant">{t("studio.effects.startColor", {}, "Start Color")}</div>
                     <div className="flex items-center gap-2.5">
-                      <input name="input_field_1a5c92e3" aria-label="Input Field"
+                      <input name="gradient_start_color_picker" aria-label={t("studio.a11y.gradientStartColorPicker")}
                         type="color"
                         value={settings.dots_color}
                         onChange={(e) => updateSettings({ dots_color: e.target.value })}
                         className="w-10 h-10 rounded-xl cursor-pointer border border-outline-variant p-0.5 bg-surface"
                       />
-                      <input name="input_field_deb3720a" aria-label="Input Field"
+                      <input name="gradient_start_color_hex" aria-label={t("studio.a11y.gradientStartColorHex")}
                         type="text"
                         value={settings.dots_color}
                         onChange={(e) => updateSettings({ dots_color: e.target.value })}
@@ -231,13 +247,13 @@ export function EffectsPanel() {
                   <div className="space-y-1.5">
                     <div className="text-xs font-bold text-on-surface-variant">{t("studio.effects.endColor", {}, "End Color")}</div>
                     <div className="flex items-center gap-2.5">
-                      <input name="input_field_405045f2" aria-label="Input Field"
+                      <input name="gradient_end_color_picker" aria-label={t("studio.a11y.gradientEndColorPicker")}
                         type="color"
                         value={settings.dots_color_end}
                         onChange={(e) => updateSettings({ dots_color_end: e.target.value })}
                         className="w-10 h-10 rounded-xl cursor-pointer border border-outline-variant p-0.5 bg-surface"
                       />
-                      <input name="input_field_ad5c7082" aria-label="Input Field"
+                      <input name="gradient_end_color_hex" aria-label={t("studio.a11y.gradientEndColorHex")}
                         type="text"
                         value={settings.dots_color_end}
                         onChange={(e) => updateSettings({ dots_color_end: e.target.value })}
@@ -274,7 +290,7 @@ export function EffectsPanel() {
       <div className="flex items-center justify-between gap-3 p-4 bg-surface-container-low rounded-xl border border-outline-variant">
         <div className="space-y-0.5">
           <div className="text-sm font-bold text-on-surface flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
+            <Layers className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t("studio.effects.risographTitle", {}, "Risograph CMYK Print Shift")}</span>
           </div>
           <p className="text-xs text-on-surface-variant">
@@ -297,12 +313,12 @@ export function EffectsPanel() {
       {/* Drop Shadow & Glow */}
       <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80">
         <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-[20px]">layers</span>
+          <Layers className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
           {t("studio.effects.shadowTitle", {}, "Drop Shadow & Glow Effect")}
         </div>
         {settings.bg_transparent && (
           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-            <span className="material-symbols-outlined text-amber-600 text-[18px] shrink-0">info</span>
+            <Info className="w-4 h-4 text-amber-600 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t("studio.effects.disabledTransparent", {}, "Disabled when background is transparent.")}</span>
           </div>
         )}
@@ -350,13 +366,13 @@ export function EffectsPanel() {
                 <div className="text-xs font-semibold text-on-surface-variant w-24">
                   {settings.effect_shadow === "neon" ? t("studio.effects.glowColor", {}, "Glow Color:") : t("studio.effects.shadowColor", {}, "Shadow Color:")}
                 </div>
-                <input name="input_field_e1179904" aria-label="Input Field"
+                <input name="effect_shadow_color_picker" aria-label={t("studio.a11y.shadowColorPicker")}
                   type="color"
                   value={settings.effect_shadow_color.slice(0, 7)}
                   onChange={(e) => updateSettings({ effect_shadow_color: e.target.value })}
                   className="w-10 h-10 rounded-lg cursor-pointer border border-outline-variant p-0.5 bg-white"
                 />
-                <input name="input_field_7b78d95e" aria-label="Input Field"
+                <input name="effect_shadow_color_hex" aria-label={t("studio.a11y.shadowColorHex")}
                   type="text"
                   value={settings.effect_shadow_color}
                   onChange={(e) => updateSettings({ effect_shadow_color: e.target.value })}
@@ -372,7 +388,7 @@ export function EffectsPanel() {
       <div className="space-y-3 border-t border-outline-variant pt-6">
         <div className="flex justify-between items-center">
           <div className="text-sm font-semibold text-on-surface flex items-center gap-2 flex-wrap">
-            <span className="material-symbols-outlined text-primary text-[20px]">rounded_corner</span>
+            <SquareRoundCorner className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t("studio.effects.cornerRounding", {}, "Canvas Corner Rounding")}</span>
             {settings.canvas_border_width > 0 && (
               <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold border border-primary/20">
@@ -386,6 +402,8 @@ export function EffectsPanel() {
         </div>
         <Slider min="0"
           max="40"
+          name="canvas_radius_slider"
+          aria-label={t("studio.a11y.canvasRadiusSlider")}
           value={settings.canvas_radius}
           onChange={(val) => updateSettings({ canvas_radius: val, canvas_border_radius: val })}
         />
@@ -400,7 +418,7 @@ export function EffectsPanel() {
       <div className="space-y-4 border-t border-outline-variant pt-6">
         <div className="flex justify-between items-center">
           <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[20px]">crop_free</span>
+            <Square className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.effects.outerBorder", {}, "Outer Accent Border")}
           </div>
           <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
@@ -409,6 +427,8 @@ export function EffectsPanel() {
         </div>
         <Slider min="0"
           max="10"
+          name="canvas_border_width_slider"
+          aria-label={t("studio.a11y.canvasBorderWidthSlider")}
           value={settings.canvas_border_width}
           onChange={(val) => updateSettings({ canvas_border_width: val })}
         />
@@ -416,13 +436,13 @@ export function EffectsPanel() {
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-3">
               <div className="text-xs font-semibold text-on-surface-variant w-24">{t("studio.effects.borderColor", {}, "Border Color:")}</div>
-              <input name="input_field_1d4677bf" aria-label="Input Field"
+              <input name="canvas_border_color_picker" aria-label={t("studio.a11y.borderColorPicker")}
                 type="color"
                 value={settings.canvas_border_color}
                 onChange={(e) => updateSettings({ canvas_border_color: e.target.value })}
                 className="w-10 h-10 rounded-lg cursor-pointer border border-outline-variant p-0.5 bg-white shrink-0"
               />
-              <input name="input_field_e493e74d" aria-label="Input Field"
+              <input name="canvas_border_color_hex" aria-label={t("studio.a11y.borderColorHex")}
                 type="text"
                 value={settings.canvas_border_color}
                 onChange={(e) => updateSettings({ canvas_border_color: e.target.value })}
@@ -430,7 +450,7 @@ export function EffectsPanel() {
               />
             </div>
             <p className="text-[11px] font-semibold text-on-surface-variant bg-surface-container-low p-2.5 rounded-xl border border-outline-variant/60 flex items-center gap-2 shadow-2xs">
-              <span className="material-symbols-outlined text-primary text-[16px] shrink-0">info</span>
+              <Info className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{t("studio.effects.borderInfo", {}, "Curves match your Canvas Corner Rounding.")}</span>
             </p>
           </div>

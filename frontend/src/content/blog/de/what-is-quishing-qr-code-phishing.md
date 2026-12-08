@@ -38,30 +38,18 @@ Im Gegensatz zu klassischen Phishing-Mails mit Text-Links bettet Quishing schäd
 
 ---
 
-## Quishing in Zahlen: Die Bedrohungslage 2026
+## Warum Quishing klassische Schutzmechanismen umgeht
 
-Sicherheitsanalysen führender IT-Sicherheitsunternehmen belegen den rasanten Anstieg von QR-Angriffen:
+Vier technische Faktoren erklären, warum QR-Phishing häufig klassische E-Mail-Filter aushebelt:
 
-<div class="blog-stat-grid">
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-red-600">+340%</div>
-    <div class="blog-stat-label">Anstieg der Quishing-Angriffe (2024–2026)</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-amber-600">89%</div>
-    <div class="blog-stat-label">Alljährlich betroffene Unternehmen</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-blue-600">0.4s</div>
-    <div class="blog-stat-label">Durchschnittliche Scanzeit der Kamera</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-emerald-600">4,8 Mio. $</div>
-    <div class="blog-stat-label">Durchschnittskosten eines Datendiebstahls</div>
-  </div>
-</div>
+| Risikofaktor | Klassisches Link-Phishing | Optischer Quishing-Angriff | Schutzmaßnahme |
+|---|---|---|---|
+| **E-Mail-Inspektion** | Gateways prüfen ASCII-URLs und Hyperlinks | Ziel-URL steckt in PNG- oder PDF-Grafiken | Optische QR-Erkennung (OCR) in Mail-Gateways |
+| **Endgerät** | Firmen-PC mit EDR und Webfilter | Privates Smartphone ohne Unternehmensverwaltung | MDM mit DNS-Filter und FIDO2-Hardware-Keys |
+| **Sichtprüfung** | Domain-Vorschau beim Hover über Links | Menschliches Auge kann QR-Matrix nicht direkt lesen | Domain in der Kamera-Vorschau genau prüfen |
+| **Physische Manipulation** | Temporäre digitale Kampagnen | Gefälschte Aufkleber auf Automaten & Schildern | Vor dem Scan prüfen, ob ein Aufkleber überklebt wurde |
 
-Die Gefährlichkeit von Quishing beruht auf einem psychologischen Faktor: Menschen vertrauen visuellen QR-Mustern, da das menschliche Auge die Daten nicht direkt lesen kann.
+Die psychologische Wirksamkeit von Quishing liegt im Wechsel von einem überwachten Arbeitsplatzrechner auf ein privates Smartphone.
 
 ---
 
@@ -128,13 +116,13 @@ Auf Messen und in Hotels leiten betrügerische QR-Codes auf manipulierte Access 
 
 ---
 
-## Reale Fallbeispiele mit hohem Schaden
+## Typische Angriffsszenarien & technische Mechanik
 
-### Fallstudie A: Angriff auf den Energiesektor
-Ende 2024 wurden über 1.000 Unternehmens-Logins eines Energiekonzerns durch QR-Codes in PDF-Anhängen innerhalb von 4 Stunden kompromittiert.
+### Szenario 1: Dringende MFA- oder Personalmitteilungen im PDF-Anhang
+Angreifer versenden PDF-Dokumente mit personalisierten QR-Codes (z. B. angeblich abgelaufene MFA-Token). Nach dem Scan auf dem Handy leitet ein Reverse-Proxy (AiTM) das Firmen-Login-Portal nach, um Zugangsdaten und Session-Cookies abzugreifen — sofern keine FIDO2-/WebAuthn-Sicherheitsschlüssel vorgeschrieben sind.
 
-### Fallstudie B: Massenbetrug an Parkscheinautomaten
-In mehreren Großstädten führten gefälschte QR-Aufkleber zu unberechtigten Abbuchungen von durchschnittlich 350 € pro Opfer.
+### Szenario 2: Manipulierte Aufkleber auf Parkschein- und Ladeautomaten
+Betrüger überkleben echte QR-Codes an Parkautomaten oder Ladesäulen mit manipulierten Aufklebern. Statt zur offiziellen Betreiberseite führt der Scan auf täuschend ähnliche `.cc`- oder `.top`-Zahlungsseiten.
 
 ---
 
@@ -248,19 +236,21 @@ In mehreren Großstädten führten gefälschte QR-Aufkleber zu unberechtigten Ab
 
 ---
 
-## Warum statische QR-Codes ohne Server sicherer sind
+## Warum direkte statische QR-Codes ohne Weiterleitungs-Proxy sicherer sind
 
-Bei **[GenerateCustomQR](/de/)** werden QR-Codes zu 100 % statisch in Ihrem Browser erstellt – völlig ohne zwischengeschaltete Server:
+Viele Risiken entstehen über dynamische Weiterleitungsdienste von Drittanbietern: Wird ein zwischengeschalteter Proxy-Dienst kompromittiert, lassen sich gedruckte Codes nachträglich unbemerkt umleiten.
 
-- **100% Souverän & Direkt:** Die Zieldaten führen direkt zu Ihrer offiziellen Domain, ohne Umwege über zwischengeschaltete Proxy-Server.
-- **Keine Telemetrie-Protokollierung:** Weder Scan-Zeitpunkte, IP-Adressen noch Standorte von Nutzern werden erfasst oder auf externen Servern gespeichert.
-- **Immun gegen Hijacking:** Da die Daten unveränderbar in der Grafik codiert sind, können sie selbst bei Sicherheitslücken externer Dienste niemals manipuliert oder umgeleitet werden.
+Bei **[GenerateCustomQR](/de/)** kodieren statische QR-Codes Ihr Ziel direkt in der Pixelmatrix ohne Weiterleitungs-Server beim Scannen (und Vorschau- sowie PNG-Erzeugung laufen lokal in Ihrem Browser):
+
+- **Direktes Domain-Ziel:** Der Code verweist unmittelbar auf Ihre offizielle Adresse ohne Tracking-Umwege.
+- **Keine Scan-Telemetrie:** Beim Scannen werden weder Zeitstempel noch IP-Adressen oder Standorte erfasst.
+- **Immun gegen Proxy-Hijacking:** Unveränderliche statische Daten können nach dem Druck nicht über kompromittierte Drittkonten manipuliert werden.
 
 ---
 
 ## Fazit & Handlungsempfehlungen
 
-1. **Sensibilisierung:** Schulen Sie Mitarbeiter auf optische Phishing-Angriffe.
-2. **FIDO2-Schutz:** Sichern Sie Zugänge mit physischen Sicherheitsschlüsseln ab.
-3. **Statische Generatoren:** Erstellen Sie manipulationssichere QR-Codes auf **[GenerateCustomQR](/de/)**.
-4. **Privater Scanner:** Nutzen Sie unseren **[QR-Code Scanner](/de/qr-code-scannen/)** zur gefahrlosen Vorschau unbekannter Links.
+1. **Sensibilisierung:** Schulen Sie Mitarbeiter auf Domain-Prüfung bei QR-Codes in E-Mails.
+2. **FIDO2-Schutz:** Sichern Sie kritische Logins mit physischen WebAuthn-Sicherheitsschlüsseln.
+3. **Direkte statische Codes:** Erstellen Sie manipulationssichere Codes auf **[GenerateCustomQR](/de/)** ohne Weiterleitungs-Server.
+4. **Sichere Vorschau:** Nutzen Sie unseren **[QR-Code Scanner](/de/qr-code-scannen/)** (optional im *Nur-Lokal-Modus*), um Inhalte vor dem Öffnen zu prüfen.

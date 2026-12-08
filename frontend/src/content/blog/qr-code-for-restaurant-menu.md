@@ -15,7 +15,7 @@ faqs:
   - q: "What size should a restaurant QR code be for table tents?"
     a: "For table tents, print QR codes at least 4×4 cm (about 1.5×1.5 inches). The absolute minimum for reliable scanning is 2×2 cm. Use SVG or PDF export from GenerateCustomQR for lossless scaling at any print size."
   - q: "Can I add my restaurant logo to a menu QR code?"
-    a: "Yes. GenerateCustomQR lets you center your restaurant logo inside the QR code. Use error correction level H (30%) so the logo occupies up to 30% of the code area without affecting scannability."
+    a: "Yes. GenerateCustomQR lets you center your restaurant logo inside the QR code using Error Correction Level H (up to ~30% Reed-Solomon recovery capacity), keeping your logo within 20–25% of the code area for reliable camera scanning."
   - q: "Which QR code format is best for restaurant printing?"
     a: "Use SVG or PDF format for restaurant printing. Both are vector formats that scale to any size without pixelation, ensuring crisp output at 300 DPI on table tents, menus, and window decals."
   - q: "What if a customer's phone can't scan my QR code?"
@@ -64,7 +64,7 @@ The shift to digital menus permanently improves restaurant operations and guest 
 </div>
 
 - **Instant price & special updates** — Update sold-out specials online without reprinting a single menu.
-- **Faster table turns** — Guests can browse and decide immediately, speeding up orders by 15–20%.
+- **Faster table turns** — Guests can browse and decide as soon as they sit down without waiting for printed menus.
 - **Zero recurring paper waste** — Static direct QR codes never expire and cost nothing to maintain.
 - **Multilingual translation** — Let international tourists read menus in their native language.
 
@@ -85,7 +85,7 @@ Before you create a QR code, your menu needs to live somewhere online. Here are 
 
 1. Open the [URL to QR Code Generator](/url-qr-code-generator/) (or the [Free QR Code Generator with Logo](/qr-code-with-logo/))
 2. Paste your online menu link
-3. Customize the design — choose from 39 dot styles, colors that match your restaurant brand, and add your restaurant logo
+3. Customize the design — choose from 47 dot styles, colors that match your restaurant brand, and add your restaurant logo
 4. Download in **SVG** or **PDF** format for the crispest print quality
 
 ### Design Tips for Restaurant QR Codes

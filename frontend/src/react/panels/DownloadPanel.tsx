@@ -1,6 +1,21 @@
 import { useMemo } from "react";
-import { motion } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import {
+  Ban,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileText,
+  Film,
+  Image,
+  Info,
+  Loader2,
+  Lock,
+  Spline,
+  Upload,
+  UserX,
+  Zap,
+} from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
@@ -50,7 +65,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
 
         {batchCsvRows.length === 0 ? (
           <div className="text-center py-10 border-2 border-dashed border-outline-variant rounded-xl bg-surface-container-lowest">
-            <span className="material-symbols-outlined text-4xl text-outline mb-2">upload_file</span>
+            <Upload className="w-9 h-9 text-outline mx-auto mb-2" strokeWidth={1.5} aria-hidden="true" />
             <p className="font-bold text-on-surface">{t("studio.download.noCsvData", {}, "No CSV Data")}</p>
             <p className="text-sm text-on-surface-variant mt-1">{t("studio.download.uploadCsvFirst", {}, "Please upload a CSV file in the Content tab first.")}</p>
             <button 
@@ -74,11 +89,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
                       className={`relative flex-1 py-2.5 rounded-md font-bold transition-colors text-sm outline-none ${batchFormat === fmt ? "text-primary" : "text-on-surface-variant hover:text-on-surface"}`}
                     >
                       {batchFormat === fmt && (
-                        <motion.div
-                          layoutId="batch-format-tab"
-                          className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md"
-                          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                        />
+                        <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md transition-all duration-200" />
                       )}
                       <span className="relative z-10">{fmt}</span>
                     </button>
@@ -97,11 +108,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
                         className={`relative flex-1 py-2.5 rounded-md font-bold transition-colors text-sm outline-none ${batchSize === s ? "text-primary" : "text-on-surface-variant hover:text-on-surface"}`}
                       >
                         {batchSize === s && (
-                          <motion.div
-                            layoutId="batch-size-tab"
-                            className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md"
-                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                          />
+                          <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md transition-all duration-200" />
                         )}
                         <span className="relative z-10">{s}</span>
                       </button>
@@ -120,7 +127,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
               {isBatchGenerating ? (
                 <><Loader2 className="animate-spin w-6 h-6" /> {t("studio.download.generatingBatch", {}, "Generating Batch Archive...")}</>
               ) : (
-                <><span className="material-symbols-outlined text-[24px]">bolt</span> {t("studio.download.downloadZip", { count: batchCsvRows.length > 500 ? 500 : batchCsvRows.length }, `Generate & Download ZIP (${batchCsvRows.length > 500 ? 500 : batchCsvRows.length} items)`)}</>
+                <><Zap className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> {t("studio.download.downloadZip", { count: batchCsvRows.length > 500 ? 500 : batchCsvRows.length }, `Generate & Download ZIP (${batchCsvRows.length > 500 ? 500 : batchCsvRows.length} items)`)}</>
               )}
             </button>
           </div>
@@ -135,29 +142,32 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
         <div className="text-sm font-semibold text-on-surface block">{t("studio.download.selectFormat", {}, "1. Select Format")}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {[
-            { id: "PNG", icon: "image" },
-            { id: "SVG", icon: "polyline" },
-            { id: "PDF", icon: "picture_as_pdf" },
-            { id: "GIF", icon: "gif_box" },
-          ].map((fmt) => (
-            <button
-              key={fmt.id}
-              type="button"
-              onClick={() => {
-                setDownloadFormat(fmt.id as any);
-                if (fmt.id === "GIF" && (!downloadSize || downloadSize > 1024)) {
-                  setDownloadSize(560);
-                }
-              }}
-              className={`p-3 sm:p-4 rounded-xl border flex flex-col items-center text-center transition-all duration-200 ${downloadFormat === fmt.id
-                ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
-                : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
-                }`}
-            >
-              <span className="material-symbols-outlined text-2xl mb-1">{fmt.icon}</span>
-              <span className="text-sm sm:text-base font-bold">{fmt.id}</span>
-            </button>
-          ))}
+            { id: "PNG", Icon: Image },
+            { id: "SVG", Icon: Spline },
+            { id: "PDF", Icon: FileText },
+            { id: "GIF", Icon: Film },
+          ].map((fmt) => {
+            const FmtIcon = fmt.Icon;
+            return (
+              <button
+                key={fmt.id}
+                type="button"
+                onClick={() => {
+                  setDownloadFormat(fmt.id as any);
+                  if (fmt.id === "GIF" && (!downloadSize || downloadSize > 1024)) {
+                    setDownloadSize(560);
+                  }
+                }}
+                className={`p-3 sm:p-4 rounded-xl border flex flex-col items-center text-center transition-all duration-200 ${downloadFormat === fmt.id
+                  ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
+                  : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
+                  }`}
+              >
+                <FmtIcon className="w-5 h-5 mb-1.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="text-sm sm:text-base font-bold">{fmt.id}</span>
+              </button>
+            );
+          })}
         </div>
         {isAnimatedSetting && downloadFormat !== "GIF" && (
           <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs">
@@ -227,7 +237,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
           </div>
           {!isGifFormat && downloadSize >= 4096 && (
             <div className="flex items-start gap-2 text-amber-700 bg-amber-50 px-3 py-2.5 rounded-lg border border-amber-200 mt-3">
-              <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">info</span>
+              <Info className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
               <span className="text-xs font-medium leading-relaxed">
                 {t("studio.download.largeSizeWarning", { size: downloadSize, delay: downloadSize === 8192 ? '10-20' : '3-5' }, `Generating at ${downloadSize}px takes significantly more processing power. Please expect a ${downloadSize === 8192 ? '10-20' : '3-5'} second delay.`)}
               </span>
@@ -236,9 +246,9 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
           <div className="bg-primary/5 rounded-2xl p-4 border border-primary/20 flex flex-col gap-3 mt-3">
             <label className="flex items-start gap-3 cursor-pointer group">
               <div className="relative flex items-center justify-center mt-0.5">
-                <input name="input_field_e53a09c9" aria-label="Input Field" type="checkbox" checked={noStretching} onChange={(e) => setNoStretching(e.target.checked)} className="peer sr-only" />
+                <input name="native_resolution" aria-label={t("studio.a11y.nativeResToggle", {}, "Use native module resolution without stretching")} type="checkbox" checked={noStretching} onChange={(e) => setNoStretching(e.target.checked)} className="peer sr-only" />
                 <div className="w-5 h-5 rounded border-2 border-primary/50 peer-checked:bg-primary peer-checked:border-primary transition-all flex items-center justify-center">
-                  <span className="material-symbols-outlined text-white text-[16px] opacity-0 peer-checked:opacity-100 transition-opacity">check</span>
+                  <Check className="w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity shrink-0" strokeWidth={2.5} aria-hidden="true" />
                 </div>
               </div>
               <div className="flex-1">
@@ -255,7 +265,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
       {downloadFormat === "SVG" && (
         <div className="bg-primary/5 rounded-2xl p-4 border border-primary/20 space-y-2 text-xs text-on-surface-variant leading-relaxed">
           <div className="flex items-center gap-2 font-bold text-primary text-sm">
-            <span className="material-symbols-outlined text-[18px]">polyline</span>
+            <Spline className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {hasComplexStyling
               ? t("studio.download.svgTitleCustom", {}, "SVG Custom Style Mode (300 DPI Container)")
               : t("studio.download.svgTitlePure", {}, "SVG Pure Vector Mode (<path>)")}
@@ -271,7 +281,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
       {downloadFormat === "PDF" && (
         <div className="bg-primary/5 rounded-2xl p-4 border border-primary/20 space-y-2 text-xs text-on-surface-variant leading-relaxed">
           <div className="flex items-center gap-2 font-bold text-primary text-sm">
-            <span className="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+            <FileText className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.download.pdfTitle", {}, "PDF Document Generation Details")}
           </div>
           <p>
@@ -283,7 +293,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
       {downloadFormat === "GIF" && (
         <div className="bg-primary/5 rounded-2xl p-4 border border-primary/20 space-y-2 text-xs text-on-surface-variant leading-relaxed">
           <div className="flex items-center gap-2 font-bold text-primary text-sm">
-            <span className="material-symbols-outlined text-[18px]">gif_box</span>
+            <Film className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.download.gifTitle", {}, "Looping GIF89a Animated QR (20 Frames)")}
           </div>
           <p>
@@ -299,7 +309,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
           {showResolutionSelector ? "3." : "2."} {t("studio.download.fileName", {}, "File Name")}
         </div>
         <div className="relative flex items-center">
-          <input name="input_field_ef2df2ae" aria-label="Input Field"
+          <input name="custom_filename" aria-label={t("studio.a11y.customFilenameInput", {}, "Custom download file name")}
             type="text"
             placeholder={`GenerateCustomQR-${settings.contentType}`}
             value={customFilename}
@@ -344,12 +354,12 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
             </>
           ) : downloadSuccess ? (
             <>
-              <span className="material-symbols-outlined text-2xl animate-[spin_400ms_ease-out_1]">check_circle</span>
+              <CheckCircle2 className="w-5 h-5 shrink-0 animate-[spin_400ms_ease-out_1]" strokeWidth={2} aria-hidden="true" />
               <span>{t("studio.download.success", {}, "Downloaded Successfully!")}</span>
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-2xl">download</span>
+              <Download className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {downloadFormat === "PNG"
                   ? `${t("studio.download.downloadPng", {}, "Download PNG")} (${downloadSize}px)`
@@ -381,12 +391,12 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
             </>
           ) : copySuccess ? (
             <>
-              <span className="material-symbols-outlined text-xl animate-[spin_400ms_ease-out_1]">check_circle</span>
+              <CheckCircle2 className="w-[18px] h-[18px] shrink-0 animate-[spin_400ms_ease-out_1]" strokeWidth={2} aria-hidden="true" />
               <span>{t("studio.download.copied", {}, "Copied!")}</span>
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-xl">content_copy</span>
+              <Copy className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{t("studio.download.copyClipboard", {}, "Copy to Clipboard")}</span>
             </>
           )}
@@ -396,7 +406,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
       {/* Clean Monochromatic Notice */}
       <div className="pt-2 border-t border-outline-variant/60">
         <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface-variant">
-          <span className="material-symbols-outlined text-[16px] text-on-surface shrink-0 mt-0.5">info</span>
+          <Info className="w-4 h-4 text-on-surface shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <p className="text-[11px] sm:text-xs leading-relaxed">
             <strong className="text-on-surface font-semibold">{t("studio.download.advisoryTitle", {}, "Important Notice")}:</strong>{" "}
             {t("studio.download.advisoryDesc", {}, "Custom colors, dots, and logos can affect scan reliability. Test your exported QR code on at least two devices before printing or publishing.")}
@@ -407,12 +417,12 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
       {/* Trust Badge */}
       <div className="flex items-center justify-center gap-4 pt-1 flex-wrap">
         {[
-          { icon: "block", label: t("studio.download.noWatermark", {}, "No watermarks") },
-          { icon: "person_off", label: t("studio.download.noSignup", {}, "No sign-up") },
-          { icon: "lock", label: t("studio.download.privateFiles", {}, "Files stay private") },
-        ].map(({ icon, label }) => (
+          { Icon: Ban, label: t("studio.download.noWatermark", {}, "No watermarks") },
+          { Icon: UserX, label: t("studio.download.noSignup", {}, "No sign-up") },
+          { Icon: Lock, label: t("studio.download.privateFiles", {}, "Files stay private") },
+        ].map(({ Icon: TrustIcon, label }) => (
           <div key={label} className="flex items-center gap-1.5 text-[11px] text-on-surface-variant font-medium">
-            <span className="material-symbols-outlined text-[14px] text-on-surface">{icon}</span>
+            <TrustIcon className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {label}
           </div>
         ))}

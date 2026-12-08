@@ -12,7 +12,7 @@ faqs:
   - q: "Does an Instagram QR code open the app directly on mobile?"
     a: "Yes. When scanned with iOS or Android camera apps, universal deep links like `https://instagram.com/username` or `https://ig.me/m/username` automatically launch the native Instagram app directly onto your profile or DM screen."
   - q: "Why use GenerateCustomQR instead of Instagram's built-in Nametag QR?"
-    a: "Instagram's in-app QR tool only exports low-resolution raster images with basic preset gradients. GenerateCustomQR allows full branding: custom color matching, 40+ dot and eye styles, embedded brand logos, CTA text frames, and lossless vector SVG/PDF export for commercial print."
+    a: "Instagram's in-app QR tool only exports low-resolution raster images with basic preset gradients. GenerateCustomQR allows full branding: custom color matching, 47 dot styles and 38 eye frames, embedded brand logos, CTA text frames, and lossless vector SVG/PDF export for commercial print."
   - q: "How do I ensure the Instagram logo in the center doesn't block scanning?"
     a: "Our generator automatically sets Error Correction to Level H (30%) whenever you add a central logo. This ensures the camera reconstructs all obscured data modules with zero scan lag."
   - q: "Can I link directly to an Instagram Reel or direct message (DM)?"

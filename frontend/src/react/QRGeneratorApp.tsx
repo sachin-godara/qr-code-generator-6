@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { TranslationProvider } from "@/i18n/useTranslation";
+import type { ClientDictionary } from "@/i18n/clientSlices";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,12 +27,13 @@ const queryClient = new QueryClient({
 
 interface QRGeneratorAppProps {
   locale?: string;
+  initialDict?: ClientDictionary;
 }
 
-export default function QRGeneratorApp({ locale = 'en' }: QRGeneratorAppProps) {
+export default function QRGeneratorApp({ locale = 'en', initialDict }: QRGeneratorAppProps) {
   return (
-    <ErrorBoundary>
-      <TranslationProvider locale={locale}>
+    <ErrorBoundary errorsDict={initialDict?.errors}>
+      <TranslationProvider locale={locale} initialDict={initialDict}>
         <QueryClientProvider client={queryClient}>
           <App />
         </QueryClientProvider>

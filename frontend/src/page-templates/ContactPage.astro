@@ -2,6 +2,7 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import AstroIcon from '../components/ui/AstroIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -18,11 +19,14 @@ const metaMap: Record<Locale, {
   heading: string;
   subtitle: string;
   formName: string;
+  phName: string;
   formEmail: string;
+  phEmail: string;
   formSubject: string;
   formSubjectPlaceholder: string;
   subjects: Array<{ value: string; label: string }>;
   formMessage: string;
+  phMessage: string;
   formSubmit: string;
   successMsg: string;
   secureTitle: string;
@@ -40,7 +44,9 @@ const metaMap: Record<Locale, {
     heading: "Get in Touch",
     subtitle: "Have a question, found a bug, or want to request a new feature? We'd love to hear from you. Fill out the form below and we'll get back to you as soon as possible.",
     formName: "Name",
+    phName: "Full name",
     formEmail: "Email Address",
+    phEmail: "you@example.com",
     formSubject: "Subject",
     formSubjectPlaceholder: "Select a topic...",
     subjects: [
@@ -51,6 +57,7 @@ const metaMap: Record<Locale, {
       { value: "other", label: "Other" }
     ],
     formMessage: "Message",
+    phMessage: "How can we help you today?",
     formSubmit: "Send Message",
     successMsg: "Thank you! Your message has been sent successfully. We will be in touch soon.",
     secureTitle: "Secure & Private",
@@ -80,7 +87,9 @@ const metaMap: Record<Locale, {
     heading: "Ponte en Contacto",
     subtitle: "¿Tienes alguna pregunta, sugerencia o necesitas ayuda? Escríbenos y te responderemos lo antes posible.",
     formName: "Nombre",
+    phName: "Tu nombre",
     formEmail: "Correo Electrónico",
+    phEmail: "nombre@ejemplo.com",
     formSubject: "Asunto",
     formSubjectPlaceholder: "Selecciona un tema...",
     subjects: [
@@ -91,6 +100,7 @@ const metaMap: Record<Locale, {
       { value: "other", label: "Otro" }
     ],
     formMessage: "Mensaje",
+    phMessage: "¿Cómo podemos ayudarte hoy?",
     formSubmit: "Enviar Mensaje",
     successMsg: "¡Gracias! Tu mensaje ha sido enviado correctamente. Te responderemos pronto.",
     secureTitle: "Seguro y Privado",
@@ -120,7 +130,9 @@ const metaMap: Record<Locale, {
     heading: "Fale Conosco",
     subtitle: "Dúvidas, sugestões de melhorias ou encontrou um erro? Preencha o formulário e responderemos o mais rápido possível.",
     formName: "Nome",
+    phName: "Seu nome",
     formEmail: "E-mail",
+    phEmail: "voce@exemplo.com",
     formSubject: "Assunto",
     formSubjectPlaceholder: "Selecione o assunto...",
     subjects: [
@@ -131,6 +143,7 @@ const metaMap: Record<Locale, {
       { value: "other", label: "Outro" }
     ],
     formMessage: "Mensagem",
+    phMessage: "Como podemos ajudar hoje?",
     formSubmit: "Enviar Mensagem",
     successMsg: "Obrigado! Sua mensagem foi enviada com sucesso. Retornaremos em breve.",
     secureTitle: "Seguro e Privado",
@@ -160,7 +173,9 @@ const metaMap: Record<Locale, {
     heading: "Kontakt aufnehmen",
     subtitle: "Haben Sie Fragen, Feedback oder Anregungen? Füllen Sie das Formular aus und wir melden uns schnellstmöglich bei Ihnen.",
     formName: "Name",
+    phName: "Ihr Name",
     formEmail: "E-Mail-Adresse",
+    phEmail: "name@beispiel.de",
     formSubject: "Betreff",
     formSubjectPlaceholder: "Thema auswählen...",
     subjects: [
@@ -171,6 +186,7 @@ const metaMap: Record<Locale, {
       { value: "other", label: "Sonstiges" }
     ],
     formMessage: "Nachricht",
+    phMessage: "Wie können wir Ihnen helfen?",
     formSubmit: "Nachricht senden",
     successMsg: "Vielen Dank! Ihre Nachricht wurde erfolgreich übermittelt. Wir antworten in Kürze.",
     secureTitle: "Sicher & Vertraulich",
@@ -200,7 +216,9 @@ const metaMap: Record<Locale, {
     heading: "Bize Ulaşın",
     subtitle: "Bir sorunuz mu var, bir hata mı buldunuz veya yeni bir özellik mi istiyorsunuz? Sizden haber almaktan mutluluk duyarız. Aşağıdaki formu doldurun, en kısa sürede size dönüş yapalım.",
     formName: "Ad Soyad",
+    phName: "Adınız Soyadınız",
     formEmail: "E-posta Adresi",
+    phEmail: "adiniz@ornek.com",
     formSubject: "Konu",
     formSubjectPlaceholder: "Bir konu seçin...",
     subjects: [
@@ -211,6 +229,7 @@ const metaMap: Record<Locale, {
       { value: "other", label: "Diğer" }
     ],
     formMessage: "Mesajınız",
+    phMessage: "Size bugün nasıl yardımcı olabiliriz?",
     formSubmit: "Mesajı Gönder",
     successMsg: "Teşekkürler! Mesajınız başarıyla gönderildi. En kısa sürede sizinle iletişime geçeceğiz.",
     secureTitle: "Güvenli ve Gizli",
@@ -271,11 +290,11 @@ const breadcrumbs = [
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label for="name" class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-2">{pageMeta.formName}</label>
-            <input type="text" id="name" name="name" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder="Jane Doe" />
+            <input type="text" id="name" name="name" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder={pageMeta.phName} />
           </div>
           <div>
             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-2">{pageMeta.formEmail}</label>
-            <input type="email" id="email" name="email" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder="jane@example.com" />
+            <input type="email" id="email" name="email" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder={pageMeta.phEmail} />
           </div>
         </div>
 
@@ -291,16 +310,16 @@ const breadcrumbs = [
 
         <div>
           <label for="message" class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-2">{pageMeta.formMessage}</label>
-          <textarea id="message" name="message" required rows="5" class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all resize-y" placeholder="How can we help you today?"></textarea>
+          <textarea id="message" name="message" required rows="5" class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all resize-y" placeholder={pageMeta.phMessage}></textarea>
         </div>
 
         <button type="submit" class="w-full bg-primary text-white font-bold py-3.5 px-6 rounded-xl hover:bg-primary-hover transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer">
           <span>{pageMeta.formSubmit}</span>
-          <span class="material-symbols-outlined text-[20px]">send</span>
+          <AstroIcon name="send" class="w-[18px] h-[18px] shrink-0" />
         </button>
 
         <div id="contact-success-banner" class="hidden rounded-xl p-4 text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 mt-4 flex items-center gap-2">
-          <span class="material-symbols-outlined text-emerald-600">check_circle</span>
+          <AstroIcon name="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{pageMeta.successMsg}</span>
         </div>
       </form>
@@ -319,7 +338,7 @@ const breadcrumbs = [
     <div class="space-y-6">
       <div class="bg-surface-container p-6 rounded-3xl border border-outline-variant/40 shadow-xs">
         <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-          <span class="material-symbols-outlined">shield</span>
+          <AstroIcon name="shield" class="w-5 h-5 shrink-0" />
         </div>
         <div class="text-base font-bold text-on-surface mb-1">{pageMeta.secureTitle}</div>
         <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pageMeta.secureDesc}</p>
@@ -327,7 +346,7 @@ const breadcrumbs = [
 
       <div class="bg-surface-container p-6 rounded-3xl border border-outline-variant/40 shadow-xs">
         <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-          <span class="material-symbols-outlined">schedule</span>
+          <AstroIcon name="clock" class="w-5 h-5 shrink-0" />
         </div>
         <div class="text-base font-bold text-on-surface mb-1">{pageMeta.responseTimeTitle}</div>
         <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pageMeta.responseTimeDesc}</p>
@@ -344,7 +363,7 @@ const breadcrumbs = [
           <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-5 text-on-surface hover:text-primary transition-colors text-sm sm:text-base">
             <span>{faq.q}</span>
             <span class="transition-transform group-open:rotate-180">
-              <span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+              <AstroIcon name="chevron-down" class="w-5 h-5 text-on-surface-variant shrink-0" />
             </span>
           </summary>
           <div class="text-on-surface-variant text-xs sm:text-sm p-5 pt-0 border-t border-outline-variant/20 mt-2 leading-relaxed">

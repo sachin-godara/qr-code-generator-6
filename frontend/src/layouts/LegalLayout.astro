@@ -3,6 +3,8 @@ import BaseLayout from './BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import { type Locale } from '../i18n/config';
+import AstroIcon from '../components/ui/AstroIcon.astro';
+import { type AstroIconName } from '../lib/astroIcons';
 
 interface Props {
   locale?: Locale;
@@ -13,7 +15,7 @@ interface Props {
   heading: string;
   badge?: string;
   lastUpdated?: string;
-  icon?: string;
+  icon?: AstroIconName;
   faqs?: { q: string; a: string }[];
 }
 
@@ -28,7 +30,6 @@ const { locale, title, description, keywords, breadcrumbs, heading, badge, lastU
   faqs={faqs}
 >
   <style is:global>
-    @import '../styles/global.css';
     @import '../styles/legal.css';
   </style>
 
@@ -43,19 +44,19 @@ const { locale, title, description, keywords, breadcrumbs, heading, badge, lastU
         <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
           {badge && (
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold uppercase tracking-wider mb-4">
-              <span class="material-symbols-outlined text-sm">verified_user</span>
+              <AstroIcon name="shield-check" class="w-3.5 h-3.5 shrink-0" />
               <span>{badge}</span>
             </div>
           )}
           {icon && (
             <div class="w-16 h-16 mx-auto bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6 shadow-xs">
-              <span class="material-symbols-outlined text-3xl">{icon}</span>
+              <AstroIcon name={icon} class="w-7 h-7 shrink-0" strokeWidth={1.65} />
             </div>
           )}
           <h1 class="text-3xl md:text-5xl font-extrabold text-on-surface tracking-tight mb-4">{heading}</h1>
           {lastUpdated && (
             <p class="text-sm font-medium text-on-surface-variant flex items-center justify-center gap-2">
-              <span class="material-symbols-outlined text-base">update</span>
+              <AstroIcon name="clock" class="w-4 h-4 shrink-0" />
               <span>{lastUpdated}</span>
             </p>
           )}

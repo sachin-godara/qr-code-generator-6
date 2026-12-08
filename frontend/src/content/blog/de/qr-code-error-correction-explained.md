@@ -123,4 +123,4 @@ Beim Design eines gebrandeten QR-Codes wird häufig der Fehler gemacht, ein zu g
 
 - **Level M (15%)** für normale Weblinks und Displays ohne Logo.
 - **Level H (30%)** für Logoeinbindung und Außenwerbung.
-- Testen Sie alle Stufen kostenlos mit über 40 Stilen auf **[GenerateCustomQR](/de/)**.
+- Testen Sie alle Stufen kostenlos mit 47 Punkt-Stilen auf **[GenerateCustomQR](/de/)**.

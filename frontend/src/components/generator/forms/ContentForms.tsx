@@ -395,6 +395,7 @@ export const EventForm = () => {
 };
 
 export const UpiForm = () => {
+  const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
   const parseUpi = (str: string) => {
     const match = str.match(/^upi:\/\/pay\?(.*)$/i);
@@ -416,9 +417,9 @@ export const UpiForm = () => {
 
   return (
     <div className="space-y-3">
-      <Input label="UPI ID (VPA)" placeholder="john@upi" value={data.vpa} onChange={(e: any) => set('vpa', e.target.value)} />
-      <Input label="Payee Name" placeholder="John Doe" value={data.name} onChange={(e: any) => set('name', e.target.value)} />
-      <Input label="Amount (Optional, INR)" type="number" placeholder="100.00" value={data.amount} onChange={(e: any) => set('amount', e.target.value)} />
+      <Input label={t("studio.forms.upi.vpaLabel")} placeholder={t("studio.forms.upi.vpaPlaceholder")} value={data.vpa} onChange={(e: any) => set('vpa', e.target.value)} />
+      <Input label={t("studio.forms.upi.nameLabel")} placeholder={t("studio.forms.upi.namePlaceholder")} value={data.name} onChange={(e: any) => set('name', e.target.value)} />
+      <Input label={t("studio.forms.upi.amountLabel")} type="number" placeholder="100.00" value={data.amount} onChange={(e: any) => set('amount', e.target.value)} />
     </div>
   );
 };
@@ -477,16 +478,19 @@ export const PaypalForm = () => {
 };
 
 export const AppStoreForm = () => {
+  const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
-  return <Input label="App Store URL" type="url" placeholder="https://apps.apple.com/..." value={settings.contentData} onChange={(e: any) => updateSettings({ contentData: e.target.value })} />;
+  return <Input label={t("studio.forms.appstore.label")} type="url" placeholder="https://apps.apple.com/..." value={settings.contentData} onChange={(e: any) => updateSettings({ contentData: e.target.value })} />;
 };
 
 export const GooglePlayForm = () => {
+  const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
-  return <Input label="Google Play URL" type="url" placeholder="https://play.google.com/store/apps/details?id=..." value={settings.contentData} onChange={(e: any) => updateSettings({ contentData: e.target.value })} />;
+  return <Input label={t("studio.forms.googleplay.label")} type="url" placeholder="https://play.google.com/store/apps/details?id=..." value={settings.contentData} onChange={(e: any) => updateSettings({ contentData: e.target.value })} />;
 };
 
 export const SocialForm = () => {
+  const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
   
   const platforms: Record<string, string> = {
@@ -524,7 +528,7 @@ export const SocialForm = () => {
 
   return (
     <div className="space-y-3">
-      <Select label="Platform" value={data.platform} onChange={(e: any) => set('platform', e.target.value)}>
+      <Select label={t("studio.forms.social.platformLabel")} value={data.platform} onChange={(e: any) => set('platform', e.target.value)}>
         <option value="instagram">Instagram</option>
         <option value="facebook">Facebook</option>
         <option value="x">X (Twitter)</option>
@@ -541,7 +545,7 @@ export const SocialForm = () => {
         <option value="twitch">Twitch</option>
         <option value="spotify">Spotify</option>
       </Select>
-      <Input label="Username / Handle" placeholder="username" value={data.handle} onChange={(e: any) => set('handle', e.target.value)} />
+      <Input label={t("studio.forms.social.handleLabel")} placeholder={t("studio.forms.social.handlePlaceholder")} value={data.handle} onChange={(e: any) => set('handle', e.target.value)} />
     </div>
   );
 };

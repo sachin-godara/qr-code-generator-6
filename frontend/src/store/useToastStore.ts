@@ -1,8 +1,21 @@
 import { create } from 'zustand';
 
+export type ToastIconName =
+  | 'gif'
+  | 'done'
+  | 'loading'
+  | 'error'
+  | 'copy'
+  | 'template'
+  | 'link'
+  | 'undo'
+  | 'redo'
+  | 'verified'
+  | 'warning';
+
 export interface ToastItem {
   message: string;
-  icon: string;
+  icon: ToastIconName;
   duration?: number;
   persistent?: boolean;
 }

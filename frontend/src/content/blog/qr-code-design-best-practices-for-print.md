@@ -47,7 +47,7 @@ The most common reason printed QR codes fail is being **too small**. Phone camer
 
 Screen resolution (72-96 DPI) is far too low for print. Always export at print-grade resolution.
 
-- **PNG:** Export at minimum **300 DPI**, ideally at the largest pixel size your tool offers. GenerateCustomQR supports up to **4096 × 4096 px** PNG exports.
+- **PNG:** Export at minimum **300 DPI**, ideally at the largest pixel size your tool offers. GenerateCustomQR supports up to **8192 × 8192 px (8K)** PNG exports.
 - **SVG:** The gold standard for print. Vector format scales to *any* size — from business cards to building wraps — without losing sharpness. **Always use SVG for professional print.**
 - **PDF:** 300 DPI print-ready format. Great for sending directly to print shops.
 
@@ -177,7 +177,7 @@ Before sending your QR code to the printer:
 
 ## Create Print-Ready QR Codes for Free
 
-[GenerateCustomQR](/) exports in **SVG** (infinite vector quality), **PDF** (300 DPI), and **PNG** (up to 8K resolution) — all free with no watermarks. Design with 40+ dot styles, embed your logo, and download in seconds.
+[GenerateCustomQR](/) exports in **SVG** (infinite vector quality), **PDF** (300 DPI), and **PNG** (up to 8K resolution) — all free with no watermarks. Design with 47 dot styles, embed your logo, and download in seconds.
 
 - [Create a Print-Ready QR Code](/)
 - [Learn How to Add a Logo to a QR Code](/qr-code-with-logo/)

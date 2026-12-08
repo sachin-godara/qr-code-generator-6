@@ -1,14 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_DIR = path.resolve(__dirname, '../dist');
 
 console.log('--- Verifying Production SEO Artifacts ---');
 
 // 1. Assert no static redirect folders exist
 const forbiddenDirs = [
-  'frontend/dist/de/qr-code-scanner',
-  'frontend/dist/es/qr-code-scanner',
-  'frontend/dist/pt/qr-code-scanner',
-  'frontend/dist/tr/qr-code-scanner',
+  path.join(DIST_DIR, 'de/qr-code-scanner'),
+  path.join(DIST_DIR, 'es/qr-code-scanner'),
+  path.join(DIST_DIR, 'pt/qr-code-scanner'),
+  path.join(DIST_DIR, 'tr/qr-code-scanner'),
 ];
 
 for (const d of forbiddenDirs) {
@@ -21,11 +25,11 @@ console.log('✓ 1. Zero forbidden static noindex redirect folders exist in dist
 
 // 2. Assert canonical scanner pages exist and lack noindex
 const requiredPages = [
-  { path: 'frontend/dist/qr-code-scanner/index.html', canonical: 'https://generatecustomqr.com/qr-code-scanner/' },
-  { path: 'frontend/dist/de/qr-code-scannen/index.html', canonical: 'https://generatecustomqr.com/de/qr-code-scannen/' },
-  { path: 'frontend/dist/es/escanear-codigo-qr/index.html', canonical: 'https://generatecustomqr.com/es/escanear-codigo-qr/' },
-  { path: 'frontend/dist/pt/escanear-qr-code/index.html', canonical: 'https://generatecustomqr.com/pt/escanear-qr-code/' },
-  { path: 'frontend/dist/tr/qr-kod-okuyucu/index.html', canonical: 'https://generatecustomqr.com/tr/qr-kod-okuyucu/' },
+  { path: path.join(DIST_DIR, 'qr-code-scanner/index.html'), canonical: 'https://generatecustomqr.com/qr-code-scanner/' },
+  { path: path.join(DIST_DIR, 'de/qr-code-scannen/index.html'), canonical: 'https://generatecustomqr.com/de/qr-code-scannen/' },
+  { path: path.join(DIST_DIR, 'es/escanear-codigo-qr/index.html'), canonical: 'https://generatecustomqr.com/es/escanear-codigo-qr/' },
+  { path: path.join(DIST_DIR, 'pt/escanear-qr-code/index.html'), canonical: 'https://generatecustomqr.com/pt/escanear-qr-code/' },
+  { path: path.join(DIST_DIR, 'tr/qr-kod-okuyucu/index.html'), canonical: 'https://generatecustomqr.com/tr/qr-kod-okuyucu/' },
 ];
 
 for (const p of requiredPages) {
@@ -46,7 +50,7 @@ for (const p of requiredPages) {
 console.log('✓ 2. All 5 canonical scanner pages exist, have valid canonical tags, and zero noindex tags.');
 
 // 3. Assert _redirects in dist contains standard 301
-const distRedirectsPath = 'frontend/dist/_redirects';
+const distRedirectsPath = path.join(DIST_DIR, '_redirects');
 if (!fs.existsSync(distRedirectsPath)) {
   console.error('FAIL: frontend/dist/_redirects does not exist');
   process.exit(1);
@@ -89,7 +93,7 @@ function checkDirForNoindex(dir) {
     }
   }
 }
-checkDirForNoindex('frontend/dist');
+checkDirForNoindex(DIST_DIR);
 console.log('✓ 4. Zero accidental noindex tags across all production HTML pages.');
 
 console.log('\n========================================');

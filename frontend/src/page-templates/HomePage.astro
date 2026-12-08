@@ -1,12 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import QRGeneratorApp from '../react/QRGeneratorApp';
+import QRGeneratorEn from '../react/islands/QRGenerator.en';
+import QRGeneratorEs from '../react/islands/QRGenerator.es';
+import QRGeneratorPt from '../react/islands/QRGenerator.pt';
+import QRGeneratorDe from '../react/islands/QRGenerator.de';
+import QRGeneratorTr from '../react/islands/QRGenerator.tr';
 import Footer from '../components/layout/Footer.astro';
 import { getCollection } from 'astro:content';
 import { type Locale } from '../i18n/config';
 import { getPageSeo, getLocalizedUrl, t } from '../i18n/utils';
-import { getLocalizedPostData } from '../i18n/blogTranslations';
 import { STUDIO_METRICS, interpolateStudioMetrics } from '../data/metrics';
+import AstroIcon from '../components/ui/AstroIcon.astro';
+import { type AstroIconName } from '../lib/astroIcons';
 
 interface Props {
   locale: Locale;
@@ -15,7 +20,15 @@ interface Props {
 const { locale } = Astro.props;
 const seo = getPageSeo(locale, 'home');
 
-const allPosts = await getCollection('blog');
+const allPosts = locale === 'es'
+  ? await getCollection('blog_es')
+  : locale === 'pt'
+  ? await getCollection('blog_pt')
+  : locale === 'de'
+  ? await getCollection('blog_de')
+  : locale === 'tr'
+  ? await getCollection('blog_tr')
+  : await getCollection('blog');
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const recentPosts = sortedPosts.slice(0, 3);
 
@@ -66,11 +79,18 @@ const showcaseTemplates = [
   },
 ];
 
-const formatCards = [
+const formatCards: Array<{
+  id: string;
+  type: string;
+  icon: AstroIconName;
+  url: string;
+  title: string;
+  desc: string;
+}> = [
   {
     id: 'url',
     type: 'URL',
-    icon: 'link',
+    icon: 'link-2',
     url: getLocalizedUrl(locale, '/url-qr-code-generator'),
     title: t(locale, 'landing.formats.items.urlTitle'),
     desc: t(locale, 'landing.formats.items.urlDesc'),
@@ -86,7 +106,7 @@ const formatCards = [
   {
     id: 'vcard',
     type: 'vCard',
-    icon: 'contact_page',
+    icon: 'contact',
     url: getLocalizedUrl(locale, '/vcard-qr-code'),
     title: t(locale, 'landing.formats.items.vcardTitle'),
     desc: t(locale, 'landing.formats.items.vcardDesc'),
@@ -102,7 +122,7 @@ const formatCards = [
   {
     id: 'sms',
     type: 'SMS',
-    icon: 'sms',
+    icon: 'message-square',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.smsTitle'),
     desc: t(locale, 'landing.formats.items.smsDesc'),
@@ -110,7 +130,7 @@ const formatCards = [
   {
     id: 'phone',
     type: 'Phone',
-    icon: 'call',
+    icon: 'phone',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.phoneTitle'),
     desc: t(locale, 'landing.formats.items.phoneDesc'),
@@ -118,7 +138,7 @@ const formatCards = [
   {
     id: 'event',
     type: 'Event',
-    icon: 'event',
+    icon: 'calendar',
     url: getLocalizedUrl(locale, '/event-qr-code'),
     title: t(locale, 'landing.formats.items.eventTitle'),
     desc: t(locale, 'landing.formats.items.eventDesc'),
@@ -126,7 +146,7 @@ const formatCards = [
   {
     id: 'text',
     type: 'Text',
-    icon: 'subject',
+    icon: 'align-left',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.textTitle'),
     desc: t(locale, 'landing.formats.items.textDesc'),
@@ -134,7 +154,7 @@ const formatCards = [
   {
     id: 'location',
     type: 'Maps',
-    icon: 'location_on',
+    icon: 'map-pin',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.locationTitle'),
     desc: t(locale, 'landing.formats.items.locationDesc'),
@@ -142,7 +162,7 @@ const formatCards = [
   {
     id: 'crypto',
     type: 'Crypto',
-    icon: 'currency_bitcoin',
+    icon: 'bitcoin',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.cryptoTitle'),
     desc: t(locale, 'landing.formats.items.cryptoDesc'),
@@ -150,7 +170,7 @@ const formatCards = [
   {
     id: 'paypal',
     type: 'PayPal',
-    icon: 'payments',
+    icon: 'credit-card',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.paypalTitle'),
     desc: t(locale, 'landing.formats.items.paypalDesc'),
@@ -158,7 +178,7 @@ const formatCards = [
   {
     id: 'appstore',
     type: 'App',
-    icon: 'apps',
+    icon: 'layout-grid',
     url: getLocalizedUrl(locale, '/#generator'),
     title: t(locale, 'landing.formats.items.appstoreTitle'),
     desc: t(locale, 'landing.formats.items.appstoreDesc'),
@@ -166,7 +186,7 @@ const formatCards = [
 ];
 
 const capabilityCards: Array<{
-  icon: string;
+  icon: AstroIconName;
   title: string;
   desc: string;
   href?: string;
@@ -174,7 +194,7 @@ const capabilityCards: Array<{
   comingSoon: boolean;
 }> = [
   {
-    icon: 'palette',
+    icon: 'swatch-book',
     title: t(locale, 'landing.features.card1Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card1Desc', STUDIO_METRICS),
     studioTab: 'Design',
@@ -195,21 +215,21 @@ const capabilityCards: Array<{
     comingSoon: false,
   },
   {
-    icon: 'crop_free',
+    icon: 'frame',
     title: t(locale, 'landing.features.card4Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card4Desc', STUDIO_METRICS),
     studioTab: 'Frames',
     comingSoon: false,
   },
   {
-    icon: 'style',
+    icon: 'layout-template',
     title: t(locale, 'landing.features.card5Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card5Desc', STUDIO_METRICS),
     studioTab: 'Templates',
     comingSoon: false,
   },
   {
-    icon: 'dataset',
+    icon: 'file-spreadsheet',
     title: t(locale, 'landing.features.card6Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card6Desc', STUDIO_METRICS),
     comingSoon: true,
@@ -227,7 +247,17 @@ const capabilityCards: Array<{
   <!-- Interactive QR Studio -->
   <main id="generator">
     <h1 class="sr-only">{t(locale, 'landing.introTitle')} — {t(locale, 'landing.introSub')}</h1>
-    <QRGeneratorApp client:load locale={locale} />
+    {locale === 'es' ? (
+      <QRGeneratorEs client:load />
+    ) : locale === 'pt' ? (
+      <QRGeneratorPt client:load />
+    ) : locale === 'de' ? (
+      <QRGeneratorDe client:load />
+    ) : locale === 'tr' ? (
+      <QRGeneratorTr client:load />
+    ) : (
+      <QRGeneratorEn client:load />
+    )}
   </main>
 
   <!-- 1. TECHNICAL SPEC STRIP & TRUST GUARANTEES -->
@@ -255,19 +285,19 @@ const capabilityCards: Array<{
       <!-- Unified Monochrome Trust Row -->
       <div class="mt-5 pt-5 border-t border-outline-variant/70 grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <span class="material-symbols-outlined text-accent text-lg shrink-0" aria-hidden="true">check_circle</span>
+          <AstroIcon name="check-circle-2" class="w-4 h-4 text-accent shrink-0" />
           <span>{t(locale, 'landing.trust.trusted')}</span>
         </div>
         <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <span class="material-symbols-outlined text-on-surface text-lg shrink-0" aria-hidden="true">verified</span>
+          <AstroIcon name="badge-check" class="w-4 h-4 text-on-surface shrink-0" />
           <span>{t(locale, 'landing.trust.iso')}</span>
         </div>
         <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <span class="material-symbols-outlined text-on-surface text-lg shrink-0" aria-hidden="true">lock</span>
+          <AstroIcon name="lock" class="w-4 h-4 text-on-surface shrink-0" />
           <span>{t(locale, 'landing.trust.private')}</span>
         </div>
         <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <span class="material-symbols-outlined text-on-surface text-lg shrink-0" aria-hidden="true">workspace_premium</span>
+          <AstroIcon name="award" class="w-4 h-4 text-on-surface shrink-0" />
           <span>{t(locale, 'landing.trust.commercial')}</span>
         </div>
       </div>
@@ -296,7 +326,7 @@ const capabilityCards: Array<{
           class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover transition-colors shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <span>{t(locale, 'landing.showcase.browseAll', STUDIO_METRICS)}</span>
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
         </button>
       </div>
 
@@ -329,7 +359,7 @@ const capabilityCards: Array<{
                 </div>
                 <span class="inline-flex items-center gap-1 text-[11px] font-medium text-accent pt-0.5">
                   <span>{t(locale, 'landing.showcase.applyCta')}</span>
-                  <span class="material-symbols-outlined text-[12px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true">arrow_forward</span>
+                  <AstroIcon name="arrow-right" class="w-3 h-3 group-hover:translate-x-0.5 transition-transform shrink-0" />
                 </span>
               </div>
             </button>
@@ -356,18 +386,18 @@ const capabilityCards: Array<{
         {formatCards.map((card) => (
           <a
             href={card.url}
-            onclick={`window.dispatchEvent(new CustomEvent('select-qr-content-type', { detail: { type: '${card.id}' } })); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' });`}
+            onclick={`if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.dispatchEvent(new CustomEvent('select-qr-content-type', { detail: { type: '${card.id}' } })); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }); }`}
             class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all duration-150 group flex items-start gap-3 cursor-pointer"
           >
             <div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors shrink-0 mt-0.5">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{card.icon}</span>
+              <AstroIcon name={card.icon} class="w-[18px] h-[18px] shrink-0" />
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm font-bold text-on-surface group-hover:text-accent transition-colors truncate">
                   {card.title}
                 </h3>
-                <span class="material-symbols-outlined text-[15px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all shrink-0" aria-hidden="true">arrow_forward</span>
+                <AstroIcon name="arrow-right" class="w-3.5 h-3.5 text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all shrink-0" />
               </div>
               <p class="text-xs text-on-surface-variant leading-snug mt-0.5 line-clamp-2">
                 {card.desc}
@@ -411,7 +441,7 @@ const capabilityCards: Array<{
             >
               <div class="flex items-center justify-between gap-2">
                 <div class={`w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center transition-colors ${isInteractive ? 'group-hover:text-accent' : ''}`}>
-                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{card.icon}</span>
+                  <AstroIcon name={card.icon} class="w-[18px] h-[18px] shrink-0" />
                 </div>
                 {card.comingSoon && (
                   <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant">
@@ -419,9 +449,7 @@ const capabilityCards: Array<{
                   </span>
                 )}
                 {isInteractive && (
-                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" aria-hidden="true">
-                    north_east
-                  </span>
+                  <AstroIcon name="arrow-up-right" class="w-4 h-4 text-on-surface-variant group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
                 )}
               </div>
               <h3 class={`text-base font-bold text-on-surface transition-colors ${isInteractive ? 'group-hover:text-accent' : ''}`}>
@@ -483,7 +511,7 @@ const capabilityCards: Array<{
             class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline pt-1"
           >
             <span>{t(locale, 'landing.faq.guideLink')}</span>
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+            <AstroIcon name="arrow-right" class="w-3.5 h-3.5 shrink-0" />
           </a>
         </div>
 
@@ -492,9 +520,7 @@ const capabilityCards: Array<{
             <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
               <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
                 <span>{faq.q}</span>
-                <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0">
-                  expand_more
-                </span>
+                <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0" />
               </summary>
               <p class="text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">
                 {faq.a}
@@ -511,20 +537,19 @@ const capabilityCards: Array<{
         <div class="flex items-center justify-between gap-4">
           <h2 class="text-2xl font-extrabold text-on-surface tracking-tight">{t(locale, 'blog.latestFromBlog')}</h2>
           <a href={getLocalizedUrl(locale, '/blog')} class="text-sm font-semibold text-accent hover:text-accent-hover flex items-center gap-1 shrink-0">
-            {t(locale, 'blog.viewAllGuides')} <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            {t(locale, 'blog.viewAllGuides')} <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
           </a>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {recentPosts.map((post) => {
-            const locData = getLocalizedPostData(post.id, locale, post);
             const catLabel = t(locale, `blog.categories.${post.data.category}`) || post.data.category;
             return (
               <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all space-y-2.5 block group">
                 <span class="text-[10px] font-mono font-semibold text-on-surface-variant uppercase tracking-wider block">
                   {catLabel}
                 </span>
-                <h3 class="font-bold text-on-surface group-hover:text-accent transition-colors text-base leading-snug line-clamp-2">{locData.title}</h3>
-                <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-2">{locData.description}</p>
+                <h3 class="font-bold text-on-surface group-hover:text-accent transition-colors text-base leading-snug line-clamp-2">{post.data.title}</h3>
+                <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-2">{post.data.description}</p>
               </a>
             );
           })}

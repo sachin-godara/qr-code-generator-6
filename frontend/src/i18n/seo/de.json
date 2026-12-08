@@ -2,7 +2,7 @@
   "home": {
     "title": "QR Code kostenlos erstellen ohne Anmeldung — Mit Logo",
     "description": "Erstellen Sie individuelle QR-Codes mit Logo, {dotCount} Punktstilen und Farbverläufen. Export als Vektor-SVG, PDF oder PNG bis {maxPngPx}px.",
-    "keywords": "qr code erstellen kostenlos ohne anmeldung, qr code erstellen kostenlos, qr code generator kostenlos, qr code erstellen, qr code generator kostenlos ohne anmeldung, qr code kostenlos erstellen ohne anmeldung, qr code generieren ohne anmeldung, qr code kostenlos dauerhaft, qr code erstellen kostenlos dauerhaft, qr code erstellen kostenlos ohne anmeldung pdf, qr code generator mit logo, qr code monkey alternative, kostenloser qr code, qr-code generator kostenlos ohne anmeldung, qr code erstellen online, qr code ohne wasserzeichen, qr code svg download, qr code pdf erstellen",
+    "keywords": "qr code generator, qr code mit logo, vektor svg qr code, statischer qr code, 300 dpi druck qr",
     "howToName": "Einen individuellen QR-Code erstellen",
     "howToDesc": "Gestalten und exportieren Sie individuelle QR-Codes mit Logo, Farben und Rahmen in unter 2 Minuten.",
     "steps": [
@@ -69,7 +69,7 @@
   "scanner": {
     "title": "QR Code Scannen Online — Kostenlos & Ohne App",
     "description": "QR-Codes kostenlos online im Browser per Kamera, Bild-Upload oder Screenshot (Strg+V) scannen. 100% gratis Scanner ohne App für PC & Smartphone.",
-    "keywords": "qr code scannen, qr-code scannen, qr code scannen online, qr code scannen ohne app, qr scanner, qr code lesen, qr code scannen kostenlos, qr code scannen pc, qr code von bild scannen, qr code von foto lesen, qr code screenshot scannen, barcode scanner online",
+    "keywords": "qr code scannen online, webcam qr scanner, qr code aus bild lesen, barcode scanner, browser qr leser",
     "faqs": [
       {
         "q": "Benötige ich eine separate Scanner-App?",
@@ -93,7 +93,7 @@
       },
       {
         "q": "Ist das Scannen auf dieser Website sicher?",
-        "a": "Ja, zu 100%. Die Decodierung erfolgt vollständig clientseitig in Ihrem Webbrowser via WebAssembly. Es werden keine Bilder übertragen oder gespeichert."
+        "a": "Ja. Die Decodierung startet lokal in Ihrem Webbrowser via WebAssembly und BarcodeDetector. Für stark beschädigte Bilder oder PDFs steht eine optionale zustandslose Server-Wiederherstellung bereit, die sich mit dem Schalter 'Nur lokal' komplett deaktivieren lässt — Bilder werden nie gespeichert."
       }
     ]
   }

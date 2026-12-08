@@ -2,6 +2,8 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import AstroIcon from '../components/ui/AstroIcon.astro';
+import { type AstroIconName } from '../lib/astroIcons';
 
 interface Props {
   locale: Locale;
@@ -17,7 +19,7 @@ interface PageData {
   badge: string;
   lastUpdated: string;
   tocTitle: string;
-  highlights: Array<{ icon: string; title: string; desc: string }>;
+  highlights: Array<{ icon: AstroIconName; title: string; desc: string }>;
   toc: Array<{ id: string; title: string }>;
   s1Title: string;
   s1P1: string;
@@ -84,16 +86,16 @@ const metaMap: Record<Locale, PageData> = {
     highlights: [
       {
         icon: "shield",
-        title: "100% Client-Side Engine",
-        desc: "All QR matrix calculations, SVG rendering, and styling execute directly in your browser sandbox."
+        title: "Local-First Synthesis",
+        desc: "Live previews, PNG export up to 8K, and animated GIF encoding run directly in your browser without user accounts."
       },
       {
-        icon: "lock_open",
+        icon: "lock-open",
         title: "Zero Payload Storage",
         desc: "We never store, intercept, inspect, or sell your Wi-Fi passwords, contact details, URLs, or text."
       },
       {
-        icon: "inventory_2",
+        icon: "package",
         title: "Local Preferences Only",
         desc: "Browser localStorage is used solely on your device to remember your active UI theme and color presets."
       },
@@ -116,17 +118,17 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-10", title: "10. California Privacy Notice (CCPA / CPRA)" },
       { id: "section-11", title: "11. Brazilian Privacy Rights (LGPD)" },
       { id: "section-12", title: "12. Children's Privacy Protection (COPPA)" },
-      { id: "section-13", title: "13. Data Security & 72-Hour Breach Protocol" },
+      { id: "section-13", title: "13. Technical Security Measures" },
       { id: "section-14", title: "14. Business Transfers & Mergers" },
       { id: "section-15", title: "15. External Links & Third-Party Websites" },
       { id: "section-16", title: "16. Policy Revisions & Legal Contact" }
     ],
     s1Title: "1. Identification of Data Controller & Scope",
-    s1P1: "At GenerateCustomQR (accessible via generatecustomqr.com), we believe privacy is a fundamental human right, not an optional luxury. The internet has become oversaturated with tools that require intrusive user registrations, sneakily redirect your links through dynamic tracking servers, or monetize your confidential data.",
-    s1P2: "We built GenerateCustomQR on a strict Zero-Knowledge Architecture. Our platform operates as a client-side graphic synthesis engine. When you create a QR code on our site, your data is converted into mathematical matrix points directly inside your web browser's volatile memory. What you type, upload, or generate remains strictly yours.",
-    s1Controller: "For the purposes of the General Data Protection Regulation (GDPR), the UK Data Protection Act 2018, and global privacy legislation, the Data Controller responsible for the operation of this platform and the limited technical telemetry described herein is GenerateCustomQR Media & Software Technologies. You may contact our designated Data Protection desk at <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
-    s2Title: "2. Zero-Knowledge Payload Guarantee (What We Never Collect)",
-    s2Lead: "We deliberately engineered our application so that sensitive user payloads never touch our backend databases or persistent storage servers. Specifically:",
+    s1P1: "At GenerateCustomQR (accessible via generatecustomqr.com), you can generate, customize, and scan static QR codes without creating an account or signing in.",
+    s1P2: "GenerateCustomQR uses a Local-First Architecture. Live previews, PNG exports up to 8K, and GIF89a animation run directly inside your browser. Vector SVG and 300 DPI PDF exports, fallback renders, batch jobs, and optional scanner image recovery or shortener checks use stateless backend API requests without persistent payload databases.",
+    s1Controller: "GenerateCustomQR acts as the operator and data controller for generatecustomqr.com and the limited technical telemetry described herein. For privacy or legal questions, contact <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
+    s2Title: "2. Zero Persistent Payload Storage",
+    s2Lead: "We built our application without user accounts or payload databases so your QR content is never logged or sold. Specifically:",
     s2Items: [
       {
         title: "Wi-Fi Network Credentials",
@@ -174,9 +176,9 @@ const metaMap: Record<Locale, PageData> = {
       {
         category: "User QR Payloads",
         data: "URLs, Wi-Fi keys, vCard info, Text, Email, SMS",
-        purpose: "2D Barcode rasterization",
-        storage: "Browser Memory (Client-Side)",
-        retention: "Purged immediately when tab closes"
+        purpose: "QR rendering & optional stateless SVG/PDF export",
+        storage: "Browser RAM (PNG/GIF) or stateless API request RAM (SVG/PDF)",
+        retention: "Not saved to disk; discarded immediately"
       },
       {
         category: "Uploaded Logo Images",
@@ -298,20 +300,20 @@ const metaMap: Record<Locale, PageData> = {
     s11Text: "In accordance with Brazil's Lei Geral de Proteção de Dados (LGPD - Law No. 13.709/2018), users located in Brazil enjoy complete autonomy over their data. Because GenerateCustomQR executes QR synthesis locally on your device without transmitting personal data to remote databases, your personal data is safeguarded by default.",
     s12Title: "12. Children's Privacy Protection (COPPA & Global Standards)",
     s12Text: "Our service is not directed to children under 13 years of age (or under 16 in the European Union). We do not knowingly solicit, collect, or retain personal data from children. Because GenerateCustomQR does not require account creation or email verification, no child's personal identity is ever requested or stored.",
-    s13Title: "13. Data Security & 72-Hour Breach Notification Protocol",
-    s13Lead: "We implement defense-in-depth technical measures and maintaining comprehensive incident response procedures:",
+    s13Title: "13. Technical Security Measures",
+    s13Lead: "We implement defense-in-depth technical measures across both static delivery and stateless API requests:",
     s13Items: [
       {
         title: "End-to-End TLS 1.3 Encryption",
-        desc: "All traffic between your browser and our edge servers is encrypted using modern TLS 1.3 protocols with Perfect Forward Secrecy."
+        desc: "All traffic between your browser, edge servers, and stateless export APIs is encrypted in transit using modern TLS."
       },
       {
         title: "Strict Content Security Policy (CSP)",
-        desc: "We enforce robust CSP headers to prevent Cross-Site Scripting (XSS), data injection, and malicious third-party script execution."
+        desc: "We enforce CSP headers to mitigate Cross-Site Scripting (XSS), injection, and unauthorized script execution."
       },
       {
-        title: "72-Hour Security Incident Protocol",
-        desc: "In the unlikely event of a security incident affecting our edge infrastructure providers that compromises transient technical server logs, we maintain procedures to notify relevant data protection supervisory authorities within 72 hours in full compliance with Article 33 of the GDPR and applicable global breach notification standards."
+        title: "Stateless No-Database Processing",
+        desc: "Without user accounts or stored payload databases, transient API requests (for SVG/PDF export or optional scanner recovery) leave zero persistent customer payload records."
       }
     ],
     s14Title: "14. Business Transfers & Corporate Transactions",
@@ -323,12 +325,12 @@ const metaMap: Record<Locale, PageData> = {
     faqTitle: "Frequently Asked Privacy Questions",
     faqs: [
       {
-        q: "Who is the legal Data Controller for GenerateCustomQR?",
-        a: "GenerateCustomQR Media & Software Technologies acts as the legal Data Controller for the platform. For legal inquiries or regulatory questions, contact <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
+        q: "Who operates GenerateCustomQR?",
+        a: "GenerateCustomQR operates generatecustomqr.com. For privacy or legal questions, contact <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
       },
       {
-        q: "Can GenerateCustomQR or third parties see what I encode into my QR codes?",
-        a: "No. All QR code generation is executed client-side directly in your browser's memory. Your URLs, text, passwords, or vCard details never touch our backend databases."
+        q: "Does GenerateCustomQR store or view what I encode into my QR codes?",
+        a: "No. Live previews, PNG exports (up to 8K), and GIF animations are rendered directly inside your browser. Vector SVG/PDF exports and optional scanner recovery requests run through stateless API endpoints with zero database storage or payload logging."
       },
       {
         q: "Do you store the custom logos or images I upload?",
@@ -362,16 +364,16 @@ const metaMap: Record<Locale, PageData> = {
     highlights: [
       {
         icon: "shield",
-        title: "Motor 100% en el Navegador",
-        desc: "El cálculo matricial, renderizado SVG y diseño se ejecutan directamente en la memoria de tu dispositivo."
+        title: "Arquitectura Local-First",
+        desc: "Las vistas previas, PNG hasta 8K y GIF animados se generan directamente en tu navegador sin cuentas de usuario."
       },
       {
-        icon: "lock_open",
+        icon: "lock-open",
         title: "Cero Almacenamiento de Datos",
         desc: "Nunca almacenamos, interceptamos ni comercializamos tus contraseñas WiFi, contactos o enlaces."
       },
       {
-        icon: "inventory_2",
+        icon: "package",
         title: "Preferencias Locales Únicamente",
         desc: "El almacenamiento local (localStorage) se usa exclusivamente para recordar tu tema y paletas de color."
       },
@@ -394,17 +396,17 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-10", title: "10. Aviso de Privacidad de California (CCPA)" },
       { id: "section-11", title: "11. Derechos de Privacidad en Brasil (LGPD)" },
       { id: "section-12", title: "12. Protección de Menores (COPPA)" },
-      { id: "section-13", title: "13. Seguridad y Protocolo de Brechas (72 Horas)" },
+      { id: "section-13", title: "13. Medidas Técnicas de Seguridad" },
       { id: "section-14", title: "14. Transmisiones Societarias y Fusiones" },
       { id: "section-15", title: "15. Enlaces a Terceros y Descargo" },
       { id: "section-16", title: "16. Revisiones y Contacto Legal" }
     ],
     s1Title: "1. Identificación del Responsable del Tratamiento y Ámbito",
-    s1P1: "En GenerateCustomQR (accesible en generatecustomqr.com), consideramos que la privacidad es un derecho fundamental irrenunciable. La web está saturada de herramientas que exigen registros invasivos, redirigen tus enlaces a través de servidores intermediarios de rastreo o comercializan datos confidenciales.",
-    s1P2: "Diseñamos GenerateCustomQR bajo una estricta Arquitectura de Conocimiento Cero. Toda la síntesis de códigos QR se procesa en el lado del cliente (frontend). Cuando diseñas un código QR, tus datos se convierten en módulos binarios directamente en la memoria volátil de tu navegador.",
-    s1Controller: "A los efectos del Reglamento General de Protección de Datos (RGPD) y la normativa aplicable, el Responsable del Tratamiento de Datos (Data Controller) es GenerateCustomQR Media & Software Technologies. Para cualquier consulta legal, puedes contactar con nuestro delegado de protección de datos en <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
-    s2Title: "2. Garantía de Conocimiento Cero (Lo que NUNCA Recopilamos)",
-    s2Lead: "Nuestra infraestructura ha sido diseñada para que la información sensible jamás llegue a servidores persistentes. Específicamente:",
+    s1P1: "En GenerateCustomQR (accesible en generatecustomqr.com) puedes crear, personalizar y escanear códigos QR estáticos sin registro ni cuentas de usuario.",
+    s1P2: "GenerateCustomQR utiliza una arquitectura Local-First: las vistas previas en vivo, la exportación PNG hasta 8K y GIF89a se ejecutan en tu navegador. Los archivos vectoriales SVG/PDF a 300 DPI, lotes y la recuperación opcional del escáner utilizan peticiones API sin estado y sin bases de datos de contenido.",
+    s1Controller: "GenerateCustomQR actúa como responsable del servicio generatecustomqr.com y de la telemetría técnica limitada descrita aquí. Para consultas legales escribe a <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
+    s2Title: "2. Cero Almacenamiento Persistente",
+    s2Lead: "Diseñamos nuestra plataforma sin cuentas ni bases de datos de usuario para que tus códigos no se registren ni vendan. En concreto:",
     s2Items: [
       {
         title: "Claves de Redes Wi-Fi",
@@ -452,9 +454,9 @@ const metaMap: Record<Locale, PageData> = {
       {
         category: "Contenido del QR",
         data: "URLs, claves WiFi, vCard, texto, correos, SMS",
-        purpose: "Rasterizado del código bidimensional",
-        storage: "Memoria del Navegador (Cliente)",
-        retention: "Eliminado al cerrar la pestaña"
+        purpose: "Renderizado local y exportación SVG/PDF sin estado",
+        storage: "RAM del navegador (PNG/GIF) o memoria transitoria API (SVG/PDF)",
+        retention: "Sin guardado en disco; descartado al instante"
       },
       {
         category: "Logos Subidos",
@@ -576,20 +578,20 @@ const metaMap: Record<Locale, PageData> = {
     s11Text: "Conforme a la Ley General de Protección de Datos de Brasil (LGPD - Ley N.º 13.709/2018), los usuarios en Brasil cuentan con total protección. Al procesar los códigos QR en el dispositivo del usuario sin almacenar datos en bases remotas, tu privacidad está blindada por diseño.",
     s12Title: "12. Protección de la Privacidad Infantil (COPPA)",
     s12Text: "Nuestro servicio no está dirigido a menores de 13 años (ni menores de 16 en la UE). No recopilamos conscientemente datos de menores de edad. Al no requerir registro ni datos de contacto, la identidad de los menores nunca es solicitada.",
-    s13Title: "13. Seguridad y Protocolo de Notificación de Brechas (72 Horas)",
-    s13Lead: "Implementamos salvaguardas técnicas robustas y protocolos ante incidentes:",
+    s13Title: "13. Medidas Técnicas de Seguridad",
+    s13Lead: "Aplicamos salvaguardas técnicas tanto en la entrega estática como en las peticiones API sin estado:",
     s13Items: [
       {
-        title: "Cifrado TLS 1.3 de Extremo a Extremo",
-        desc: "Toda la comunicación entre tu navegador y los servidores edge viaja cifrada mediante protocolos modernos TLS 1.3."
+        title: "Cifrado TLS en Tránsito",
+        desc: "Toda la comunicación entre tu navegador, los servidores edge y la API sin estado viaja cifrada mediante TLS."
       },
       {
         title: "Política de Seguridad de Contenido (CSP)",
         desc: "Reglas CSP estrictas para evitar ataques de Cross-Site Scripting (XSS) y ejecución de código no autorizado."
       },
       {
-        title: "Protocolo de Notificación en 72 Horas",
-        desc: "En el hipotético caso de una brecha en proveedores de infraestructura que comprometa registros técnicos, nos comprometemos a notificar a las autoridades en un plazo de 72 horas conforme al Art. 33 del RGPD."
+        title: "Procesamiento sin Bases de Datos",
+        desc: "Al no usar cuentas ni almacenar contenidos en disco, las peticiones de exportación SVG/PDF o recuperación del escáner no dejan registros persistentes."
       }
     ],
     s14Title: "14. Transmisiones Societarias y Fusiones",
@@ -601,12 +603,12 @@ const metaMap: Record<Locale, PageData> = {
     faqTitle: "Preguntas Frecuentes sobre Privacidad",
     faqs: [
       {
-        q: "¿Quién es el Responsable Legal del Tratamiento en GenerateCustomQR?",
-        a: "GenerateCustomQR Media & Software Technologies actúa como Responsable del Tratamiento (Data Controller). Para dudas legales, escribe a <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
+        q: "¿Quién opera GenerateCustomQR?",
+        a: "GenerateCustomQR gestiona la plataforma generatecustomqr.com. Para dudas legales escribe a <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
       },
       {
-        q: "¿Puede GenerateCustomQR ver lo que introduzco en mis códigos QR?",
-        a: "No. Toda la generación se ejecuta en la memoria de tu propio navegador. Tus contraseñas, URLs o datos de contacto nunca llegan a nuestros servidores."
+        q: "¿GenerateCustomQR almacena lo que introduzco en mis códigos QR?",
+        a: "No. Las vistas previas, PNG (hasta 8K) y GIF se procesan directamente en tu navegador. Los SVG/PDF y la recuperación opcional del escáner usan endpoints sin estado que nunca guardan el contenido en bases de datos."
       },
       {
         q: "¿Se guardan los logos o imágenes que subo?",
@@ -640,16 +642,16 @@ const metaMap: Record<Locale, PageData> = {
     highlights: [
       {
         icon: "shield",
-        title: "Motor 100% no Navegador",
-        desc: "O cálculo da matriz, renderização SVG e estilização ocorrem diretamente na memória do seu dispositivo."
+        title: "Arquitetura Local-First",
+        desc: "Pré-visualizações, PNG até 8K e GIF animado rodam direto no seu navegador sem contas."
       },
       {
-        icon: "lock_open",
+        icon: "lock-open",
         title: "Zero Coleta de Conteúdo",
         desc: "Nunca armazenamos, interceptamos ou vendemos senhas de Wi-Fi, contatos, links ou mensagens."
       },
       {
-        icon: "inventory_2",
+        icon: "package",
         title: "Apenas Preferências Locais",
         desc: "O localStorage é utilizado exclusivamente para manter suas configurações de tema e cores salvas."
       },
@@ -672,17 +674,17 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-10", title: "10. Direitos sob o RGPD (União Europeia)" },
       { id: "section-11", title: "11. Declaração de Privacidade da Califórnia (CCPA)" },
       { id: "section-12", title: "12. Privacidade de Menores (COPPA)" },
-      { id: "section-13", title: "13. Segurança e Notificação de Incidentes (72 Horas)" },
+      { id: "section-13", title: "13. Medidas Técnicas de Segurança" },
       { id: "section-14", title: "14. Reestruturações Societárias e Fusões" },
       { id: "section-15", title: "15. Links Externos e Sites de Terceiros" },
       { id: "section-16", title: "16. Canal de Contato e DPO" }
     ],
     s1Title: "1. Identificação do Controlador de Dados e Escopo",
-    s1P1: "No GenerateCustomQR (disponível em generatecustomqr.com), acreditamos que a privacidade é um direito inalienável. A internet está repleta de plataformas que exigem cadastros desnecessários, redirecionam seus links através de servidores intermediários de rastreamento ou comercializam dados pessoais.",
-    s1P2: "Construímos o GenerateCustomQR com uma rigorosa Arquitetura de Conhecimento Zero. A plataforma atua como um mecanismo gráfico que roda diretamente no seu navegador. Os dados que você digita são convertidos em padrões matemáticos na memória volátil do seu computador ou smartphone.",
-    s1Controller: "Para os efeitos da Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018) e regulamentos internacionais, a Controladora de Dados responsável pelo serviço é a GenerateCustomQR Media & Software Technologies. O contato com nosso Encarregado de Dados (DPO) pode ser realizado em <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
-    s2Title: "2. Garantia de Conhecimento Zero (O que NUNCA Coletamos)",
-    s2Lead: "Nossa aplicação foi desenvolvida para garantir que dados confidenciais jamais sejam enviados para servidores remotos:",
+    s1P1: "No GenerateCustomQR (disponível em generatecustomqr.com), você cria, personaliza e lê códigos QR estáticos sem precisar criar conta ou login.",
+    s1P2: "O GenerateCustomQR opera com arquitetura Local-First: pré-visualizações em tempo real, PNG até 8K e animações GIF89a rodam no seu navegador. Exportações vetoriais SVG/PDF em 300 DPI, lotes e recuperação opcional no leitor usam endpoints de API sem estado e sem armazenamento em banco de dados.",
+    s1Controller: "O GenerateCustomQR atua como controlador e operador de generatecustomqr.com. O contato para privacidade ou questões legais pode ser feito em <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
+    s2Title: "2. Sem Armazenamento Persistente de Dados",
+    s2Lead: "Nossa aplicação opera sem contas de usuário ou bancos de dados para conteúdos QR:",
     s2Items: [
       {
         title: "Credenciais de Redes Wi-Fi",
@@ -730,9 +732,9 @@ const metaMap: Record<Locale, PageData> = {
       {
         category: "Conteúdo do QR",
         data: "URLs, senhas Wi-Fi, vCard, texto, e-mail, SMS",
-        purpose: "Renderização do código 2D",
-        storage: "Memória do Navegador (Cliente)",
-        retention: "Excluído ao fechar a aba"
+        purpose: "Renderização local e exportação SVG/PDF sem estado",
+        storage: "Memória do Navegador (PNG/GIF) ou RAM transitória da API (SVG/PDF)",
+        retention: "Não gravado em disco; descartado imediatamente"
       },
       {
         category: "Logos Enviados",
@@ -854,20 +856,20 @@ const metaMap: Record<Locale, PageData> = {
     s11Text: "Em conformidade com a CCPA/CPRA da Califórnia, declaramos que o GenerateCustomQR não vende nem compartilha informações pessoais para fins de publicidade comportamental e não discrimina usuários que exerçam seus direitos de privacidade.",
     s12Title: "12. Privacidade e Proteção de Menores (COPPA)",
     s12Text: "Nosso serviço não é direcionado a menores de 13 anos. Não solicitamos nem armazenamos intencionalmente informações de crianças ou adolescentes, pois não exigimos cadastros de qualquer natureza.",
-    s13Title: "13. Segurança da Informação e Notificação de Incidentes (72 Horas)",
-    s13Lead: "Adotamos práticas avançadas de segurança e resposta a incidentes:",
+    s13Title: "13. Medidas Técnicas de Segurança",
+    s13Lead: "Adotamos práticas técnicas de segurança tanto na entrega estática quanto nas requisições API sem estado:",
     s13Items: [
       {
-        title: "Criptografia TLS 1.3 de Ponta a Ponta",
-        desc: "Toda a comunicação com nossos servidores é protegida com criptografia moderna."
+        title: "Criptografia TLS em Trânsito",
+        desc: "Toda a comunicação entre seu navegador, a CDN e nossa API sem estado utiliza criptografia TLS."
       },
       {
         title: "Content Security Policy (CSP) Rigorosa",
         desc: "Proteção ativa contra ataques de injeção de scripts maliciosos (XSS)."
       },
       {
-        title: "Notificação de Incidentes em até 72 Horas",
-        desc: "Em caso de incidente em provedores de borda que comprometa logs técnicos, notificaremos a autoridade competente em até 72 horas nos termos do RGPD e da LGPD."
+        title: "Processamento Sem Banco de Dados",
+        desc: "Sem contas ou armazenamento em disco, exportações SVG/PDF e a recuperação opcional no leitor não deixam registros persistentes."
       }
     ],
     s14Title: "14. Reestruturações Societárias e Fusões",
@@ -879,12 +881,12 @@ const metaMap: Record<Locale, PageData> = {
     faqTitle: "Perguntas Frequentes sobre Privacidade",
     faqs: [
       {
-        q: "Quem é o Controlador de Dados responsável pelo GenerateCustomQR?",
-        a: "A GenerateCustomQR Media & Software Technologies atua como Controladora de Dados. Para contato com o DPO, escreva para <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
+        q: "Quem opera o GenerateCustomQR?",
+        a: "O GenerateCustomQR opera a plataforma generatecustomqr.com. Para dúvidas legais escreva para <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
       },
       {
-        q: "O GenerateCustomQR pode visualizar os dados que coloco no QR code?",
-        a: "Não. A geração dos códigos ocorre 100% no seu navegador. Nenhuma senha, telefone ou link é enviado para os nossos servidores."
+        q: "O GenerateCustomQR armazena os dados que coloco no QR code?",
+        a: "Não. Pré-visualizações, PNGs (até 8K) e GIFs rodam diretamente no navegador. Exportações SVG/PDF e a recuperação opcional do leitor usam endpoints sem estado que nunca salvam o conteúdo em bancos de dados."
       },
       {
         q: "Os logotipos que envio ficam armazenados nos servidores?",
@@ -918,16 +920,16 @@ const metaMap: Record<Locale, PageData> = {
     highlights: [
       {
         icon: "shield",
-        title: "100% Client-Side Engine",
-        desc: "Alle Matrix-Berechnungen, SVG-Vektorisierungen und Designs laufen direkt in der Speicher-Sandbox Ihres Browsers."
+        title: "Local-First-Architektur",
+        desc: "Live-Vorschau, PNG-Export bis 8K und GIF-Animationen laufen direkt im Browser ohne Benutzerkonto."
       },
       {
-        icon: "lock_open",
+        icon: "lock-open",
         title: "Keine Datenspeicherung",
         desc: "Wir speichern, lesen, analysieren oder verkaufen niemals Ihre WLAN-Passwörter, Kontakte oder Links."
       },
       {
-        icon: "inventory_2",
+        icon: "package",
         title: "Nur lokale Einstellungen",
         desc: "Der lokale Speicher (localStorage) dient ausschließlich der Speicherung Ihrer bevorzugten Design-Einstellungen."
       },
@@ -950,17 +952,17 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-10", title: "10. Datenschutzhinweise für Kalifornien (CCPA)" },
       { id: "section-11", title: "11. Datenschutzbestimmungen für Brasilien (LGPD)" },
       { id: "section-12", title: "12. Schutz der Privatsphäre von Kindern (COPPA)" },
-      { id: "section-13", title: "13. Technische Sicherheit & 72-Stunden-Meldeprotokoll" },
+      { id: "section-13", title: "13. Technische Sicherheitsmaßnahmen" },
       { id: "section-14", title: "14. Unternehmensübertragungen und Fusionen" },
       { id: "section-15", title: "15. Externe Links und Haftungsausschluss" },
       { id: "section-16", title: "16. Kontakt und Datenschutzbeauftragter" }
     ],
     s1Title: "1. Verantwortliche Stelle (Data Controller) & Geltungsbereich",
-    s1P1: "Bei GenerateCustomQR (erreichbar unter generatecustomqr.com) betrachten wir Datenschutz als grundlegendes Recht. Das Internet ist überfüllt mit Diensten, die aufdringliche Registrierungen verlangen, Links über dynamische Tracking-Server umleiten oder vertrauliche Nutzerdaten monetarisieren.",
-    s1P2: "Wir haben GenerateCustomQR auf einer kompromisslosen Zero-Knowledge-Architektur aufgebaut. Unsere Plattform arbeitet als rein clientseitige Grafik-Engine. Sämtliche Eingaben werden direkt im Arbeitsspeicher Ihres Webbrowsers verarbeitet. Was Sie eingeben oder generieren, bleibt ausschließlich auf Ihrem Endgerät.",
-    s1Controller: "Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) und des Bundesdatenschutzgesetzes (BDSG) ist GenerateCustomQR Media & Software Technologies. Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte erreichen Sie unseren Datenschutzbeauftragten unter <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
-    s2Title: "2. Zero-Knowledge-Nutzlastgarantie (Was wir NIEMALS erfassen)",
-    s2Lead: "Unsere Anwendung ist technisch so konstruiert, dass vertrauliche Nutzerdaten niemals auf Server-Datenbanken übertragen werden:",
+    s1P1: "Bei GenerateCustomQR (erreichbar unter generatecustomqr.com) erstellen, gestalten und scannen Sie statische QR-Codes ohne Registrierung oder Benutzerkonto.",
+    s1P2: "GenerateCustomQR arbeitet nach einer Local-First-Architektur: Live-Vorschau, PNG-Exporte bis 8K und animierte GIFs laufen im Browser. Vektor-SVG/300-DPI-PDF-Exporte sowie optionale Scanner-Wiederherstellung nutzen zustandslose API-Anfragen ohne persistente Inhaltsdatenbank.",
+    s1Controller: "Verantwortlicher im Sinne der DSGVO für den Betrieb von generatecustomqr.com ist GenerateCustomQR. Datenschutz- und Rechtsanfragen erreichen uns unter <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
+    s2Title: "2. Keine persistente Nutzlastspeicherung",
+    s2Lead: "Unsere Anwendung speichert QR-Inhalte weder in Nutzerkonten noch in Server-Datenbanken:",
     s2Items: [
       {
         title: "WLAN-Zugangsdaten",
@@ -1006,11 +1008,11 @@ const metaMap: Record<Locale, PageData> = {
     },
     matrixRows: [
       {
-        category: "QR-Nutzlast",
+        category: "Nutzer-QR-Daten",
         data: "URLs, WLAN-Keys, vCards, Text, SMS",
-        purpose: "2D-Matrix-Berechnung",
-        storage: "Browser-Arbeitsspeicher (Lokal)",
-        retention: "Sofort nach Schließen des Tabs gelöscht"
+        purpose: "Lokales Rendering & zustandsloser SVG/PDF-Export",
+        storage: "Browser-RAM (PNG/GIF) bzw. flüchtiger API-RAM (SVG/PDF)",
+        retention: "Keine Festplattenspeicherung; sofort verworfen"
       },
       {
         category: "Logo-Grafiken",
@@ -1132,20 +1134,20 @@ const metaMap: Record<Locale, PageData> = {
     s11Text: "Gemäß dem brasilianischen Datenschutzgesetz (LGPD - Gesetz Nr. 13.709/2018) haben Nutzer in Brasilien die volle Kontrolle über ihre Daten. Da unsere QR-Code-Synthese lokal ohne Übermittlung an externe Datenbanken stattfindet, ist Ihre Privatsphäre standardmäßig geschützt.",
     s12Title: "12. Schutz der Privatsphäre von Kindern (COPPA)",
     s12Text: "Unser Dienst richtet sich nicht an Kinder unter 13 Jahren (bzw. unter 16 Jahren in der EU). Da für die Nutzung kein Benutzerkonto erforderlich ist, werden zu keinem Zeitpunkt Daten von Minderjährigen erhoben.",
-    s13Title: "13. Technische Datensicherheit & 72-Stunden-Meldeprotokoll",
-    s13Lead: "Wir setzen moderne Sicherheitsstandards und Incident-Response-Prozesse ein:",
+    s13Title: "13. Technische Sicherheitsmaßnahmen",
+    s13Lead: "Wir setzen wirksame Schutzmaßnahmen für statische Auslieferung und zustandslose API-Aufrufe ein:",
     s13Items: [
       {
-        title: "Ende-zu-Ende TLS 1.3-Verschlüsselung",
-        desc: "Der gesamte Datenaustausch zwischen Ihrem Browser und unseren Edge-Servern ist nach modernstem Stand verschlüsselt."
+        title: "TLS-Transportverschlüsselung",
+        desc: "Der gesamte Datenverkehr zwischen Browser, Edge-Netzwerk und zustandslosen Export-Endpunkten wird über TLS verschlüsselt."
       },
       {
         title: "Strikte Content Security Policy (CSP)",
         desc: "Wirksamer Schutz gegen Cross-Site-Scripting (XSS) und unerlaubte Skriptausführung."
       },
       {
-        title: "72-Stunden-Meldepflicht bei Sicherheitsvorfällen",
-        desc: "Im unwahrscheinlichen Fall einer Sicherheitsverletzung bei Edge-Infrastrukturanbietern, die technische Protokolle betrifft, greift unser Incident-Response-Plan zur Benachrichtigung der Aufsichtsbehörden innerhalb von 72 Stunden gemäß Art. 33 DSGVO."
+        title: "Zustandslose Verarbeitung ohne Datenbank",
+        desc: "Da weder Konten noch Nutzlast-Datenbanken existieren, hinterlassen auch optionale API-Anfragen für SVG/PDF oder Scanner-Wiederherstellung keine gespeicherten Inhalte."
       }
     ],
     s14Title: "14. Unternehmensübertragungen und Fusionen",
@@ -1157,12 +1159,12 @@ const metaMap: Record<Locale, PageData> = {
     faqTitle: "Häufig gestellte Fragen zum Datenschutz",
     faqs: [
       {
-        q: "Wer ist der rechtlich Verantwortliche für GenerateCustomQR?",
-        a: "GenerateCustomQR Media & Software Technologies agiert als Verantwortlicher (Data Controller). Anfragen richten Sie bitte an <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
+        q: "Wer betreibt GenerateCustomQR?",
+        a: "GenerateCustomQR betreibt die Website generatecustomqr.com. Datenschutzanfragen richten Sie bitte an <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
       },
       {
-        q: "Kann GenerateCustomQR sehen, was ich in meinen QR-Code eingebe?",
-        a: "Nein. Die Generierung erfolgt ausschließlich lokal im Arbeitsspeicher Ihres Browsers. Ihre Passwörter, Kontaktdaten oder URLs erreichen unsere Server nicht."
+        q: "Speichert GenerateCustomQR meine QR-Code-Inhalte?",
+        a: "Nein. Vorschau, PNG-Exporte (bis 8K) und GIFs entstehen direkt im Browser. Vektor-SVG/PDF-Exporte und optionale Scanner-Wiederherstellung laufen zustandslos ohne Datenbankspeicherung oder Nutzlast-Protokollierung."
       },
       {
         q: "Werden hochgeladene Logo-Bilder auf Ihren Servern gespeichert?",
@@ -1196,16 +1198,16 @@ const metaMap: Record<Locale, PageData> = {
     highlights: [
       {
         icon: "shield",
-        title: "%100 İstemci Taraflı Motor",
-        desc: "Tüm QR matris hesaplamaları, SVG oluşturma ve stillendirme doğrudan web tarayıcınızın bellek korumalı alanında çalışır."
+        title: "Yerel Öncelikli Mimari",
+        desc: "Canlı önizlemeler, 8K'ya kadar PNG dışa aktarma ve hareketli GIF üretimi hesap gerektirmeden doğrudan tarayıcınızda çalışır."
       },
       {
-        icon: "lock_open",
+        icon: "lock-open",
         title: "Sıfır Veri Depolama",
         desc: "WiFi şifrelerinizi, iletişim bilgilerinizi, URL'lerinizi veya metinlerinizi asla kaydetmiyor, incelemiyor veya satmıyoruz."
       },
       {
-        icon: "inventory_2",
+        icon: "package",
         title: "Yalnızca Yerel Tercihler",
         desc: "Tarayıcınızın localStorage alanı yalnızca tema ve renk tercihlerinizi cihazınızda hatırlamak için kullanılır."
       },
@@ -1228,17 +1230,17 @@ const metaMap: Record<Locale, PageData> = {
       { id: "section-10", title: "10. Kaliforniya Gizlilik Bildirimi (CCPA / CPRA)" },
       { id: "section-11", title: "11. Brezilya Gizlilik Hakları (LGPD)" },
       { id: "section-12", title: "12. Çocukların Gizliliğinin Korunması (COPPA)" },
-      { id: "section-13", title: "13. Veri Güvenliği ve İhlal Bildirim Protokolü" },
+      { id: "section-13", title: "13. Teknik Güvenlik Önlemleri" },
       { id: "section-14", title: "14. Şirket Devirleri ve Birleşmeler" },
       { id: "section-15", title: "15. Harici Bağlantılar ve Üçüncü Taraf Siteler" },
       { id: "section-16", title: "16. Politika Güncellemeleri ve İletişim" }
     ],
     s1Title: "1. Veri Sorumlusunun Kimliği ve Kapsam",
-    s1P1: "GenerateCustomQR olarak (generatecustomqr.com üzerinden erişilebilir), gizliliğin temel bir insan hakkı olduğuna inanıyoruz. İnternet, zorunlu kullanıcı kayıtları talep eden, bağlantılarınızı dinamik izleme sunucuları üzerinden yönlendiren veya gizli verilerinizi paraya dönüştüren araçlarla doludur.",
-    s1P2: "GenerateCustomQR'ı katı bir Sıfır Bilgi (Zero-Knowledge) Mimarisi üzerine kurduk. Platformumuz istemci taraflı grafik sentezleme motoru olarak çalışır. Sitemizde bir QR kod oluşturduğunuzda, verileriniz doğrudan tarayıcınızın geçici belleğinde matematiksel matris noktalarına dönüştürülür. Yazdığınız, yüklediğiniz veya oluşturduğunuz her şey yalnızca size aittir.",
-    s1Controller: "Genel Veri Koruma Tüzüğü (GDPR), 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve küresel mevzuat kapsamında veri sorumlusu GenerateCustomQR Media & Software Technologies'dir. İletişim: <!--email_off-->legal@generatecustomqr.com<!--/email_off-->.",
-    s2Title: "2. Sıfır Bilgi Yükü Garantisi (Asla Toplamadığımız Veriler)",
-    s2Lead: "Uygulamamızı, hassas kullanıcı verilerinin hiçbir zaman sunucu veritabanlarımıza veya kalıcı depolama alanlarımıza ulaşmayacağı şekilde tasarladık:",
+    s1P1: "GenerateCustomQR (generatecustomqr.com) ile hesap açmadan ve giriş yapmadan statik QR kodları oluşturabilir, özelleştirebilir ve tarayabilirsiniz.",
+    s1P2: "GenerateCustomQR yerel öncelikli (Local-First) bir mimari kullanır: canlı önizleme, 8K'ya kadar PNG dışa aktarma ve GIF89a animasyonları doğrudan tarayıcınızda çalışır. Vektör SVG/300 DPI PDF dışa aktarımları, toplu işlemler ve isteğe bağlı okuyucu kurtarma özellikleri veritabanına kayıt yapmayan durumsuz (stateless) API istekleri kullanır.",
+    s1Controller: "generatecustomqr.com için veri sorumlusu GenerateCustomQR'dır. Gizlilik veya yasal sorularınız için <!--email_off-->legal@generatecustomqr.com<!--/email_off--> adresinden bize ulaşabilirsiniz.",
+    s2Title: "2. Kalıcı Veri Depolama Yok",
+    s2Lead: "Uygulamamız kullanıcı hesapları veya QR içerik veritabanları tutmadan çalışır:",
     s2Items: [
       {
         title: "Wi-Fi Ağ Kimlik Bilgileri",
@@ -1286,9 +1288,9 @@ const metaMap: Record<Locale, PageData> = {
       {
         category: "QR İçerik Yükü",
         data: "URL, Wi-Fi, vCard, Metin, E-posta",
-        purpose: "2D Matris Çizimi",
-        storage: "Tarayıcı Belleği (Yerel)",
-        retention: "Sekme kapatıldığında anında silinir"
+        purpose: "Yerel çizim ve durumsuz SVG/PDF dışa aktarma",
+        storage: "Tarayıcı RAM (PNG/GIF) veya geçici API belleği (SVG/PDF)",
+        retention: "Diske kaydedilmez; anında silinir"
       },
       {
         category: "Logo Dosyaları",
@@ -1410,20 +1412,20 @@ const metaMap: Record<Locale, PageData> = {
     s11Text: "Brezilya Genel Veri Koruma Kanunu (LGPD) uyarınca tüm kullanıcı haklarına saygı gösterilmektedir. QR kod üretiminin yerel olarak gerçekleşmesi sayesinde gizliliğiniz tam koruma altındadır.",
     s12Title: "12. Çocukların Gizliliğinin Korunması (COPPA)",
     s12Text: "Hizmetimiz 13 yaşın altındaki çocuklara yönelik değildir. Kullanım için hesap açılması gerekmediğinden çocuklara ait hiçbir kişisel veri toplanmaz.",
-    s13Title: "13. Teknik Veri Güvenliği ve İhlal Bildirim Protokolü",
-    s13Lead: "Kullandığımız gelişmiş güvenlik standartları:",
+    s13Title: "13. Teknik Güvenlik Önlemleri",
+    s13Lead: "Hem statik sunumda hem de durumsuz API isteklerinde güvenlik önlemleri uyguluyoruz:",
     s13Items: [
       {
-        title: "Uçtan Uca TLS 1.3 Şifreleme",
-        desc: "Tarayıcınız ile sunucularımız arasındaki tüm iletişim en güncel şifreleme protokolleriyle korunur."
+        title: "Aktarım Sırasında TLS Şifrelemesi",
+        desc: "Tarayıcınız, kenar sunucular ve durumsuz dışa aktarma API'leri arasındaki iletişim TLS ile şifrelenir."
       },
       {
         title: "Katı İçerik Güvenlik Politikası (CSP)",
         desc: "Siteler arası betik çalıştırma (XSS) saldırılarına karşı güçlü koruma."
       },
       {
-        title: "72 Saatlik İhlal Bildirim Protokolü",
-        desc: "Olası bir altyapı güvenlik olayında yasal bildirimler 72 saat içinde yetkili mercilere iletilir."
+        title: "Veritabanı Olmayan Durumsuz İşleme",
+        desc: "Kullanıcı hesapları veya içerik veritabanları bulunmadığından SVG/PDF dışa aktarma veya okuyucu kurtarma istekleri kalıcı kullanıcı kaydı bırakmaz."
       }
     ],
     s14Title: "14. Şirket Devirleri ve Birleşmeler",
@@ -1435,12 +1437,12 @@ const metaMap: Record<Locale, PageData> = {
     faqTitle: "Gizlilik Hakkında Sıkça Sorulan Sorular",
     faqs: [
       {
-        q: "GenerateCustomQR'ın yasal veri sorumlusu kimdir?",
-        a: "GenerateCustomQR Media & Software Technologies veri sorumlusu olarak faaliyet gösterir. Sorularınız için: <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
+        q: "GenerateCustomQR platformunu kim işletiyor?",
+        a: "generatecustomqr.com GenerateCustomQR tarafından işletilmektedir. Sorularınız için: <!--email_off-->legal@generatecustomqr.com<!--/email_off-->."
       },
       {
-        q: "QR koduma girdiğim bilgileri görebilir misiniz?",
-        a: "Hayır. Oluşturma işlemi yalnızca tarayıcınızın yerel belleğinde gerçekleşir. Şifreleriniz, iletişim bilgileriniz veya URL'leriniz sunucularımıza ulaşmaz."
+        q: "QR koduma girdiğim bilgileri kaydediyor musunuz?",
+        a: "Hayır. Önizleme, 8K PNG dışa aktarma ve GIF üretimi doğrudan tarayıcınızda çalışır. Vektör SVG/PDF ve isteğe bağlı okuyucu kurtarma işlemleri veritabanına kayıt yapmayan durumsuz API uç noktalarını kullanır."
       },
       {
         q: "Yüklenen logo resimleri sunucularınızda saklanıyor mu?",
@@ -1481,7 +1483,7 @@ const breadcrumbs = [
   heading={pageMeta.heading}
   badge={pageMeta.badge}
   lastUpdated={pageMeta.lastUpdated}
-  icon="security"
+  icon="shield"
   faqs={pageMeta.faqs}
 >
   <!-- Summary Highlights Grid -->
@@ -1489,7 +1491,7 @@ const breadcrumbs = [
     {pageMeta.highlights.map((item) => (
       <div class="legal-highlight-card">
         <div class="legal-card-icon">
-          <span class="material-symbols-outlined text-xl">{item.icon}</span>
+          <AstroIcon name={item.icon} class="w-5 h-5 shrink-0" />
         </div>
         <div class="legal-card-heading">{item.title}</div>
         <p>{item.desc}</p>
@@ -1500,7 +1502,7 @@ const breadcrumbs = [
   <!-- Table of Contents -->
   <nav class="legal-toc-card not-prose" aria-label="Table of Contents">
     <div class="legal-toc-title">
-      <span class="material-symbols-outlined text-primary text-xl">list_alt</span>
+      <AstroIcon name="list" class="w-5 h-5 text-primary shrink-0" />
       <span>{pageMeta.tocTitle}</span>
     </div>
     <ul class="legal-toc-list">
@@ -1676,7 +1678,7 @@ const breadcrumbs = [
       <details class="legal-faq-item">
         <summary class="legal-faq-summary">
           <span>{faq.q}</span>
-          <span class="material-symbols-outlined legal-faq-chevron">expand_more</span>
+          <AstroIcon name="chevron-down" class="w-5 h-5 legal-faq-chevron shrink-0" />
         </summary>
         <div class="legal-faq-content">
           <p set:html={faq.a} />
@@ -1688,12 +1690,12 @@ const breadcrumbs = [
   <!-- Bottom CTA Card -->
   <div class="legal-cta-card not-prose">
     <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-      <span class="material-symbols-outlined text-2xl">mail</span>
+      <AstroIcon name="mail" class="w-6 h-6 shrink-0" />
     </div>
     <h3>{pageMeta.ctaTitle}</h3>
     <p>{pageMeta.ctaDesc}</p>
     <a href={getLocalizedUrl(locale, '/contact')} class="legal-btn-primary">
-      <span class="material-symbols-outlined text-lg">contact_support</span>
+      <AstroIcon name="help-circle" class="w-[18px] h-[18px] shrink-0" />
       <span>{pageMeta.ctaBtn}</span>
     </a>
   </div>

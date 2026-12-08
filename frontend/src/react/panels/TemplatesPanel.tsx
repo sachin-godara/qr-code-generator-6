@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import {
+  Briefcase,
+  Calendar,
+  Crown,
+  Film,
+  GraduationCap,
+  LayoutGrid,
+  Megaphone,
+  Share2,
+  Store,
+  Utensils,
+  Wifi,
+} from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { PRESET_TEMPLATES } from "@/data/templates";
@@ -13,17 +25,17 @@ export function TemplatesPanel() {
   const [activeTemplateCategory, setActiveTemplateCategory] = useState<string>("All");
 
   const TEMPLATE_CATEGORIES = [
-    { id: "All", name: t("studio.templateCategories.all") || "All", icon: "apps" },
-    { id: "Animated GIF", name: t("studio.templateCategories.gif", {}, "GIF"), icon: "gif_box" },
-    { id: "WiFi", name: t("studio.templateCategories.wifi") || "Wi-Fi", icon: "wifi" },
-    { id: "Business", name: t("studio.templateCategories.business") || "Business", icon: "business_center" },
-    { id: "Marketing", name: t("studio.templateCategories.marketing") || "Marketing", icon: "campaign" },
-    { id: "Restaurant", name: t("studio.templateCategories.restaurant") || "Restaurant", icon: "restaurant" },
-    { id: "Events", name: t("studio.templateCategories.events") || "Events", icon: "event" },
-    { id: "Social", name: t("studio.templateCategories.social") || "Social", icon: "share" },
-    { id: "Retail", name: t("studio.templateCategories.retail") || "Retail", icon: "storefront" },
-    { id: "Education", name: t("studio.templateCategories.education") || "Education", icon: "school" },
-    { id: "Premium", name: t("studio.templateCategories.premium") || "Premium", icon: "workspace_premium" },
+    { id: "All", name: t("studio.templateCategories.all") || "All", Icon: LayoutGrid },
+    { id: "Animated GIF", name: t("studio.templateCategories.gif", {}, "GIF"), Icon: Film },
+    { id: "WiFi", name: t("studio.templateCategories.wifi") || "Wi-Fi", Icon: Wifi },
+    { id: "Business", name: t("studio.templateCategories.business") || "Business", Icon: Briefcase },
+    { id: "Marketing", name: t("studio.templateCategories.marketing") || "Marketing", Icon: Megaphone },
+    { id: "Restaurant", name: t("studio.templateCategories.restaurant") || "Restaurant", Icon: Utensils },
+    { id: "Events", name: t("studio.templateCategories.events") || "Events", Icon: Calendar },
+    { id: "Social", name: t("studio.templateCategories.social") || "Social", Icon: Share2 },
+    { id: "Retail", name: t("studio.templateCategories.retail") || "Retail", Icon: Store },
+    { id: "Education", name: t("studio.templateCategories.education") || "Education", Icon: GraduationCap },
+    { id: "Premium", name: t("studio.templateCategories.premium") || "Premium", Icon: Crown },
   ];
 
   const filteredTemplates = PRESET_TEMPLATES.filter(t =>
@@ -44,14 +56,10 @@ export function TemplatesPanel() {
               }`}
           >
             {activeTemplateCategory === cat.id && (
-              <motion.div
-                layoutId="templates-active-tab"
-                className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-lg"
-                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-              />
+              <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-lg transition-all duration-200" />
             )}
             <div className="relative z-10 flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px]">{cat.icon}</span>
+              <cat.Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{cat.name}</span>
             </div>
           </button>

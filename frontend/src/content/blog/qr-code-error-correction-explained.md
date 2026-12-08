@@ -123,4 +123,4 @@ When designing a branded QR code, many designers make the mistake of placing an 
 
 - Use **Level M (15%)** for standard web links, digital displays, and general marketing without logos.
 - Use **Level H (30%)** whenever you embed custom logos, brand icons, or print on high-traffic outdoor surfaces.
-- Generate and test all 4 error correction levels for free with 40+ dot styles on **[GenerateCustomQR](/)**.
+- Generate and test all 4 error correction levels for free with 47 dot styles on **[GenerateCustomQR](/)**.

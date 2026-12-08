@@ -108,7 +108,7 @@ Häufig wechselnde Werbekampagnen, Produktverpackungen mit variablen Landingpage
 
 ## Kostenlose statische QR-Codes erstellen
 
-[GenerateCustomQR](/de/) hat sich auf **hochwertige statische QR-Codes** mit vollem Designumfang spezialisiert — über 40 Punkt-Muster, Logo-Einbindung, Textrahmen und druckfertige Vektordateien (SVG/PDF). 100% kostenlos und ohne Ablaufdatum.
+[GenerateCustomQR](/de/) hat sich auf **hochwertige statische QR-Codes** mit vollem Designumfang spezialisiert — 47 Punkt-Muster, Logo-Einbindung, Textrahmen und druckfertige Vektordateien (SVG/PDF). 100% kostenlos und ohne Ablaufdatum.
 
 - [QR Code kostenlos erstellen ohne Anmeldung →](/de/)
 - [Mehr über kostenlose QR-Codes erfahren →](/de/free-qr-code-generator/)

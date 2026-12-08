@@ -57,8 +57,17 @@ jobs:
       - name: Audit Frontend Dependencies for Vulnerabilities
         run: npm audit --audit-level=high || true
 
+      - name: Run i18n Key Parity & Hardcoded String Gates
+        run: npm run test:i18n
+
       - name: Run Vitest Unit Tests
         run: npx vitest run
 
       - name: Verify Frontend Production Build
         run: npm run build
+
+      - name: Run SEO, Schema & Production Artifact Gates
+        run: |
+          npm run test:seo
+          npm run test:schemas
+          node scripts/verify_production_seo.mjs

@@ -2,7 +2,7 @@
   "home": {
     "title": "Free Custom QR Code Generator with Logo — No Watermark",
     "description": "Create custom QR codes with logo embedding, {dotCount} dot styles, and color gradients. Download in vector SVG, PDF, or PNG up to {maxPngPx}px.",
-    "keywords": "custom qr code generator, free custom qr code with logo, qr code maker no watermark, aesthetic qr code generator, vector svg qr code, 300 dpi printable qr, client-side private qr maker, bulk qr code generator, create qr code online, printable qr code high resolution",
+    "keywords": "custom qr code generator, qr code with logo, vector svg qr code, static qr code, 300 dpi printable qr",
     "howToName": "How to Create a Custom QR Code",
     "howToDesc": "Design and export a custom QR code with logo, colors, gradients, and frames in under 2 minutes.",
     "steps": [
@@ -61,7 +61,7 @@
   "scanner": {
     "title": "Free QR Code Scanner Online — Scan with Camera & Image",
     "description": "Instantly scan and read QR codes & barcodes online in your browser. Scan QR code on Android, iPhone, PC, or upload screenshots (Ctrl+V) — 100% free & private.",
-    "keywords": "qr code scanner, scan qr code online, how to scan qr code on android, how to scan qr code in iphone, scan qr code from image, scan qr code from screenshot, qr code reader from photo, scan qr code without app, scan qr code on pc, barcode scanner online, whatsapp web qr code scanner, read qr code online",
+    "keywords": "qr code scanner online, webcam qr reader, scan qr from screenshot, barcode scanner, private browser qr decoder",
     "faqs": [
       {
         "q": "How do I scan a QR code without downloading an app?",
@@ -85,7 +85,7 @@
       },
       {
         "q": "Is this online QR code scanner private and secure?",
-        "a": "Yes, 100%. All decoding runs client-side directly inside your browser via WebAssembly. Your images and video feed are processed locally on your device and are never uploaded, stored, or tracked."
+        "a": "Decoding runs locally inside your browser via WebAssembly and native BarcodeDetector first. For heavily damaged images or multi-page PDFs, optional stateless server recovery can assist automatically unless you turn on Local-Only Mode in the scanner controls, and uploaded images are never saved."
       }
     ]
   }

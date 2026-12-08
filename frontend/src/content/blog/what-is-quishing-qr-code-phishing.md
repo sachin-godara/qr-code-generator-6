@@ -29,7 +29,7 @@ howToSteps:
   - name: "Enforce hardware FIDO2 authentication"
     text: "Adopt hardware security keys like YubiKeys to ensure credentials cannot be intercepted even if an employee visits a fake login portal."
   - name: "Scan with client-side privacy tools"
-    text: "Use a zero-server scanner like GenerateCustomQR Scanner to inspect raw payloads without executing malicious scripts."
+    text: "Use a local-first privacy scanner (such as GenerateCustomQR Scanner with Local-Only Mode) to inspect raw payloads without navigating to unknown links."
 ---
 
 As QR code adoption surges across commerce, hospitality, and corporate operations, cybercriminals have weaponized this ubiquitous technology into one of the fastest-growing cyber threats of the decade: **Quishing** (QR Code Phishing).
@@ -38,30 +38,18 @@ Unlike traditional phishing attacks that rely on plain-text hyperlinks in email 
 
 ---
 
-## Quishing by the Numbers: The 2026 Threat Landscape
+## Why Quishing Bypasses Traditional Email & User Defenses
 
-Recent threat intelligence reports from leading cybersecurity firms highlight the alarming velocity of QR-based attacks:
+Four structural characteristics make QR-based phishing harder to stop than standard text-link phishing:
 
-<div class="blog-stat-grid">
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-red-600">+340%</div>
-    <div class="blog-stat-label">Quishing Volume Surge (2024–2026)</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-amber-600">89%</div>
-    <div class="blog-stat-label">Enterprises Targeted Annually</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-blue-600">0.4s</div>
-    <div class="blog-stat-label">Avg Camera Resolve Time</div>
-  </div>
-  <div class="blog-stat-card">
-    <div class="blog-stat-value text-emerald-600">$4.8M</div>
-    <div class="blog-stat-label">Avg Cost of Enterprise Breach</div>
-  </div>
-</div>
+| Risk Factor | Traditional Email Phishing | Optical Quishing Attack | Operational Defense |
+|---|---|---|---|
+| **Email Inspection** | SEGs scan ASCII URLs and anchor tags | Payload is hidden inside PNG/PDF raster graphics | Optical QR decoding in mail security gateways |
+| **Execution Device** | Managed desktop with browser isolation & EDR | Victim scans with personal unmanaged mobile phone | Enforce MDM DNS filtering & FIDO2 hardware keys |
+| **Visual Inspection** | Users can hover over a link before clicking | Human eyes cannot read QR modules without decoding | Always verify the full domain banner after scanning |
+| **Physical Persistence** | Transient inbox campaigns | Sticker overlays pasted onto parking meters & signs | Check outdoor decals for tampering or double-layered labels |
 
-The exponential growth of quishing is fueled by a fundamental psychological advantage: humans naturally trust visual barcodes because they cannot read matrix modules with the naked eye.
+The exponential appeal of quishing to attackers is simple: humans cannot visually decode a QR matrix, and scanning shifts an employee off a monitored workstation onto a personal handset.
 
 ---
 
@@ -128,13 +116,13 @@ At conferences, airports, and hotels, attackers display QR codes promising "Free
 
 ---
 
-## Real-World Case Studies: High-Impact Quishing Incidents
+## Representative Quishing Scenarios & Mechanics
 
-### Case Study A: The Energy Sector Credential Harvesting Campaign
-In late 2024, a major US energy conglomerate suffered a targeted quishing campaign. Attackers dispatched PDF attachments titled *“Mandatory Benefits Enrollment”* containing personalized QR codes. Over 1,000 corporate credentials were harvested in under 4 hours before IT could revoke compromised OAuth refresh tokens.
+### Scenario 1: Urgent HR or MFA Re-Authentication Attachments
+Attackers embed personalized QR codes inside PDF notices (such as fake MFA token expirations or payroll updates). When scanned on a personal phone, an adversary-in-the-middle (AiTM) login proxy mimics the company SSO portal to capture both passwords and session cookies—bypassing SMS or app-push MFA unless hardware-bound FIDO2/WebAuthn keys are required.
 
-### Case Study B: The Multi-City Parking Kiosk Swarm
-Municipal transport authorities across Texas and California discovered thousands of parking meters retrofitted with malicious QR stickers redirecting drivers to `quick-pay-parking-meters.cc`. Victims lost an average of $350 in unauthorized recurring credit card charges.
+### Scenario 2: Physical Sticker Overlays on Payment & Parking Signs
+Because glossy acrylic signs and unattended parking meters are easy to sticker over physically, fraudsters place malicious QR decals directly atop legitimate merchant codes. Victims scanning on the street are sent to lookalike `.cc` or `.top` checkout domains requesting manual card details instead of the municipality's official app or domain.
 
 ---
 
@@ -219,7 +207,7 @@ Attackers frequently leverage **open redirect vulnerabilities** on authoritative
       </li>
       <li class="blog-checklist-item">
         <span class="material-symbols-outlined icon-check text-[18px]">check</span>
-        Inspect raw QR payloads with a zero-server private scanner
+        Inspect raw QR payloads with a local-first scanner before opening links
       </li>
     </ul>
   </div>
@@ -252,23 +240,23 @@ Attackers frequently leverage **open redirect vulnerabilities** on authoritative
 
 ---
 
-## Why Static, Zero-Server QR Generators are Inherently Safer
+## Why Direct Static QR Encoding Is Safer Against Hijacking
 
-Enterprise security vulnerabilities often originate in the QR generator itself. When organizations rely on "freemium" dynamic QR services, all customer traffic is routed through third-party proxy databases. If that service is breached, every printed code across all product lines can be hijacked to serve malware.
+Enterprise QR vulnerabilities often come from intermediary redirect platforms. When organizations rely on dynamic QR brokers, every scan routes through third-party tracking servers; if that platform is breached or lapses, printed codes across packaging and signage can be silently redirected elsewhere.
 
-At **[GenerateCustomQR](/)**, all encoding takes place 100% client-side in your web browser with zero server middlemen:
+With **[GenerateCustomQR](/)**, static codes encode your target directly into the QR matrix without scan-time redirect proxies (and preview/PNG generation stays local inside your browser):
 
-- **100% Sovereign & Direct:** The encoded data payload points directly to your official domain without passing through third-party redirect proxy servers.
-- **Zero Telemetry Logging:** No user scan timestamps, IP addresses, or device locations are ever logged or accessible to external databases.
-- **Immune to Redirect Hijacking:** Because static QR codes contain immutable data payloads, they cannot be altered or hijacked remotely if a third-party server suffers a breach.
+- **Direct Domain Destination:** The scanned payload points straight to your official URL with zero intermediate tracking redirects.
+- **No Scan Telemetry Stored:** Neither timestamps, IP addresses, nor user scan logs are collected at scan time.
+- **Resistant to Proxy Takeovers:** Static payloads are immutable once printed—they cannot be secretly altered remotely through a compromised link-shortener account.
 
 ---
 
 ## Summary & Actionable Recommendations
 
-Quishing represents a natural evolution in social engineering, combining psychological urgency with optical cloaking. Protecting your organization requires a unified defense:
+Quishing combines psychological urgency with optical obfuscation. Protecting users and teams requires layered controls:
 
-1. **Educate Staff:** Train employees to recognize the signs of optical phishing attachments.
-2. **Upgrade Authentication:** Transition critical infrastructure to FIDO2 hardware keys.
-3. **Use Sovereign QR Generators:** Create permanent, tamper-resistant codes on **[GenerateCustomQR](/)** with zero intermediary server risks.
-4. **Deploy Client-Side Scanners:** Utilize our privacy-first **[QR Code Scanner](/qr-code-scanner/)** to safely decode payloads before opening unknown web links.
+1. **Educate Staff:** Train employees to verify domains before signing in from QR codes in emails or attachments.
+2. **Upgrade Authentication:** Deploy hardware-bound FIDO2 keys to defeat proxy credential harvesting.
+3. **Prefer Direct Static Codes:** Generate permanent static QR codes on **[GenerateCustomQR](/)** without intermediary redirect servers.
+4. **Inspect Payloads Safely:** Use our **[QR Code Scanner](/qr-code-scanner/)** (with `Local-Only Mode` available) to inspect decoded URLs before opening unknown destinations.

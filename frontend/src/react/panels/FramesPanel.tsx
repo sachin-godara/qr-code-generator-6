@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Type } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { Slider } from "@/components/ui/Slider";
 import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
@@ -340,6 +341,8 @@ export function FramesPanel() {
                 min="25"
                 max="70"
                 step="1"
+                name="silhouette_density_slider"
+                aria-label={t("studio.a11y.silhouetteDensitySlider")}
                 value={silDensityPct}
                 onChange={(val) => updateSettings({ silhouette_density: Number(val) / 100 })}
               />
@@ -376,7 +379,7 @@ export function FramesPanel() {
             <div className="space-y-2">
               <div className="block text-xs font-semibold">{t("studio.frames.frameColor") || "Frame Color"}</div>
               <div className="flex items-center gap-3">
-                <input name="input_field_9af21930" aria-label="Input Field"
+                <input name="layout_frame_color_picker" aria-label={t("studio.a11y.frameColorPicker")}
                   type="color"
                   value={settings.frame_color}
                   onChange={(e) => updateSettings({ frame_color: e.target.value })}
@@ -395,6 +398,8 @@ export function FramesPanel() {
             <Slider min="0"
               max="100"
               step="1"
+              name="frame_padding_slider"
+              aria-label={t("studio.a11y.framePaddingSlider")}
               value={settings.frame_padding}
               onChange={(val) => updateSettings({ frame_padding: val })}
             />
@@ -408,6 +413,8 @@ export function FramesPanel() {
             <Slider min="0"
               max="50"
               step="1"
+              name="frame_radius_slider"
+              aria-label={t("studio.a11y.frameRadiusSlider")}
               value={settings.frame_radius}
               onChange={(val) => updateSettings({ frame_radius: val })}
             />
@@ -421,6 +428,8 @@ export function FramesPanel() {
             <Slider min="0"
               max="50"
               step="1"
+              name="frame_border_slider"
+              aria-label={t("studio.a11y.frameBorderSlider")}
               value={settings.frame_border}
               onChange={(val) => updateSettings({ frame_border: val })}
             />
@@ -470,10 +479,10 @@ export function FramesPanel() {
           <div className="space-y-3 bg-primary/5 p-4 rounded-xl border border-primary/20 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1 h-full bg-primary"></div>
             <div className="block text-sm font-bold text-primary flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">edit_note</span>
+              <Type className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               {t("studio.frames.frameText") || "Customize Frame Text"}
             </div>
-            <input name="input_field_0013c25a" aria-label="Input Field"
+            <input name="frame_text_input" aria-label={t("studio.a11y.frameTextInput")}
               type="text"
               value={settings.frame_text}
               onChange={(e) => updateSettings({ frame_text: e.target.value })}
@@ -512,7 +521,7 @@ export function FramesPanel() {
             <div className="space-y-2">
               <div className="block text-xs font-semibold">{t("studio.frames.frameColor") || "Frame Color"}</div>
               <div className="flex items-center gap-3">
-                <input name="input_field_367550c4" aria-label="Input Field"
+                <input name="text_frame_color_picker" aria-label={t("studio.a11y.textFrameColorPicker")}
                   type="color"
                   value={settings.frame_color}
                   onChange={(e) => updateSettings({ frame_color: e.target.value })}
@@ -524,7 +533,7 @@ export function FramesPanel() {
             <div className="space-y-2">
               <div className="block text-xs font-semibold">{t("studio.frames.textColor") || "Text Color"}</div>
               <div className="flex items-center gap-3">
-                <input name="input_field_265dbdf4" aria-label="Input Field"
+                <input name="frame_text_color_picker" aria-label={t("studio.a11y.frameTextColorPicker")}
                   type="color"
                   value={settings.frame_text_color}
                   onChange={(e) => updateSettings({ frame_text_color: e.target.value })}
@@ -544,6 +553,8 @@ export function FramesPanel() {
               <Slider min="20"
                 max="120"
                 step="1"
+                name="frame_text_size_slider"
+                aria-label={t("studio.a11y.frameTextSizeSlider")}
                 value={settings.frame_text_size}
                 onChange={(val) => updateSettings({ frame_text_size: val })}
               />

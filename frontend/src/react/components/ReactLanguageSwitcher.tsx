@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Check, ChevronDown, Globe } from 'lucide-react';
 import { locales, localeConfig, type Locale } from '../../i18n/config';
 import { useTranslation } from '../../i18n/useTranslation';
-import { getCleanPathname, getLocalizedUrl } from '../../i18n/utils';
+import { getCleanPathname, getLocalizedUrl } from '../../i18n/urlUtils';
 
 export function FlagIcon({ code }: { code: Locale }) {
   switch (code) {
@@ -47,7 +48,7 @@ export function FlagIcon({ code }: { code: Locale }) {
         </svg>
       );
     default:
-      return <span className="material-symbols-outlined text-[16px]">language</span>;
+      return <Globe className="w-4 h-4 text-on-surface-variant shrink-0" strokeWidth={1.75} aria-hidden="true" />;
 
   }
 }
@@ -87,13 +88,13 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
       >
         <FlagIcon code={currentLocale} />
         <span className="font-bold text-on-surface text-xs tracking-wide">{currentInfo.label}</span>
-        <span
-          className={`material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200 ${
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-on-surface-variant transition-transform duration-200 shrink-0 ${
             isOpen ? 'rotate-180' : ''
           }`}
-        >
-          expand_more
-        </span>
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
       </button>
 
       {isOpen && (
@@ -127,7 +128,7 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
                   <span>{info.name}</span>
                 </span>
                 {isCurrent && (
-                  <span className="material-symbols-outlined text-sm text-primary font-bold">check</span>
+                  <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />
                 )}
               </a>
             );
