@@ -118,20 +118,20 @@ Antes de gerar o código, o cardápio precisa estar online:
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-check">check_circle</span>
+      <svg class="blog-icon icon-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       Boas Práticas (Fazer)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Usar códigos estáticos permanentes que nunca expiram
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Imprimir em tamanho mínimo de 4 × 4 cm em displays de mesa
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Adicionar chamada clara: "Aponte a Câmera para Ver o Cardápio"
       </li>
     </ul>
@@ -139,20 +139,20 @@ Antes de gerar o código, o cardápio precisa estar online:
 
   <div class="blog-checklist-card dont">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-cross">cancel</span>
+      <svg class="blog-icon icon-cross" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
       Erros Comuns (Evitar)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Usar serviços dinâmicos com códigos de teste que expiram em 14 dias
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Imprimir em madeira escura sem placa de fundo branca
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Vincular a arquivos PDF gigantes de 50MB que demoram para carregar
       </li>
     </ul>

@@ -49,24 +49,24 @@ Traditional barcodes (also called **1D barcodes** or **linear barcodes**) encode
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-check">qr_code_2</span>
+      <svg class="blog-icon icon-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
       2D QR Codes (Modern Standard)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         High capacity: Stores up to 4,296 alphanumeric characters
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Encodes full URLs, WiFi networks, and vCard contacts
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Omnidirectional 360° scanning directly on smartphone cameras
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Built-in Reed-Solomon error correction (up to 30% recovery)
       </li>
     </ul>
@@ -74,24 +74,24 @@ Traditional barcodes (also called **1D barcodes** or **linear barcodes**) encode
 
   <div class="blog-checklist-card dont">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-cross">barcode</span>
+      <svg class="blog-icon icon-cross" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
       1D Barcodes (Legacy Standard)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Low capacity: Maximum 20–25 numeric digits
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Numbers only — cannot encode websites or interactive media
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Requires red laser hardware or specialized scanning apps
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Zero error correction: smudges or folds cause total failure
       </li>
     </ul>

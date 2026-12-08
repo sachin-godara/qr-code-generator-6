@@ -57,7 +57,7 @@ If your primary goal is growing your subscriber count, do not use a plain channe
 
 <div class="blog-modal-preview">
   <div class="blog-modal-top">
-    <span class="material-symbols-outlined text-[16px] text-red-600">smart_display</span>
+    <svg class="blog-icon text-red-600" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
     YouTube Subscription Modal
   </div>
   <div class="blog-modal-body">
@@ -107,20 +107,20 @@ When desktop or tablet users scan or click this URL, YouTube displays a clean pr
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-check">check_circle</span>
+      <svg class="blog-icon icon-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       Creator Best Practices (Do)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Use brand red (#FF0000) or high-contrast dark accents
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Embed a clean YouTube play icon in the center with Level H error correction
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Include an action CTA: "Scan to Watch Tutorial" or "Subscribe on YouTube"
       </li>
     </ul>
@@ -128,20 +128,20 @@ When desktop or tablet users scan or click this URL, YouTube displays a clean pr
 
   <div class="blog-checklist-card dont">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-cross">cancel</span>
+      <svg class="blog-icon icon-cross" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
       Common Creator Pitfalls (Don't)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Don't use low-contrast red dots on pink or dark backgrounds
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Don't link to unlisted or private videos meant for limited audiences
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Don't print smaller than 2 × 2 cm on packaging cards
       </li>
     </ul>

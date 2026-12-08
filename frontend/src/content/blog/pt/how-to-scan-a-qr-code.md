@@ -159,20 +159,20 @@ Nas lojas de aplicativos existem centenas de apps de scanner repletos de anúnci
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-check">check_circle</span>
+      <svg class="blog-icon icon-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       Boas Práticas (Fazer)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Utilize Nível de Correção de Erro H ao inserir um logotipo central
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Mantenha pelo menos 4.5:1 de contraste entre os pontos e o fundo
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Preserve uma margem de segurança branca de 4 módulos em todos os lados
       </li>
     </ul>
@@ -180,20 +180,20 @@ Nas lojas de aplicativos existem centenas de apps de scanner repletos de anúnci
 
   <div class="blog-checklist-card dont">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-cross">cancel</span>
+      <svg class="blog-icon icon-cross" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
       Erros Graves (Evitar)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Não use cores invertidas (pontos brancos em fundo escuro) sem testar
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Não baixe apps de terceiros cheios de propagandas e adware
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Não corte as bordas brancas do código em materiais gráficos
       </li>
     </ul>

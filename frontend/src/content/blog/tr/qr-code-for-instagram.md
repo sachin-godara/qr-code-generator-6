@@ -115,20 +115,20 @@ Giyim markaları, kozmetik şişeleri ve el yapımı ürünler doğrudan stil ö
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-check">check_circle</span>
+      <svg class="blog-icon icon-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       Tasarımda Yapılması Gerekenler (Do)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Yüksek kontrast kullanın (ör. beyaz zemin üzerinde koyu eflatun/mor gradyan)
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         Seviye H hata düzeltme ile resmi Instagram logosunu ekleyin
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-check text-[18px]">check</span>
+        <svg class="blog-icon icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         İlgi çekici bir çerçeve metni ekleyin ("Bizi Instagram'da Takip Edin")
       </li>
     </ul>
@@ -136,20 +136,20 @@ Giyim markaları, kozmetik şişeleri ve el yapımı ürünler doğrudan stil ö
 
   <div class="blog-checklist-card dont">
     <div class="blog-checklist-header">
-      <span class="material-symbols-outlined icon-cross">cancel</span>
+      <svg class="blog-icon icon-cross" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
       Tasarımda Kaçınılması Gerekenler (Don't)
     </div>
     <ul class="blog-checklist-list">
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Beyaz zemin üzerinde düşük kontrastlı açık sarı veya pembe noktalar kullanmayın
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Büyük baskılar için düşük kaliteli piksel tabanlı JPG dosyaları dışa aktarmayın
       </li>
       <li class="blog-checklist-item">
-        <span class="material-symbols-outlined icon-cross text-[18px]">close</span>
+        <svg class="blog-icon icon-cross" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Kodu test etmeden çok parlak, yansıtıcı cam arkalarına yapıştırmayın
       </li>
     </ul>

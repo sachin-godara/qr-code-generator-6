@@ -741,6 +741,12 @@
   line-height: 1.5;
 }
 
+.blog-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
 .blog-checklist-item .icon-check {
   color: #18181b;
   flex-shrink: 0;
