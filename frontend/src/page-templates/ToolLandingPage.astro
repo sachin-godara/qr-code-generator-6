@@ -10,6 +10,7 @@ import { getCollection } from 'astro:content';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
 import { TOOL_LANDING_MAP, type ToolLandingId } from '../data/toolLanding';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 import { type AstroIconName } from '../lib/astroIcons';
 
@@ -115,6 +116,7 @@ const howTo = {
   breadcrumbs={breadcrumbs}
   howTo={howTo}
   faqs={pageMeta.faqs}
+  lastModified={releaseDates.toolsLastmod}
   skipTarget="#generator"
 >
   <main id="generator" tabindex="-1">

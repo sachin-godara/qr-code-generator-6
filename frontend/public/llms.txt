@@ -57,10 +57,15 @@
 - [Static vs Dynamic QR Codes](https://generatecustomqr.com/blog/static-vs-dynamic-qr-codes/): Privacy, durability, and serverless architecture comparison.
 - [QR Code Color & Contrast Guide](https://generatecustomqr.com/blog/qr-code-color-guide/): WCAG 4.5:1 ratio and optical sensor physics.
 - [QR Code Design for Print](https://generatecustomqr.com/blog/qr-code-design-best-practices-for-print/): 300 DPI, SVG vectors, and quiet zone rules.
+- [SVG vs PNG vs PDF for QR Codes](https://generatecustomqr.com/blog/svg-vs-png-vs-pdf-qr-code-export/): Vector vs raster print and web export comparison.
 - [WiFi QR Code for Hotels & Airbnb](https://generatecustomqr.com/blog/wifi-qr-code-for-hotels/): Guest WiFi best practices.
 - [QR Code on Business Cards](https://generatecustomqr.com/blog/how-to-add-qr-code-to-business-card/): vCard layout and paper stock advice.
 - [Google Maps & Reviews QR Code](https://generatecustomqr.com/blog/qr-code-for-google-maps/): CID and Place ID linking.
+- [WhatsApp QR Code for Direct Chat](https://generatecustomqr.com/blog/qr-code-for-whatsapp/): Click-to-chat wa.me QR links without saving contacts.
+- [Instagram QR Code Guide](https://generatecustomqr.com/blog/qr-code-for-instagram/): Branded profile and DM QR codes for print & social.
+- [YouTube QR Code Guide](https://generatecustomqr.com/blog/qr-code-for-youtube/): Channel, video, and subscribe-prompt QR code creation.
 - [Restaurant Menu QR Codes](https://generatecustomqr.com/blog/qr-code-for-restaurant-menu/): Contactless menu usability.
 - [Real Estate QR Codes](https://generatecustomqr.com/blog/qr-codes-for-real-estate/): Yard sign and virtual tour integration.
+- [What Is Quishing? QR Phishing Defense](https://generatecustomqr.com/blog/what-is-quishing-qr-code-phishing/): Detecting malicious QR redirects and URL inspection.
 - [QR Code vs Barcode](https://generatecustomqr.com/blog/qr-code-vs-barcode/): 1D vs 2D barcodes, capacity, and GS1 Digital Link.
 - [QR Code Trends 2026 & Beyond](https://generatecustomqr.com/blog/qr-code-trends/): GS1 Sunrise 2027 and EU digital passport standards.

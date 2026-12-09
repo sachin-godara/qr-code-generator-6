@@ -30,6 +30,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), unload=()"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
         return response
 
 def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
@@ -50,10 +51,15 @@ def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSO
     response.headers["Retry-After"] = str(retry_after)
     return response
 
+is_prod = os.getenv("ENV", "development").lower() == "production"
+
 app = FastAPI(
     title="Custom QR Studio API",
     description="Backend API for generating highly customized QR Codes.",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
 )
 
 app.state.limiter = limiter

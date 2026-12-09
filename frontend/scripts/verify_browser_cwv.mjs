@@ -180,6 +180,22 @@ async function main() {
       console.log('✅ / (lazy-fonts) | studio fonts deferred until Frames interaction');
     }
 
+    // Verify Sitelinks SearchAction (?q=...) surfaces featured articles in #blog-articles-grid
+    const searchCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const searchPage = await searchCtx.newPage();
+    await searchPage.goto(`${BASE}/blog/?q=whatsapp`, { waitUntil: 'networkidle' });
+    const visibleSearchCards = await searchPage.evaluate(() =>
+      [...document.querySelectorAll('#blog-articles-grid .article-item')]
+        .filter((el) => getComputedStyle(el).display !== 'none')
+        .length
+    );
+    await searchCtx.close();
+    if (visibleSearchCards < 1) {
+      failures.push({ path: '/blog/?q=whatsapp', issues: [`visibleSearchCards=${visibleSearchCards} (expected >= 1)`] });
+    } else {
+      console.log(`✅ /blog/?q=whatsapp | ${visibleSearchCards} matching guide(s) surfaced in grid`);
+    }
+
     await browser.close();
 
     if (failures.length > 0) {

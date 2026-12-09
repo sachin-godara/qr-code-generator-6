@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
 import { STUDIO_METRICS } from '../data/metrics';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 import { type AstroIconName } from '../lib/astroIcons';
 import '../styles/blog.css';
@@ -28,7 +29,6 @@ const allPosts = locale === 'es'
 
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const featuredPosts = sortedPosts.filter(p => p.data.featured);
-const regularPosts = sortedPosts.filter(p => !p.data.featured);
 
 const breadcrumbs = [
   { name: t(locale, 'nav.generator'), url: getLocalizedUrl(locale, '/') },
@@ -76,6 +76,7 @@ const keywordsMap: Record<Locale, string> = {
   keywords={keywordsMap[locale] || keywordsMap.en}
   ogImage="/og-blog.jpg"
   breadcrumbs={breadcrumbs}
+  lastModified={releaseDates.blogIndexLastmod}
 >
 
 
@@ -222,17 +223,19 @@ const keywordsMap: Record<Locale, string> = {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="blog-articles-grid">
-            {(regularPosts.length > 0 ? regularPosts : sortedPosts).map((post) => {
+            {sortedPosts.map((post) => {
               const catLabel = t(locale, `blog.categories.${post.data.category}`) || post.data.category;
               const catIcon: AstroIconName = categoryIconMap[post.data.category] || 'file-text';
               const postUrl = getLocalizedUrl(locale, `/blog/${post.id}`);
+              const hideInAll = featuredPosts.length > 0 && post.data.featured;
               return (
                 <a
                   href={postUrl}
                   data-category={post.data.category}
+                  data-featured={post.data.featured ? 'true' : undefined}
                   data-title={post.data.title.toLowerCase()}
                   data-desc={post.data.description.toLowerCase()}
-                  class="blog-card group block bg-surface-container-lowest rounded-2xl border border-outline-variant/60 overflow-hidden shadow-xs hover-lift article-item"
+                  class={`blog-card group block bg-surface-container-lowest rounded-2xl border border-outline-variant/60 overflow-hidden shadow-xs hover-lift article-item ${hideInAll ? 'hidden' : ''}`}
                 >
                   {/* Mini Gradient Header */}
                   <div class="h-32 bg-gradient-to-br from-zinc-100 via-zinc-50 to-white relative overflow-hidden flex items-center justify-center">
@@ -312,7 +315,7 @@ const keywordsMap: Record<Locale, string> = {
     function initBlogFilters() {
       const searchInput = document.getElementById('blog-search-input') as HTMLInputElement | null;
       const filterBtns = document.querySelectorAll('.blog-filter-btn');
-      const articleCards = document.querySelectorAll('.article-item') as NodeListOf<HTMLElement>;
+      const gridCards = document.querySelectorAll('#blog-articles-grid .article-item') as NodeListOf<HTMLElement>;
       const noResults = document.getElementById('no-articles-notice');
       const featuredSection = document.getElementById('featured-posts-section');
 
@@ -320,9 +323,18 @@ const keywordsMap: Record<Locale, string> = {
       let searchQuery = '';
 
       function filterArticles() {
+        const isFiltered = activeCategory !== 'all' || searchQuery.length > 0;
         let visibleCount = 0;
 
-        articleCards.forEach((card) => {
+        gridCards.forEach((card) => {
+          const isFeaturedCard = card.getAttribute('data-featured') === 'true';
+          if (!isFiltered && isFeaturedCard) {
+            card.classList.add('hidden');
+            card.style.display = '';
+            return;
+          }
+          card.classList.remove('hidden');
+
           const cardCat = card.getAttribute('data-category') || '';
           const cardTitle = card.getAttribute('data-title') || '';
           const cardDesc = card.getAttribute('data-desc') || '';
@@ -339,11 +351,11 @@ const keywordsMap: Record<Locale, string> = {
         });
 
         if (featuredSection) {
-          featuredSection.style.display = (activeCategory !== 'all' || searchQuery.length > 0) ? 'none' : 'block';
+          featuredSection.style.display = isFiltered ? 'none' : 'block';
         }
 
         if (noResults) {
-          noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+          noResults.style.display = isFiltered && visibleCount === 0 ? 'block' : 'none';
         }
       }
 

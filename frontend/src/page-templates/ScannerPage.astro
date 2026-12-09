@@ -9,6 +9,7 @@ import QRScannerTr from '../react/islands/QRScanner.tr';
 import Footer from '../components/layout/Footer.astro';
 import { type Locale } from '../i18n/config';
 import { getPageSeo, getLocalizedUrl, t } from '../i18n/utils';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 
 interface Props {
@@ -129,6 +130,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
   ogImage="/og-scanner.png"
   breadcrumbs={breadcrumbs}
   faqs={faqs}
+  lastModified={releaseDates.toolsLastmod}
 >
   <Header locale={locale} />
 

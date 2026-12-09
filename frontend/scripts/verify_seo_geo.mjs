@@ -294,6 +294,7 @@ let srOnlyH1Count = 0;
 let imgsMissingDims = 0;
 let blogPostsMissingHeroImg = 0;
 let truncatedDescriptions = 0;
+let faqVisibleParityFailures = 0;
 
 const redirectSourceSet = new Set();
 if (fs.existsSync(redirectsFile)) {
@@ -366,8 +367,15 @@ for (const f of allHtml) {
     const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
     if (titleMatch) {
       const titleText = decodeTitleEntities(titleMatch[1]);
-      if (titleText.length > 75) {
+      if (titleText.length > 60) {
         longTitles.push({ page: relPath, len: titleText.length, title: titleText });
+      }
+    }
+    if (html.includes('"@type":"FAQPage"') || html.includes('"@type": "FAQPage"')) {
+      const mainBlock = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+      if (!mainBlock.includes('<details')) {
+        faqVisibleParityFailures++;
+        console.error(`   ❌ FAQPage JSON-LD WITHOUT VISIBLE <details> FAQ IN <main>: ${relPath}`);
       }
     }
     const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
@@ -414,7 +422,8 @@ const blogHasStudioFonts = samplePostHtml.includes('Playfair+Display') || sample
 
 console.log(`   - Max HTML file size: ${(maxHtmlBytesSeen / 1024).toFixed(1)} KB (limit 1536 KB; Googlebot cap 2048 KB)`);
 console.log(`   - Generator <main id="generator"> pages checked: ${generatorPagesChecked} (thin <300w: ${thinGeneratorMainPages.length})`);
-console.log(`   - Indexable <title> > 75 chars: ${longTitles.length}`);
+console.log(`   - Indexable <title> > 60 chars: ${longTitles.length}`);
+console.log(`   - FAQPage visible DOM parity failures: ${faqVisibleParityFailures}`);
 console.log(`   - Indexable pages missing Speculation Rules: ${missingSpeculationRules}`);
 
 if (longTitles.length > 0) {
@@ -439,12 +448,13 @@ const gatesOk =
   srOnlyH1Count === 0 &&
   imgsMissingDims === 0 &&
   blogPostsMissingHeroImg === 0 &&
-  truncatedDescriptions === 0;
+  truncatedDescriptions === 0 &&
+  faqVisibleParityFailures === 0;
 
 if (gatesOk) {
-  console.log(`   ✅ PASS: All HTML <head> blocks valid, SEO tags precede gtag, zero oversized payloads, Speculation Rules enabled, all indexable <title> <= 75 chars, all ${generatorPagesChecked} generator <main> blocks >= 300 words, zero sr-only H1s, all <img> explicit width/height, 100/100 blog posts include 16:9 fetchpriority=high heroes, 0 internal redirect/unslashed links, all core AI/Search bots enabled, and studio fonts excluded from blog pages.`);
+  console.log(`   ✅ PASS: All HTML <head> blocks valid, SEO tags precede gtag, zero oversized payloads, Speculation Rules enabled, all indexable <title> <= 60 chars, 100% FAQPage visible DOM parity, all ${generatorPagesChecked} generator <main> blocks >= 300 words, zero sr-only H1s, all <img> explicit width/height, 100/100 blog posts include 16:9 fetchpriority=high heroes, 0 internal redirect/unslashed links, all core AI/Search bots enabled, and studio fonts excluded from blog pages.`);
 } else {
-  console.error(`   ❌ FAIL: oversized=${oversizedPages}, brokenHead=${brokenHeadPages}, gtagEarly=${gtagAboveHeadSeo}, missingBots=${missingBots.join(',')}, blogStudioFonts=${blogHasStudioFonts}, missingSpeculation=${missingSpeculationRules}, longTitles=${longTitles.length}, thinGenMain=${thinGeneratorMainPages.length}, redirectHits=${redirectHits}, unslashedLinks=${unslashedLinks}, srOnlyH1=${srOnlyH1Count}, imgsMissingDims=${imgsMissingDims}, blogPostsMissingHeroImg=${blogPostsMissingHeroImg}`);
+  console.error(`   ❌ FAIL: oversized=${oversizedPages}, brokenHead=${brokenHeadPages}, gtagEarly=${gtagAboveHeadSeo}, missingBots=${missingBots.join(',')}, blogStudioFonts=${blogHasStudioFonts}, missingSpeculation=${missingSpeculationRules}, longTitles=${longTitles.length}, thinGenMain=${thinGeneratorMainPages.length}, redirectHits=${redirectHits}, unslashedLinks=${unslashedLinks}, srOnlyH1=${srOnlyH1Count}, imgsMissingDims=${imgsMissingDims}, blogPostsMissingHeroImg=${blogPostsMissingHeroImg}, faqParity=${faqVisibleParityFailures}`);
   pass = false;
 }
 

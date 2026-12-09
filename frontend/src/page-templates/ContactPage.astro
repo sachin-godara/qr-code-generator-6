@@ -2,6 +2,7 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 
 interface Props {
@@ -156,7 +157,7 @@ const metaMap: Record<Locale, {
   },
   pt: {
     title: "Contato e Suporte — GenerateCustomQR",
-    desc: "Entre em contato com a equipe GenerateCustomQR para suporte, sugestões de novos recursos e dúvidas gerais.",
+    desc: "Entre em contato com a equipe GenerateCustomQR para suporte técnico, sugestões de recursos, relatos de erros e parcerias em QR codes.",
     keywords: "contato generatecustomqr, suporte gerador qr, ajuda gerador de qr code, reportar problema qr",
     heading: "Fale Conosco",
     subtitle: "Dúvidas, sugestões de melhorias ou encontrou um erro? Preencha o formulário e responderemos o mais rápido possível.",
@@ -268,7 +269,7 @@ const metaMap: Record<Locale, {
   },
   tr: {
     title: "İletişim ve Destek — GenerateCustomQR Yardım",
-    desc: "Destek, özellik talepleri, hata bildirimleri ve iş birlikleri için GenerateCustomQR ekibiyle iletişime geçin.",
+    desc: "Teknik destek, özellik talepleri, hata bildirimleri, QR kod baskı soruları ve iş birlikleri için GenerateCustomQR ekibiyle iletişime geçin.",
     keywords: "generatecustomqr iletişim, qr kod oluşturucu destek, qr kod geri bildirim, generatecustomqr yardım, qr kod hata bildirimi",
     heading: "Bize Ulaşın",
     subtitle: "Bir sorunuz mu var, bir hata mı buldunuz veya yeni bir özellik mi istiyorsunuz? Sizden haber almaktan mutluluk duyarız. Aşağıdaki formu doldurun, en kısa sürede size dönüş yapalım.",
@@ -340,6 +341,7 @@ const breadcrumbs = [
   faqs={pageMeta.faqs}
   heading={pageMeta.heading}
   icon="mail"
+  lastModified={releaseDates.infoPagesLastmod}
 >
   <p class="text-center text-lg text-on-surface-variant mb-12 max-w-2xl mx-auto leading-relaxed">
     {pageMeta.subtitle}

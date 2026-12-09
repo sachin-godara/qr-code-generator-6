@@ -17,9 +17,10 @@ interface Props {
   lastUpdated?: string;
   icon?: AstroIconName;
   faqs?: { q: string; a: string }[];
+  lastModified?: string;
 }
 
-const { locale, title, description, keywords, breadcrumbs, heading, badge, lastUpdated, icon, faqs } = Astro.props;
+const { locale, title, description, keywords, breadcrumbs, heading, badge, lastUpdated, icon, faqs, lastModified } = Astro.props;
 ---
 <BaseLayout
   locale={locale}
@@ -28,6 +29,7 @@ const { locale, title, description, keywords, breadcrumbs, heading, badge, lastU
   keywords={keywords}
   breadcrumbs={breadcrumbs}
   faqs={faqs}
+  lastModified={lastModified}
 >
   <style is:global>
     @import '../styles/legal.css';

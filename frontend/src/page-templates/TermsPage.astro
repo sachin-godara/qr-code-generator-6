@@ -2,6 +2,7 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 import { type AstroIconName } from '../lib/astroIcons';
 
@@ -1354,6 +1355,7 @@ const breadcrumbs = [
   lastUpdated={pageMeta.lastUpdated}
   icon="gavel"
   faqs={pageMeta.faqs}
+  lastModified={releaseDates.legalPagesLastmod}
 >
   <!-- Summary Highlights Grid -->
   <div class="legal-highlight-grid not-prose">

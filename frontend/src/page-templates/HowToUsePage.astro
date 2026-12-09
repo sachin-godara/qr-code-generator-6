@@ -5,6 +5,7 @@ import Footer from '../components/layout/Footer.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
 import { howToUseContent } from '../data/howToUseContent';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 import '../styles/how-to-use.css';
 
@@ -45,6 +46,7 @@ function splitBoldSegments(input: string): Array<{ text: string; bold: boolean }
   breadcrumbs={breadcrumbs}
   howTo={howTo}
   faqs={content.faqs}
+  lastModified={releaseDates.toolsLastmod}
   skipTarget="#top"
 >
   <Header locale={locale} />

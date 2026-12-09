@@ -25,10 +25,14 @@ const title = post.data.title;
 const description = post.data.description;
 const canonicalUrl = `https://generatecustomqr.com${getLocalizedUrl(locale, `/blog/${post.id}`)}`;
 
+const cleanCrumbTitle = title.length > 48
+  ? title.slice(0, 48).replace(/\s+\S*$/, '').replace(/[\s\-,—–:(]+$/, '') + '…'
+  : title;
+
 const breadcrumbs = [
   { name: t(locale, 'nav.generator'), url: getLocalizedUrl(locale, '/') },
   { name: t(locale, 'nav.blog'), url: getLocalizedUrl(locale, '/blog') },
-  { name: title.length > 40 ? title.substring(0, 40) + '…' : title, url: getLocalizedUrl(locale, `/blog/${post.id}`) }
+  { name: cleanCrumbTitle, url: getLocalizedUrl(locale, `/blog/${post.id}`) }
 ];
 
 const categoryIconMap: Record<string, AstroIconName> = {
@@ -91,19 +95,12 @@ const articleMeta = {
   keywords: post.data.keywords || undefined,
 };
 
-// Build FAQ structured data from frontmatter if available
+// Build FAQ structured data from frontmatter if available (rendered visibly in #faq below)
 const faqs = post.data.faqs || [];
 
-// Build HowTo structured data from frontmatter if available
-const howTo = post.data.howToSteps && post.data.howToSteps.length > 0 ? {
-  name: title,
-  description: description,
-  steps: post.data.howToSteps
-} : undefined;
-
-// Smart SERP title optimization (preserve trailing modifiers up to 72 chars; avoid aggressive mid-phrase slicing)
+// Smart SERP title optimization (strict <= 60 chars to minimize Google title rewrites)
 const brandSuffix = ' | GenerateCustomQR';
-const MAX_TITLE_LEN = 72;
+const MAX_TITLE_LEN = 60;
 let seoTitle = post.data.seoTitle ? post.data.seoTitle.trim() : '';
 
 if (!seoTitle) {
@@ -163,7 +160,6 @@ if (seoTitle.length + brandSuffix.length <= MAX_TITLE_LEN && !seoTitle.includes(
   pageType="article"
   breadcrumbs={breadcrumbs}
   faqs={faqs}
-  howTo={howTo}
   article={articleMeta}
   lastModified={(post.data.updatedDate || post.data.pubDate).toISOString()}
 >
@@ -271,6 +267,28 @@ if (seoTitle.length + brandSuffix.length <= MAX_TITLE_LEN && !seoTitle.includes(
             <article class="blog-prose max-w-none">
               <Content />
             </article>
+
+            {/* Visible FAQ Section (100% parity with FAQPage JSON-LD) */}
+            {faqs.length > 0 && (
+              <section id="faq" class="mt-10 pt-8 border-t border-outline-variant/50 space-y-4" aria-labelledby="blog-faq-heading">
+                <h2 id="blog-faq-heading" class="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight">
+                  {t(locale, 'landing.faqHeading')}
+                </h2>
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden">
+                  {faqs.map((faq: { q: string; a: string }) => (
+                    <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
+                      <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
+                        <span>{faq.q}</span>
+                        <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0" />
+                      </summary>
+                      <p class="text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">
+                        {faq.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Interactive Social Sharing */}
             <ShareBar locale={locale} title={title} url={canonicalUrl} />

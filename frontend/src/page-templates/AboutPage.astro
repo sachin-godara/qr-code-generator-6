@@ -3,6 +3,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
 import { STUDIO_METRICS } from '../data/metrics';
+import releaseDates from '../seo/releaseDates.json';
 import AstroIcon from '../components/ui/AstroIcon.astro';
 import { type AstroIconName } from '../lib/astroIcons';
 
@@ -389,6 +390,7 @@ const breadcrumbs = [
   breadcrumbs={breadcrumbs}
   heading={pageMeta.heading}
   icon="info"
+  lastModified={releaseDates.infoPagesLastmod}
 >
   <div class="text-center mb-12">
     <p class="text-xl md:text-2xl font-medium text-on-surface-variant leading-relaxed max-w-2xl mx-auto">
