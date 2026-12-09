@@ -8,7 +8,7 @@ const FRONTEND_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(FRONTEND_DIR, 'dist');
 const CACHE_FILE = path.join(FRONTEND_DIR, '.seo', 'indexnow-manifest.json');
 
-const INDEXNOW_KEY = 'a67e891c3d4f2b5a7e891c3d4f2b5a7e';
+const INDEXNOW_KEY = 'c3a32fde4e4c4d55a6fe9049551fcb0f';
 const HOST = 'generatecustomqr.com';
 const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 const COOLDOWN_MS = 5 * 60 * 1000; // >= 5 minutes per URL
