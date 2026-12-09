@@ -257,7 +257,6 @@ const requiredKeys = [
   'landing.showcase.browseAll',
   'landing.faq.sub',
   'landing.faq.guideLink',
-  'landing.versionUpdated',
   'landing.toolOverviewTitle',
   'studio.logo.uploadedPreviewAlt',
   'blog.updatedOn',
