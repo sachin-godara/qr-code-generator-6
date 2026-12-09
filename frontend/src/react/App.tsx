@@ -363,7 +363,7 @@ function App() {
   const meta = TAB_META[activeTab] ?? TAB_META["Content"]
 
   return (
-    <div className="flex flex-col font-body-md text-on-surface bg-surface antialiased pt-14 border-b border-outline-variant">
+    <div className="flex flex-col font-body-md text-on-surface bg-surface antialiased border-b border-outline-variant">
       
       {/* TopNavBar with mobile hamburger */}
       <nav aria-label="Primary" className="fixed w-full top-0 z-50 bg-surface-container-lowest/95 border-b border-outline-variant backdrop-blur-md safe-top">
