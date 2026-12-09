@@ -18,6 +18,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install System Libraries (ZBar)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libzbar0
+
       - name: Install Backend Dependencies
         run: |
           cd backend
