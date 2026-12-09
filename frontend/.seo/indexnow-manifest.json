@@ -1,0 +1,705 @@
+{
+  "updatedAt": "2026-12-09T20:03:57.480Z",
+  "urls": {
+    "https://generatecustomqr.com/about/": {
+      "hash": "46e18505155cc282da15546c6762bf4c40f972a7c21ddb8f1a390f23eebc6e79",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/how-to-add-qr-code-to-business-card/": {
+      "hash": "7045b0e19437e210ac39b0071ad01b372a9165ec883cbce6490ff474ad034b7d",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/how-to-scan-a-qr-code/": {
+      "hash": "d44b790a52af0bb8ee06760b7e44df73ab0008f0e1e2b7e35d16e7f9849d14cc",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/how-to-scan-qr-code-from-screenshot/": {
+      "hash": "f2f5a80f2469ea76395b60a8e66a91516bc3bc007516e8ea40f19b0c46902484",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/": {
+      "hash": "e9b494406fee1548846462f6c63eca56486ce7314843d92fa2be53deec782389",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-color-guide/": {
+      "hash": "7434a4ad39d0b93159f5d0a8440db01d5357932fc4de8359703ce25380ec6a20",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-design-best-practices-for-print/": {
+      "hash": "e04b3cd7bf18b6398424ea1a317f13cd256500cec89dfa7e6365b614ebda93fd",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-error-correction-explained/": {
+      "hash": "95bf9580a431a1edda861084fafdabe3c170fe22083f341b4d1df8d70a95d864",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-for-google-maps/": {
+      "hash": "a9290c7d015025e19fb5b61176e97f119cc98a0980719cc3ddcc6a50de24ec8d",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-for-instagram/": {
+      "hash": "0068c8face7dfd86cd0f35f885e1e2d913c313ac88555c75248086602e22be54",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-for-restaurant-menu/": {
+      "hash": "6e09da4c55f19ae113b9f1faa8b335f4e95fa8fb9ccadc971b0bed7200a9d2f7",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-for-whatsapp/": {
+      "hash": "fb3178c63aa625024b28f0c1d0254a98b588b32ee2f7efc3fa360b084bee4c4d",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-for-youtube/": {
+      "hash": "98f1b740c4c26e8dc3e574cb7111497b416eaa4ca4cf17b818721c61cc374758",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-size-guide/": {
+      "hash": "d333b6771d172113cff99b37048d74d21a3bf765d1d1ad2d4ccd5f9bf44c4f06",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-trends/": {
+      "hash": "65ad1372a663c6edf750763678d370579ff67e1536559ec8c8c35953dbd221ee",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-code-vs-barcode/": {
+      "hash": "97416adebd155bee5edaea2432e685c499abcea827d8964c604ffc5a2d9c354a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/qr-codes-for-real-estate/": {
+      "hash": "0d375bffcbf24f4a55ee1f15d43a4d1695ad548032238f7ccdb2c524688a7882",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/static-vs-dynamic-qr-codes/": {
+      "hash": "2d80a6a40c183fbad22109efc4cf9309e6e1737a5ed66b84b619ce8b18b2e3cc",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/svg-vs-png-vs-pdf-qr-code-export/": {
+      "hash": "1a73ad627e6dd9a846cebd0d9ffe15b1e32e5a03daeaa6571adbec4d71d11fbc",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/what-is-quishing-qr-code-phishing/": {
+      "hash": "90fbb9eea55be1def6b5794f3d69ce24b8a50ad82f47fa77c13d7109a1a64a0f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/whatsapp-web-qr-code-troubleshooting/": {
+      "hash": "4ab77fdc7c076a0378abec93911e73bcd1ce7fea3c9f1fcb81eacc3e9f58476a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/blog/wifi-qr-code-for-hotels/": {
+      "hash": "aea9131c73e2ce79a383009773e17910033f0cccc0863b0a6a402eb65b72c2b9",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/contact/": {
+      "hash": "4a0a80cd4aa30ad48a9cbb2e9103885493f4c631854589e35bf65f109da4836b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/about/": {
+      "hash": "b94333a875de9f019eae97b92d50dad1325b4ed82ae1fa5f068cff7641647059",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/how-to-add-qr-code-to-business-card/": {
+      "hash": "c17b99b0d41296c0f230cb48d0f4e6fe3e679669d766a69c342b17da362d6efd",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/how-to-scan-a-qr-code/": {
+      "hash": "9243ffe7e60252e784b2a498d06db150b70db936ab739636f830595a6dc90b5f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/how-to-scan-qr-code-from-screenshot/": {
+      "hash": "ee848105b25a304f28af06af06381b33c6bc7ed95eab76d8044863fae58657e5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/": {
+      "hash": "a386c26c9786108ed05d2d9325b23b79dc45e6da5dc537168ba01d5f31dbfc93",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-color-guide/": {
+      "hash": "5646604c34e40df163fc4259763979fc609d028b5788001e681ddb9acbb3663c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-design-best-practices-for-print/": {
+      "hash": "ef99a1455a15aab02549c07ca480201e0df990e1d2a405e1c5ecb83e6a9a1026",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-error-correction-explained/": {
+      "hash": "2dc4e720286bb742f8e29ba99e771a680165bef9ab5a0d8ac2f0e4c06276a0cb",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-for-google-maps/": {
+      "hash": "1a6c4b33ba0bdcca5e1c3ba93c0a556102f090bf38c097ecd985f3fa807ddab2",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-for-instagram/": {
+      "hash": "9b9cb310caa0c713e352ca9698d2f42b17c309bf206188d6b68b081cbbdc279f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-for-restaurant-menu/": {
+      "hash": "ccd5fabd696f4c06dd82ec3de0e3c0f5693929173288514afb0e6880ae189390",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-for-whatsapp/": {
+      "hash": "3c3257d90e5ff9e03bcbe3ede8cab0485ce5e5395bedf8f5990ee8eff4e0a3ca",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-for-youtube/": {
+      "hash": "505779a14273388b1736975a789cd48c59c0c80a4d082984b0c1e78299a6f3ad",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-size-guide/": {
+      "hash": "daa63ce494cd8aad5abffa148f4a1fb3aba32eee2c9912bf0fad23117a5cb16a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-trends/": {
+      "hash": "8a42288b49f91f602e3d1eba4503cd5754fe10aa9a43f01b5d9867509eb631ff",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-code-vs-barcode/": {
+      "hash": "792dfd70276187793d50defaecb8669a7ac8c0a1d92a285c90c6a427220d0020",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/qr-codes-for-real-estate/": {
+      "hash": "200f99f5ddf8b3d53fa7b95fd957977fee39158efc13356b883a64d51a136b4b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/static-vs-dynamic-qr-codes/": {
+      "hash": "9285457a4430ded744d5600a777801d0cc8fe3c4b9408f97fb71b3dbe5bf56c1",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/svg-vs-png-vs-pdf-qr-code-export/": {
+      "hash": "ffd966e077f034a0d012b7a37602cc76ebd319118e50728d3d0a6251dd0eb8bb",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/what-is-quishing-qr-code-phishing/": {
+      "hash": "7c6ccec76d4de0187dc505f97d73ca66163a0dc284d337a035533d9170a2e969",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/whatsapp-web-qr-code-troubleshooting/": {
+      "hash": "1913de34ec361a8a4c05adaa00e78aee51b3bde2c7740930a5131023dfa47f61",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/blog/wifi-qr-code-for-hotels/": {
+      "hash": "76c4ee79c6aa73b8549dd8d68b44f904195782fe102ac2edbf17fe258b77cdf9",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/contact/": {
+      "hash": "f26783ede7652411691ad2ec19fd04d8dbf4756e814422300bee5c89717a2e4c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/email-qr-code/": {
+      "hash": "2803523d45b48e45f153ad2be77cf310c4fc7537f11c68f0f31758844b98b0b3",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/event-qr-code/": {
+      "hash": "ac1776eab70dd7edb1d51d124a47661f831d35ff932dc7d0339ac816ce231cf5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/free-qr-code-generator/": {
+      "hash": "9befdf561a831b680f05b44193bfa3450248bedbab136076dce28baf487e2f0e",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/how-to-use/": {
+      "hash": "ed5d108b204165c80e9e95107c1c1a74294d92f1e556dd57dd91798625e84a87",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/": {
+      "hash": "438d95f38259bcb10cd213549a5f4437dbe3245e12787d80b5586c4ddfb024f9",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/privacy-policy/": {
+      "hash": "3e9afcde297dbe1f4b0c273292a2755873b7e850815f4df91b4d551e1ed19749",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/qr-code-scannen/": {
+      "hash": "46364f83c6e8804296f30230f4537a743e78d06c6aaa04ae845dad1727b23c90",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/qr-code-with-logo/": {
+      "hash": "890cabe677de1616773525325d574f134638fe16e9201da853d318ac88cf41b4",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/terms/": {
+      "hash": "138d62b98c896048e7a96d4e0c2dde6d7317b337b2644333e00472ea623d8d2f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/url-qr-code-generator/": {
+      "hash": "020078aad715291f30145ab65be0baac99042e56cbb33d6b3893d1038e3974d8",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/vcard-qr-code/": {
+      "hash": "ebbcadd72e5cb6cac9ea1c9f42fc22b81cc42fe5575cca1e10af0100df36eea0",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/de/wifi-qr-code/": {
+      "hash": "075b8595583c7f9a2ce0f948dd29fb3eb2d9fb586a59b2a3b30016e602b1b4d5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/email-qr-code/": {
+      "hash": "c3012563884a60747cc03d317d63853ad1fd9c0744934be76475e7babe604205",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/about/": {
+      "hash": "8062a429f4e68c6d61be9080063b2a8baf017737356081c86697969a49731982",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/how-to-add-qr-code-to-business-card/": {
+      "hash": "55707701515882fb78e17a58c6b5a49b6715a0f41394be3bb08f956ed8914724",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/how-to-scan-a-qr-code/": {
+      "hash": "6908d49c0086658842adfb29770e7086eedb61683efc0d571a3d1205b6bff658",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/how-to-scan-qr-code-from-screenshot/": {
+      "hash": "338339d08c24dbaba5d12a4d85bac73c140d686fec8630acc45cd287e2c5c390",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/": {
+      "hash": "a5bdff547a795799d7ea4848cf7c812a254e3f1c9ca88f9883f2a4f80a2fddaf",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-color-guide/": {
+      "hash": "84051d306767d3a73b359e20492060fba666eacaafd1185064f7a6fa41d57e6a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-design-best-practices-for-print/": {
+      "hash": "e20f5396c1d0a0a7189038b9725c5cd09e17d78d7d334296c898beff384b21ab",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-error-correction-explained/": {
+      "hash": "6473ec04ee9c8977ab5bb3a2894f4cf321eb07255744abadf504a15df9be03ba",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-for-google-maps/": {
+      "hash": "d422b655024da411b10d73164b354c1376fac7a9ce670d1b7510277b47d77b49",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-for-instagram/": {
+      "hash": "3226de995de439e2f4c3758eea03a085ebdf130bdb083a3320e2b2428a8fff17",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-for-restaurant-menu/": {
+      "hash": "5723c464bb6db7eda90ee3d491d5761bbd8db50ddaafd5d1d142f25735439057",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-for-whatsapp/": {
+      "hash": "c558fc036e985b1c04cbd92d126a4023880eaec482d5b59c2ead8e0d0a516743",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-for-youtube/": {
+      "hash": "2c315d64c8cf79e27ed7e316e1948bd76b20654316da5b3096f306fbd762db9c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-size-guide/": {
+      "hash": "6d88f1d43d9f2b449b4314c57b020a8f66ac6670b1ec15e365ba95db70da4948",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-trends/": {
+      "hash": "e1cc6b636486c273e687e44faa204b3b66382747decc8b6ff16cbbcfc017ea7d",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-code-vs-barcode/": {
+      "hash": "6eae838c3b96216149d17e42e9dabd72609c818b4ec88ef41b628ce20ce49884",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/qr-codes-for-real-estate/": {
+      "hash": "382ca37ff0bd40b93b31ee34a61dc33440c9c282c739cf6e2ba8e96ceb734996",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/static-vs-dynamic-qr-codes/": {
+      "hash": "e3e55ffe98a9a2f4f3798e7cea5c4426dd10d5e58518dd8d2556caef1706ba86",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/svg-vs-png-vs-pdf-qr-code-export/": {
+      "hash": "a2f5b5fa49b7a7d97a8109105ba967e6583fdf263f57728b532dd7fc54ae7971",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/what-is-quishing-qr-code-phishing/": {
+      "hash": "eb4585ac0f0b37281cc2516ee6b79d0cc5eec23ee985db7d0bd27ce92e70ba77",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/whatsapp-web-qr-code-troubleshooting/": {
+      "hash": "2f16637098ab310818b77735d8b7b4e9eb99144a6deec52d685da0e291bafb47",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/blog/wifi-qr-code-for-hotels/": {
+      "hash": "74177e41a5e1ea7e58124056b39b2127d0c642d814be3c439fbb3e2948fe93fb",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/contact/": {
+      "hash": "4be4f31dde8912059243d5e0f2d6a8296d066ca238747b7c81e6c83ade76153b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/email-qr-code/": {
+      "hash": "29ed4eefeff3114197db5af70d035c3d80e3271388e13b3d05f0fd2612841c6d",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/escanear-codigo-qr/": {
+      "hash": "d29a7c4ffeea5087c15ca74fa6bcc5b388d291f7c309deaf2c334138d5320990",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/event-qr-code/": {
+      "hash": "9dd22a4a57d27dd6a0f1ecd602c2d6e40761e2360cfd24130ba9a8c5a28c53a6",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/free-qr-code-generator/": {
+      "hash": "4f1e2502f6ac55e5dc89b7bad1212efb57d15679e29c0ec617b4d0a1e2e67346",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/how-to-use/": {
+      "hash": "f1761fbdfb290f7e2010c0369617d9618cd813e3cbf08c1ddfec3999ad393f58",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/": {
+      "hash": "4f9a71c4e711a49910cbd0e9d2a70bb26739989e4cb59c5097edaf8a12e47f0e",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/privacy-policy/": {
+      "hash": "78d7d9225609ba33a0c80dc854913ba5aa3f048e9b8a94ddef3c6784147bf9e2",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/qr-code-with-logo/": {
+      "hash": "bd7c860641f1f0fd8cd3a2bb5e49b9b6b03cd6e74134bfaf237038ba39845662",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/terms/": {
+      "hash": "b84ca2d43ba6c65c3f4a2dde9f1de6b61badc550ec7b191b308d7f7701e32321",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/url-qr-code-generator/": {
+      "hash": "fc667977fd6a7d36696125654430bd402460c55288d3c41c26f6d567e358724b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/vcard-qr-code/": {
+      "hash": "13e60552b16a5e3ebb8acf50a1549eeff1dfa144e179737dc097480070b3cc0f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/es/wifi-qr-code/": {
+      "hash": "04f0cc89aae3fcea402576659f12f0fc920ec13692527f456263be3cb62888ea",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/event-qr-code/": {
+      "hash": "4491bce46b3adfe8c07bb4d12f5210d0a7ae4a047e50a40344a30a2b3d03de5a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/free-qr-code-generator/": {
+      "hash": "6320496036684ec54bcfb271878bf8b7a8a9586daee7c3d09bc60051432bd634",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/how-to-use/": {
+      "hash": "5863c544b2852ad68852d5394372b4250d717b5d11e4b7635b2c337ccd07eee6",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/": {
+      "hash": "8a3bb2479a62293286375ff7a06c18cba48c5e657415115df2432eb948ad8b51",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/privacy-policy/": {
+      "hash": "2d3543a9b5eac8924fafdb53e6827651d65dccdb04a7142474f480abe7fafac9",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/about/": {
+      "hash": "40a5b2b6ae3e2e8b69cf12dfbed38afe9229a13a1235d336e673aca6edbf6d49",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/how-to-add-qr-code-to-business-card/": {
+      "hash": "9495271da901e32b51c72a145e0a547143a24886ebd6e9a417f351ca427a1518",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/how-to-scan-a-qr-code/": {
+      "hash": "3c739f610461c8fd4844f7c93a74bfe996725e4e595f4e37807544269a6af323",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/how-to-scan-qr-code-from-screenshot/": {
+      "hash": "fe4c172eb5902adfce79d9ff8ea05668996ebc65634325c964d8298fef099f22",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/": {
+      "hash": "4b39be2bb8ff1d8763dea44b8778b4cabe55dd214586aad4f43cafcf61604771",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-color-guide/": {
+      "hash": "dd828697ffad1dde773b122204913acf22d9a56465420a3c5e7e129cd3857a94",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-design-best-practices-for-print/": {
+      "hash": "8acd2d20df56459ec4ad8ec414e7fd09aa2755e135975e6be02053ee90d7737b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-error-correction-explained/": {
+      "hash": "3bc26f517c35aa9c5a5d268ac0c907a5fec7af9729b10607b48f5f31e10303c4",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-for-google-maps/": {
+      "hash": "954f8e58e487e1cc7737ed189c7e74ad638bcaaa2848570cc840448b8cc1bc8a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-for-instagram/": {
+      "hash": "a203b18d328091ead7d2dff8806bc2bac7416224e6b533bc1196616a3e1b6bf4",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-for-restaurant-menu/": {
+      "hash": "78d0e03985a91e1a06ca176c42c50984220cb352fc3f48116ca906930bd585ce",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-for-whatsapp/": {
+      "hash": "bdaf50bacae1e672ccad1a546640d1d90034d22bdfef900cc4741fdce4843271",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-for-youtube/": {
+      "hash": "e7cb48cac0f7bbad3b2c7838f0603cc5e9e7519d54585170929df48800d95c40",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-size-guide/": {
+      "hash": "bc3975e5261c095b1fc4ba0add417510bc087d0b021b2c5507b7667b530628d4",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-trends/": {
+      "hash": "0c38aeb46cf0d52f3b946704c91dc76aab1fae3d28dda7d6034581976bb2db8c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-code-vs-barcode/": {
+      "hash": "f2e9230904770b5b18bbe5535be4c838c78fa965a7c45ea0ae40ef8a35ec57d4",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/qr-codes-for-real-estate/": {
+      "hash": "fdd190eff72bf7c62f4dca3fb53f9c2ed87de746de4268958e030089f251c68f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/static-vs-dynamic-qr-codes/": {
+      "hash": "bda8f665ffa1ed80e3c279b4c8f3d1330fa0639dbe1e59609593edee1e407723",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/svg-vs-png-vs-pdf-qr-code-export/": {
+      "hash": "4c0fb96a5325f42159ebe599b938982793ed25ad83cd1d76b3e27bbd9b01c852",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/what-is-quishing-qr-code-phishing/": {
+      "hash": "cce89e7ad1e552159f03e591a1a1dd7c2e6cec50ffe81e754c6946f1460a2061",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/whatsapp-web-qr-code-troubleshooting/": {
+      "hash": "2581cc6dc4e1f8531e429fca8c1a25468a4d219279f1f0b889468a018f4d2377",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/blog/wifi-qr-code-for-hotels/": {
+      "hash": "a5456964a4ff65132bdfb7f425dc67563577185ee4f8280bae6ded79846421af",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/contact/": {
+      "hash": "d47dfb090ab14600defa82cf5409e788516ed32e5fb36a9e693ac478a23ba38a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/email-qr-code/": {
+      "hash": "cec28cd7862677ca1bf4bd31b7b152b00a7a1d51a5e1384ffa532dd16f90a5d5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/escanear-qr-code/": {
+      "hash": "78009344a925261e4f4ea460d7bdbdc98aab1db4af489a1ac27fa59562d65b84",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/event-qr-code/": {
+      "hash": "fa800d17cc706a711e9f0e46977026b20cb8fa8e169be5fedcd18d2870c91cf8",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/free-qr-code-generator/": {
+      "hash": "3a8013edb24709729d587887a4e763ddcd9279bef502a506b678c540547e4200",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/how-to-use/": {
+      "hash": "94d80ee5229f54be877ffd28bd112c9ad64160eb1298a9065083db3f031878d3",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/": {
+      "hash": "a8f3c3989c817549761a9339510472f5b148f6fe345ccc8d6dd3e8c27cce010e",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/privacy-policy/": {
+      "hash": "37be6f9da971472cf9d02c56e97603f70cebd081d2737cb208e510603f68a07c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/qr-code-with-logo/": {
+      "hash": "a9ae10472be76514934840eda66132bd0ce91aa3320237d88d54bd2efabca8f6",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/terms/": {
+      "hash": "302a0db468f8c806e1c60dbd8274e12b9b1cf4f40d46e31211925d40c9312694",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/url-qr-code-generator/": {
+      "hash": "31ac66dd4a28bb51597eafc7cd22f5ce5b9449a3aea710680a3ba5d748f67235",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/vcard-qr-code/": {
+      "hash": "fcbd7bfad99e0736a6eec3db8b5777c3bbdc001dac57f2a1a7db49658f6eca5c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/pt/wifi-qr-code/": {
+      "hash": "7f7f1219fe9fa5da24098f7887386552b4f5b0bd51981846b8cceb9e5bb4482c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/qr-code-scanner/": {
+      "hash": "ecc7a19782bd301b997ea4505c04c8ac5dcb7ef54be4328be76bab271b70e143",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/qr-code-with-logo/": {
+      "hash": "47c3013a64bc3512dd0392f65acc568925d2780885e2e67f3ff2e0e80777c80b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/terms/": {
+      "hash": "f2ae67a9be5c0a5155012f474a8076d6e0933e2cddd0937d09600c3f931b73d1",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/about/": {
+      "hash": "580933ac026d7550324ebf5b1aa6449eac506ba5212e85c72905348ca1dad5d6",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/how-to-add-qr-code-to-business-card/": {
+      "hash": "b68af42d2dc822ed333ad5b4873337dcccba8ae2de9889bed24970f75b36fe80",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/how-to-scan-a-qr-code/": {
+      "hash": "d3bdef4a0d34725ea36f9b5fe5d15cd3d69872046698f9dc5749844a22bb0e7c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/how-to-scan-qr-code-from-screenshot/": {
+      "hash": "9be24e831e5176a49f1ab739019919daa21dc1ec0b6cce3e7ac60b231f4a4516",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/": {
+      "hash": "f93711561e301a85296db4b79c722c5c25ef3fc6fcfddcc3ab459d2b7694b895",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-color-guide/": {
+      "hash": "03494aa1d535a6e957ab44028518b36604a711be27806151fe4354959fa1cd0f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-design-best-practices-for-print/": {
+      "hash": "aad1a580673151f460d050b03036855c80017cbfec4fcd782ca6cbf864d43848",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-error-correction-explained/": {
+      "hash": "c3c5c404e195852ba95351f648e6404f40b942d1074431478b1f8410f26c6868",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-for-google-maps/": {
+      "hash": "6f74913a0bbde26d05e3e314ad24acdcc38cc6560c76c3194ce8b7c1f8a70350",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-for-instagram/": {
+      "hash": "17ec831830fe33cbba51ed3a91d6055094a027ad6ab028067f17e3838a4eb8b5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-for-restaurant-menu/": {
+      "hash": "c521712b5c98eee36c620def5a23a17ddca64e35f38b3e0d7a0cfa33527f3500",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-for-whatsapp/": {
+      "hash": "ab65b21d44eedee7e13224ea6bb20df1c02b939e817e1989d5ee9656aee4b95a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-for-youtube/": {
+      "hash": "e5eb407aa2ede25b157297cc7861c3a7718c91f9fd49b127c2d036dd3813f903",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-size-guide/": {
+      "hash": "4def67fb1f51925f817d03aef06e776d558dee68df386bc54669467ec3ca2699",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-trends/": {
+      "hash": "ac4738b25d51278da300d4847f93db1d6cee23b98da0e04a0fb75f1267925749",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-code-vs-barcode/": {
+      "hash": "3c8484c4a632409d3fa2ef4095e87ac364c79c4d7561322a3f35fa76c51cc38c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/qr-codes-for-real-estate/": {
+      "hash": "c5f8d8a5f54af4bce180963e52663df80590b3c71b4f31d0c28017ad3f592ea3",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/static-vs-dynamic-qr-codes/": {
+      "hash": "c17867c83b09d6ad67640e28eef9ebbcf3306a3b86e08a9ab6069eda3cce8ede",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/svg-vs-png-vs-pdf-qr-code-export/": {
+      "hash": "5d82986983fa06f45558618ea32e487706ff780891ef3328b9b6985c1dce4b0f",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/what-is-quishing-qr-code-phishing/": {
+      "hash": "c1cd94322bd22c1752680d240d1cfec785a630593e6f2f3a600e317a06c15c52",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/whatsapp-web-qr-code-troubleshooting/": {
+      "hash": "4e16366e3ae1896f17636153f1f5f9a199e66e69302215ed7e0ea48055483507",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/blog/wifi-qr-code-for-hotels/": {
+      "hash": "21d3ad8c9c86d4af5548ad9f81bf11c23adbe7e22672c3f6c15ad501c7e91794",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/contact/": {
+      "hash": "9d8896bdeb94c1268d1e929154f9a83a9892e963fc9b63c4402b5dcdf46a1b5c",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/email-qr-code/": {
+      "hash": "b65df85d1fb577878f2e1709b921ea49fbb574c2888094c094c2a2ab46c4c8a4",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/event-qr-code/": {
+      "hash": "e656cbdef3011c1b94b04eb6c98ef80531497644f8b43336daf5187f726d0e33",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/free-qr-code-generator/": {
+      "hash": "31d0da32657453d438190b70e361fa5e3eefae4e1367826cf70d52c8d6c0723a",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/how-to-use/": {
+      "hash": "29f0b8ce32be99546fcf2436363c472e67fe1ad2917c9b5deb2e083471e90eb1",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/": {
+      "hash": "4fecfdc0676e2027f735a86b4b6eccc6dbd377713838ad00b225d1aef66a3c23",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/privacy-policy/": {
+      "hash": "9188be63cf6dfcd6d7ce2f7bbf2002f9a89a55c99afc4e74f23daedc7b0ad683",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/qr-code-with-logo/": {
+      "hash": "6af4e760bfd04d625b64af05d43fbb9c9897767e5956313ee0dd60f8a1e905a5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/qr-kod-okuyucu/": {
+      "hash": "48092adb447ef856d6213186abb4282ffa650aa2adee81cc6823244622870db5",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/terms/": {
+      "hash": "72b4886b9165da0ad554d9b52b63d60d68b6ed65a3a79bdbe4555a741efb6a3b",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/url-qr-code-generator/": {
+      "hash": "567cf53ab3eb6d1fc78079cc96dfc11ce2eb436b16a0b9b4cf761a74f2b5e227",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/vcard-qr-code/": {
+      "hash": "500e878c1692c79e49806a751e9bcf97c539a5d79435099c3806907ed6220a5e",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/tr/wifi-qr-code/": {
+      "hash": "8e1b37a14faee5d5fa80e193f61b34ec12b4344f011ef37adc1e72a8c3a708fc",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/url-qr-code-generator/": {
+      "hash": "b63662a949b614ff54b1dbc94bca616e2ca3639a3daf7e03d05afa28a55769d8",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/vcard-qr-code/": {
+      "hash": "7bc79d47b6f249a24d33fc105c458f95ee34ac46af5d7483481f0299120125d1",
+      "lastSubmittedAt": 1796846637480
+    },
+    "https://generatecustomqr.com/wifi-qr-code/": {
+      "hash": "4402254140e118a82c87cc075bc3c67b93dab7aac8375cff6d51ca5bebcaf13d",
+      "lastSubmittedAt": 1796846637480
+    }
+  }
+}

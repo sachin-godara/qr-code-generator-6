@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2026-12-09T19:48:14.656Z",
+  "feeds": {
+    "https://generatecustomqr.com/rss.xml": {
+      "hash": "81e24e17cb7f5ed08f756730db3056b11a13321c0dc8afd7745ea01921fadc52",
+      "lastPingedAt": 1796845694656
+    },
+    "https://generatecustomqr.com/es/rss.xml": {
+      "hash": "3276cdb98546b5317f2d135af549a1271d87b586c5d504f1445ec5ef20eaf87c",
+      "lastPingedAt": 1796845694656
+    },
+    "https://generatecustomqr.com/pt/rss.xml": {
+      "hash": "47f4e5eab872f79da24ee038bc78d34c25ddceb46d5ed3dfbd052efa0edb7f7a",
+      "lastPingedAt": 1796845694656
+    },
+    "https://generatecustomqr.com/de/rss.xml": {
+      "hash": "09b3c0cc1518236714be3b3273fd0a6aed2bce528c02a108925d72783b702ff8",
+      "lastPingedAt": 1796845694656
+    },
+    "https://generatecustomqr.com/tr/rss.xml": {
+      "hash": "d8686df6e14a8b2ab7837cfc14f3a3feb1ea53c31d002db20fd121a0b8db5e8a",
+      "lastPingedAt": 1796845694656
+    }
+  }
+}
