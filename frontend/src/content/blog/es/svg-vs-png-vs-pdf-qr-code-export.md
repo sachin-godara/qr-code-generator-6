@@ -2,6 +2,9 @@
 title: "SVG vs PNG vs PDF para Códigos QR — Guía Completa de Exportación (2026)"
 description: "Aprende cuándo exportar códigos QR en SVG, PNG o PDF. Comprende la escalabilidad vectorial, los 300 DPI de imprenta y cómo evitar impresiones borrosas."
 pubDate: 2026-08-25
+updatedDate: 2026-12-08
+heroImage: "/blog/heroes/svg-vs-png-vs-pdf-qr-code-export.webp"
+heroImageAlt: "Diagrama comparativo de exportación QR en formatos vectoriales SVG, mapa de bits PNG y documento PDF de impresión a 300 DPI"
 author: "Equipo GenerateCustomQR"
 keywords: "svg vs png codigo qr, formatos de exportacion qr, descargar qr vector, qr pdf imprimir, qr alta resolucion"
 category: "comparisons"
@@ -31,6 +34,8 @@ En esta guía comparamos **SVG, PNG y PDF** para que elijas siempre el formato i
 
 ## Comparativa Rápida: SVG vs PNG vs PDF
 
+Los formatos de exportación QR difieren en escalado matemático, resolución de imprenta y renderizado web según la norma [ISO/IEC 18004](https://www.iso.org/standard/83389.html). Formatos vectoriales como [W3C SVG 2](https://www.w3.org/TR/SVG2/) y [PDF ISO 32000-2](https://www.iso.org/standard/75839.html) mantienen bordes nítidos de 300+ DPI a cualquier tamaño, mientras que los mapas de bits [W3C PNG](https://www.w3.org/TR/png-3/) sirven para pantallas fijas.
+
 | Característica | SVG (Vector) | PNG (Píxeles) | PDF (Vector) |
 | :--- | :--- | :--- | :--- |
 | **Tipo de Gráfico** | Vector Matemático | Mapa de Bits | Documento Vectorial |
@@ -39,11 +44,13 @@ En esta guía comparamos **SVG, PNG y PDF** para que elijas siempre el formato i
 | **Transparencia** | Sí | Sí | Sí |
 | **Calidad de Impresión** | Óptima (300+ DPI) | Limitada por píxeles | Óptima (300+ DPI) |
 
+> «La norma ISO/IEC 18004 exige una zona de silencio de al menos cuatro módulos de ancho rodeando los cuatro lados del código QR para evitar interferencias de lectura.» — [Estándares QR de Denso Wave](https://www.qrcode.com/en/about/standards.html)
+
 ---
 
 ## 1. SVG (Scalable Vector Graphics) — La Elección del Diseñador
 
-Los archivos SVG calculan los módulos del código QR mediante fórmulas matemáticas vectoriales y no mediante una cuadrícula estática de píxeles.
+Los archivos [W3C SVG 2](https://www.w3.org/TR/SVG2/) definen los módulos del código QR mediante coordenadas vectoriales XML matemáticas en lugar de píxeles fijos. Los diseñadores amplían trazados SVG desde etiquetas de 10 mm hasta vallas de 10 metros sin pixelación, manteniendo archivos ligeros por debajo de 10 KB para carga instantánea.
 
 <div class="blog-flow-grid">
   <div class="blog-flow-card highlight">
@@ -69,11 +76,13 @@ Los archivos SVG calculan los módulos del código QR mediante fórmulas matemá
   </div>
 </div>
 
+> «SVG define gráficos vectoriales en XML para que formas, trazados y contornos escalen limpiamente en cualquier resolución sin pérdida por muestreo.» — [Especificación W3C SVG 2](https://www.w3.org/TR/SVG2/)
+
 ---
 
 ## 2. PNG (Portable Network Graphics) — El Estándar Digital y Web
 
-PNG es un formato de imagen sin pérdidas que almacena los datos como una matriz exacta de píxeles con soporte de transparencia.
+El formato [W3C PNG](https://www.w3.org/TR/png-3/) almacena imágenes rasterizadas sin pérdidas como una matriz exacta de píxeles con soporte completo de transparencia alfa. Exportar códigos QR a 1024×1024 píxeles o superior garantiza nitidez absoluta en cabeceras web, presentaciones y correos electrónicos sin bordes borrosos.
 
 - **Uso Recomendado:** Cabeceras web, diapositivas de presentaciones, firmas de correo electrónico y aplicaciones móviles.
 - **Limitación:** No se puede ampliar más allá de sus dimensiones originales sin perder nitidez.
@@ -82,16 +91,18 @@ PNG es un formato de imagen sin pérdidas que almacena los datos como una matriz
 
 ## 3. PDF (Portable Document Format) — El Estándar de Imprenta
 
-El formato PDF encapsula la geometría vectorial dentro de un documento estructurado.
+El formato [PDF ISO 32000-2](https://www.iso.org/standard/75839.html) encapsula geometría vectorial limpia dentro de un documento cerrado listo para prensa. Imprentas comerciales y fabricantes de envases utilizan archivos PDF para preservar medidas exactas en milímetros, bordes nítidos y perfiles de color sin cambios accidentales de escala en preimpresión.
 
 - **Uso Recomendado:** Envío directo de archivos a talleres de impresión, rotulistas y fabricantes de packaging.
 - **Ventaja:** Fija las medidas exactas en milímetros o pulgadas, evitando desajustes accidentales de escala en la imprenta.
+
+> «La norma ISO 32000-2 especifica el formato PDF para preservar la geometría exacta de página y la fidelidad visual independientemente del software o impresora.» — [Estándar ISO 32000-2](https://www.iso.org/standard/75839.html)
 
 ---
 
 ## 4. Vectores Puros frente a Contenedores de Alta Fidelidad a 300 DPI
 
-Al diseñar códigos QR personalizados, es fundamental que diseñadores e impresores conozcan cómo el diseño influye en la estructura del archivo:
+El estilo visual de un código QR determina si el archivo exportado contiene trazados XML editables o gráficos incrustados a 300 DPI. Los códigos cuadrados estándar generan elementos `<path>` matemáticos puros, mientras que degradados, sombras y logotipos renderizan capas suavizadas a 300 DPI dentro de SVG y PDF según [Denso Wave](https://www.qrcode.com/en/about/standards.html).
 
 - **Códigos QR Estándar (Vectores Puros `<path>`):** Al generar un código QR clásico monocromo con módulos cuadrados, la exportación SVG genera elementos XML `<path>` matemáticos puros. Estos se escalan de forma infinita a cualquier tamaño de valla publicitaria sin pixelación y permiten la edición directa de nodos en Illustrator o Figma.
 - **Códigos QR Personalizados (Contenedores a 300 DPI de Alta Fidelidad):** Al activar personalizaciones visuales avanzadas (como puntos redondeados, marcos de ojos en forma de hoja, degradados de color, sombras suaves o logotipos en el centro), el motor gráfico genera ilustraciones suavizadas a **300 DPI de alta resolución** dentro de contenedores SVG (`<image>`) y PDF. Esto garantiza que las transiciones de color y los bordes orgánicos se impriman con máxima nitidez y mantengan una lectura óptica del 100% en todos los teléfonos móviles.
@@ -99,6 +110,8 @@ Al diseñar códigos QR personalizados, es fundamental que diseñadores e impres
 ---
 
 ## Matriz de Decisión: ¿Qué Formato Debes Elegir?
+
+Los equipos de producción eligen formatos QR equilibrando flujos de impresión física frente a canales digitales de píxeles fijos y el contraste 4.5:1 exigido por [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum). Usar SVG para maquetación vectorial, PDF para imprentas comerciales y PNG de 1024 px para pantallas evita reimpresiones costosas.
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -148,4 +161,4 @@ Al diseñar códigos QR personalizados, es fundamental que diseñadores e impres
 
 ## Descarga tu Código QR Vectorial Gratis
 
-Genera y descarga tu código QR personalizado en **SVG, PDF y PNG** de alta resolución sin coste en **[GenerateCustomQR](/es/)**.
+GenerateCustomQR exporta códigos QR listos para imprimir en SVG, PDF y PNG con zona de silencio obligatoria de 4 módulos según [ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) y contraste 4.5:1 de [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum). Utiliza el [generador de códigos QR gratis](/es/free-qr-code-generator/) en **[GenerateCustomQR](/es/)** y revisa nuestra [guía de diseño para imprenta](/es/blog/qr-code-design-best-practices-for-print/) y [guía de tamaños QR](/es/blog/qr-code-size-guide/).

@@ -75,40 +75,71 @@ const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   </nav>
 )}
 
-<script>
-  // High-performance IntersectionObserver Scrollspy
-  function initScrollSpy() {
-    const tocLinks = document.querySelectorAll('.toc-link');
-    if (!tocLinks || tocLinks.length === 0) return;
+<style>
+  .toc-list {
+    scroll-target-group: auto;
+  }
 
-    const headings = Array.from(document.querySelectorAll('article h2, article h3'));
+  .toc-link:is(:target-current, .target-current) {
+    color: var(--color-primary);
+    font-weight: 700;
+    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
+</style>
+
+<script>
+  // Modern CSS scroll-target-group scrollspy with IntersectionObserver fallback + aria-current sync
+  function initScrollSpy() {
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+    if (tocLinks.length === 0) return;
+
+    const headings = Array.from(document.querySelectorAll<HTMLElement>('article h2, article h3'));
     if (headings.length === 0) return;
 
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute('id');
-          if (id) {
-            tocLinks.forEach((link) => {
-              if (link.getAttribute('data-slug') === id) {
-                link.classList.add('text-primary', 'font-bold', 'bg-primary/10');
-                link.classList.remove('text-on-surface-variant', 'font-medium');
-              } else {
-                link.classList.remove('text-primary', 'font-bold', 'bg-primary/10');
-                link.classList.add('text-on-surface-variant', 'font-medium');
-              }
-            });
-          }
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      rootMargin: '-80px 0px -60% 0px',
-      threshold: 0.1,
+    headings.forEach((h) => {
+      if (!h.hasAttribute('tabindex')) {
+        h.setAttribute('tabindex', '-1');
+      }
     });
 
-    headings.forEach((h) => observer.observe(h));
+    const supportsScrollTargetGroup =
+      typeof CSS !== 'undefined' && CSS.supports('scroll-target-group: auto');
+
+    if (supportsScrollTargetGroup) {
+      const syncAriaCurrent = () => {
+        const activeLink = document.querySelector<HTMLAnchorElement>('.toc-link:target-current');
+        tocLinks.forEach((link) => {
+          link.setAttribute('aria-current', link === activeLink ? 'true' : 'false');
+        });
+      };
+      syncAriaCurrent();
+      document.addEventListener('scrollend', syncAriaCurrent);
+    } else {
+      const setActive = (id: string) => {
+        tocLinks.forEach((link) => {
+          const isActive = link.getAttribute('data-slug') === id;
+          link.classList.toggle('target-current', isActive);
+          link.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              if (id) setActive(id);
+            }
+          });
+        },
+        {
+          rootMargin: '-80px 0px -60% 0px',
+          threshold: 0.1,
+        }
+      );
+
+      headings.forEach((h) => observer.observe(h));
+    }
   }
 
   // Auto-close mobile TOC on link click

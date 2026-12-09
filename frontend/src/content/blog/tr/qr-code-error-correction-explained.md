@@ -2,9 +2,12 @@
 title: "QR Kod Hata Düzeltme Seviyeleri Açıklandı: Düşük, Orta, Yüksek ve Ultra (L, M, Q, H)"
 description: "QR kodlarda Reed-Solomon hata düzeltme seviyelerini (%7, %15, %25, %30) öğrenin. Logo yerleşimi ve garantili okunabilirlik için doğru seçimi yapın."
 pubDate: 2026-08-10
+updatedDate: 2026-12-08
 author: "GenerateCustomQR Ekibi"
 keywords: "qr kod hata düzeltme seviyeleri, qr kod hata duzeltme L M Q H, reed solomon hata duzeltme qr kod, logolu qr kod hata duzeltme, maksimum logo boyutu qr kod"
 category: "design-tips"
+heroImage: "/blog/heroes/qr-code-error-correction-explained.webp"
+heroImageAlt: "QR kodlarda %7 ile %30 arası veri kurtarma sağlayan Reed-Solomon L, M, Q ve H hata düzeltme seviyelerinin teknik şeması"
 readingTime: 8
 featured: false
 faqs:
@@ -33,7 +36,7 @@ Bu teknik rehberde hata düzeltmenin nasıl çalıştığını, **L, M, Q ve H S
 
 ## 4 QR Kod Hata Düzeltme Seviyesi
 
-Uluslararası QR kod standardı (ISO/IEC 18004) **dört farklı hata düzeltme kademesi** tanımlar. Her kademe, veri matrisine belirli bir oranda matematiksel yedeklilik baytı ekler:
+Dört ayrı Reed-Solomon kurtarma kademesi —Seviye L (%7), Seviye M (%15), Seviye Q (%25) ve Seviye H (%30)— hasarlı veya kapalı modülleri onarmak için [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) ve [Denso Wave hata düzeltme spesifikasyonu](https://www.qrcode.com/en/about/error_correction.html) tarafından standartlaştırılmıştır. Doğru kademe seçimi matris yoğunluğunu fiziksel aşınma direnci ve logo alanıyla dengeler.
 
 | Seviye | Tanımlayıcı | Veri Kurtarma Kapasitesi | Matris Yoğunluğu | En Uygun Kullanım Alanı |
 | :---: | :---: | :---: | :---: | :--- |
@@ -46,7 +49,7 @@ Uluslararası QR kod standardı (ISO/IEC 18004) **dört farklı hata düzeltme k
 
 ## Reed-Solomon Hata Düzeltme Arka Planda Nasıl Çalışır?
 
-Bir QR kod oluşturucu kodu çizdiğinde, URL karakterlerinizi yalnızca 1 ve 0'lara dönüştürmekle kalmaz. Özel **polinom denetim kodları (parity codewords)** hesaplar:
+QR kodlayıcılar, [Denso Wave QR standartlarına](https://www.qrcode.com/en/about/standards.html) uygun biçimde ikili veri yüküne Galois alanı Reed-Solomon polinom eşlik kod sözcükleri ekler ve Seviye H sembol bloklarının %30'unu yedekliliğe ayırır. [Google ML Kit Barcode Scanning](https://developers.google.com/ml-kit/vision/barcode-scanning) gibi görüntü işleme motorları eksik modülleri algıladığında cebirsel denklemler silinen bitleri hatasız çözer.
 
 <div class="blog-equation-card">
   <div class="blog-equation-segment data">
@@ -76,7 +79,7 @@ Hasarlı veya kapalı alan **hata düzeltme eşiğinin (%7–%30) altında kald�
 
 ## Hata Düzeltme ile Matris Yoğunluğu Arasındaki Denge
 
-Bilgisayar biliminde bedava bir kazanç yoktur. Hata düzeltme kapasitesini artırmak, karekoddaki toplam siyah ve beyaz modül sayısını artırır:
+Yüksek hata düzeltme eşliği, [Denso Wave sürüm tablosunda](https://www.qrcode.com/en/about/version.html) tanımlanan 40 sembol boyutu boyunca modül sayısını artırır; 45 karakterlik bir URL'yi Seviye L'de 25 × 25 Sürüm 2 matrisinden Seviye H'de 33 × 33 Sürüm 4 matrisine taşır. Daha sıkı ızgaralar daha büyük minimum baskı boyutu gerektirir.
 
 ### Örnek: 45 Karakterli Bir URL (`https://generatecustomqr.com/tr/url-qr-code`)
 
@@ -90,7 +93,9 @@ Bilgisayar biliminde bedava bir kazanç yoktur. Hata düzeltme kapasitesini art�
 
 ## Merkez Logo Matematiği: Logonuz Ne Kadar Büyük Olabilir?
 
-Özel markalı QR kod tasarlarken birçok tasarımcı logonun boyutunu aşırı büyüterek tarama hatasına neden olur.
+Markalı merkez logoları Seviye H (%30 maksimum kurtarma) altında toplam sembol alanının en fazla **%20 ila %25**'ini kaplamalı, böylece [Apple Camera](https://support.apple.com/en-us/102680) lenslerindeki odak bulanıklığı ve parlama için %8 güvenlik payı bırakmalıdır. Temiz dolgu halkaları marka görselini aktif zamanlama desenlerinden ve veri kodlarından ayırır.
+
+> **Denso Wave Eşlik Kuralı:** Seviye H (%30 kurtarma) altında gömülü merkez logolarının **toplam matris alanının %22'si veya altında** tutulması, düşük ışık gürültüsü ve baskı nokta kazancı için hayati Reed-Solomon payını korur.
 
 ### Logo Boyutlandırmasında Altın Oran:
 - **Seviye H'de Maksimum Logo Alanı**: Logo, toplam matris alanının **en fazla %20 ila %25'ini** kaplamalıdır.
@@ -100,6 +105,8 @@ Bilgisayar biliminde bedava bir kazanç yoktur. Hata düzeltme kapasitesini art�
 ---
 
 ## Gerçek Hayat Aşınma Senaryoları ve Önerilen Seviyeler
+
+Fiziksel kullanım koşulları perakende, konaklama ve lojistik süreçlerinde hata düzeltme tercihini belirler: Seviye H restoran masalarında %30'a kadar kimyasal aşınmaya dayanır, Seviye Q oluklu kargo kutularını %25 kurtarma ile korur ve Seviye M yüksek DPI dijital ekranlar ile e-posta imzalarında seyrek modül geometrisini sürdürür.
 
 | Gerçek Kullanım Senaryosu | Olası Fiziksel Riskler | Önerilen Seviye | Gerekçe |
 | :--- | :--- | :---: | :--- |
@@ -113,14 +120,20 @@ Bilgisayar biliminde bedava bir kazanç yoktur. Hata düzeltme kapasitesini art�
 
 ## Yüksek Hata Düzeltmeli QR Kod Üretirken 3 Kritik Kural
 
-1. **Bağlantılarınızı Kısa Tutun**: Seviye H'de 150 karakterlik bir URL, aşırı yoğun bir Versiyon 10 (57×57 modül) matrisi oluşturur. Şık ve net nokta desenleri için URL'lerinizi 50 karakterin altında tutun.
-2. **4.5:1 Kontrast Oranını Koruyun**: Yüksek yoğunluklu Seviye H kodlar düşük kontrasta karşı daha hassastır. Beyaz zemin üzerinde açık pastel renklerden kaçının.
-3. **Baskı İçin Vektörel SVG Formatında Dışa Aktarın**: Baskıda piksellenmeyi önlemek için daima ölçeklenebilir SVG veya 300 DPI PDF kullanın.
+Yüksek yedekli Seviye H sembolleri; 50 karakterin altındaki kısa URL'ler, [W3C WCAG 2.2 Contrast Minimum](https://www.w3.org/TR/WCAG22/#contrast-minimum) 4.5:1 kontrast oranları ve [W3C SVG 2](https://www.w3.org/TR/SVG2/) veya [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) vektör çıktılarıyla eşleştirildiğinde hatasız okunur. Bu üç mühendislik kısıtı baskıda yoğun Sürüm 10 modül sıkışmasını önler.
+
+> **ISO/IEC 18004 Vektör İlkesi:** Yoğun Seviye H sembolleri, Sürüm 4–10 arasındaki ince modüllerin baskı sırasında bulanıklaşmaması veya birleşmemesi için kayıpsız **SVG vektörü ya da 300+ DPI PDF** olarak dışa aktarılmalıdır.
+
+1. **Bağlantılarınızı Kısa Tutun**: Seviye H'de 150 karakterlik bir URL, aşırı yoğun bir Versiyon 10 (57×57 modül) matrisi oluşturur; şık ve okunaklı desenler için bağlantıları 50 karakterin altında tutun ve [QR kod boyut rehberimize](/tr/blog/qr-code-size-guide/) göz atın.
+2. **4.5:1 Kontrast Oranını Koruyun**: Yüksek yoğunluklu Seviye H kodlar düşük kontrasta karşı daha hassastır — [QR kod renk ve kontrast rehberimizdeki](/tr/blog/qr-code-color-guide/) kuralları uygulayın.
+3. **Baskı İçin Vektörel SVG Formatında Dışa Aktarın**: Baskıda piksellenmeyi önlemek için daima ölçeklenebilir SVG veya 300 DPI PDF kullanın ([SVG vs PNG vs PDF karşılaştırması](/tr/blog/svg-vs-png-vs-pdf-qr-code-export/)).
 
 ---
 
 ## Özet
 
+[ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) kapsamındaki Reed-Solomon hata düzeltmesi zorlu koşullarda güvenilir tarama sağlar: temiz dijital ekranlar için Seviye M (%15), sevkiyat ambalajları için Seviye Q (%25) ve merkez logolu tasarımlar için Seviye H (%30) seçilmelidir. Seri baskı öncesinde tüm seviyeleri test etmek maliyetli yeniden basım hatalarını ortadan kaldırır.
+
 - Logosuz standart web linkleri, dijital ekranlar ve genel pazarlama için **Seviye M (%15)** tercih edin.
-- Özel marka logosu eklediğinizde veya yoğun temaslı dış mekan baskılarında **Seviye H (%30)** kullanın.
+- [Özel logolu QR kod](/tr/qr-code-with-logo/) oluştururken veya yoğun temaslı dış mekan baskılarında **Seviye H (%30)** kullanın.
 - Tüm bu seviyeleri 47 nokta stiliyle ücretsiz olarak **[GenerateCustomQR](/tr/)** üzerinde test edin.

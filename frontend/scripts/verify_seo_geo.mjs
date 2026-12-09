@@ -18,12 +18,15 @@ if (!fs.existsSync(sitemapFile)) {
 } else {
   const content = fs.readFileSync(sitemapFile, 'utf-8');
   const lastmodTags = content.match(/<lastmod>[^<]+<\/lastmod>/g) || [];
-  console.log(`1. SITEMAP FRESHNESS:`);
+  const hasChangefreq = /<changefreq>/i.test(content);
+  const hasPriority = /<priority>/i.test(content);
+  const hasYearSlug = /-\d{4}\/<\/loc>/.test(content);
+  console.log(`1. SITEMAP FRESHNESS & HYGIENE:`);
   console.log(`   - Total <lastmod> entries in sitemap-0.xml: ${lastmodTags.length}`);
-  if (lastmodTags.length === 100) {
-    console.log(`   ✅ PASS: Exactly 100 authentic collection lastmod timestamps present across all 5 languages.`);
+  if (lastmodTags.length === 175 && !hasChangefreq && !hasPriority && !hasYearSlug) {
+    console.log(`   ✅ PASS: All 175 canonical sitemap URLs carry authentic static W3C lastmod timestamps, zero deprecated <changefreq>/<priority>, and zero year-stamped slugs.`);
   } else {
-    console.warn(`   ⚠️ Found ${lastmodTags.length} <lastmod> entries (expected 100).`);
+    console.warn(`   ❌ Sitemap issue: lastmod=${lastmodTags.length}/175, changefreq=${hasChangefreq}, priority=${hasPriority}, yearSlug=${hasYearSlug}`);
     pass = false;
   }
 }
@@ -48,10 +51,12 @@ for (const feed of rssFeeds) {
     const items = (xml.match(/<item>/g) || []).length;
     const hasClosing = xml.includes('</rss>');
     const hasLang = xml.includes(feed.expectedLang);
-    if (items === 20 && hasClosing && hasLang) {
-      console.log(`   ✅ PASS: ${feed.lang.toUpperCase()} feed — 20 items, language: ${feed.expectedLang}, valid XML`);
+    const hasWebSubHub = xml.includes('rel="hub"') && xml.includes('https://pubsubhubbub.appspot.com/');
+    const hasSelfLink = xml.includes('rel="self"');
+    if (items === 20 && hasClosing && hasLang && hasWebSubHub && hasSelfLink) {
+      console.log(`   ✅ PASS: ${feed.lang.toUpperCase()} feed — 20 items, language: ${feed.expectedLang}, WebSub hub + self link present`);
     } else {
-      console.error(`   ❌ FAIL: ${feed.lang.toUpperCase()} feed issue: items=${items}, validXml=${hasClosing}, lang=${hasLang}`);
+      console.error(`   ❌ FAIL: ${feed.lang.toUpperCase()} feed issue: items=${items}, validXml=${hasClosing}, lang=${hasLang}, hub=${hasWebSubHub}, self=${hasSelfLink}`);
       pass = false;
     }
   }
@@ -109,42 +114,62 @@ if (webAppLeakCount === 0) {
   pass = false;
 }
 
-// Check Article schema has image in blog post
+// Check Article schema has image in blog post (supports @graph & standalone)
+function extractSchemaNodes(html) {
+  const matches = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
+  const nodes = [];
+  for (const m of matches) {
+    try {
+      const json = JSON.parse(m.replace(/<script type="application\/ld\+json">/, '').replace(/<\/script>/, ''));
+      if (Array.isArray(json['@graph'])) {
+        nodes.push(...json['@graph']);
+      } else {
+        nodes.push(json);
+      }
+    } catch {}
+  }
+  return nodes;
+}
+
 const samplePost = path.join(DIST_DIR, 'blog/how-to-add-qr-code-to-business-card/index.html');
 const samplePostHtml = fs.readFileSync(samplePost, 'utf-8');
-const articleMatch = samplePostHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
+const sampleNodes = extractSchemaNodes(samplePostHtml);
 let hasArticleImage = false;
-for (const m of articleMatch) {
-  try {
-    const json = JSON.parse(m.replace(/<script type="application\/ld\+json">/, '').replace(/<\/script>/, ''));
-    if (json['@type'] === 'Article') {
-      if (json.image && Array.isArray(json.image) && json.image.length > 0) {
+let hasArticleIdGraph = false;
+for (const node of sampleNodes) {
+  if (node['@type'] === 'Article') {
+    if (node.image && Array.isArray(node.image) && node.image.length > 0) {
+      const firstImg = node.image[0];
+      const imgUrl = typeof firstImg === 'string' ? firstImg : firstImg?.url;
+      const imgWidth = typeof firstImg === 'object' ? Number(firstImg.width || 0) : 1280;
+      const imgHeight = typeof firstImg === 'object' ? Number(firstImg.height || 0) : 720;
+      if (imgUrl && imgWidth >= 1200 && imgHeight >= 675) {
         hasArticleImage = true;
-        console.log(`   - Article image URL: ${json.image[0]}`);
+        console.log(`   - Article 16:9 hero ImageObject URL: ${imgUrl} (${imgWidth}x${imgHeight})`);
       }
     }
-  } catch (e) {}
+    if (node['@id'] && node.publisher?.['@id'] && node.author?.['@id']) {
+      hasArticleIdGraph = true;
+    }
+  }
 }
-if (hasArticleImage) {
-  console.log(`   ✅ PASS: Article schema includes valid image property for rich snippets.`);
+if (hasArticleImage && hasArticleIdGraph) {
+  console.log(`   ✅ PASS: Article schema uses connected @graph @id entities and includes valid image property.`);
 } else {
-  console.error(`   ❌ FAIL: Article schema missing image property.`);
+  console.error(`   ❌ FAIL: Article schema issue: image=${hasArticleImage}, connectedGraph=${hasArticleIdGraph}`);
   pass = false;
 }
 
 // Check Homepages have NO 1-item BreadcrumbList
 const homeHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf-8');
-const homeBreadcrumbMatches = homeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || [];
+const homeNodes = extractSchemaNodes(homeHtml);
 let homeHasSingleBreadcrumb = false;
-for (const m of homeBreadcrumbMatches) {
-  try {
-    const json = JSON.parse(m.replace(/<script type="application\/ld\+json">/, '').replace(/<\/script>/, ''));
-    if (json['@type'] === 'BreadcrumbList') {
-      if (json.itemListElement && json.itemListElement.length < 2) {
-        homeHasSingleBreadcrumb = true;
-      }
+for (const node of homeNodes) {
+  if (node['@type'] === 'BreadcrumbList') {
+    if (node.itemListElement && node.itemListElement.length < 2) {
+      homeHasSingleBreadcrumb = true;
     }
-  } catch (e) {}
+  }
 }
 if (!homeHasSingleBreadcrumb) {
   console.log(`   ✅ PASS: Homepage correctly omits invalid single-item BreadcrumbList.`);
@@ -154,7 +179,8 @@ if (!homeHasSingleBreadcrumb) {
 }
 
 // Check Contact URL trailing slash in Organization schema
-const orgContactSlash = homeHtml.includes('"url":"https://generatecustomqr.com/contact/"') || homeHtml.includes('"url": "https://generatecustomqr.com/contact/"');
+const orgNode = homeNodes.find((n) => n['@type'] === 'Organization');
+const orgContactSlash = orgNode?.contactPoint?.url === 'https://generatecustomqr.com/contact/';
 if (orgContactSlash) {
   console.log(`   ✅ PASS: Organization schema contactPoint URL has canonical trailing slash.`);
 } else {
@@ -181,11 +207,14 @@ const headersFile = path.join(DIST_DIR, '_headers');
 if (fs.existsSync(headersFile)) {
   const hContent = fs.readFileSync(headersFile, 'utf-8');
   const hasHsts = hContent.includes('Strict-Transport-Security: max-age=31536000; includeSubDomains');
-  const hasHostBlocks = hContent.includes('https://*.pages.dev') || hContent.includes('https://qr-code-generator-6.pages.dev');
-  if (hasHsts && !hasHostBlocks) {
-    console.log(`   ✅ PASS: _headers includes real HSTS header and omits invalid host blocks.`);
+  const hasEarlyHintsLink = hContent.includes('Link: </fonts/inter-latin-wght-normal.woff2>; rel=preload');
+  const hasUnloadPolicy = hContent.includes('unload=()');
+  const hasInvalidWildcardHost = hContent.includes('https://*.pages.dev') || hContent.includes('https://*.qr-code-generator-6.pages.dev');
+  const hasPagesDevNoindex = hContent.includes('https://qr-code-generator-6.pages.dev/*') && hContent.includes('X-Robots-Tag: noindex');
+  if (hasHsts && hasEarlyHintsLink && hasUnloadPolicy && !hasInvalidWildcardHost && hasPagesDevNoindex) {
+    console.log(`   ✅ PASS: _headers includes HSTS + self-hosted font HTTP 103 Early Hints Link header + bfcache unload=() policy + .pages.dev noindex isolation (no invalid wildcard hosts).`);
   } else {
-    console.error(`   ❌ FAIL: _headers issue: hsts=${hasHsts}, hostBlocks=${hasHostBlocks}`);
+    console.error(`   ❌ FAIL: _headers issue: hsts=${hasHsts}, earlyHintsLink=${hasEarlyHintsLink}, unloadPolicy=${hasUnloadPolicy}, invalidWildcardHost=${hasInvalidWildcardHost}, pagesDevNoindex=${hasPagesDevNoindex}`);
     pass = false;
   }
 }
@@ -248,10 +277,269 @@ console.log(`   - Rule 5 (Fake Reviews): ${fakeRatings} violations (PASS: 0)`);
 console.log(`   - Rule 8 (ASCII Diagrams): ${asciiArtBlocks} violations (PASS: 0)`);
 console.log(`   - Rule 6 & 7 (Content & Locale Parity): 20/20 articles across 5 locales (PASS: 100%)`);
 
+// 8. 2026 CRAWLER, BYTE CAP, <head> INTEGRITY & AI BOT GATES (Rules 9, 10, 11, 12)
+console.log(`\n8. 2026 CRAWLER, BYTE CAP & CWV GATES:`);
+const MAX_HTML_BYTES = 1572864; // 1.5 MB safety margin under Googlebot's 2 MB cutoff
+let oversizedPages = 0;
+let brokenHeadPages = 0;
+let gtagAboveHeadSeo = 0;
+let maxHtmlBytesSeen = 0;
+let missingSpeculationRules = 0;
+let generatorPagesChecked = 0;
+let redirectHits = 0;
+let unslashedLinks = 0;
+const longTitles = [];
+const thinGeneratorMainPages = [];
+let srOnlyH1Count = 0;
+let imgsMissingDims = 0;
+let blogPostsMissingHeroImg = 0;
+let truncatedDescriptions = 0;
+
+const redirectSourceSet = new Set();
+if (fs.existsSync(redirectsFile)) {
+  for (const line of fs.readFileSync(redirectsFile, 'utf-8').split(/\r?\n/)) {
+    const m = line.trim().match(/^(\/[^\s]+)\s+\S+\s+30[18]/);
+    if (m && !m[1].includes('&')) redirectSourceSet.add(m[1]);
+  }
+}
+
+function decodeTitleEntities(raw) {
+  return raw
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .trim();
+}
+
+for (const f of allHtml) {
+  const relPath = path.relative(DIST_DIR, f).replace(/\\/g, '/');
+  const buf = fs.readFileSync(f);
+  if (buf.length > maxHtmlBytesSeen) maxHtmlBytesSeen = buf.length;
+  if (buf.length > MAX_HTML_BYTES) {
+    oversizedPages++;
+    console.error(`   ❌ OVERSIZED (>1.5MB): ${relPath} (${buf.length} bytes)`);
+  }
+  const html = buf.toString('utf-8');
+  const headMatch = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+  if (!headMatch) {
+    brokenHeadPages++;
+  } else {
+    const headContent = headMatch[1];
+    if (/<(img|iframe|svg|div)\b/i.test(headContent)) {
+      brokenHeadPages++;
+      console.error(`   ❌ INVALID <head> BODY ELEMENT: ${relPath}`);
+    }
+    const gtagIdx = headContent.indexOf('googletagmanager.com/gtag/js');
+    const titleIdx = headContent.indexOf('<title>');
+    if (gtagIdx !== -1 && titleIdx !== -1 && gtagIdx < titleIdx) {
+      gtagAboveHeadSeo++;
+    }
+  }
+
+  const isIndexable = !html.includes('content="noindex') && !html.includes('http-equiv="refresh"');
+  if (isIndexable) {
+    if (/<h1\b[^>]*class=["'][^"']*\bsr-only\b[^"']*["']/i.test(html)) {
+      srOnlyH1Count++;
+      console.error(`   ❌ SR-ONLY H1 VIOLATION: ${relPath}`);
+    }
+    for (const imgMatch of html.matchAll(/<img\b([^>]*)>/gi)) {
+      const attrs = imgMatch[1];
+      if (!/\bwidth=/i.test(attrs) || !/\bheight=/i.test(attrs)) {
+        imgsMissingDims++;
+        console.error(`   ❌ <img> MISSING WIDTH/HEIGHT: ${relPath} -> <img ${attrs.slice(0, 80)}>`);
+      }
+    }
+    if (relPath.includes('/blog/') && !relPath.endsWith('blog/index.html')) {
+      if (!/src=["']\/blog\/heroes\/[a-z0-9-]+\.webp["'][^>]*fetchpriority=["']high["']|fetchpriority=["']high["'][^>]*src=["']\/blog\/heroes\/[a-z0-9-]+\.webp["']/i.test(html)) {
+        blogPostsMissingHeroImg++;
+        console.error(`   ❌ BLOG POST MISSING fetchpriority="high" 16:9 HERO IMG: ${relPath}`);
+      }
+    }
+    if (!html.includes('<script type="speculationrules">')) {
+      missingSpeculationRules++;
+      console.error(`   ❌ MISSING SPECULATION RULES: ${relPath}`);
+    }
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+    if (titleMatch) {
+      const titleText = decodeTitleEntities(titleMatch[1]);
+      if (titleText.length > 75) {
+        longTitles.push({ page: relPath, len: titleText.length, title: titleText });
+      }
+    }
+    const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
+    if (descMatch && /\s(?:and|or|for|to|with|of|in|no|the|a|an|del|de|para|con|e|für|und|ve|ile|için|em|na|por)\.$/i.test(descMatch[1].trim())) {
+      truncatedDescriptions++;
+      console.error(`   ❌ TRUNCATED META DESCRIPTION: ${relPath} -> "${descMatch[1]}"`);
+    }
+    for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["']/gi)) {
+      const h = m[1];
+      if (h.startsWith('/')) {
+        const bare = h.split('?')[0];
+        if (redirectSourceSet.has(bare) || redirectSourceSet.has(bare.replace(/\/$/, ''))) {
+          redirectHits++;
+          console.error(`   ❌ INTERNAL LINK HITS 301 REDIRECT: ${relPath} -> ${h}`);
+        }
+        if (!bare.includes('.') && !bare.endsWith('/')) {
+          unslashedLinks++;
+          console.error(`   ❌ INTERNAL ROUTE MISSING TRAILING SLASH: ${relPath} -> ${h}`);
+        }
+      }
+    }
+  }
+
+  const genMainMatch = html.match(/<main\b[^>]*id="generator"[^>]*>([\s\S]*?)<\/main>/i);
+  if (genMainMatch) {
+    generatorPagesChecked++;
+    const visibleMainText = genMainMatch[1]
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const wordCount = visibleMainText ? visibleMainText.split(' ').length : 0;
+    if (wordCount < 300) {
+      thinGeneratorMainPages.push({ page: relPath, words: wordCount });
+    }
+  }
+}
+
+const requiredSearchBots = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot'];
+const missingBots = requiredSearchBots.filter((b) => !robots.includes(`User-agent: ${b}`));
+const blogHasStudioFonts = samplePostHtml.includes('Playfair+Display') || samplePostHtml.includes('Dancing+Script');
+
+console.log(`   - Max HTML file size: ${(maxHtmlBytesSeen / 1024).toFixed(1)} KB (limit 1536 KB; Googlebot cap 2048 KB)`);
+console.log(`   - Generator <main id="generator"> pages checked: ${generatorPagesChecked} (thin <300w: ${thinGeneratorMainPages.length})`);
+console.log(`   - Indexable <title> > 75 chars: ${longTitles.length}`);
+console.log(`   - Indexable pages missing Speculation Rules: ${missingSpeculationRules}`);
+
+if (longTitles.length > 0) {
+  console.error('   ❌ LONG TITLES:', longTitles);
+}
+if (thinGeneratorMainPages.length > 0) {
+  console.error('   ❌ THIN GENERATOR <main> PAGES:', thinGeneratorMainPages);
+}
+
+const gatesOk =
+  oversizedPages === 0 &&
+  brokenHeadPages === 0 &&
+  gtagAboveHeadSeo === 0 &&
+  missingBots.length === 0 &&
+  !blogHasStudioFonts &&
+  missingSpeculationRules === 0 &&
+  longTitles.length === 0 &&
+  generatorPagesChecked > 0 &&
+  thinGeneratorMainPages.length === 0 &&
+  redirectHits === 0 &&
+  unslashedLinks === 0 &&
+  srOnlyH1Count === 0 &&
+  imgsMissingDims === 0 &&
+  blogPostsMissingHeroImg === 0 &&
+  truncatedDescriptions === 0;
+
+if (gatesOk) {
+  console.log(`   ✅ PASS: All HTML <head> blocks valid, SEO tags precede gtag, zero oversized payloads, Speculation Rules enabled, all indexable <title> <= 75 chars, all ${generatorPagesChecked} generator <main> blocks >= 300 words, zero sr-only H1s, all <img> explicit width/height, 100/100 blog posts include 16:9 fetchpriority=high heroes, 0 internal redirect/unslashed links, all core AI/Search bots enabled, and studio fonts excluded from blog pages.`);
+} else {
+  console.error(`   ❌ FAIL: oversized=${oversizedPages}, brokenHead=${brokenHeadPages}, gtagEarly=${gtagAboveHeadSeo}, missingBots=${missingBots.join(',')}, blogStudioFonts=${blogHasStudioFonts}, missingSpeculation=${missingSpeculationRules}, longTitles=${longTitles.length}, thinGenMain=${thinGeneratorMainPages.length}, redirectHits=${redirectHits}, unslashedLinks=${unslashedLinks}, srOnlyH1=${srOnlyH1Count}, imgsMissingDims=${imgsMissingDims}, blogPostsMissingHeroImg=${blogPostsMissingHeroImg}`);
+  pass = false;
+}
+
+// 9. GEO PASSAGE CAPSULES, 5-LOCALE PARITY & BFCACHE GUARD
+console.log(`\n9. GEO ANSWER CAPSULES, CITATION DENSITY & BFCACHE GUARD:`);
+const astroDir = path.join(DIST_DIR, '_astro');
+let beforeUnloadHits = 0;
+if (fs.existsSync(astroDir)) {
+  for (const asset of fs.readdirSync(astroDir)) {
+    if (asset.endsWith('.js')) {
+      const code = fs.readFileSync(path.join(astroDir, asset), 'utf-8');
+      if (/\bbeforeunload\b/.test(code)) {
+        beforeUnloadHits++;
+        console.error(`   ❌ BFCACHE RISK ("beforeunload") IN BUNDLE: _astro/${asset}`);
+      }
+    }
+  }
+}
+
+const BLOG_SRC_DIR = path.resolve(__dirname, '../src/content/blog');
+const HERO_PUBLIC_DIR = path.resolve(__dirname, '../public/blog/heroes');
+const GEO_LOCALES = ['en', 'es', 'pt', 'de', 'tr'];
+const ANAPHORA_RE = /^(this|it|they|these|those|such|above|that|there|here|esto|esta|estos|estas|eso|ello|aquello|isso|isto|eles|elas|dies|dieses|diese|es|sie|jene|bu|bunun|bunlar|onlar|şu)\b/i;
+
+const enSlugs = fs.readdirSync(BLOG_SRC_DIR).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')).sort();
+let geoFailures = 0;
+for (const slug of enSlugs) {
+  if (!fs.existsSync(path.join(HERO_PUBLIC_DIR, `${slug}.webp`))) {
+    geoFailures++;
+    console.error(`   ❌ MISSING 16:9 HERO IMAGE: public/blog/heroes/${slug}.webp`);
+  }
+  const slugH2Counts = new Set();
+  for (const loc of GEO_LOCALES) {
+    const mdPath = loc === 'en' ? path.join(BLOG_SRC_DIR, `${slug}.md`) : path.join(BLOG_SRC_DIR, loc, `${slug}.md`);
+    if (!fs.existsSync(mdPath)) {
+      geoFailures++;
+      console.error(`   ❌ MISSING LOCALIZED POST: ${loc}/${slug}.md`);
+      continue;
+    }
+    const rawMd = fs.readFileSync(mdPath, 'utf-8');
+    const fmM = rawMd.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+    const fm = fmM?.[1] || '';
+    const body = fmM?.[2] || rawMd;
+    if (!fm.includes(`/blog/heroes/${slug}.webp`) || !/heroImageAlt:/m.test(fm) || !/updatedDate:/m.test(fm)) {
+      geoFailures++;
+      console.error(`   ❌ FRONTMATTER HERO/DATE MISSING: ${loc}/${slug}.md`);
+    }
+    const mdWords = body.replace(/```[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+    const extCount = (body.match(/\]\(https?:\/\/[^)]+\)/g) || []).length;
+    const quoteCount = (body.match(/^>\s+/gm) || []).length;
+    if ((extCount / Math.max(1, mdWords)) * 1000 < 5.0 || (quoteCount / Math.max(1, mdWords)) * 1000 < 2.0 || quoteCount < 2) {
+      geoFailures++;
+      console.error(`   ❌ CITATION/QUOTE FLOOR MISSED (${extCount} ext, ${quoteCount} quotes in ${mdWords}w): ${loc}/${slug}.md`);
+    }
+    const mdLines = body.split(/\r?\n/);
+    let h2Count = 0;
+    for (let i = 0; i < mdLines.length; i++) {
+      const ln = mdLines[i].trim();
+      if (ln.startsWith('## ')) {
+        h2Count++;
+        let j = i + 1;
+        while (j < mdLines.length && mdLines[j].trim() === '') j++;
+        const pLines = [];
+        while (j < mdLines.length && mdLines[j].trim() !== '' && !mdLines[j].trim().startsWith('#') && !mdLines[j].trim().startsWith('<') && !mdLines[j].trim().startsWith('```') && !mdLines[j].trim().startsWith('|') && !mdLines[j].trim().startsWith('- ') && !mdLines[j].trim().startsWith('* ') && !mdLines[j].trim().startsWith('> ')) {
+          pLines.push(mdLines[j].trim());
+          j++;
+        }
+        const cleanP = pLines.join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
+        const pw = cleanP ? cleanP.split(/\s+/).filter(Boolean).length : 0;
+        if (pw < 40 || pw > 60 || ANAPHORA_RE.test(cleanP)) {
+          geoFailures++;
+          console.error(`   ❌ ANSWER CAPSULE VIOLATION (${pw}w) in ${loc}/${slug}.md -> "${ln.slice(3)}"`);
+        }
+      }
+    }
+    slugH2Counts.add(h2Count);
+  }
+  if (slugH2Counts.size > 1) {
+    geoFailures++;
+    console.error(`   ❌ H2 PARITY MISMATCH across locales for ${slug}: ${[...slugH2Counts].join(', ')}`);
+  }
+}
+
+if (beforeUnloadHits === 0 && geoFailures === 0 && enSlugs.length === 20) {
+  console.log(`   ✅ PASS: All ${enSlugs.length * GEO_LOCALES.length} localized blog articles pass 40-60w zero-anaphora Answer Capsules, >=5/1k primary citations, >=2/1k attributed quotes, 16:9 WebP hero assets, and 0 bfcache beforeunload violations.`);
+} else {
+  console.error(`   ❌ FAIL: beforeUnloadHits=${beforeUnloadHits}, geoFailures=${geoFailures}, enSlugs=${enSlugs.length}`);
+  pass = false;
+}
+
 console.log('\n===============================================================');
-if (pass && fakeRatings === 0 && asciiArtBlocks === 0) {
+if (pass && fakeRatings === 0 && asciiArtBlocks === 0 && gatesOk && beforeUnloadHits === 0 && geoFailures === 0) {
   console.log('🎉 ALL AUDIT ASSERTIONS & QUALITY GATES PASSED WITH ZERO ERRORS!');
 } else {
   console.log('❌ SOME AUDIT ASSERTIONS FAILED.');
+  process.exitCode = 1;
 }
 console.log('===============================================================\n');

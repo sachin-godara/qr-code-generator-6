@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QRPreviewDisplay } from '@/react/preview/QRPreviewDisplay';
+import { MobileBottomBar } from '@/react/preview/MobileBottomBar';
+import { ensureStudioFontsLoaded } from '@/utils/loadStudioFonts';
 import { DownloadPanel } from '@/react/panels/DownloadPanel';
 import { TemplatesPanel } from '@/react/panels/TemplatesPanel';
 import { useDownloadStore } from '@/store/useDownloadStore';
@@ -195,5 +197,30 @@ describe('QRPreviewDisplay live animated canvas mounting', () => {
     fireEvent.click(neonCard!);
     expect(useDownloadStore.getState().downloadFormat).toBe('GIF');
     expect(useDownloadStore.getState().downloadSize).toBeLessThanOrEqual(1024);
+  });
+
+  it('sets explicit 128x128 dimensions and fetchPriority=high on mobile preview and injects studio fonts idempotently', () => {
+    render(
+      <MobileBottomBar
+        isLoading={false}
+        isFetching={false}
+        isError={false}
+        imageUrl="data:image/png;base64,mobile"
+        handleFullscreen={vi.fn()}
+        mobileMainTab="content"
+        setMobileMainTab={vi.fn()}
+        showMiniPreview={false}
+        isClientRendered={true}
+      />
+    );
+
+    const mobileImg = screen.getByAltText('QR Preview') as HTMLImageElement;
+    expect(mobileImg.getAttribute('width')).toBe('128');
+    expect(mobileImg.getAttribute('height')).toBe('128');
+    expect(mobileImg.getAttribute('fetchpriority')).toBe('high');
+
+    ensureStudioFontsLoaded();
+    ensureStudioFontsLoaded();
+    expect(document.querySelectorAll('link[data-studio-fonts="true"]').length).toBe(1);
   });
 });

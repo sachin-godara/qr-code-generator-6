@@ -59,42 +59,36 @@ function formatDate(date: Date): string {
   });
 }
 
-// Article structured data
+// Article structured data passed into SEOHead's unified @graph
 const postImage = post.data.image
   ? (post.data.image.startsWith('http') ? post.data.image : `https://generatecustomqr.com${post.data.image.startsWith('/') ? '' : '/'}${post.data.image}`)
   : "https://generatecustomqr.com/og-blog.jpg";
 
-const articleSchema = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "inLanguage": locale,
-  "headline": title,
-  "description": description,
-  "image": [postImage],
-  "datePublished": post.data.pubDate.toISOString(),
-  "dateModified": (post.data.updatedDate || post.data.pubDate).toISOString(),
-  "author": {
-    "@type": "Organization",
-    "name": "GenerateCustomQR Technical Editorial Team",
-    "url": "https://generatecustomqr.com/about/",
-    "logo": "https://generatecustomqr.com/favicon-96x96.png"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "GenerateCustomQR",
-    "url": "https://generatecustomqr.com/",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://generatecustomqr.com/apple-touch-icon.png",
-      "width": 180,
-      "height": 180
-    },
-    "publishingPrinciples": "https://generatecustomqr.com/about/"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": canonicalUrl
-  }
+const rawWordCount = (post.body || '')
+  .replace(/```[\s\S]*?```/g, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
+
+const heroImagePath = post.data.heroImage || null;
+const heroImageAltText = post.data.heroImageAlt || title;
+
+const articleMeta = {
+  headline: title,
+  description,
+  image: postImage,
+  ...(heroImagePath ? { heroImage: heroImagePath } : {}),
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate || post.data.pubDate).toISOString(),
+  authorName: post.data.author || "GenerateCustomQR Team",
+  authorUrl: post.data.authorUrl || `https://generatecustomqr.com${getLocalizedUrl(locale, '/about')}#editorial-team`,
+  ...(post.data.authorType ? { authorType: post.data.authorType } : {}),
+  ...(post.data.authorJobTitle ? { authorJobTitle: post.data.authorJobTitle } : {}),
+  ...(post.data.authorSameAs?.length ? { authorSameAs: post.data.authorSameAs } : {}),
+  articleSection: catLabel,
+  wordCount: rawWordCount > 0 ? rawWordCount : undefined,
+  keywords: post.data.keywords || undefined,
 };
 
 // Build FAQ structured data from frontmatter if available
@@ -107,20 +101,25 @@ const howTo = post.data.howToSteps && post.data.howToSteps.length > 0 ? {
   steps: post.data.howToSteps
 } : undefined;
 
-// Smart SERP title optimization (strict 50-65 chars for Google & Bing)
+// Smart SERP title optimization (preserve trailing modifiers up to 72 chars; avoid aggressive mid-phrase slicing)
 const brandSuffix = ' | GenerateCustomQR';
-const MAX_TITLE_LEN = 60; // Safe threshold accounting for HTML entity escaping like &amp;
+const MAX_TITLE_LEN = 72;
 let seoTitle = post.data.seoTitle ? post.data.seoTitle.trim() : '';
 
 if (!seoTitle) {
-  if (title.length + brandSuffix.length <= MAX_TITLE_LEN) {
-    seoTitle = `${title}${brandSuffix}`;
-  } else if (title.length <= MAX_TITLE_LEN) {
-    seoTitle = title;
+  const withoutGuideSuffix = title
+    .replace(/\s*[—–-]\s*(Complete Guide|Komplette Anleitung|Vollständige Anleitung|Guía Completa|Guia Completo|Tam Rehber|Kapsamlı Rehber)(?:\s*\(\d{4}\))?$/i, '')
+    .trim();
+  const baseCandidate = withoutGuideSuffix.length >= 22 ? withoutGuideSuffix : title;
+
+  if (baseCandidate.length + brandSuffix.length <= MAX_TITLE_LEN) {
+    seoTitle = `${baseCandidate}${brandSuffix}`;
+  } else if (baseCandidate !== title && baseCandidate.length <= MAX_TITLE_LEN) {
+    seoTitle = baseCandidate;
   } else {
     // 1. Try stripping trailing parenthetical annotations e.g. (2026), (Complete Guide)
     const withoutParens = title.replace(/\s*\([^)]*\)$/, '').trim();
-    if (withoutParens.length <= MAX_TITLE_LEN && withoutParens.length >= 30) {
+    if (withoutParens !== title && withoutParens.length <= MAX_TITLE_LEN && withoutParens.length >= 25) {
       seoTitle = withoutParens;
     } else {
       // 2. Try splitting on questions (e.g. "What is Quishing? ...")
@@ -134,9 +133,9 @@ if (!seoTitle) {
           seoTitle = parts[0].trim();
         } else {
           // 4. Word boundary truncation with connector stripping
-          let trimmed = title.slice(0, MAX_TITLE_LEN);
+          let trimmed = title.slice(0, Math.min(MAX_TITLE_LEN, title.length - 1));
           const lastSpace = trimmed.lastIndexOf(' ');
-          if (lastSpace > 30) {
+          if (lastSpace > 25) {
             trimmed = trimmed.slice(0, lastSpace);
           }
           seoTitle = trimmed
@@ -149,11 +148,9 @@ if (!seoTitle) {
   }
 }
 
-// Brand enrichment: if resolved title is concise (< 37 chars) and brand fits within 58 chars, append it
-if (seoTitle.length + brandSuffix.length <= 58 && !seoTitle.includes('GenerateCustomQR')) {
-  if (seoTitle.length < 37) {
-    seoTitle = `${seoTitle}${brandSuffix}`;
-  }
+// Brand enrichment: if resolved title still fits with brand suffix inside 72 chars, append it
+if (seoTitle.length + brandSuffix.length <= MAX_TITLE_LEN && !seoTitle.includes('GenerateCustomQR')) {
+  seoTitle = `${seoTitle}${brandSuffix}`;
 }
 ---
 <BaseLayout
@@ -167,17 +164,13 @@ if (seoTitle.length + brandSuffix.length <= 58 && !seoTitle.includes('GenerateCu
   breadcrumbs={breadcrumbs}
   faqs={faqs}
   howTo={howTo}
+  article={articleMeta}
   lastModified={(post.data.updatedDate || post.data.pubDate).toISOString()}
 >
-
-
-  <!-- Article JSON-LD Schema -->
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
-
   <div class="min-h-screen flex flex-col bg-surface">
     <Header locale={locale} />
 
-    <main class="flex-grow">
+    <main id="main-content" tabindex="-1" class="flex-grow">
       <!-- Reading Progress Bar -->
       <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
 
@@ -213,21 +206,53 @@ if (seoTitle.length + brandSuffix.length <= 58 && !seoTitle.includes('GenerateCu
               {description}
             </p>
 
-            <!-- Meta Row -->
-            <div class="flex items-center justify-between pt-4 border-t border-outline-variant/40 text-xs text-on-surface-variant">
+            <!-- Meta Row (100% visible dateModified + editorial parity) -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/40 text-xs text-on-surface-variant">
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                <div class="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                   GC
                 </div>
                 <div>
-                  <span class="font-bold text-on-surface block">{post.data.author || "GenerateCustomQR Team"}</span>
-                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                  <a
+                    href={`${getLocalizedUrl(locale, '/about')}#editorial-team`}
+                    class="font-bold text-on-surface hover:text-primary transition-colors block"
+                  >
+                    {post.data.author || "GenerateCustomQR Team"}
+                  </a>
+                  {post.data.authorJobTitle && (
+                    <span class="text-[11px] text-on-surface-variant block">{post.data.authorJobTitle}</span>
+                  )}
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                    {post.data.updatedDate && post.data.updatedDate.getTime() !== post.data.pubDate.getTime() && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <time datetime={post.data.updatedDate.toISOString()} class="font-semibold text-on-surface">
+                          {t(locale, 'blog.updatedOn', { date: formatDate(post.data.updatedDate) })}
+                        </time>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div class="text-[11px] font-semibold text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-md border border-outline-variant/40 hidden sm:block">
-                {t(locale, 'blog.updatedFor')}
+              <div class="text-[11px] font-semibold text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-md border border-outline-variant/40">
+                {t(locale, 'blog.editorialReviewed')}
               </div>
             </div>
+
+            {heroImagePath && (
+              <figure class="mt-4 overflow-hidden rounded-2xl border border-outline-variant/60 aspect-video bg-surface-container">
+                <img
+                  src={heroImagePath}
+                  alt={heroImageAltText}
+                  width="1280"
+                  height="720"
+                  fetchpriority="high"
+                  decoding="sync"
+                  class="w-full h-full object-cover"
+                />
+              </figure>
+            )}
           </div>
         </div>
       </header>
@@ -340,7 +365,7 @@ if (seoTitle.length + brandSuffix.length <= 58 && !seoTitle.includes('GenerateCu
         const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
         const progress = (window.scrollY / totalHeight) * 100;
         progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-      });
+      }, { passive: true });
     }
 
     if (document.readyState === 'loading') {

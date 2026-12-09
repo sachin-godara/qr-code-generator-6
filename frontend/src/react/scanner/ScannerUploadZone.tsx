@@ -67,6 +67,8 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                         <img
                           src={uploadedImagePreview}
                           alt={t('scanner.aria.uploadedPreview')}
+                          width={96}
+                          height={96}
                           className="w-full h-full object-contain opacity-65"
                         />
                       )}
@@ -107,6 +109,8 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                             <img
                               src={uploadedImagePreview}
                               alt={t('scanner.aria.uploadedAttempt')}
+                              width={80}
+                              height={80}
                               className="w-full h-full object-contain opacity-75"
                             />
                           )}
@@ -194,20 +198,10 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                 {!uploadedImagePreview && !isProcessingImage && !isDeepScanning && (
                   <div
                     ref={dropZoneRef}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={t('scanner.dropImage')}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        fileInputRef.current?.click();
-                      }
-                    }}
-                    className={`group relative rounded-lg px-6 py-9 sm:py-11 flex flex-col items-center justify-center text-center border transition-colors duration-150 ease-out cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${isDragging
+                    className={`group relative rounded-lg px-6 py-9 sm:py-11 flex flex-col items-center justify-center text-center border transition-colors duration-150 ease-out select-none ${isDragging
                       ? 'bg-[#eff6ff] border-[#2563eb]'
                       : 'bg-surface-bright border-outline-variant hover:border-zinc-400'
                       }`}
@@ -242,10 +236,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                       {t('scanner.dropSubtitle')}
                     </p>
 
-                    <div
-                      className="flex flex-wrap items-center justify-center gap-2 mb-5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="flex flex-wrap items-center justify-center gap-2 mb-5">
                       <button
                         id="browse-btn"
                         type="button"

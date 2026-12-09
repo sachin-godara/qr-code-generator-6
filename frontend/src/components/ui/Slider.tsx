@@ -20,8 +20,9 @@ export const Slider: React.FC<SliderProps> = ({
 }) => {
   const numericMin = Number(min);
   const numericMax = Number(max);
-  // Calculate percentage to fill the left side of the track
-  const percentage = Math.min(Math.max(((value - numericMin) / (numericMax - numericMin)) * 100, 0), 100);
+  const span = numericMax - numericMin;
+  // Calculate percentage to fill the active portion of the track via CSS custom property
+  const percentage = span > 0 ? Math.min(Math.max(((value - numericMin) / span) * 100, 0), 100) : 0;
   
   return (
     <input
@@ -31,10 +32,10 @@ export const Slider: React.FC<SliderProps> = ({
       step={step}
       value={value}
       onChange={(e) => onChange(parseFloat(e.target.value))}
-      className={`w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none transition-all ${className}`}
+      className={`w-full h-1.5 rounded-full appearance-none cursor-pointer transition-all ${className}`}
       style={{
-        background: `linear-gradient(to right, var(--color-accent, #18181b) ${percentage}%, var(--color-outline-variant, #e4e4e7) ${percentage}%)`,
-      }}
+        '--slider-progress': `${percentage}%`,
+      } as React.CSSProperties}
       {...props}
     />
   );

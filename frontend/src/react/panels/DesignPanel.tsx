@@ -109,7 +109,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(dotsScrollRef, "left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
+            className="carousel-scroll-btn absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -130,7 +130,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(dotsScrollRef, "right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
+            className="carousel-scroll-btn absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />

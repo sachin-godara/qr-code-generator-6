@@ -12,6 +12,7 @@ import { useHybridQRPreview } from "@/hooks/useHybridQRPreview"
 import { useDownloadStore } from "@/store/useDownloadStore"
 import { inferStudioContentType } from "./scanner/scannerUtils"
 import { fetchQRPreview } from "@/services/qrApi"
+import { ensureStudioFontsLoaded } from "@/utils/loadStudioFonts"
 import { ContentPanel } from "./panels/ContentPanel"
 
 const TemplatesPanel = lazy(() => import("./panels/TemplatesPanel").then((m) => ({ default: m.TemplatesPanel })));
@@ -38,6 +39,7 @@ function PanelLoadingSkeleton() {
 import { DesktopPreviewPane, MobileBottomBar, FullscreenLightbox } from "./preview"
 import { useTranslation } from "@/i18n/useTranslation"
 import { ReactLanguageSwitcher } from "./components/ReactLanguageSwitcher"
+import { BrandMark } from "./components/BrandMark"
 import {
   BookGuideIcon,
   CloseIcon,
@@ -194,16 +196,16 @@ function App() {
     };
   }, []);
 
+  // Lazy-load external Google Studio Fonts only when frame typography is needed
   useEffect(() => {
-    if (isFullscreen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+    const needsCustomFont =
+      activeTab === "Frames" ||
+      (settings.text_style && settings.text_style !== "none") ||
+      (settings.font_name && settings.font_name !== "Outfit (Modern)");
+    if (needsCustomFont) {
+      ensureStudioFontsLoaded();
     }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isFullscreen]);
+  }, [activeTab, settings.text_style, settings.font_name]);
 
   const [previewBg, setPreviewBg] = useState<"white" | "light" | "dark" | "transparent">("white");
   const [touchDistance, setTouchDistance] = useState<number | null>(null);
@@ -364,34 +366,12 @@ function App() {
     <div className="flex flex-col font-body-md text-on-surface bg-surface antialiased pt-14 border-b border-outline-variant">
       
       {/* TopNavBar with mobile hamburger */}
-      <nav className="fixed w-full top-0 z-50 bg-surface-container-lowest/95 border-b border-outline-variant backdrop-blur-md safe-top">
+      <nav aria-label="Primary" className="fixed w-full top-0 z-50 bg-surface-container-lowest/95 border-b border-outline-variant backdrop-blur-md safe-top">
         <div className="flex justify-between items-center h-14 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
           <div className="flex items-center gap-4 sm:gap-8">
             {/* Brand Wordmark */}
-            <a href={getLocalizedUrl(locale, '/')} className="flex items-center gap-2.5 group shrink-0" title="GenerateCustomQR — Home">
-              <div className="w-7 h-7 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm group-hover:drop-shadow-md transition-all">
-                  <defs>
-                    <mask id="app-logo-mask">
-                      <rect width="100" height="100" fill="white"/>
-                      <rect x="21" y="21" width="14" height="14" rx="4" fill="black"/>
-                      <rect x="65" y="21" width="14" height="14" rx="4" fill="black"/>
-                      <rect x="21" y="65" width="14" height="14" rx="4" fill="black"/>
-                    </mask>
-                  </defs>
-                  <g mask="url(#app-logo-mask)" fill="#18181b">
-                    <rect x="8" y="8" width="40" height="40" rx="12"/>
-                    <rect x="52" y="8" width="40" height="40" rx="12"/>
-                    <rect x="8" y="52" width="40" height="40" rx="12"/>
-                  </g>
-                  <g>
-                    <rect x="54" y="54" width="18" height="18" rx="6" fill="#18181b"/>
-                    <rect x="54" y="76" width="12" height="12" rx="4" fill="#71717a"/>
-                    <rect x="70" y="76" width="12" height="12" rx="4" fill="#18181b"/>
-                  </g>
-                </svg>
-              </div>
-              <span className="text-[15px] font-bold tracking-tight text-on-surface whitespace-nowrap">GenerateCustomQR</span>
+            <a href={getLocalizedUrl(locale, '/')} className="flex items-center group shrink-0" title="GenerateCustomQR — Home">
+              <BrandMark size="sm" />
             </a>
             <div className="hidden md:flex items-center gap-5 lg:gap-6">
               <button
@@ -503,11 +483,13 @@ function App() {
               return (
                 <button
                   key={tab.name}
+                  type="button"
                   onClick={() => {
                     setActiveTab(tab.name);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   title={tab.label}
+                  aria-current={isActive ? "step" : undefined}
                   className={`w-full flex items-center justify-center xl:justify-start gap-2.5 px-0 xl:px-3 py-2 rounded-lg text-[13px] font-medium tab-spring relative sidebar-item cursor-pointer ${isActive
                       ? "sidebar-item-active"
                       : "text-on-surface-variant hover:text-on-surface"
@@ -539,11 +521,14 @@ function App() {
                         {sidebarTabs.map((tab, i) => (
                           <button
                             key={tab.name}
+                            type="button"
                             onClick={() => {
                               setActiveTab(tab.name);
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
                             title={tab.label}
+                            aria-label={`${tab.label} (${i + 1}/${sidebarTabs.length})`}
+                            aria-current={tab.name === activeTab ? "step" : undefined}
                             className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                               tab.name === activeTab
                                 ? 'w-6 bg-accent'
@@ -767,12 +752,26 @@ function App() {
         isClientRendered={isClientRendered}
       />
       
-      {toast && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 z-50 popover-enter">
-          <ToastIcon name={toast.icon} />
-          <span className="text-sm font-semibold">{toast.message}</span>
-        </div>
-      )}
+      <div role="region" aria-label="Notifications" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="bg-primary text-on-primary px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 popover-enter"
+          >
+            <ToastIcon name={toast.icon} />
+            <span className="text-sm font-semibold">{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label={t("studio.preview.close") || "Close notification"}
+              className="ml-1 p-1 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+            >
+              <CloseIcon className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

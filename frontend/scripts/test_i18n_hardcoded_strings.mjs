@@ -43,7 +43,7 @@ if (contactPage.includes('placeholder="Jane Doe"') || contactPage.includes('plac
   fail('ContactPage.astro contains unlocalized English form placeholders');
 }
 
-for (const phrase of ['Custom Logo Loaded', 'Click or drag to replace', 'Icon Visual Style', 'Preset Logo Color', 'Clear all filters']) {
+for (const phrase of ['Custom Logo Loaded', 'Click or drag to replace', 'Icon Visual Style', 'Preset Logo Color', 'Clear all filters', 'alt="Uploaded logo preview"']) {
   if (logoPanel.includes(phrase)) fail(`LogoPanel.tsx contains hardcoded English phrase "${phrase}"`);
 }
 

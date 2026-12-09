@@ -75,6 +75,7 @@ htmlFiles.forEach(({ fullPath, relPath }) => {
   if (url.startsWith('/de/') || url === '/de') locale = 'de';
   else if (url.startsWith('/es/') || url === '/es') locale = 'es';
   else if (url.startsWith('/pt/') || url === '/pt') locale = 'pt';
+  else if (url.startsWith('/tr/') || url === '/tr') locale = 'tr';
 
   let type = 'Tool / Landing Page';
   if (url.includes('/blog/')) type = 'Blog Article';

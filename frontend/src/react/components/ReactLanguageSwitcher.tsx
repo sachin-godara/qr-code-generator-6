@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { locales, localeConfig, type Locale } from '../../i18n/config';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -56,19 +56,61 @@ export function FlagIcon({ code }: { code: Locale }) {
 export function ReactLanguageSwitcher({ className = '' }: { className?: string }) {
   const { t, locale: currentLocale } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [supportsPopover, setSupportsPopover] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const popoverId = useId();
+
+  useEffect(() => {
+    setSupportsPopover(
+      typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover')
+    );
+  }, []);
 
   const currentInfo = localeConfig[currentLocale] || localeConfig.en;
 
   useEffect(() => {
+    const popover = popoverRef.current;
+    if (!supportsPopover || !popover) return;
+
+    const handleToggle = (event: Event) => {
+      const open = (event as ToggleEvent).newState === 'open';
+      setIsOpen(open);
+      if (open && buttonRef.current && typeof CSS !== 'undefined' && !CSS.supports('position-area: block-end')) {
+        const rect = buttonRef.current.getBoundingClientRect();
+        popover.style.position = 'fixed';
+        popover.style.inset = 'auto';
+        popover.style.margin = '0';
+        popover.style.top = `${Math.round(rect.bottom + 6)}px`;
+        popover.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
+      }
+    };
+
+    popover.addEventListener('toggle', handleToggle);
+    return () => popover.removeEventListener('toggle', handleToggle);
+  }, [supportsPopover]);
+
+  useEffect(() => {
+    if (supportsPopover) return;
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [supportsPopover, isOpen]);
 
   const getTargetUrl = (targetLocale: Locale) => {
     if (typeof window === 'undefined') return targetLocale === 'en' ? '/' : `/${targetLocale}/`;
@@ -76,14 +118,27 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
     return getLocalizedUrl(targetLocale, cleanPath);
   };
 
+  const closeMenu = () => {
+    if (supportsPopover && popoverRef.current && typeof popoverRef.current.hidePopover === 'function') {
+      try {
+        popoverRef.current.hidePopover();
+      } catch {
+        setIsOpen(false);
+      }
+    } else {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <div ref={dropdownRef} className={`relative inline-block text-left ${className}`}>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        {...(supportsPopover ? { popoverTarget: popoverId } : { onClick: () => setIsOpen(!isOpen) })}
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-on-surface bg-surface-container-high/60 hover:bg-surface-container-highest border border-outline-variant/50 hover:border-primary/40 transition-all shadow-xs touch-press focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-controls={popoverId}
         aria-label="Change language"
       >
         <FlagIcon code={currentLocale} />
@@ -97,42 +152,46 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
         />
       </button>
 
-      {isOpen && (
+      {(supportsPopover || isOpen) && (
         <div
-          className="absolute right-0 mt-1.5 w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md"
-          role="menu"
-          aria-orientation="vertical"
+          ref={popoverRef}
+          id={popoverId}
+          {...(supportsPopover ? { popover: 'auto' } : {})}
+          className={`${supportsPopover ? 'anchored-dropdown' : 'absolute right-0 mt-1.5'} w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md`}
         >
           <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70 border-b border-outline-variant/30">
             {t('nav.language')}
           </div>
-          {locales.map((loc) => {
-            const info = localeConfig[loc];
-            const isCurrent = loc === currentLocale;
-            const targetUrl = getTargetUrl(loc);
+          <ul className="list-none m-0 p-0">
+            {locales.map((loc) => {
+              const info = localeConfig[loc];
+              const isCurrent = loc === currentLocale;
+              const targetUrl = getTargetUrl(loc);
 
-            return (
-              <a
-                key={loc}
-                href={targetUrl}
-                onClick={() => setIsOpen(false)}
-                className={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
-                  isCurrent
-                    ? 'bg-primary/10 text-primary font-bold'
-                    : 'text-on-surface hover:bg-surface-container hover:text-primary'
-                }`}
-                role="menuitem"
-              >
-                <span className="flex items-center gap-2">
-                  <FlagIcon code={loc} />
-                  <span>{info.name}</span>
-                </span>
-                {isCurrent && (
-                  <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />
-                )}
-              </a>
-            );
-          })}
+              return (
+                <li key={loc}>
+                  <a
+                    href={targetUrl}
+                    onClick={closeMenu}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
+                      isCurrent
+                        ? 'bg-primary/10 text-primary font-bold'
+                        : 'text-on-surface hover:bg-surface-container hover:text-primary'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <FlagIcon code={loc} />
+                      <span>{info.name}</span>
+                    </span>
+                    {isCurrent && (
+                      <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </div>

@@ -1,9 +1,10 @@
+import math
 import os
+import time
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from routers import generator, contact
 from limiter import limiter
@@ -28,8 +29,26 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), unload=()"
         return response
+
+def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    """Return HTTP 429 with an explicit integer Retry-After header for crawlers and clients."""
+    retry_after = 60
+    view_limit = getattr(request.state, "view_rate_limit", None)
+    if view_limit is not None:
+        try:
+            reset_in, _ = limiter.limiter.get_window_stats(view_limit[0], *view_limit[1])
+            retry_after = max(1, math.ceil(reset_in - time.time()))
+        except Exception:
+            retry_after = 60
+
+    response = JSONResponse(
+        status_code=429,
+        content={"error": f"Rate limit exceeded: {exc.detail}"},
+    )
+    response.headers["Retry-After"] = str(retry_after)
+    return response
 
 app = FastAPI(
     title="Custom QR Studio API",
@@ -38,7 +57,7 @@ app = FastAPI(
 )
 
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(LimitRequestBodyMiddleware)
 

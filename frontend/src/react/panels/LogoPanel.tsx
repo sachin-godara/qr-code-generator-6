@@ -82,7 +82,7 @@ export function LogoPanel() {
           {settings.logo_image ? (
             <div className="flex flex-row items-center gap-3 text-left">
               <div className="w-12 h-12 rounded-xl overflow-hidden border border-outline-variant/60 shadow-sm bg-white p-1 relative group/thumb transition-transform group-hover:scale-105 shrink-0">
-                <img src={settings.logo_image} alt="Uploaded logo preview" className="w-full h-full object-contain rounded-lg" />
+                <img src={settings.logo_image} alt={t("studio.logo.uploadedPreviewAlt")} width={48} height={48} className="w-full h-full object-contain rounded-lg" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-200 flex items-center justify-center rounded-lg z-20 backdrop-blur-[1px]">
                   <button
                     type="button"

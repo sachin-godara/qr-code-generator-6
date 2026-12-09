@@ -136,6 +136,7 @@
 
 .blog-prose p {
   margin-bottom: 1.25rem;
+  text-wrap: pretty;
 }
 
 .blog-prose a {
@@ -198,7 +199,7 @@
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.9em;
-  font-family: 'Courier Prime', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #18181b;
 }
 
@@ -625,7 +626,7 @@
 }
 
 .blog-mockup-value {
-  font-family: 'Courier Prime', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 700;
   color: #18181b;
   background: #f4f4f5;
@@ -665,7 +666,7 @@
 }
 
 .blog-endpoint-url {
-  font-family: 'Courier Prime', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.875rem;
   font-weight: 600;
   color: #0f172a;

@@ -2,6 +2,9 @@
 title: "QR Kodlar İçin SVG, PNG ve PDF Karşılaştırması — Nihai Baskı ve Web Dışa Aktarma Rehberi (2026)"
 description: "QR kodları ne zaman SVG, PNG veya PDF olarak indireceğinizi öğrenin. Vektör ölçekleme, 300 DPI baskı standartları ve net tarama ipuçları."
 pubDate: 2026-08-25
+updatedDate: 2026-12-08
+heroImage: "/blog/heroes/svg-vs-png-vs-pdf-qr-code-export.webp"
+heroImageAlt: "300 DPI baskıda keskin modül kenarlarını gösteren SVG vektör, PNG piksel ve PDF QR kod dışa aktarma formatları karşılaştırması"
 author: "GenerateCustomQR Ekibi"
 keywords: "svg vs png qr kod, qr kod disa aktarma formatlari, vektor qr kod indir, baski icin pdf qr kod, yuksek cozunurluklu qr kod"
 category: "comparisons"
@@ -31,6 +34,8 @@ Bu teknik rehberde baskı veya dijital projeleriniz için her zaman en doğru fo
 
 ## Hızlı Karşılaştırma: SVG, PNG ve PDF
 
+QR kod dışa aktarma formatları [ISO/IEC 18004](https://www.iso.org/standard/83389.html) standardı altında matematiksel ölçekleme, baskı çözünürlüğü ve tarayıcı işleme açısından temel farklar gösterir. [W3C SVG 2](https://www.w3.org/TR/SVG2/) ve [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) gibi vektör formatları her baskı boyutunda 300+ DPI keskinlik sunarken, [W3C PNG](https://www.w3.org/TR/png-3/) sabit pikselli ekranlar için uygundur.
+
 | Özellik | SVG (Vektörel) | PNG (Piksel Matrisi) | PDF (Vektörel Belge) |
 | :--- | :--- | :--- | :--- |
 | **Format Türü** | Matematiksel Vektör | Piksel Bitmap | Vektörel Belge |
@@ -39,11 +44,13 @@ Bu teknik rehberde baskı veya dijital projeleriniz için her zaman en doğru fo
 | **Şeffaflık Desteği** | Evet | Evet | Evet |
 | **Baskı Çözünürlüğü** | Kusursuz (300+ DPI) | Piksel boyutuna bağlıdır | Kusursuz (300+ DPI) |
 
+> "ISO/IEC 18004 standardı, çevredeki grafiklerin bulucu desen algılamasını bozmasını önlemek için QR sembolünün dört kenarı boyunca en az dört modül genişliğinde sessiz alan gerektirir." — [Denso Wave QR Kod Standartları](https://www.qrcode.com/en/about/standards.html)
+
 ---
 
 ## 1. SVG (Ölçeklenebilir Vektör Grafikleri) — Tasarımcıların Tercihi
 
-SVG dosyaları, QR kod modüllerini piksel kareleri yerine matematiksel vektör koordinatları (`<path>`) olarak tanımlar.
+Ölçeklenebilir Vektör Grafikleri ([W3C SVG 2](https://www.w3.org/TR/SVG2/)) dosyaları, QR kod modüllerini sabit renkli pikseller yerine matematiksel XML vektör koordinatları (`<path>`) olarak tanımlar. Tasarımcılar standart SVG yollarını 10 mm saat kadranından 10 metrelik panoya kadar piksellenmeden ölçekler ve anında yükleme için 10 KB altında tutar.
 
 <div class="blog-flow-grid">
   <div class="blog-flow-card highlight">
@@ -69,11 +76,13 @@ SVG dosyaları, QR kod modüllerini piksel kareleri yerine matematiksel vektör 
   </div>
 </div>
 
+> "SVG, şekillerin, yolların ve çizgilerin piksel örnekleme kaybı olmadan tüm cihaz çözünürlüklerinde temiz şekilde ölçeklenmesi için XML tabanlı vektör grafikleri tanımlar." — [W3C SVG 2 Şartnamesi](https://www.w3.org/TR/SVG2/)
+
 ---
 
 ## 2. PNG (Taşınabilir Ağ Grafikleri) — Web ve Dijital Standart
 
-PNG, kayıpsız bir piksel resim formatıdır. Veriyi tam bir piksel matrisi olarak saklar ve alfa şeffaflığı destekler.
+Taşınabilir Ağ Grafikleri ([W3C PNG](https://www.w3.org/TR/png-3/)), QR modüllerini tam alfa şeffaflığı desteğiyle kesin bir piksel matrisi olarak depolayan kayıpsız bir piksel resim formatıdır. Kodları 1024×1024 piksel veya üzerinde dışa aktarmak web afişleri, slaytlar ve e-postalarda bulanıklık olmadan keskin ekran görünümü sağlar.
 
 - **En İyi Kullanım:** Web sitesi afişleri, sunum slaytları, e-posta imzaları ve mobil uygulamalar.
 - **Sınırlama:** Orijinal piksel boyutunun ötesinde büyütüldüğünde bulanıklaşır ve piksellenir.
@@ -82,16 +91,18 @@ PNG, kayıpsız bir piksel resim formatıdır. Veriyi tam bir piksel matrisi ola
 
 ## 3. PDF (Taşınabilir Belge Formatı) — Ticari Matbaa Standardı
 
-PDF, temiz vektör geometrisini standartlaştırılmış bir belge kapsayıcısı içine gömer.
+Taşınabilir Belge Formatı ([ISO 32000-2](https://www.iso.org/standard/75839.html)), temiz QR vektör geometrisini kilitli, baskıya hazır bir belge kapsayıcısı içine gömer. Ticari matbaalar ve ambalaj üreticileri, baskı öncesi aşamada istenmeyen boyut kaymaları olmadan milimetre ölçülerini, keskin modül sınırlarını ve renk profillerini korumak için PDF kullanır.
 
 - **En İyi Kullanım:** Dosyaları doğrudan ticari matbaalara, tabelacılara ve ambalaj üreticilerine göndermek.
 - **Avantaj:** Tam milimetre veya inç ölçülerini koruyarak baskı öncesi üretimde istenmeyen boyut kaymalarını önler.
+
+> "ISO 32000-2, dijital belgelerin uygulama yazılımından veya yazıcı donanımından bağımsız olarak tam sayfa geometrisini ve görsel doğruluğu korumasını sağlayan PDF standardını tanımlar." — [ISO 32000-2 Standart Özeti](https://www.iso.org/standard/75839.html)
 
 ---
 
 ## 4. Saf Vektörler ile 300 DPI Yüksek Çözünürlüklü Kapsayıcılar
 
-Özel QR kodlar tasarlarken görsel stillerin dosya yapısını nasıl etkilediğini anlamak önemlidir:
+Özel QR kod tasarımı, dışa aktarılan dosyaların düzenlenebilir XML yolları mı yoksa 300 DPI yüksek çözünürlüklü gömülü grafikler mi içereceğini belirler. Klasik kare modüller saf `<path>` öğeleri üretirken, gradyan, gölge ve logolu tasarımlar [Denso Wave](https://www.qrcode.com/en/about/standards.html) uyumluluğu için SVG ve PDF içinde 300 DPI katmanlar oluşturur.
 
 - **Standart / Sade QR Kodlar (Saf Vektör `<path>`):** Kare noktalı klasik siyah-beyaz veya düz renkli bir kod oluşturduğunuzda, SVG çıktısı saf XML `<path>` öğeleri üretir. Bunlar devasa panolarda sıfır piksellenmeyle ölçeklenir ve Illustrator'da düğüm bazlı düzenlenebilir.
 - **Özel Tasarımlı QR Kodlar (300 DPI Yüksek Kaliteli Kapsayıcılar):** Yuvarlatılmış noktalar, yaprak göz çerçeveleri, çok tonlu gradyanlar, alt gölgeler veya merkez logo gibi gelişmiş stilleri etkinleştirdiğinizde; grafik motoru SVG (`<image>`) ve PDF kapsayıcıları içine gömülü **300 DPI yüksek çözünürlüklü** keskin antialiasing uygulanmış sanat eseri oluşturur. Bu, tüm matbaa sistemlerinde maksimum optik okunabilirlik sağlar.
@@ -99,6 +110,8 @@ PDF, temiz vektör geometrisini standartlaştırılmış bir belge kapsayıcıs�
 ---
 
 ## Dışa Aktarma Karar Matrisi: Hangi Formatı Seçmelisiniz?
+
+Üretim ekipleri QR dışa aktarma formatlarını seçerken fiziksel baskı süreçlerini sabit pikselli dijital kanallar ve [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) 4.5:1 kontrast sınırlarıyla dengeler. Vektör mizanpaj araçları için SVG, matbaalar için PDF ve ekranlar için 1024 px PNG seçmek maliyetli yeniden baskı ve tarama hatalarını önler.
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -148,4 +161,4 @@ PDF, temiz vektör geometrisini standartlaştırılmış bir belge kapsayıcıs�
 
 ## Ücretsiz Vektörel QR Kodunuzu İndirin
 
-Özel QR kodunuzu **SVG, PDF ve PNG** formatlarında **[GenerateCustomQR](/tr/)** üzerinden ücretsiz oluşturun ve indirin.
+GenerateCustomQR; [ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) gereği 4 modüllük sessiz alan ve [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) 4.5:1 kontrast oranıyla baskıya hazır SVG, PDF ve PNG QR kodları dışa aktarır. **[GenerateCustomQR](/tr/)** üzerindeki [ücretsiz statik QR kod oluşturucuyu](/tr/free-qr-code-generator/) kullanın, ardından [baskı tasarım rehberimiz](/tr/blog/qr-code-design-best-practices-for-print/) ve [QR kod boyut rehberimizle](/tr/blog/qr-code-size-guide/) ölçüleri doğrulayın.

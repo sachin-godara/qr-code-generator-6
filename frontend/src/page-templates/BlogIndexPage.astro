@@ -82,7 +82,7 @@ const keywordsMap: Record<Locale, string> = {
   <div class="min-h-screen flex flex-col bg-surface">
     <Header locale={locale} />
 
-    <main class="flex-grow">
+    <main id="main-content" tabindex="-1" class="flex-grow">
 
       <!-- ═══ HERO ═══ -->
       <section class="blog-hero py-10 sm:py-12 md:py-14 border-b border-outline-variant/50">
@@ -347,22 +347,52 @@ const keywordsMap: Record<Locale, string> = {
         }
       }
 
+      function activateCategoryButton(cat: string) {
+        activeCategory = cat;
+        filterBtns.forEach((b) => {
+          const btnCat = b.getAttribute('data-cat') || 'all';
+          if (btnCat === cat) {
+            b.classList.add('bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-xs', 'active-cat');
+            b.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant/60');
+          } else {
+            b.classList.remove('bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-xs', 'active-cat');
+            b.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant/60');
+          }
+        });
+      }
+
+      function syncCategoryHash(cat: string) {
+        if (!window.history?.replaceState) return;
+        const nextUrl =
+          cat === 'all'
+            ? `${window.location.pathname}${window.location.search}`
+            : `${window.location.pathname}${window.location.search}#category=${encodeURIComponent(cat)}`;
+        window.history.replaceState(null, '', nextUrl);
+      }
+
       filterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const cat = btn.getAttribute('data-cat') || 'all';
-          activeCategory = cat;
-
-          filterBtns.forEach((b) => {
-            b.classList.remove('bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-xs', 'active-cat');
-            b.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant/60');
-          });
-
-          btn.classList.add('bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-xs', 'active-cat');
-          btn.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant/60');
-
+          activateCategoryButton(cat);
+          syncCategoryHash(cat);
           filterArticles();
         });
       });
+
+      // Restore category selection from URL hash (#category=...) without creating query parameter URLs
+      try {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#category=')) {
+          const requestedCat = decodeURIComponent(hash.slice('#category='.length)).trim();
+          const hasMatchingBtn = Array.from(filterBtns).some((b) => b.getAttribute('data-cat') === requestedCat);
+          if (hasMatchingBtn) {
+            activateCategoryButton(requestedCat);
+            filterArticles();
+          }
+        }
+      } catch (e) {
+        // ignore invalid hash encodings
+      }
 
       if (searchInput) {
         searchInput.addEventListener('input', (e) => {

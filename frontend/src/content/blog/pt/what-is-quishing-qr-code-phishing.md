@@ -3,6 +3,9 @@ title: "O que é Quishing? Como Identificar e Evitar Golpes com QR Code (Guia 20
 seoTitle: "O que é Quishing? Guia de Proteção contra Golpes"
 description: "Guia completo 2026 sobre Quishing (phishing via QR code). Saiba como criminosos burlam filtros de e-mail, roubam tokens MFA e como proteger sua empresa."
 pubDate: 2026-08-25
+updatedDate: 2026-12-08
+heroImage: "/blog/heroes/what-is-quishing-qr-code-phishing.webp"
+heroImageAlt: "Diagrama de segurança ilustrando a cadeia de ataque de phishing com QR code quishing em quatro estágios e defesas corporativas"
 author: "Equipe de Pesquisa em Segurança GenerateCustomQR"
 keywords: "o que e quishing, golpe do qr code, seguranca qr code, como evitar quishing, protecao quishing empresas"
 category: "industry"
@@ -40,10 +43,12 @@ Ao contrário do phishing clássico por e-mail, o quishing mascara os links crim
 
 ## Por Que o Quishing Contorna Defesas Tradicionais
 
+Quishing (phishing via QR code) contorna defesas tradicionais codificando URIs maliciosos [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) dentro de imagens ópticas em vez de links de texto inspecionáveis. Segundo o [alerta PSA220118 do FBI IC3](https://www.ic3.gov/PSA/2022/PSA220118), o escaneamento transfere funcionários de computadores corporativos monitorados para celulares pessoais sem proteção de endpoint.
+
 Quatro fatores técnicos explicam por que golpes com QR codes superam filtros comuns de e-mail:
 
 | Fator de Risco | Phishing Clássico por Link | Ataque Quishing Óptico | Defesa Técnica |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | **Inspeção de E-mail** | Gateways analisam texto de URLs e links HTML | O link vai embutido em imagens PNG ou PDFs | Decodificação óptica e OCR nos filtros de e-mail |
 | **Dispositivo Alvo** | Computador corporativo protegido com EDR | Celular pessoal sem controle de segurança da empresa | Filtragem DNS via MDM e chaves físicas FIDO2 |
 | **Verificação Visual** | Usuário confere o link ao passar o mouse | O olho humano não consegue decifrar módulos QR | Validar sempre o domínio exibido pela câmera antes de tocar |
@@ -51,11 +56,13 @@ Quatro fatores técnicos explicam por que golpes com QR codes superam filtros co
 
 A força psicológica do quishing está na combinação de confiança visual e troca para o celular pessoal fora da rede corporativa.
 
+> "Cibercriminosos adulteram códigos QR para redirecionar vítimas a sites maliciosos que roubam credenciais e dados financeiros; verifique sempre a prévia da URL antes de abrir qualquer link." — [Aviso Público PSA220118 do FBI IC3](https://www.ic3.gov/PSA/2022/PSA220118)
+
 ---
 
 ## Anatomia do Quishing: A Cadeia de Ataque em 4 Fases
 
-O quishing aproveita a transição do computador corporativo seguro para o celular pessoal desprotegido:
+Campanhas de quishing com intermediário operam em uma cadeia estruturada de quatro fases que migra do e-mail corporativo para o roubo móvel de credenciais. Criminosos combinam iscas de [phishing definidas pelo NIST](https://csrc.nist.gov/glossary/term/phishing) com portais clonados para capturar cookies de sessão MFA ativos após o escaneamento fora da rede.
 
 <div class="blog-threat-container">
   <div class="blog-threat-header">
@@ -90,6 +97,8 @@ O quishing aproveita a transição do computador corporativo seguro para o celul
 
 ## Por Que Firewalls e Filtros de E-mail (SEGs) Falham
 
+Gateways de segurança de e-mail tradicionais (SEGs) analisam tags HTML e hiperlinks ASCII, deixando gráficos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) embutidos sem decodificação por padrão. Como cargas ópticas ocultam destinos em anexos PNG ou PDF e utilizam redirecionamentos tardios na nuvem, listas negras tradicionais deixam passar iscas ativas.
+
 Filtros de e-mail tradicionais analisam textos e links. Ao encontrar um link comum, verificam a reputação do domínio em listas de bloqueio.
 
 O quishing anula essa proteção:
@@ -98,9 +107,13 @@ O quishing anula essa proteção:
 2. **Redirecionamentos Posteriores:** A página inicial fica hospedada em serviços conhecidos (como SharePoint ou Google Docs) e só redireciona para o golpe horas depois.
 3. **Evasão de OCR:** Pequenos gradientes visuais confundem filtros automáticos, mas são lidos perfeitamente pelas câmeras dos celulares.
 
+> "Golpistas escondem links prejudiciais em códigos QR para roubar informações pessoais, frequentemente disfarçando mensagens falsas como avisos urgentes de entrega ou alertas de segurança." — [Orientação ao Consumidor da FTC](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information)
+
 ---
 
 ## Os 4 Principais Vetores de Quishing
+
+Criminosos exploram quatro vetores principais de quishing em caixas de entrada corporativas, parquímetros municipais, estabelecimentos de hospitalidade e redes Wi-Fi públicas. Conforme documentado pela [Federal Trade Commission (FTC)](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information), adesivos de vinil sobrepostos e falsos anexos de redefinição MFA enganam vítimas continuamente.
 
 ### 1. E-mails Falsos de Recadastramento de Autenticação (MFA)
 Mensagens simulando o suporte de TI exigindo atualização de segurança sob pena de bloqueio da conta em 24 horas.
@@ -118,6 +131,8 @@ Códigos espalhados em eventos promovendo "Wi-Fi Grátis" que conectam a roteado
 
 ## Cenários Típicos e Mecânica do Golpe
 
+Incidentes operacionais de quishing ocorrem tipicamente em anexos PDF corporativos simulando prazos urgentes de TI ou em totens de pagamento externos sem vigilância. Ambas as mecânicas exploram a confiança do usuário em fluxos visuais comuns e redirecionam navegadores móveis para páginas falsas antes da verificação do domínio [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986).
+
 ### Cenário 1: Alertas Urgentes de RH ou Autenticação em Anexo PDF
 Golpistas enviam PDFs com QR codes simulando expiração de MFA ou avisos internos. Ao escanear no celular, o usuário cai em um proxy reverso (AiTM) idêntico ao portal corporativo, capturando senha e cookie de sessão caso chaves FIDO2/WebAuthn não sejam exigidas.
 
@@ -127,6 +142,8 @@ Criminosos aplicam adesivos maliciosos diretamente sobre QR codes legítimos em 
 ---
 
 ## Estrutura de Links Fraudulentos
+
+Cibercriminosos ocultam destinos QR maliciosos usando domínios imitados, redirecionamentos abertos em buscadores confiáveis e cargas codificadas segundo a especificação [ZXing URI](https://github.com/zxing/zxing/wiki/Barcode-Contents). Compreender esses padrões estruturais e conferir os banners nativos da câmera no [iOS](https://support.apple.com/en-us/102680) e no [Android](https://support.google.com/camerafromgoogle/answer/12033278) revela links enganosos antes do toque.
 
 <div class="blog-endpoint-box">
   <span class="blog-endpoint-tag">Domínio Falso (Typosquatting)</span>
@@ -143,9 +160,13 @@ Criminosos aplicam adesivos maliciosos diretamente sobre QR codes legítimos em 
   <span class="blog-endpoint-url">data:text/html;base64,PHNjcmlwdD53aW5kb3cubG9jYXRpb249...</span>
 </div>
 
+> "Phishing é uma técnica para tentar adquirir dados confidenciais, como números de contas bancárias, por meio de uma solicitação fraudulenta em e-mail ou em um site." — [Centro de Recursos de Segurança Cibernética do NIST (CSRC)](https://csrc.nist.gov/glossary/term/phishing)
+
 ---
 
 ## Plano de Defesa Corporativa: 4 Camadas de Proteção
+
+Equipes de segurança corporativa neutralizam o phishing óptico combinando inspeção de e-mail por visão computacional, chaves FIDO2 vinculadas ao hardware, filtragem DNS móvel e simulações periódicas. Implantar leitura baseada na [Barcode Detection API](https://developer.mozilla.org/en-US/docs/Web/API/Barcode_Detection_API) e verificação zero-trust bloqueia o sequestro de sessões mesmo quando usuários escaneiam imagens comprometidas.
 
 <div class="blog-flow-grid">
   <div class="blog-flow-card">
@@ -181,6 +202,8 @@ Criminosos aplicam adesivos maliciosos diretamente sobre QR codes legítimos em 
 ---
 
 ## Checklist de Segurança para Usuários e Colaboradores
+
+A vigilância individual impede a maioria das adulterações físicas com adesivos e fraudes por e-mail quando combinada com prévias nativas de domínio no [Apple iPhone](https://support.apple.com/en-us/102680) e na [Câmera do Google](https://support.google.com/camerafromgoogle/answer/12033278). Conferir bordas duplas em placas e validar o domínio raiz HTTPS exato protege senhas bancárias, folha de pagamento e acessos.
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -238,7 +261,7 @@ Criminosos aplicam adesivos maliciosos diretamente sobre QR codes legítimos em 
 
 ## Por Que QR Codes Estáticos Diretos são Mais Seguros
 
-Riscos corporativos também surgem quando empresas dependem de redirecionadores dinâmicos de terceiros. Se a plataforma intermediária for invadida ou desativada, todos os códigos impressos podem ser desviados para destinos maliciosos.
+Plataformas intermediárias de QR dinâmico roteiam cada leitura por bancos de dados terceiros que expõem embalagens e placas impressas ao sequestro de contas. A codificação estática sob os padrões da [Denso Wave](https://www.qrcode.com/en/about/standards.html) grava o destino imutável diretamente na matriz geométrica, eliminando proxies intermediários e registros de telemetria.
 
 No **[GenerateCustomQR](/pt/)**, os códigos estáticos gravam o destino diretamente na matriz sem servidores proxy de redirecionamento na leitura (e a pré-visualização e exportação PNG rodam localmente no seu navegador):
 
@@ -246,9 +269,15 @@ No **[GenerateCustomQR](/pt/)**, os códigos estáticos gravam o destino diretam
 - **Sem Logs de Escaneamento:** Nenhuma informação de data, IP ou localização de leitura é gravada no momento do scan.
 - **Imune a Sequestro de Redirecionamento:** Como os dados ficam gravados no desenho, não podem ser alterados remotamente por invasões em contas terceiras.
 
+> "No iPhone e iPad, apontar o aplicativo Câmera integrado para um código QR exibe um banner de notificação com o domínio decodificado antes que o Safari abra o destino." — [Guia de Suporte da Apple para Códigos QR](https://support.apple.com/en-us/102680)
+
 ---
 
 ## Conclusão e Recomendações
+
+A defesa eficaz contra quishing combina verificação de domínio pelo usuário, autenticação por hardware FIDO2, codificação QR estática direta e inspeção offline antes de abrir URLs desconhecidas. Seguir os alertas do [FBI IC3](https://www.ic3.gov/PSA/2022/PSA220118) e da [FTC](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information) reduz a exposição de credenciais em caixas de entrada e pontos físicos.
+
+Veja também nosso [comparativo entre QR estáticos e dinâmicos](/pt/blog/static-vs-dynamic-qr-codes/) e aplique quatro medidas essenciais:
 
 1. **Treinamento:** Conscientize os funcionários a checar o domínio real ao abrir links via QR code.
 2. **Proteção FIDO2:** Adote chaves físicas vinculadas ao domínio para bloquear proxies de phishing.

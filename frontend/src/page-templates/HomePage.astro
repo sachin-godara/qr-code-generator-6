@@ -29,8 +29,8 @@ const allPosts = locale === 'es'
   : locale === 'tr'
   ? await getCollection('blog_tr')
   : await getCollection('blog');
-const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const recentPosts = sortedPosts.slice(0, 3);
+const sortedPosts = allPosts.toSorted((a, b) => (b.data.updatedDate || b.data.pubDate).valueOf() - (a.data.updatedDate || a.data.pubDate).valueOf());
+const recentPosts = sortedPosts.slice(0, 6);
 
 const howTo = {
   name: interpolateStudioMetrics(seo.howToName || "How to Create a Custom QR Code"),
@@ -241,12 +241,28 @@ const capabilityCards: Array<{
   title={interpolateStudioMetrics(seo.title)}
   description={interpolateStudioMetrics(seo.description)}
   keywords={seo.keywords}
+  pageType="generator"
   howTo={howTo}
   faqs={faqs}
+  skipTarget="#generator"
 >
-  <!-- Interactive QR Studio -->
-  <main id="generator">
-    <h1 class="sr-only">{t(locale, 'landing.introTitle')} — {t(locale, 'landing.introSub')}</h1>
+  <!-- Interactive QR Studio & Primary Landing Content -->
+  <main id="generator" tabindex="-1">
+    <div class="bg-surface border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight">
+            {t(locale, 'landing.introTitle')}
+          </h1>
+          <span class="hidden md:inline text-xs text-on-surface-variant truncate">
+            — {t(locale, 'landing.introSub')}
+          </span>
+        </div>
+        <span class="text-[11px] font-mono text-on-surface-variant shrink-0">
+          {t(locale, 'landing.versionUpdated')}
+        </span>
+      </div>
+    </div>
     {locale === 'es' ? (
       <QRGeneratorEs client:load />
     ) : locale === 'pt' ? (
@@ -258,11 +274,33 @@ const capabilityCards: Array<{
     ) : (
       <QRGeneratorEn client:load />
     )}
-  </main>
 
   <!-- 1. TECHNICAL SPEC STRIP & TRUST GUARANTEES -->
   <section class="border-b border-outline-variant bg-surface-container-lowest py-6 sm:py-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      {recentPosts.length > 0 && (
+        <div class="mb-5 pb-4 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+            <span class="font-mono font-semibold uppercase tracking-wider text-on-surface-variant shrink-0">
+              {t(locale, 'blog.updatedGuidesBadge')}:
+            </span>
+            {recentPosts.slice(0, 3).map((post, idx) => (
+              <>
+                {idx > 0 && <span class="text-outline" aria-hidden="true">·</span>}
+                <a
+                  href={getLocalizedUrl(locale, `/blog/${post.id}`)}
+                  class="font-medium text-on-surface hover:text-accent hover:underline truncate max-w-[260px]"
+                >
+                  {post.data.title}
+                </a>
+              </>
+            ))}
+          </div>
+          <a href={getLocalizedUrl(locale, '/blog')} class="font-semibold text-accent hover:underline shrink-0">
+            {t(locale, 'blog.viewAll')}
+          </a>
+        </div>
+      )}
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
           <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.dotCount}</span>
@@ -307,7 +345,7 @@ const capabilityCards: Array<{
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
 
     <!-- 2. INTERACTIVE REAL-QR TEMPLATE SHOWCASE -->
-    <section id="showcase" class="space-y-6">
+    <section id="showcase" class="below-fold-section space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="space-y-1.5 max-w-2xl">
           <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
@@ -322,7 +360,7 @@ const capabilityCards: Array<{
         </div>
         <button
           type="button"
-          onclick="window.dispatchEvent(new CustomEvent('open-studio-tab', { detail: { tab: 'Templates' } }));"
+          data-open-studio-tab="Templates"
           class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover transition-colors shrink-0 cursor-pointer self-start sm:self-auto"
         >
           <span>{t(locale, 'landing.showcase.browseAll', STUDIO_METRICS)}</span>
@@ -337,7 +375,6 @@ const capabilityCards: Array<{
             <button
               type="button"
               data-template-name={tpl.name}
-              onclick={`window.dispatchEvent(new CustomEvent('apply-qr-template', { detail: { name: '${tpl.name}' } }));`}
               class="group text-left bg-surface-container-lowest border border-outline-variant hover:border-accent/60 rounded-2xl p-3 transition-all hover:-translate-y-0.5 hover:shadow-sm flex flex-col justify-between gap-2.5 cursor-pointer"
             >
               <div class="aspect-square w-full rounded-xl bg-surface-container-low p-2.5 flex items-center justify-center overflow-hidden">
@@ -369,7 +406,7 @@ const capabilityCards: Array<{
     </section>
 
     <!-- 3. SUPPORTED FORMATS DIRECTORY (true 4-column desktop grid) -->
-    <section id="formats" class="space-y-6 pt-4 border-t border-outline-variant/70">
+    <section id="formats" class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
       <div class="max-w-2xl space-y-1.5">
         <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
           {t(locale, 'landing.formats.badge')}
@@ -386,7 +423,7 @@ const capabilityCards: Array<{
         {formatCards.map((card) => (
           <a
             href={card.url}
-            onclick={`if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.dispatchEvent(new CustomEvent('select-qr-content-type', { detail: { type: '${card.id}' } })); document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' }); }`}
+            data-select-qr-type={card.id}
             class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all duration-150 group flex items-start gap-3 cursor-pointer"
           >
             <div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors shrink-0 mt-0.5">
@@ -409,7 +446,7 @@ const capabilityCards: Array<{
     </section>
 
     <!-- 4. CORE CAPABILITIES (true 3-column grid, unified icons, zero rainbow boxes) -->
-    <section id="features" class="space-y-6 pt-4 border-t border-outline-variant/70">
+    <section id="features" class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
       <div class="max-w-2xl space-y-1.5">
         <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
           {t(locale, 'landing.features.badge')}
@@ -431,7 +468,7 @@ const capabilityCards: Array<{
             : card.studioTab
               ? {
                   type: 'button' as const,
-                  onclick: `window.dispatchEvent(new CustomEvent('open-studio-tab', { detail: { tab: '${card.studioTab}' } }));`,
+                  'data-open-studio-tab': card.studioTab,
                 }
               : {};
           return (
@@ -465,7 +502,7 @@ const capabilityCards: Array<{
     </section>
 
     <!-- 5. 5-STEP WORKFLOW STRIP -->
-    <section id="how-to-guide" class="space-y-6 pt-4 border-t border-outline-variant/70">
+    <section id="how-to-guide" class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
       <div class="max-w-2xl space-y-1.5">
         <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
           {t(locale, 'landing.tutorial.badge')}
@@ -494,7 +531,7 @@ const capabilityCards: Array<{
     </section>
 
     <!-- 6. SPLIT-COLUMN FAQ -->
-    <section id="faq" class="pt-4 border-t border-outline-variant/70">
+    <section id="faq" class="below-fold-section pt-4 border-t border-outline-variant/70">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5">
           <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
@@ -533,7 +570,7 @@ const capabilityCards: Array<{
 
     <!-- 7. LATEST FROM THE BLOG -->
     {recentPosts.length > 0 && (
-      <section class="space-y-6 pt-4 border-t border-outline-variant/70">
+      <section class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
         <div class="flex items-center justify-between gap-4">
           <h2 class="text-2xl font-extrabold text-on-surface tracking-tight">{t(locale, 'blog.latestFromBlog')}</h2>
           <a href={getLocalizedUrl(locale, '/blog')} class="text-sm font-semibold text-accent hover:text-accent-hover flex items-center gap-1 shrink-0">
@@ -558,6 +595,50 @@ const capabilityCards: Array<{
     )}
 
   </div>
+  </main>
 
   <Footer locale={locale} />
 </BaseLayout>
+
+<script>
+  function setupHomeLandingActions() {
+    if ((window as { __homeLandingActionsBound?: boolean }).__homeLandingActionsBound) return;
+    (window as { __homeLandingActionsBound?: boolean }).__homeLandingActionsBound = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+
+      const tabTrigger = target.closest<HTMLElement>('[data-open-studio-tab]');
+      if (tabTrigger) {
+        const tab = tabTrigger.dataset.openStudioTab;
+        if (tab) {
+          window.dispatchEvent(new CustomEvent('open-studio-tab', { detail: { tab } }));
+        }
+        return;
+      }
+
+      const templateTrigger = target.closest<HTMLElement>('[data-template-name]');
+      if (templateTrigger) {
+        const name = templateTrigger.dataset.templateName;
+        if (name) {
+          window.dispatchEvent(new CustomEvent('apply-qr-template', { detail: { name } }));
+        }
+        return;
+      }
+
+      const typeLink = target.closest<HTMLAnchorElement>('a[data-select-qr-type]');
+      if (typeLink) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const type = typeLink.dataset.selectQrType;
+        if (type) {
+          window.dispatchEvent(new CustomEvent('select-qr-content-type', { detail: { type } }));
+        }
+        document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+
+  setupHomeLandingActions();
+</script>

@@ -2,9 +2,12 @@
 title: "Ekran Görüntüsünden QR Kod Nasıl Taranır (Telefon, PC ve Mac)"
 description: "Telefon, PC veya Mac ekranınızdaki ekran görüntülerinden ve kayıtlı görsellerden ikinci bir kameraya gerek kalmadan QR kod çözme rehberi."
 pubDate: 2026-08-28
+updatedDate: 2026-12-08
 author: "GenerateCustomQR Ekibi"
 keywords: "ekran görüntüsünden qr kod tarama, resimden karekod okutma, telefonda kayıtlı qr kod okuma, karekod okuyucu, qr kod okuyucu aç, fotoğraftan qr kod okuma, aynı telefonda qr kod nasıl taranır, resimden qr kod okuyucu"
 category: "guides"
+heroImage: "/blog/heroes/how-to-scan-qr-code-from-screenshot.webp"
+heroImageAlt: "İkinci bir kamera kullanmadan telefon ve bilgisayar ekran görüntüsünden doğrudan QR kod çözme"
 readingTime: 6
 featured: true
 faqs:
@@ -32,6 +35,8 @@ Neyse ki ikinci bir cihaza veya kağıt baskıya ihtiyacınız yok. İşte iPhon
 ---
 
 ## Yöntem 1: Evrensel Web Okuyucu (Tüm Cihazlar İçin En Hızlısı)
+
+[MDN Barcode Detection API](https://developer.mozilla.org/en-US/docs/Web/API/Barcode_Detection_API) ve WebAssembly üzerine kurulu tarayıcı tabanlı QR çözücüler, yerel PNG, JPEG, WebP ve SVG dosyalarından veriyi milisaniyeler içinde çıkarır. [GenerateCustomQR Okuyucuyu](/tr/qr-kod-okuyucu/) `Ctrl+V` yapıştırma veya sürükle-bırak ile kullanmak hassas ekran görüntülerini iPhone, Android, Windows ve macOS'ta tamamen cihaz içinde tutar.
 
 Herhangi bir cihazda kurulum gerektirmeyen en kolay yöntem, **[GenerateCustomQR Online QR Kod Okuyucu](/tr/qr-kod-okuyucu/)** gibi tarayıcı tabanlı, istemci taraflı bir QR çözücü kullanmaktır.
 
@@ -75,7 +80,11 @@ Herhangi bir cihazda kurulum gerektirmeyen en kolay yöntem, **[GenerateCustomQR
 
 ## Yöntem 2: iPhone ve iPad'de Ekran Görüntüsü Okuma (iOS 15+)
 
+Apple, iPhone XS ve sonraki modellerde [Canlı Metin (Live Text)](https://support.apple.com/guide/iphone/use-live-text-iph37fdd714b/ios) optik barkod tanıma özelliğini doğrudan yerel Fotoğraflar uygulamasına entegre eder. [Apple Destek](https://support.apple.com/en-us/102680) bilgilerine göre kayıtlı bir ekran görüntüsünü açıp sağ alttaki QR göstergesine dokunmak üçüncü taraf uygulama olmadan [ISO/IEC 18004](https://www.iso.org/standard/83389.html) bağlantılarını çözer.
+
 Apple, yerel Fotoğraflar uygulamasına doğrudan **Canlı Metin (Live Text) ve QR Algılama** özelliği entegre etmiştir.
+
+> **Apple Canlı Metin İlkesi:** [Apple Destek](https://support.apple.com/guide/iphone/use-live-text-iph37fdd714b/ios) kılavuzuna göre *Ayarlar → Genel → Dil ve Bölge* altından Canlı Metin açıldığında iOS, kayıtlı her fotoğraf içindeki QR kodları tamamen cihaz üzerinde yerel olarak algılar.
 
 ### Adımlar:
 1. QR kodun ekran görüntüsünü alın (modern iPhone'larda **Yan Düğme + Ses Açma**, eski modellerde **Üst Düğme + Ana Ekran** tuşlarına basın).
@@ -90,6 +99,8 @@ Apple, yerel Fotoğraflar uygulamasına doğrudan **Canlı Metin (Live Text) ve 
 ---
 
 ## Yöntem 3: Android ve Samsung Cihazlarda Ekran Görüntüsü Okuma
+
+Android telefonlar kayıtlı ekran görüntülerini Google Fotoğraflar Lens entegrasyonu ve Galaxy modellerinde Samsung Galeri Bixby Vision aracılığıyla yerel olarak çözer. [Google ML Kit](https://developers.google.com/ml-kit/vision/barcode-scanning) ve [Google Kamera](https://support.google.com/camerafromgoogle/answer/12033278) görüntü modelleriyle çalışan cihaz içi analizörler galeri görsellerindeki köşe desenlerini tespit ederek bir saniyenin altında tıklanabilir bağlantılar sunar.
 
 Android iki yerleşik yöntem sunar: **Google Fotoğraflar (Google Lens)** ve Samsung'un yerel **Galeri Bixby Vision** aracı.
 
@@ -109,6 +120,8 @@ Android iki yerleşik yöntem sunar: **Google Fotoğraflar (Google Lens)** ve Sa
 
 ## Yöntem 4: Windows PC ve Mac'te Ekran Görüntüsü Okuma
 
+Windows 11, Windows 10 veya macOS Sonoma çalıştıran masaüstü bilgisayarlar, yerel ekran alıntısı kısayollarıyla e-posta, PDF ve sohbetlerdeki QR kodlarını okur. `Win+Shift+S` veya `Cmd+Shift+4` ile kopyalanan bölgeyi [MDN Barcode Detection API](https://developer.mozilla.org/en-US/docs/Web/API/Barcode_Detection_API) destekli web okuyucuya yapıştırmak [ISO/IEC 18004](https://www.iso.org/standard/83389.html) verilerini anında çözer.
+
 Dizüstü veya masaüstü bilgisayarınızda çalışırken bir e-postada, PDF belgesinde veya Discord sohbetinde QR kod gördüğünüzde:
 
 | İşletim Sistemi | Ekran Görüntüsü Kısayolu | En Hızlı Çözme Yöntemi |
@@ -126,7 +139,11 @@ Dizüstü veya masaüstü bilgisayarınızda çalışırken bir e-postada, PDF b
 
 ## QR Kod Ekran Görüntülerinin Taranmamasının 4 Yaygın Nedeni
 
+Ekran görüntüsü okuma hataları genellikle ölçülebilir dört görsel kusurdan kaynaklanır: koyu mod renk terslemesi, kırpılmış [Denso Wave sessiz alanları](https://www.qrcode.com/en/about/standards.html), mesajlaşma uygulamalarındaki agresif JPEG sıkıştırması veya 150 × 150 piksel altı düşük çözünürlük. 20 piksellik beyaz kenar boşluğu korumak ve 300 pikselin üzerine yakınlaştırmak çoğu hatayı giderir.
+
 Ekran görüntünüz doğru okunmuyorsa şu dört yaygın teknik sorunu kontrol edin:
+
+> **Denso Wave Sessiz Alan Kuralı:** [Denso Wave QR Kod Standartlarına](https://www.qrcode.com/en/about/standards.html) göre her sembol, optik okuyucuların köşe işaretlerini arayüz öğelerinden ayırabilmesi için dört kenarında en az dört modül genişliğinde temiz bir kenar boşluğu gerektirir.
 
 ### 1. Koyu Temanın Renkleri Ters Çevirmesi
 - QR tarayıcılar **açık renkli arka plan üzerinde koyu noktalar** bekler. Bir mobil koyu tema görseli zifiri karanlık arka plan üzerinde beyaz modüllere dönüştürdüyse standart kamera algoritmaları başarısız olur.
@@ -147,6 +164,8 @@ Ekran görüntünüz doğru okunmuyorsa şu dört yaygın teknik sorunu kontrol 
 ---
 
 ## Ekran Görüntüsü Tarama En İyi Uygulamaları: Yapılması ve Yapılmaması Gerekenler
+
+Tutarlı ekran görüntüsü okuması, [W3C PNG](https://www.w3.org/TR/png-3/) kenar keskinliğini korumaya, en az 20 piksel sessiz alan boşluğu bırakmaya ve [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) 4.5:1 kontrast sınırının altındaki koyu mod renk terslemelerinden kaçınmaya bağlıdır. En az 300 × 300 px kare yakalamak sıkıştırma bulanıklığını önler.
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -196,4 +215,4 @@ Ekran görüntünüz doğru okunmuyorsa şu dört yaygın teknik sorunu kontrol 
 
 ## Temiz ve Okunabilir Vektörel QR Kodlar Oluşturun
 
-Çözülen bir bağlantının temiz bir versiyonunu paylaşmanız mı gerekiyor? **[Ücretsiz QR Kod Oluşturucumuzu](/tr/)** kullanarak saniyeler içinde SVG veya PDF formatında 300 DPI baskı kalitesinde net bir vektörel QR kod oluşturun.
+Çözülen bir bağlantının temiz bir versiyonunu paylaşmanız mı gerekiyor? **[Ücretsiz QR Kod Oluşturucumuzu](/tr/)** kullanarak saniyeler içinde [W3C SVG 2](https://www.w3.org/TR/SVG2/) veya [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) formatında 300 DPI baskı kalitesinde net bir vektörel QR kod oluşturun. Yerel iOS desteği için **[resmi Apple QR kılavuzunu](https://support.apple.com/en-us/102680)** inceleyin ve koyu mod ekran görüntülerinde **[W3C WCAG 2.2 AA kontrast](https://www.w3.org/TR/WCAG22/#contrast-minimum)** düzeyini koruyun.

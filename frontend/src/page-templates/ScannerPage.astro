@@ -24,6 +24,101 @@ const breadcrumbs = [
 ];
 
 const faqs = seo.faqs || [];
+
+const scannerMatrix: Record<Locale, {
+  heading: string;
+  colFormat: string;
+  colSpec: string;
+  colUse: string;
+  rows: Array<{ format: string; spec: string; use: string }>;
+  linksIntro: string;
+  linkGen: string;
+  linkScanGuide: string;
+  linkSecurityGuide: string;
+}> = {
+  en: {
+    heading: "Supported Barcodes & Payload Schemas",
+    colFormat: "Symbology / Schema",
+    colSpec: "Standard",
+    colUse: "Typical Use Cases",
+    rows: [
+      { format: "QR Code (Standard & Micro)", spec: "ISO/IEC 18004 (Levels L/M/Q/H)", use: "Website URLs, Wi-Fi auto-join, vCard 3.0/4.0 contacts, iCalendar, Crypto, UPI" },
+      { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Retail 1D Linear", use: "Supermarket product labels, packaging GTIN lookup, books & consumer goods" },
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Shipping cartons, logistics manifests, warehouse SKUs & clinical wristbands" },
+      { format: "Screenshots & Document Uploads", spec: "PNG, JPG, WebP, SVG & Multi-Page PDF", use: "Zero-server WebAssembly local decoding with region crop and contrast recovery" }
+    ],
+    linksIntro: "Related tools and verification guides:",
+    linkGen: "Create a Custom Vector QR Code",
+    linkScanGuide: "How to Scan QR Codes Safely",
+    linkSecurityGuide: "Spot Quishing & Malicious Redirects"
+  },
+  es: {
+    heading: "Formatos Compatibles y Estándares Decodificados",
+    colFormat: "Simbología / Formato",
+    colSpec: "Estándar Técnico",
+    colUse: "Casos de Uso Habituales",
+    rows: [
+      { format: "Código QR (Estándar y Micro)", spec: "ISO/IEC 18004 (Niveles L/M/Q/H)", use: "Enlaces web, redes Wi-Fi, tarjetas vCard, eventos .ics, pagos y texto" },
+      { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Comercial 1D", use: "Etiquetas minoristas, ISBN de libros, verificación de productos en tienda" },
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Paquetería logística, inventarios de almacén e identificación de envíos" },
+      { format: "Capturas y Documentos", spec: "PNG, JPG, WebP, SVG y PDF Multipágina", use: "Decodificación local por WebAssembly con recorte manual y recuperación de contraste" }
+    ],
+    linksIntro: "Herramientas y guías de seguridad relacionadas:",
+    linkGen: "Crear Código QR Vectorial Gratis",
+    linkScanGuide: "Cómo Escanear Códigos QR Paso a Paso",
+    linkSecurityGuide: "Prevenir Fraudes Quishing y Enlaces Falsos"
+  },
+  pt: {
+    heading: "Formatos Suportados e Especificações Técnicas",
+    colFormat: "Simbologia / Esquema",
+    colSpec: "Padrão Internacional",
+    colUse: "Aplicações Comuns",
+    rows: [
+      { format: "QR Code (Padrão e Micro)", spec: "ISO/IEC 18004 (Níveis L/M/Q/H)", use: "URLs, acesso Wi-Fi, contatos vCard, eventos .ics, Pix e texto livre" },
+      { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Varejo Linear 1D", use: "Códigos de produtos no varejo, embalagens comerciais e códigos ISBN" },
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Etiquetas logísticas, rastreamento de encomendas e controle de estoque" },
+      { format: "Prints e Arquivos PDF", spec: "PNG, JPG, WebP, SVG e PDF Multipágina", use: "Leitura local via WebAssembly com recorte de área e correção de contraste" }
+    ],
+    linksIntro: "Ferramentas e guias recomendados:",
+    linkGen: "Criar QR Code Vetorial Gratuito",
+    linkScanGuide: "Como Escanear QR Codes Corretamente",
+    linkSecurityGuide: "Proteção Contra Golpes Quishing"
+  },
+  de: {
+    heading: "Unterstützte Barcode-Formate & Payload-Standards",
+    colFormat: "Code-Typ / Schema",
+    colSpec: "Industrienorm",
+    colUse: "Typische Einsatzgebiete",
+    rows: [
+      { format: "QR-Code (Standard & Micro)", spec: "ISO/IEC 18004 (Stufen L/M/Q/H)", use: "Weblinks, WLAN-Zugänge, vCard-Kontakte, .ics-Termine, Krypto & Klartext" },
+      { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Einzelhandel 1D", use: "Handelsprodukte, Verpackungskennzeichnung, ISBN-Bücher & Kassen-GTINs" },
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Versandetiketten, Lagerverwaltung, Logistikpakete & Industrieeinheiten" },
+      { format: "Screenshots & Dokumente", spec: "PNG, JPG, WebP, SVG & mehrseitiges PDF", use: "Lokale WebAssembly-Decodierung mit Zuschnitt & Kontrastoptimierung" }
+    ],
+    linksIntro: "Weiterführende Werkzeuge und Sicherheitsleitfäden:",
+    linkGen: "Individuellen Vektor-QR-Code erstellen",
+    linkScanGuide: "Anleitung: QR-Codes sicher scannen",
+    linkSecurityGuide: "Quishing-Angriffe & Fälschungen erkennen"
+  },
+  tr: {
+    heading: "Desteklenen Barkod Formatları ve Veri Standartları",
+    colFormat: "Semboloji / Veri Tipi",
+    colSpec: "Uluslararası Standart",
+    colUse: "Yaygın Kullanım Alanları",
+    rows: [
+      { format: "QR Kod (Standart ve Mikro)", spec: "ISO/IEC 18004 (L/M/Q/H Seviyeleri)", use: "Web bağlantıları, Wi-Fi ağı paylaşımı, vCard kişiler, .ics takvim ve düz metin" },
+      { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Perakende 1D Çizgili", use: "Perakende ürün etiketleri, GTIN sorgulama, kitap ISBN ve ambalaj doğrulama" },
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Kargo kolileri, depo envanter barkodları, lojistik etiketler ve klinik takip" },
+      { format: "Ekran Görüntüsü ve Belgeler", spec: "PNG, JPG, WebP, SVG ve Çok Sayfalı PDF", use: "WebAssembly ile bölge kırpma ve kontrast iyileştirmeli yerel çözümleme" }
+    ],
+    linksIntro: "İlgili araçlar ve güvenlik rehberleri:",
+    linkGen: "Ücretsiz Vektörel QR Kod Oluşturun",
+    linkScanGuide: "QR Kod Nasıl Taranır Rehberi",
+    linkSecurityGuide: "Quishing ve Sahte Bağlantı Riskleri"
+  }
+};
+
+const sm = scannerMatrix[locale] || scannerMatrix.en;
 ---
 <BaseLayout
   locale={locale}
@@ -37,7 +132,7 @@ const faqs = seo.faqs || [];
 >
   <Header locale={locale} />
 
-  <main class="flex-1">
+  <main id="main-content" tabindex="-1" class="flex-1">
     <!-- 1. HERO & PRIMARY SCANNER -->
     <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 pb-14">
       <div class="max-w-xl mx-auto text-center mb-7">
@@ -46,6 +141,9 @@ const faqs = seo.faqs || [];
         </h1>
         <p class="text-[14px] sm:text-[15px] text-on-surface-variant leading-relaxed text-pretty">
           {t(locale, 'scanner.pageSubtitle')}
+        </p>
+        <p class="mt-2 text-[11px] font-mono text-on-surface-variant">
+          {t(locale, 'landing.versionUpdated')}
         </p>
       </div>
 
@@ -119,6 +217,36 @@ const faqs = seo.faqs || [];
         <p class="mt-8 pt-6 border-t border-outline-variant/60 text-xs text-on-surface-variant leading-relaxed">
           {t(locale, 'scanner.supportedFormatsInline')}
         </p>
+
+        <div class="mt-6 space-y-3">
+          <h3 class="text-sm font-semibold text-on-surface">{sm.heading}</h3>
+          <div class="overflow-x-auto rounded-xl border border-outline-variant">
+            <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-surface-container border-b border-outline-variant text-on-surface-variant">
+                  <th class="py-2.5 px-3.5 font-semibold">{sm.colFormat}</th>
+                  <th class="py-2.5 px-3.5 font-semibold">{sm.colSpec}</th>
+                  <th class="py-2.5 px-3.5 font-semibold">{sm.colUse}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant/70">
+                {sm.rows.map((r) => (
+                  <tr>
+                    <td class="py-2.5 px-3.5 font-medium text-on-surface">{r.format}</td>
+                    <td class="py-2.5 px-3.5 font-mono text-on-surface-variant">{r.spec}</td>
+                    <td class="py-2.5 px-3.5 text-on-surface-variant">{r.use}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-on-surface-variant">
+            <span class="font-medium text-on-surface">{sm.linksIntro}</span>
+            <a href={getLocalizedUrl(locale, '/free-qr-code-generator')} class="text-primary hover:underline font-medium">{sm.linkGen}</a>
+            <a href={getLocalizedUrl(locale, '/blog/how-to-scan-a-qr-code')} class="text-primary hover:underline font-medium">{sm.linkScanGuide}</a>
+            <a href={getLocalizedUrl(locale, '/blog/what-is-quishing-qr-code-phishing')} class="text-primary hover:underline font-medium">{sm.linkSecurityGuide}</a>
+          </div>
+        </div>
       </div>
     </section>
 

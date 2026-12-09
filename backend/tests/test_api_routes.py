@@ -75,3 +75,18 @@ def test_generate_8k_png_with_shadow_effects():
     assert "image/png" in response.headers["content-type"]
     assert len(response.content) > 0
 
+
+def test_rate_limit_429_includes_retry_after_header():
+    headers = {"CF-Connecting-IP": "198.51.100.77"}
+    last_response = None
+    for _ in range(65):
+        last_response = client.get("/api/health", headers=headers)
+        if last_response.status_code == 429:
+            break
+    assert last_response is not None
+    assert last_response.status_code == 429
+    assert "Retry-After" in last_response.headers
+    assert int(last_response.headers["Retry-After"]) >= 1
+    assert last_response.headers.get("Permissions-Policy", "").endswith("unload=()")
+
+

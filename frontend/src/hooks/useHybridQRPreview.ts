@@ -6,6 +6,7 @@ import { canvasToBlob } from "@/engines/clientQR/canvasFactory";
 import { fetchQRPreview } from "@/services/qrApi";
 import { useSmartQRSettingsDebounce } from "@/hooks/useDebounce";
 import { useDownloadStore } from "@/store/useDownloadStore";
+import { yieldToMain } from "@/utils/yieldToMain";
 
 export interface HybridQRPreviewResult {
   imageUrl?: string;
@@ -29,6 +30,7 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
   const [isClientRendering, setIsClientRendering] = useState<boolean>(true);
   const [renderTimeMs, setRenderTimeMs] = useState<number>(0);
   const renderSeqRef = useRef<number>(0);
+  const hasPaintedInitialRef = useRef<boolean>(false);
 
   // Exclude animation-only fields from triggering expensive 800px static PNG re-renders
   const staticRenderSig = useMemo(() => {
@@ -60,38 +62,50 @@ export function useHybridQRPreview(settings: QRSettings): HybridQRPreviewResult 
     // When Native mode (downloadSize === 0) is active, render at exact unscaled native box_size resolution;
     // otherwise render at crisp 800px HiDPI resolution for standard & Retina displays.
     const renderOptions = downloadSize === 0 ? {} : { targetSize: 800 };
-    renderQRFromSettings(settings, renderOptions)
-      .then(async (res) => {
-        if (seq === renderSeqRef.current) {
-          let url = res.dataUrl;
-          if (!url && res.canvas) {
-            try {
-              const blob = await canvasToBlob(res.canvas, 'image/png');
-              url = URL.createObjectURL(blob);
-            } catch (blobErr) {
-              console.warn("[useHybridQRPreview] Blob URL fallback failed:", blobErr);
-            }
-          }
+    let cancelled = false;
 
-          if (url) {
-            setClientImageUrl(url);
-            setRenderTimeMs(res.renderTimeMs);
-            setClientError(false);
-            setIsClientRendering(false);
-          } else {
-            console.warn("[useHybridQRPreview] No dataUrl or blob generated, falling back to server");
-            setClientError(true);
-            setIsClientRendering(false);
+    const runRender = async () => {
+      if (hasPaintedInitialRef.current) {
+        await yieldToMain();
+      }
+      hasPaintedInitialRef.current = true;
+      if (cancelled || seq !== renderSeqRef.current) return;
+      try {
+        const res = await renderQRFromSettings(settings, renderOptions);
+        if (cancelled || seq !== renderSeqRef.current) return;
+        let url = res.dataUrl;
+        if (!url && res.canvas) {
+          try {
+            const blob = await canvasToBlob(res.canvas, 'image/png');
+            url = URL.createObjectURL(blob);
+          } catch (blobErr) {
+            console.warn("[useHybridQRPreview] Blob URL fallback failed:", blobErr);
           }
         }
-      })
-      .catch((err) => {
-        console.warn("[useHybridQRPreview] Client render failed, triggering server fallback:", err);
-        if (seq === renderSeqRef.current) {
+
+        if (url) {
+          setClientImageUrl(url);
+          setRenderTimeMs(res.renderTimeMs);
+          setClientError(false);
+          setIsClientRendering(false);
+        } else {
+          console.warn("[useHybridQRPreview] No dataUrl or blob generated, falling back to server");
           setClientError(true);
           setIsClientRendering(false);
         }
-      });
+      } catch (err) {
+        console.warn("[useHybridQRPreview] Client render failed, triggering server fallback:", err);
+        if (!cancelled && seq === renderSeqRef.current) {
+          setClientError(true);
+          setIsClientRendering(false);
+        }
+      }
+    };
+
+    runRender();
+    return () => {
+      cancelled = true;
+    };
   }, [staticRenderSig, downloadSize]);
 
   // Compute final state

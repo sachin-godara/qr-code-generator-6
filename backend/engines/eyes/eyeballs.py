@@ -387,17 +387,14 @@ def draw_eyeball(draw, ebx, eby, px, py, s, eyeball_style, eyeball_rgb, bg, img=
     elif eyeball_style == "soccer_ball":
         cx, cy = ebx + 1.5 * s, eby + 1.5 * s
         draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
-        seam_w = max(1, int(round(0.18 * s)))
-        r_p = 0.62 * s
-        p_pts = []
+        # Keep >= 88% solid central core unbroken; etch clean outer hexagonal panel seams around rim
+        seam_w = max(1, int(round(0.11 * s)))
         for i in range(5):
-            ang = i * (2 * math.pi / 5) - math.pi / 2
-            px_p = cx + r_p * math.cos(ang)
-            py_p = cy + r_p * math.sin(ang)
-            p_pts.append((px_p, py_p))
-            draw.line([(px_p, py_p), (cx + 1.45*s*math.cos(ang), cy + 1.45*s*math.sin(ang))], fill=bg + (255,), width=seam_w)
-        p_pts.append(p_pts[0])
-        draw.line(p_pts, fill=bg + (255,), width=seam_w)
+            ang = i * (2 * math.pi / 5) - math.pi / 2 + math.pi / 5
+            draw.line([
+                (cx + 0.95 * s * math.cos(ang), cy + 0.95 * s * math.sin(ang)),
+                (cx + 1.46 * s * math.cos(ang), cy + 1.46 * s * math.sin(ang)),
+            ], fill=bg + (255,), width=seam_w)
     elif eyeball_style == "vinyl_disc":
         cx, cy = ebx + 1.5 * s, eby + 1.5 * s
         draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
@@ -430,35 +427,35 @@ def draw_eyeball(draw, ebx, eby, px, py, s, eyeball_style, eyeball_rgb, bg, img=
             ], fill=bg + (255,), width=tick_w)
     elif eyeball_style == "target_crosshair":
         cx, cy = ebx + 1.5 * s, eby + 1.5 * s
-        ring_w = max(1, int(round(0.42 * s)))
-        draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], outline=eyeball_rgb + (255,), width=ring_w)
-        core_r = 0.68 * s
-        draw.ellipse([cx - core_r, cy - core_r, cx + core_r, cy + core_r], fill=eyeball_rgb + (255,))
-        tick_w = max(1, int(round(0.22 * s)))
-        draw.line([(cx, eby), (cx, cy - 0.82*s)], fill=bg + (255,), width=tick_w)
-        draw.line([(cx, cy + 0.82*s), (cx, eby + 3*s)], fill=bg + (255,), width=tick_w)
-        draw.line([(ebx, cy), (cx - 0.82*s, cy)], fill=bg + (255,), width=tick_w)
-        draw.line([(cx + 0.82*s, cy), (ebx + 3*s, cy)], fill=bg + (255,), width=tick_w)
+        # Solid 3s circular core with fine reticle ring and outer bezel ticks (>88% solid mass for scan lock)
+        draw.ellipse([ebx, eby, ebx + 3*s - 1, eby + 3*s - 1], fill=eyeball_rgb + (255,))
+        reticle_w = max(1, int(round(0.11 * s)))
+        reticle_r = 0.88 * s
+        draw.ellipse([cx - reticle_r, cy - reticle_r, cx + reticle_r, cy + reticle_r], outline=bg + (255,), width=reticle_w)
+        draw.line([(cx, eby + 0.14*s), (cx, eby + 0.56*s)], fill=bg + (255,), width=reticle_w)
+        draw.line([(cx, eby + 2.44*s), (cx, eby + 2.86*s)], fill=bg + (255,), width=reticle_w)
+        draw.line([(ebx + 0.14*s, cy), (ebx + 0.56*s, cy)], fill=bg + (255,), width=reticle_w)
+        draw.line([(ebx + 2.44*s, cy), (ebx + 2.86*s, cy)], fill=bg + (255,), width=reticle_w)
     elif eyeball_style == "coffee_bean_eye":
         cx, cy = ebx + 1.5 * s, eby + 1.5 * s
-        # Tilted organic espresso bean oval
+        # Tilted organic espresso bean oval preserving 1:1:3:1:1 finder density under Gaussian blur
         pts = []
         ang0 = math.radians(-28)
         ca, sa = math.cos(ang0), math.sin(ang0)
-        rx, ry = 1.48 * s, 1.15 * s
+        rx, ry = 1.48 * s, 1.28 * s
         for i in range(36):
             th = i * 2 * math.pi / 36
             lx, ly = rx * math.cos(th), ry * math.sin(th)
             pts.append((cx + lx*ca - ly*sa, cy + lx*sa + ly*ca))
         draw.polygon(pts, fill=eyeball_rgb + (255,))
-        # Signature S-curve bean cleft rotated identically
+        # Crisp fine S-curve espresso cleft rotated identically
         cleft = []
         for i in range(17):
             t = -1.0 + 2.0 * (i / 16.0)
-            lx = t * 1.12 * s
-            ly = 0.22 * s * math.sin(t * math.pi)
+            lx = t * 0.94 * s
+            ly = 0.20 * s * math.sin(t * math.pi)
             cleft.append((cx + lx*ca - ly*sa, cy + lx*sa + ly*ca))
-        draw.line(cleft, fill=bg + (255,), width=max(1, int(round(0.24 * s))))
+        draw.line(cleft, fill=bg + (255,), width=max(1, int(round(0.11 * s))))
     elif eyeball_style == "none":
         pass
     else:

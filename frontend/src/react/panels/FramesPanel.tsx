@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Type } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { Slider } from "@/components/ui/Slider";
@@ -7,6 +7,7 @@ import { FRAME_STYLES, TEXT_STYLES, SILHOUETTE_STYLES } from "@/data/options";
 import { SILHOUETTE_SPECS, type SilhouetteCategory } from "@/engines/clientQR/silhouetteData";
 import { PremiumFontSelect } from "@/components/ui/PremiumFontSelect";
 import { useTranslation } from "@/i18n/useTranslation";
+import { ensureStudioFontsLoaded } from "@/utils/loadStudioFonts";
 
 const SILHOUETTE_COMPATIBLE_TEXT_STYLES = new Set([
   "none",
@@ -48,6 +49,10 @@ const fontStyles = [
 export function FramesPanel() {
   const { t, dict } = useTranslation();
   const { settings, updateSettings } = useQRStore();
+
+  useEffect(() => {
+    ensureStudioFontsLoaded();
+  }, []);
 
   const ctaSuggestions: string[] = (dict?.studio as any)?.ctaSuggestions || [
     "SCAN ME",

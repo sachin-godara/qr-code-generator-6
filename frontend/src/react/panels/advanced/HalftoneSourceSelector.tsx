@@ -378,6 +378,8 @@ export function HalftoneSourceSelector({
                 <img
                   src={settings.bg_image}
                   alt={t("studio.halftone.uploadedPreview")}
+                  width={48}
+                  height={48}
                   className="w-12 h-12 rounded-xl object-cover border border-outline-variant shadow-sm shrink-0 bg-white"
                 />
               )}

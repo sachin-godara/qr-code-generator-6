@@ -13,6 +13,7 @@ interface Props {
   canonicalUrl?: string;
   keywords?: string;
   pageType?: 'generator' | 'scanner' | 'article' | 'website';
+  loadStudioFonts?: boolean;
   googleSiteVerification?: string;
   breadcrumbs?: { name: string; url: string }[];
   howTo?: {
@@ -21,8 +22,24 @@ interface Props {
     steps: { name: string; text: string }[];
   };
   faqs?: { q: string; a: string }[];
+  article?: {
+    headline: string;
+    description: string;
+    image: string;
+    datePublished: string;
+    dateModified: string;
+    authorName?: string;
+    authorUrl?: string;
+    authorType?: 'Organization' | 'Person';
+    authorJobTitle?: string;
+    authorSameAs?: string[];
+    articleSection?: string;
+    wordCount?: number;
+    keywords?: string;
+  };
   lastModified?: string;
   noindex?: boolean;
+  skipTarget?: string;
 }
 
 const currentLocale = (Astro.props.locale || getLocaleFromUrl(Astro.url)) as Locale;
@@ -35,12 +52,15 @@ const {
   canonicalUrl,
   keywords = 'QR code generator, custom QR code, QR code with logo, WiFi QR code, vCard QR code',
   pageType,
+  loadStudioFonts: _loadStudioFonts = false,
   googleSiteVerification,
   breadcrumbs,
   howTo,
   faqs,
+  article,
   lastModified,
   noindex = false,
+  skipTarget = '#main-content',
 } = Astro.props;
 
 // Smart SERP description optimization (strict <= 152 chars for Google & Bing desktop/mobile)
@@ -58,52 +78,12 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
 <!doctype html>
 <html lang={currentLocale} dir={currentLocaleInfo.dir}>
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-SW78MHH9B2"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-SW78MHH9B2');
-    </script>
-
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5" />
-    
-    <!-- Security Headers -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://qr-code-generator-6-shry.onrender.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;" />
-    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(), payment=()" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="text-scale" content="scale" />
+    <meta name="color-scheme" content="light" />
 
-
-    <!-- Favicons -->
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="msapplication-TileImage" content="/mstile-150x150.png" />
-    <meta name="msapplication-TileColor" content="#18181b" />
-    <meta name="apple-mobile-web-app-title" content="My QR" />
-    
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="/manifest.json" />
-    
-    <!-- Mobile Native Experience -->
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#191c1e" media="(prefers-color-scheme: dark)" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="GenerateCustomQR" />
-    <meta name="application-name" content="GenerateCustomQR" />
-    <meta name="format-detection" content="telephone=no" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    
-    <!-- SEO Head -->
+    <!-- SEO Head (Title, Canonical, Hreflang, OpenGraph, Unified @graph JSON-LD at top of head) -->
     <SEOHead
       locale={currentLocale}
       title={title}
@@ -116,10 +96,11 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
       breadcrumbs={breadcrumbs}
       howTo={howTo}
       faqs={faqs}
+      article={article}
       lastModified={lastModified}
       noindex={noindex}
     />
-    
+
     <!-- RSS Feed Autodiscovery -->
     <link
       rel="alternate"
@@ -131,20 +112,75 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
       <link rel="alternate" type="application/rss+xml" title="GenerateCustomQR Blog (EN)" href="/rss.xml" />
     )}
 
-    <!-- Core Fonts — Inter (400-800), JetBrains Mono & QR Frame Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime:wght@400;700&family=Dancing+Script:wght@400;700&family=Fira+Code:wght@400;700&family=Geist:wght@400;600&family=Lora:wght@400;700&family=Montserrat:wght@400;700&family=Oswald:wght@400;700&family=Outfit:wght@400;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;700&family=Roboto:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap" />
-    <script>
-      // Force scroll to top on page refresh
-      if (history.scrollRestoration) {
-        history.scrollRestoration = 'manual';
-      }
-      window.scrollTo(0, 0);
-    </script>
+    <!-- Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://qr-code-generator-6-shry.onrender.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=3" sizes="96x96" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <meta name="msapplication-TileImage" content="/mstile-150x150.png?v=2" />
+    <meta name="msapplication-TileColor" content="#18181b" />
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Mobile Native Experience -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191c1e" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="GenerateCustomQR" />
+    <meta name="application-name" content="GenerateCustomQR" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- Core Fonts — Self-Hosted Variable Inter Preload (zero third-party render blocking) -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-wght-normal.woff2" crossorigin />
+
+    <!-- Speculation Rules API (Moderate prefetch for instant MPA navigation) -->
+    {!noindex && (
+      <script type="speculationrules" is:inline>
+        {
+          "prefetch": [
+            {
+              "where": {
+                "and": [
+                  { "href_matches": "/*" },
+                  { "not": { "href_matches": "/api/*" } },
+                  { "not": { "href_matches": "/cdn-cgi/*" } }
+                ]
+              },
+              "eagerness": "moderate"
+            }
+          ]
+        }
+      </script>
+    )}
+
   </head>
   <body>
+    <a href={skipTarget} class="skip-link">Skip to main content</a>
     <slot />
+    <!-- Google Analytics (Deferred to end of body for CRP performance & bfcache restore tracking) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-SW78MHH9B2"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SW78MHH9B2');
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          gtag('event', 'page_view', {
+            page_location: window.location.href,
+            page_path: window.location.pathname
+          });
+        }
+      });
+    </script>
   </body>
 </html>

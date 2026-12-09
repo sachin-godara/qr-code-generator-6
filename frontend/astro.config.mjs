@@ -8,6 +8,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const releaseDates = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'src/seo/releaseDates.json'), 'utf-8')
+);
 
 // Pre-compute blog post authentic lastmod dates from markdown frontmatter
 const blogLastmodMap = new Map();
@@ -69,8 +72,6 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      changefreq: 'weekly',
-      priority: 0.7,
       filter: (page) =>
         !page.includes('/404') &&
         !page.includes('/500') &&
@@ -82,14 +83,12 @@ export default defineConfig({
         const url = item.url.replace(/\/$/, '');
         // Blog post articles - inject authentic content lastmod
         if (item.url.includes('/blog/') && !item.url.endsWith('/blog/')) {
-          item.priority = 0.8;
-          item.changefreq = /** @type {any} */ ('weekly');
           const lastmod = blogLastmodMap.get(item.url) || blogLastmodMap.get(item.url.replace(/\/$/, '')) || blogLastmodMap.get(`${item.url}/`);
           if (lastmod) {
             item.lastmod = lastmod;
           }
         }
-        // Boost homepages (all 5 languages)
+        // Homepages (all 5 languages)
         else if (
           url === 'https://generatecustomqr.com' ||
           url === 'https://generatecustomqr.com/es' ||
@@ -97,8 +96,7 @@ export default defineConfig({
           url === 'https://generatecustomqr.com/de' ||
           url === 'https://generatecustomqr.com/tr'
         ) {
-          item.priority = 1.0;
-          item.changefreq = /** @type {any} */ ('daily');
+          item.lastmod = releaseDates.homeLastmod;
         }
         // Core tools and high-traffic landing pages
         else if (
@@ -116,25 +114,19 @@ export default defineConfig({
           item.url.includes('/event-qr-code') ||
           item.url.includes('/how-to-use')
         ) {
-          item.priority = 0.9;
-          item.changefreq = /** @type {any} */ ('weekly');
+          item.lastmod = releaseDates.toolsLastmod;
         }
         // Blog indexes
-        else if (
-          url.endsWith('/blog')
-        ) {
-          item.priority = 0.8;
-          item.changefreq = /** @type {any} */ ('weekly');
+        else if (url.endsWith('/blog')) {
+          item.lastmod = releaseDates.blogIndexLastmod;
         }
         // Informational pages
         else if (item.url.includes('/about') || item.url.includes('/contact')) {
-          item.priority = 0.7;
-          item.changefreq = /** @type {any} */ ('monthly');
+          item.lastmod = releaseDates.infoPagesLastmod;
         }
         // Legal / utility pages
         else if (item.url.includes('/privacy') || item.url.includes('/terms')) {
-          item.priority = 0.5;
-          item.changefreq = /** @type {any} */ ('monthly');
+          item.lastmod = releaseDates.legalPagesLastmod;
         }
         return item;
       },

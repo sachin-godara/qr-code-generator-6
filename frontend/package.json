@@ -13,8 +13,10 @@
     "test:i18n": "node scripts/verify_i18n_keys.mjs && node scripts/test_i18n_hardcoded_strings.mjs",
     "test:seo": "node scripts/audit_seo.mjs",
     "test:schemas": "node scripts/validate_all_schemas.mjs && node scripts/verify_seo_geo.mjs",
+    "test:cwv": "node scripts/verify_browser_cwv.mjs",
     "indexnow": "node scripts/submit_indexnow.mjs",
-    "build:index": "npm run build && npm run indexnow",
+    "websub": "node scripts/ping_websub.mjs",
+    "build:index": "npm run build && npm run indexnow && npm run websub",
     "astro": "astro"
   },
   "dependencies": {
@@ -23,6 +25,8 @@
     "@astrojs/sitemap": "^3.7.3",
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.101.4",
     "astro": "^7.2.0",
@@ -44,6 +48,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "jsdom": "^29.1.1",
+    "playwright-core": "^1.65.2",
     "typescript": "^5.7.3",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.10"

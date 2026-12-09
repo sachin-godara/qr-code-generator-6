@@ -3,6 +3,9 @@ title: "Statik ve Dinamik QR Kodlar — Aralarındaki Temel Farklar Nelerdir?"
 seoTitle: "Statik ve Dinamik QR Kod Arasındaki Farklar Nedir?"
 description: "Statik ve dinamik QR kodlar arasındaki farkları anlayın. Avantajları, dezavantajları ve işletmeniz için hangi türün uygun olduğunu öğrenin."
 pubDate: 2026-08-18
+updatedDate: 2026-12-08
+heroImage: "/blog/heroes/static-vs-dynamic-qr-codes.webp"
+heroImageAlt: "Bağımsız statik ISO/IEC 18004 QR kod ile sunucu tabanlı dinamik yönlendirme QR kodunun teknik mimari karşılaştırması"
 author: "GenerateCustomQR Ekibi"
 keywords: "statik dinamik qr kod, statik ve dinamik qr kod farki, statik qr kod nedir, dinamik qr kod nedir, hangi qr kod turu secilmeli"
 category: "comparisons"
@@ -29,8 +32,10 @@ Bu rehberde her iki türün farklarını, artılarını, eksilerini ve ideal kul
 
 ## Hızlı Karşılaştırma Tablosu
 
+Statik QR kodlar ham [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) URI'lerini, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) kişi kartlarını veya kablosuz Wi-Fi ağ bilgilerini hiçbir sunucu bağımlılığı olmadan doğrudan [ISO/IEC 18004](https://www.iso.org/standard/83389.html) modüllerine ömür boyu ve izlemesiz gömerken, dinamik QR kodlar ücretli abonelik sunucularında barındırılan kısa yönlendirme URL'leri saklar.
+
 | Özellik | Statik QR Kod | Dinamik QR Kod |
-|---|---|---|
+| :--- | :--- | :--- |
 | **Veri Depolama** | Doğrudan görsel matrisine gömülü | Kısa bir URL üzerinden yönlendirme |
 | **Baskıdan Sonra Düzenlenebilirlik** | Hayır | Evet |
 | **Tarama Analitiği / İstatistik** | Yok (Tam Gizlilik) | Var (Konum, cihaz, zaman) |
@@ -42,7 +47,9 @@ Bu rehberde her iki türün farklarını, artılarını, eksilerini ve ideal kul
 
 ## Statik QR Kod Nedir?
 
-Statik bir QR kod; veriyi (web adresi, metin, kişi bilgisi vb.) **doğrudan QR deseninin kendi içine** kaydeder. Oluşturulduktan sonra veri görselin ayrılmaz bir parçası haline gelir.
+Statik QR kodlar tam hedef veriyi [ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) kapsamında [Sürüm 40](https://www.qrcode.com/en/about/version.html) seviyesine (2.953 ikili bayt) kadar doğrudan iki boyutlu Reed-Solomon matrisinin içinde saklar. Akıllı telefon kameraları harici DNS sorgusu, aracı yönlendirme sunucusu, düzenli abonelik ücreti veya üçüncü taraf izlemesi olmadan çevrimdışı deseni anında çözer.
+
+> **Denso Wave Açık Standart İlkesi:** [ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) kapsamında her QR sembolü, kodlandıktan sonra tescilli okuma lisansı veya aracı sunucu gerektirmeyen bağımsız bir optik veri taşıyıcısıdır.
 
 ### Nasıl Çalışır?
 
@@ -60,19 +67,21 @@ Birisi statik bir QR kodu taradığında, telefonu görseldeki veri desenini ç�
 
 - **Düzenlenemez** — Hedef web adresi değişirse yeni bir kod oluşturup yeniden basmanız gerekir
 - **İçerik analitiği yoktur** — Kaç kişinin taradığını gösteren bir sayaç barındırmaz
-- **Uzun URL'lerde daha yoğun desen** — Çok uzun metinler daha sıkışık kare desenleri oluşturur
+- **Uzun URL'lerde daha yoğun desen** — Çok uzun metinler yüksek [QR sürümlerinde](https://www.qrcode.com/en/about/version.html) daha sıkışık kare desenleri oluşturur
 
 ### Statik QR Kodlar İçin En İyi Kullanım Alanları
 
-- **Kartvizitler** — İletişim bilgileriniz ve web siteniz sık sık değişmez
+- **Kartvizitler ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350))** — İletişim bilgileriniz ve web siteniz sık sık değişmez
 - **Ürün ambalajları** — Ürün sayfasına bağlanan kalıcı bağlantılar
 - **Restoran menüleri** — Sabit bir menü bağlantısına yönlendirme
-- **Wi-Fi erişimi** — Ağ şifresini misafirlerle paylaşma
+- **Wi-Fi erişimi** — Ağ şifresini çevrimdışı paylaşma
 - **Etkinlik yönlendirmeleri** — Afişler, yaka kartları ve posterler
 
 ## Dinamik QR Kod Nedir?
 
-Dinamik bir QR kod, gerçek hedef URL'nizi doğrudan kodlamaz. Bunun yerine gerçek içeriğinize işaret eden **kısa bir yönlendirme URL'si** (örneğin `qr.ornek.com/abc123`) içerir.
+Dinamik QR kodlar nihai web sayfası yerine ticari bir sağlayıcının bulut veri tabanına işaret eden kısaltılmış bir HTTP yönlendirme bağlantısını kodlar. Tarandığında sağlayıcı sunucusu ziyaretçiyi aktarmadan önce IP adresini, zaman damgasını ve cihaz bilgilerini kaydederek düzenli abonelik ücreti karşılığında baskı sonrası düzenleme sağlar.
+
+> **FTC Bağlantı Şeffaflığı Uyarısı:** [Federal Ticaret Komisyonu (FTC)](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information), kısaltılmış yönlendirme bağlantıları gerçek hedef alan adını aracı bir sunucunun arkasına gizlediği için kullanıcıların çözümlenen URL önizlemesini dikkatle incelemesini önerir.
 
 ### Nasıl Çalışır?
 
@@ -96,26 +105,36 @@ Dinamik bir QR kod, gerçek hedef URL'nizi doğrudan kodlamaz. Bunun yerine ger�
 - **Süresi dolabilir** — Ücretsiz deneme süreleri bittiğinde kodlar devre dışı bırakılır
 
 ### Dinamik QR Kodlar İçin En İyi Kullanım Alanları
-Sık değişen promosyon kampanyaları, ambalaj üzeri yönlendirmeler ve detaylı tarama analitiği gerektiren kurumsal projeler.
+
+- **Pazarlama kampanyaları** — Yatırım getirisini (ROI) ve etkileşimi ölçme
+- **Süreli promosyonlar** — Kampanya bittiğinde hedefi güncelleme
+- **A/B testleri** — Trafiği farklı açılış sayfalarına bölme
+- **Çok kanallı takip** — Basılı medya, e-posta ve mağaza içi tarama oranlarını karşılaştırma
 
 ## Hangisini Seçmelisiniz?
 
+Statik ve dinamik QR mimarisi arasındaki seçim URL kalıcılığına, gizlilik gereksinimlerine ve abonelik bütçesine bağlıdır. Statik [ISO/IEC 18004](https://www.iso.org/standard/83389.html) kodları kartvizitler, restoran menüleri, ambalajlar ve Wi-Fi erişimi için sıfır maliyetle uygunken, dinamik yönlendirmeler merkezi tıklama ölçümü isteyen kısa süreli reklam kampanyalarına hitap eder.
+
 **Şu durumlarda Statik QR Kodu seçin:**
-- Web adresiniz sabitse ve değişmeyecekse
-- Tarama analitiğine ve takip çerezlerine ihtiyacınız yoksa
+- Web adresiniz sabitse ve değişmeyecekse (veya kendi alan adınızda kontrollü bir sayfaya gidiyorsa)
+- Aracı yönlendirme analitiğine ihtiyacınız yoksa (UTM parametreleri kullanabilirsiniz)
 - Hiçbir zaman aylık ücret ödemek istemiyorsanız
 - Gizlilik ve veri güvenliği sizin için öncelikliyse
 - Kartvizit, menü veya ürün etiketi basıyorsanız
 
 **Şu durumlarda Dinamik QR Kodu seçin:**
 - Baskı yapıldıktan sonra adresi değiştirme ihtimaliniz varsa
-- Pazarlama kampanyalarında yatırım getirisini (ROI) ölçmek istiyorsanız
+- Pazarlama kampanyalarında yatırım getirisini (ROI) harici panelden ölçmek istiyorsanız
 - Aylık yazılım aboneliği ödemeyi kabul ediyorsanız
 
 ## Ücretsiz Statik QR Kodunuzu Oluşturun
+
+Kalıcı baskı projeleri çözünürlükten bağımsız [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) veya yüksek DPI PNG formatında dışa aktarılan net ve filigransız statik QR dosyaları gerektirir. GenerateCustomQR kayıt olmadan, aracı yönlendirme olmadan ve ömür boyu okunabilirlikle [Seviye H %30 hata düzeltmeli](https://www.qrcode.com/en/about/error_correction.html) 47 özel matris stili üretir.
 
 [GenerateCustomQR](/tr/); 47 nokta stili, logo yerleşimi, metin çerçeveleri ve yüksek çözünürlüklü PNG/SVG/PDF indirme seçenekleriyle **yüksek kaliteli statik QR kodlarda** uzmanlaşmıştır. Tamamen ücretsizdir, kayıt gerektirmez ve kodlarınızın süresi asla dolmaz.
 
 - [Özel QR Kod Oluşturun →](/tr/)
 - [Ücretsiz Oluşturucu Hakkında Bilgi →](/tr/free-qr-code-generator/)
 - [QR Koda Logo Ekleme Rehberi →](/tr/qr-code-with-logo/)
+
+> **FBI IC3 Yönlendirme Değişikliği Uyarısı:** Siber suçlular dağıtımdan sonra hedefleri değiştirmek için QR yönlendirme zincirlerini istismar etmektedir; veriyi **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** kapsamında doğrudan statik URL olarak kodlamak **[FBI IC3 PSA220118](https://www.ic3.gov/PSA/2022/PSA220118)** bültenindeki kısa link ele geçirme risklerini ortadan kaldırır.

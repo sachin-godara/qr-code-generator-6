@@ -33,6 +33,11 @@ const metaMap: Record<Locale, {
   secureDesc: string;
   responseTimeTitle: string;
   responseTimeDesc: string;
+  editorialTitle: string;
+  editorialDesc: string;
+  scopeHeading: string;
+  scopeIntro: string;
+  scopeItems: Array<{ label: string; detail: string }>;
   faqTitle: string;
   faqs: Array<{ q: string; a: string }>;
   keywords?: string;
@@ -64,6 +69,15 @@ const metaMap: Record<Locale, {
     secureDesc: "Your message is securely forwarded to our team. We respect your privacy and never share your details.",
     responseTimeTitle: "Response Time",
     responseTimeDesc: "We typically reply to all inquiries within 24-48 hours during standard business days.",
+    editorialTitle: "Technical Verification & Transparency",
+    editorialDesc: "Every bug report involving contrast, logo quiet-zone margin geometry, or localized guide accuracy is reproduced against ISO/IEC 18004 decoders before shipping fixes.",
+    scopeHeading: "How Our Engineering Team Triages Support Requests",
+    scopeIntro: "When reaching out through our support desk, selecting the closest subject helps route your message directly to the responsible engineer or editor:",
+    scopeItems: [
+      { label: "Bug Reports & Scannability Checks", detail: "Include device OS, camera app or browser name, foreground/background hex colors, and export format (PNG, SVG, or PDF) so we can reproduce the scan test." },
+      { label: "Editorial Corrections & Translations", detail: "Let us know if any technical specification, print formula, or localized guide across English, Spanish, Portuguese, German, or Turkish needs clarification." },
+      { label: "Security & Quishing Reports", detail: "All QR code generation runs statically without hosted redirectors; report suspicious UI issues or abusive abuse-prevention edge cases for priority review." }
+    ],
     faqTitle: "Frequently Asked Questions",
     faqs: [
       {
@@ -77,6 +91,10 @@ const metaMap: Record<Locale, {
       {
         q: "Can you help me track scans?",
         a: "Because we prioritize privacy and generate static codes, we do not track scans. If you need to track analytics, we recommend adding UTM parameters to your URL (e.g., ?utm_source=qr) before generating the code, and tracking it via your own Google Analytics."
+      },
+      {
+        q: "How can I safely verify a QR code before scanning or printing?",
+        a: "Use our client-side QR Code Scanner to inspect the raw URL or payload locally in your browser without automatically opening unknown links or sending images to external servers."
       }
     ]
   },
@@ -107,6 +125,15 @@ const metaMap: Record<Locale, {
     secureDesc: "Tu mensaje se envía de forma encriptada a nuestro equipo. Respetamos tu privacidad.",
     responseTimeTitle: "Tiempo de Respuesta",
     responseTimeDesc: "Normalmente respondemos en un plazo de 24 a 48 horas en días laborables.",
+    editorialTitle: "Transparencia y Validación Técnica",
+    editorialDesc: "Reproducimos cada incidencia sobre contraste visual, zona tranquila del logotipo o guías localizadas usando decodificadores ISO/IEC 18004 antes de publicar correcciones.",
+    scopeHeading: "Cómo Gestionamos las Consultas y Reportes Técnicos",
+    scopeIntro: "Elegir el asunto adecuado en el formulario nos permite asignar tu mensaje directamente al especialista técnico o editor correspondiente:",
+    scopeItems: [
+      { label: "Reportes de Errores y Lectura", detail: "Indica sistema operativo, navegador, colores HEX usados y formato exportado (PNG, SVG o PDF) para reproducir el escaneo paso a paso." },
+      { label: "Correcciones Editoriales y Traducciones", detail: "Comunícanos cualquier mejora técnica o lingüística en nuestras guías en español, inglés, portugués, alemán o turco." },
+      { label: "Seguridad y Reportes de Phishing", detail: "GenerateCustomQR genera códigos estáticos sin redirecciones alojadas; notifica cualquier anomalía técnica para revisión prioritaria." }
+    ],
     faqTitle: "Preguntas Frecuentes",
     faqs: [
       {
@@ -120,6 +147,10 @@ const metaMap: Record<Locale, {
       {
         q: "¿Puedo rastrear el número de escaneos?",
         a: "Al ser códigos estáticos centrados en la privacidad, no rastreamos las visitas. Recomendamos añadir parámetros UTM a tu enlace y medirlo en Google Analytics."
+      },
+      {
+        q: "¿Cómo puedo comprobar la URL de un código QR antes de abrirlo?",
+        a: "Usa nuestro escáner QR local en el navegador para inspeccionar el texto o enlace sin subir archivos ni abrir redirecciones desconocidas."
       }
     ]
   },
@@ -150,6 +181,15 @@ const metaMap: Record<Locale, {
     secureDesc: "Sua mensagem é transmitida com segurança. Nunca compartilhamos seus dados com terceiros.",
     responseTimeTitle: "Tempo de Resposta",
     responseTimeDesc: "Costumamos responder a todas as solicitações em até 24-48 horas em dias úteis.",
+    editorialTitle: "Verificação Técnica e Transparência",
+    editorialDesc: "Testamos cada relato envolvendo contraste de cores, margem de zona silenciosa e guias traduzidos contra decodificadores ISO/IEC 18004 antes da publicação.",
+    scopeHeading: "Como Nossa Equipe Trata Solicitações de Suporte",
+    scopeIntro: "Selecionar o assunto mais próximo no formulário direciona sua mensagem imediatamente para a equipe de engenharia ou revisão editorial:",
+    scopeItems: [
+      { label: "Relatos de Erros e Leitura", detail: "Informe o aparelho, navegador, cores utilizadas em HEX e o formato baixado (PNG, SVG ou PDF) para reproduzirmos o teste." },
+      { label: "Revisões Editoriais e Traduções", detail: "Envie sugestões técnicas ou ajustes terminológicos para os guias em português, inglês, espanhol, alemão ou turco." },
+      { label: "Segurança e Prevenção a Fraudes", detail: "Todos os QR codes gerados são estáticos sem servidores intermediários; relate vulnerabilidades técnicas para triagem prioritária." }
+    ],
     faqTitle: "Perguntas Frequentes",
     faqs: [
       {
@@ -163,6 +203,10 @@ const metaMap: Record<Locale, {
       {
         q: "Como posso rastrear os escaneamentos?",
         a: "Por privacidade, geramos códigos estáticos sem servidores intermediários. Para monitorar métricas, adicione parâmetros UTM ao link no Google Analytics."
+      },
+      {
+        q: "Como verificar com segurança o destino de um QR code antes de imprimir?",
+        a: "Utilize nosso leitor de QR code local para inspecionar o link ou payload bruto diretamente no navegador sem enviar arquivos para servidores externos."
       }
     ]
   },
@@ -193,6 +237,15 @@ const metaMap: Record<Locale, {
     secureDesc: "Ihre Angaben werden sicher übertragen und niemals an Dritte weitergegeben.",
     responseTimeTitle: "Antwortzeit",
     responseTimeDesc: "Wir antworten in der Regel innerhalb von 24 bis 48 Stunden an Werktagen.",
+    editorialTitle: "Technische Prüfung & Transparenz",
+    editorialDesc: "Jede Meldung zu Farbkontrasten, Logo-Ruhezonen oder übersetzten Fachartikeln wird vor Veröffentlichung mit ISO/IEC-18004-Decodern nachgestellt.",
+    scopeHeading: "So bearbeitet unser Team Support- und Korrekturanfragen",
+    scopeIntro: "Durch die Wahl des passenden Betreffs im Kontaktformular landet Ihr Anliegen direkt beim zuständigen Entwickler oder Redakteur:",
+    scopeItems: [
+      { label: "Fehlerberichte & Scan-Tests", detail: "Nennen Sie nach Möglichkeit Betriebssystem, Browser, verwendete HEX-Farben und das Exportformat (PNG, SVG oder PDF), damit wir das Verhalten reproduzieren können." },
+      { label: "Redaktionelle Korrekturen & Sprache", detail: "Melden Sie technische Aktualisierungen oder sprachliche Verbesserungen für alle fünf Sprachversionen direkt an unsere Redaktion." },
+      { label: "Sicherheit & Missbrauchsmeldungen", detail: "Alle QR-Codes werden statisch ohne Weiterleitungs-Server erstellt; sicherheitsrelevante Hinweise bearbeiten wir mit höchster Priorität." }
+    ],
     faqTitle: "Häufig gestellte Fragen",
     faqs: [
       {
@@ -206,6 +259,10 @@ const metaMap: Record<Locale, {
       {
         q: "Bieten Sie Scan-Tracking an?",
         a: "Aufgrund unseres strengen Datenschutzansatzes speichern wir keine Scan-Statistiken. Fügen Sie einfach UTM-Parameter für Google Analytics zu Ihrer URL hinzu."
+      },
+      {
+        q: "Wie prüfe ich einen QR-Code sicher vor dem Öffnen oder Drucken?",
+        a: "Nutzen Sie unseren lokalen QR-Code Scanner im Browser, um Ziel-URL oder Rohdaten offline anzuzeigen, bevor Sie Links öffnen."
       }
     ]
   },
@@ -236,6 +293,15 @@ const metaMap: Record<Locale, {
     secureDesc: "Mesajınız ekibimize güvenli şekilde iletilir. Gizliliğinize saygı duyuyoruz ve bilgilerinizi asla paylaşmıyoruz.",
     responseTimeTitle: "Yanıt Süresi",
     responseTimeDesc: "Genellikle standart iş günlerinde 24-48 saat içinde tüm sorulara yanıt veriyoruz.",
+    editorialTitle: "Teknik Doğrulama ve Şeffaflık",
+    editorialDesc: "Kontrast, logo sessiz bölge geometrisi veya yerelleştirilmiş rehber doğruluğuna ilişkin tüm bildirimler düzeltme yayınlanmadan önce ISO/IEC 18004 çözücülerle test edilir.",
+    scopeHeading: "Destek ve Teknik Bildirim Sürecimiz",
+    scopeIntro: "Formda konuyu seçerken en uygun başlığı işaretlemeniz mesajınızın doğrudan ilgili mühendis veya editöre ulaşmasını sağlar:",
+    scopeItems: [
+      { label: "Hata ve Tarama Bildirimleri", detail: "Testi birebir tekrarlayabilmemiz için lütfen cihaz işletim sistemini, tarayıcı adını, kullanılan HEX renk kodlarını ve dışa aktarma formatını (PNG, SVG veya PDF) belirtin." },
+      { label: "İçerik ve Çeviri Düzeltmeleri", detail: "Türkçe, İngilizce, İspanyolca, Portekizce ve Almanca rehberlerdeki teknik güncellemeleri veya ifade önerilerini doğrudan bize iletebilirsiniz." },
+      { label: "Güvenlik ve Quishing Bildirimleri", detail: "Tüm QR kodlar aracı yönlendirme sunucusu olmadan statik üretilir; teknik güvenlik bildirimleri öncelikli olarak incelenir." }
+    ],
     faqTitle: "Sıkça Sorulan Sorular",
     faqs: [
       {
@@ -249,6 +315,10 @@ const metaMap: Record<Locale, {
       {
         q: "Taramaları takip etmeme yardımcı olabilir misiniz?",
         a: "Gizliliğe öncelik verdiğimiz ve statik kodlar ürettiğimiz için taramaları izlemiyoruz. İstatistikleri izlemek isterseniz, kodu oluşturmadan önce URL'nize UTM parametreleri eklemenizi ve bunu kendi Google Analytics'iniz üzerinden izlemenizi öneririz."
+      },
+      {
+        q: "Bir QR kodunun güvenliğini yazdırmadan önce nasıl doğrulayabilirim?",
+        a: "Bilinmeyen bağlantıları otomatik açmadan veya sunucuya görüntü göndermeden ham bağlantıyı tarayıcınızda görmek için yerel QR Kod Tarayıcımızı kullanabilirsiniz."
       }
     ]
   }
@@ -279,22 +349,22 @@ const breadcrumbs = [
     
     <!-- Contact Form -->
     <div class="md:col-span-2 bg-surface-container p-6 md:p-8 rounded-3xl border border-outline-variant/40 shadow-xs">
-      <form action="https://api.web3forms.com/submit" method="POST" class="space-y-6">
+      <form action="https://api.web3forms.com/submit" method="POST" aria-label={pageMeta.heading} class="space-y-6">
         
         <input type="hidden" name="access_key" value="30fc18a9-ae6c-478d-8f30-d3c56fd1da21" />
         <input type="hidden" name="redirect" value={redirectUrl} />
         
         <!-- Honeypot Spam Protection -->
-        <input type="checkbox" name="botcheck" class="hidden" style="display: none;" />
+        <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" class="hidden" style="display: none;" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label for="name" class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-2">{pageMeta.formName}</label>
-            <input type="text" id="name" name="name" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder={pageMeta.phName} />
+            <input type="text" id="name" name="name" autocomplete="name" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder={pageMeta.phName} />
           </div>
           <div>
             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-on-surface mb-2">{pageMeta.formEmail}</label>
-            <input type="email" id="email" name="email" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder={pageMeta.phEmail} />
+            <input type="email" id="email" name="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required class="w-full px-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent text-sm transition-all" placeholder={pageMeta.phEmail} />
           </div>
         </div>
 
@@ -318,7 +388,7 @@ const breadcrumbs = [
           <AstroIcon name="send" class="w-[18px] h-[18px] shrink-0" />
         </button>
 
-        <div id="contact-success-banner" class="hidden rounded-xl p-4 text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 mt-4 flex items-center gap-2">
+        <div id="contact-success-banner" role="status" aria-live="polite" class="hidden rounded-xl p-4 text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 mt-4 flex items-center gap-2">
           <AstroIcon name="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{pageMeta.successMsg}</span>
         </div>
@@ -351,7 +421,26 @@ const breadcrumbs = [
         <div class="text-base font-bold text-on-surface mb-1">{pageMeta.responseTimeTitle}</div>
         <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pageMeta.responseTimeDesc}</p>
       </div>
+
+      <div class="bg-surface-container p-6 rounded-3xl border border-outline-variant/40 shadow-xs">
+        <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+          <AstroIcon name="shield-check" class="w-5 h-5 shrink-0" />
+        </div>
+        <div class="text-base font-bold text-on-surface mb-1">{pageMeta.editorialTitle}</div>
+        <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pageMeta.editorialDesc}</p>
+      </div>
     </div>
+  </div>
+
+  <!-- Support Scope -->
+  <div class="mt-14">
+    <h2>{pageMeta.scopeHeading}</h2>
+    <p>{pageMeta.scopeIntro}</p>
+    <ul>
+      {pageMeta.scopeItems.map((item) => (
+        <li><strong>{item.label}:</strong> {item.detail}</li>
+      ))}
+    </ul>
   </div>
 
   <!-- FAQs -->

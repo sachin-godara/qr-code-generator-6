@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { yieldToMain } from '@/utils/yieldToMain';
 import type {
   Html5Qrcode as Html5QrcodeType,
   Html5QrcodeSupportedFormats as Html5QrcodeSupportedFormatsType,
@@ -622,10 +623,8 @@ export function useQRScannerEngine() {
     const handleUnload = () => {
       hardStopMediaTracks();
     };
-    window.addEventListener('beforeunload', handleUnload);
     window.addEventListener('pagehide', handleUnload);
     return () => {
-      window.removeEventListener('beforeunload', handleUnload);
       window.removeEventListener('pagehide', handleUnload);
       hardStopMediaTracks();
     };
@@ -750,11 +749,13 @@ export function useQRScannerEngine() {
     if (nativeRaw.length > 0) return nativeRaw;
 
     // Pass 1: Html5Qrcode / ZXing raw scan
+    await yieldToMain();
     try {
       return [await scanFileWithHtml5(file)];
     } catch { }
 
     // Pass 2: White alpha-composited + 32px synthetic quiet zone
+    await yieldToMain();
     const paddedFile = await normalizeImageForScan(file, { maxDim: 1200, quietZonePx: 32 });
     if (paddedFile !== file) {
       const nativePadded = await tryDetectNativeOnFile(paddedFile);
@@ -765,6 +766,7 @@ export function useQRScannerEngine() {
     }
 
     // Pass 3: Inverted (dark-mode QR) + white composite + quiet zone
+    await yieldToMain();
     const invertedFile = await normalizeImageForScan(file, { maxDim: 1200, quietZonePx: 32, invert: true });
     if (invertedFile !== file) {
       try {
@@ -773,6 +775,7 @@ export function useQRScannerEngine() {
     }
 
     // Pass 4: Centered 65% crop rescue for screenshots with wide whitespace/UI chrome
+    await yieldToMain();
     const centerCropFile = await normalizeImageForScan(file, {
       maxDim: 1200,
       quietZonePx: 32,

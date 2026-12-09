@@ -2,6 +2,7 @@
 import { getLocaleFromUrl, getLocalizedUrl, t } from '../../i18n/utils';
 import { type Locale } from '../../i18n/config';
 import AstroIcon from '../ui/AstroIcon.astro';
+import BrandMark from './BrandMark.astro';
 
 interface Props {
   locale?: Locale;
@@ -41,30 +42,8 @@ const termsUrl = getLocalizedUrl(currentLocale, '/terms');
       
       <!-- Brand & Description -->
       <div class="space-y-4 lg:col-span-1">
-        <a href={homeUrl} class="flex items-center gap-2 group" aria-label="GenerateCustomQR homepage">
-          <div class="w-8 h-8 flex-shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
-              <defs>
-                <mask id="footer-logo-mask">
-                  <rect width="100" height="100" fill="white"/>
-                  <rect x="21" y="21" width="14" height="14" rx="4" fill="black"/>
-                  <rect x="65" y="21" width="14" height="14" rx="4" fill="black"/>
-                  <rect x="21" y="65" width="14" height="14" rx="4" fill="black"/>
-                </mask>
-              </defs>
-              <g mask="url(#footer-logo-mask)" fill="#18181b">
-                <rect x="8" y="8" width="40" height="40" rx="12"/>
-                <rect x="52" y="8" width="40" height="40" rx="12"/>
-                <rect x="8" y="52" width="40" height="40" rx="12"/>
-              </g>
-              <g>
-                <rect x="54" y="54" width="18" height="18" rx="6" fill="#18181b"/>
-                <rect x="54" y="76" width="12" height="12" rx="4" fill="#71717a"/>
-                <rect x="70" y="76" width="12" height="12" rx="4" fill="#18181b"/>
-              </g>
-            </svg>
-          </div>
-          <span class="text-lg font-extrabold tracking-tight text-on-surface">GenerateCustomQR</span>
+        <a href={homeUrl} class="inline-flex items-center group" aria-label="GenerateCustomQR homepage">
+          <BrandMark size="md" />
         </a>
         <p class="text-sm text-on-surface-variant leading-relaxed">
           {t(currentLocale, 'footer.desc')}

@@ -9,7 +9,7 @@ export function getSmartRelatedPosts<T extends { id: string; data: { category: s
   count: number = 3
 ): T[] {
   // Sort all posts deterministically by pubDate descending
-  const sortedAll = [...allPosts].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const sortedAll = allPosts.toSorted((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
   const currentIndex = sortedAll.findIndex((p) => p.id === currentPost.id);
   const total = sortedAll.length;
 

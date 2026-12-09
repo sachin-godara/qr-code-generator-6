@@ -15,11 +15,17 @@ interface QRPreviewDisplayProps {
   className?: string;
   style?: CSSProperties;
   isPaused?: boolean;
+  width?: number;
+  height?: number;
+  fetchPriority?: "high" | "low" | "auto";
 }
 
 function isHostHidden(el: HTMLElement | null): boolean {
   if (typeof document !== "undefined" && document.visibilityState === "hidden") {
     return true;
+  }
+  if (el && typeof (el as HTMLElement & { checkVisibility?: () => boolean }).checkVisibility === "function") {
+    return !(el as HTMLElement & { checkVisibility: () => boolean }).checkVisibility();
   }
   let cur: HTMLElement | null = el?.parentElement ?? null;
   while (cur && cur !== document.documentElement) {
@@ -37,6 +43,9 @@ export function QRPreviewDisplay({
   className = "",
   style,
   isPaused = false,
+  width = 360,
+  height = 360,
+  fetchPriority,
 }: QRPreviewDisplayProps) {
   const settings = useQRStore((s) => s.settings);
   const animStyle = settings.animation_style || "none";
@@ -162,6 +171,9 @@ export function QRPreviewDisplay({
       <img
         src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}
         alt={alt}
+        width={width}
+        height={height}
+        fetchPriority={fetchPriority}
         className={className}
         style={style}
       />
@@ -196,6 +208,8 @@ export function QRPreviewDisplay({
       <canvas
         ref={canvasRef}
         aria-label={alt}
+        width={canvasDims?.w ?? width}
+        height={canvasDims?.h ?? height}
         className={`${canvasClassName} ${canvasReady ? "block" : "hidden"}`}
         style={{
           ...style,
@@ -206,6 +220,9 @@ export function QRPreviewDisplay({
         <img
           src={imageUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"}
           alt={alt}
+          width={width}
+          height={height}
+          fetchPriority={fetchPriority}
           className={className}
           style={style}
         />

@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/useToast";
 import { resolveLogoPayload, API_BASE } from "@/services/qrApi";
 import { renderQRFromSettings } from "@/engines/clientQR";
 import { useTranslation } from "@/i18n/useTranslation";
+import { yieldToMain } from "@/utils/yieldToMain";
 
 export function useDownloadHandlers() {
   const { settings, batchCsvRows, batchDataColumn, batchFilenameColumn } = useQRStore();
@@ -81,6 +82,7 @@ export function useDownloadHandlers() {
     let progressTimer: any = null;
     try {
       setIsDownloading(true);
+      await yieldToMain();
       const resLabel = downloadSize === 0 ? "Native" : downloadSize >= 8192 ? "8K (8192px)" : downloadSize >= 4096 ? "4K (4096px)" : downloadSize >= 2048 ? "2K (2048px)" : `${downloadSize}px`;
 
       // Animated GIF Export via Worker (Pure-TS GIF89a) with server fallback
@@ -260,6 +262,7 @@ export function useDownloadHandlers() {
   const handleCopyToClipboard = async () => {
     try {
       setIsCopying(true);
+      await yieldToMain();
 
       // Support Safari strict gesture window by passing a Promise directly to ClipboardItem
       const blobPromise = (async () => {

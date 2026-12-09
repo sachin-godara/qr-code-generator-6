@@ -24,6 +24,7 @@ export interface ToolSpecSection {
 
 export interface ToolLandingLocaleData {
   title: string;
+  h1?: string;
   desc: string;
   keywords: string;
   badge: string;

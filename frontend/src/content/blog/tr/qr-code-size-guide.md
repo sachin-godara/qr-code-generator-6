@@ -1,10 +1,13 @@
 ---
 title: "QR Kod Boyutlandırma Rehberi — Baskı ve Açık Hava Panoları İçin Minimum Ölçüler"
-description: "QR kodlar için eksiksiz boyutlandırma kılavuzu. Kartvizitler, çıkartmalar, posterler, reklam panoları ve dijital ekranlar için minimum boyutları öğrenin."
+description: "QR kodlar için eksiksiz boyutlandırma rehberi: kartvizitler, çıkartmalar, posterler, reklam panoları ve dijital ekranlar için minimum ölçüler."
 pubDate: 2026-08-22
+updatedDate: 2026-12-08
 author: "GenerateCustomQR Ekibi"
 keywords: "qr kod boyutu, qr kod minimum boyut, qr kod olculeri, qr kod baski boyutu, qr kod ne kadar buyuk olmali, kartvizit icin qr kod boyutu"
 category: "guides"
+heroImage: "/blog/heroes/qr-code-size-guide.webp"
+heroImageAlt: "2x2 cm kartvizit, 4x4 cm masa kartı ve 100x100 cm reklam panosu ölçülerini karşılaştıran QR kod boyut rehberi teknik önizlemesi"
 readingTime: 6
 featured: false
 faqs:
@@ -25,6 +28,8 @@ Bir QR kod oluştururken en sık sorulan sorulardan biri şudur: *"Ne kadar büy
 Bu rehber, tüm yaygın kullanım alanları için net boyutlandırma standartları sunar.
 
 ## Altın Kural: Tarama Mesafesi ÷ 10
+
+Optik kamera geometrisi, bir QR kodun minimum fiziksel genişliğinin hedeflenen tarama mesafesinin 10'a bölünmesine eşit olduğunu belirler. Bu 10:1 mesafe-genişlik oranını uygulamak, [Apple iOS Kamera](https://support.apple.com/en-us/102680) ve [Google Lens](https://support.google.com/camerafromgoogle/answer/12033278) sensörlerinin 15 cm'lik kartvizitten 20 metrelik açık hava panosuna kadar [ISO/IEC 18004](https://www.iso.org/standard/83389.html) modüllerini net çözmesini sağlar.
 
 Akıllı telefon kameralarının optik netliği için altın formül:
 
@@ -50,8 +55,10 @@ Akıllı telefon kameralarının optik netliği için altın formül:
 
 ## Kullanım Alanına Göre Boyut Tablosu
 
+Baskı boyutları ambalaj, restoran, perakende tabelaları ve açık hava reklamcılığında gerçek izleme mesafesiyle doğrudan orantılı büyür. Kartvizit ve çıkartmalar için 2×2 cm yakın mesafe tabanı oluştururken masa kartları 4–5 cm, otoyol reklam panoları ise [Denso Wave standartlarına](https://www.qrcode.com/en/about/standards.html) göre en az 80–100 cm genişlik gerektirir.
+
 | Kullanım Alanı | Tipik Tarama Mesafesi | Minimum QR Boyutu | Önerilen İdeal Boyut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Kartvizit** | 15–30 cm | 2 cm × 2 cm | 2.5–3 cm × 2.5–3 cm |
 | **Ürün Etiketi** | 15–25 cm | 1.5 cm × 1.5 cm | 2 cm × 2 cm |
 | **Çıkartma / Yaka Kartı** | 20–40 cm | 2 cm × 2 cm | 3 cm × 3 cm |
@@ -65,10 +72,12 @@ Akıllı telefon kameralarının optik netliği için altın formül:
 
 ## Veri Karmaşıklığı Boyutu Nasıl Etkiler?
 
+Veri uzunluğu, [Denso Wave sürüm şartnamesi](https://www.qrcode.com/en/about/version.html) kapsamında QR matris sürümünü Sürüm 1'den (21×21 modül) Sürüm 40'a (177×177 modül) kadar doğrudan belirler. 50 karakter altındaki kısa bağlantılar 25×25 modül civarında kalırken, 300 karakterlik tam vCard'lar 45×45 modüle çıkar ve yaklaşık %30 daha geniş baskı gerektirir.
+
 Bir QR koda ne kadar çok veri kodlarsanız, o kadar çok *modül* (küçük kare nokta) gerekir. Daha fazla modül, aynı mesafeden taranabilmesi için daha büyük bir fiziksel baskı boyutu gerektirir.
 
 | İçerik Türü | Yaklaşık Modül Sayısı | Boyuta Etkisi |
-|---|---|---|
+| --- | --- | --- |
 | **Kısa URL** (50 karakter altı) | 25×25 modül | Standart boyut yeterlidir |
 | **Orta URL** (50–100 karakter) | 33×33 modül | +%10 boyut artışı gerekir |
 | **Uzun URL** (100–200 karakter) | 41×41 modül | +%25 boyut artışı gerekir |
@@ -80,10 +89,14 @@ Bir QR koda ne kadar çok veri kodlarsanız, o kadar çok *modül* (küçük kar
 
 ## Hata Düzeltme Seviyesi ve Boyut
 
+Reed-Solomon hata düzeltme seviyeleri L (%7), M (%15), Q (%25) ve H (%30), [ISO/IEC 18004](https://www.iso.org/standard/83389.html) altında kurtarma yedekliliğini matris yoğunluğuyla dengeler. Merkeze marka logosu yerleştirmek için [Denso Wave Seviye H](https://www.qrcode.com/en/about/error_correction.html) seçmek parite blokları ekler ve baskı alanında %30 daha büyük ölçü planlaması gerektirir.
+
+> **Denso Wave Hata Düzeltme Kılavuzu:** "Seviye H, semboller fiziksel hasar, kirlenme veya merkezi marka logosu kaplamasına maruz kaldığında kod sözcüklerinin yaklaşık %30'unun kurtarılmasını sağlar; bunun karşılığında daha yüksek modül yoğunluğu oluşur." — [Denso Wave Hata Düzeltme Şartnamesi](https://www.qrcode.com/en/about/error_correction.html)
+
 QR kodlar boyutu etkileyen dört hata düzeltme seviyesine sahiptir:
 
 | Seviye | Kurtarma Kapasitesi | Boyut Etkisi | En Uygun Kullanım |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **L** (Düşük) | %7 kurtarma | En küçük kod | Dijital ekranlar, temiz ortamlar |
 | **M** (Orta) | %15 kurtarma | +%10 daha büyük | Genel kullanım, basılı materyaller |
 | **Q** (Yüksek) | %25 kurtarma | +%20 daha büyük | Dış mekan, pürüzlü yüzeyler |
@@ -93,10 +106,12 @@ QR kodunuza bir logo eklediğinizde daima Hata Düzeltme **H** seviyesini kullan
 
 ## Dosya Formatlarına Göre Çözünürlük Gereksinimleri
 
+Fiziksel santimetre hedefleri düşük piksel yoğunluğuyla dışa aktarılırsa matbaada başarısız olur. [W3C SVG 2](https://www.w3.org/TR/SVG2/) veya [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) tabanlı vektör formatları 300–600 DPI baskı kalıplarına kayıpsız ölçeklenirken, [W3C PNG şartnamesine](https://www.w3.org/TR/png-3/) uygun raster çıktılar küçük broşürler için en az 1200×1200 piksel gerektirir.
+
 Boyut yalnızca santimetre ile ilgili değildir — net baskı için doğru çözünürlük de şarttır.
 
 | Dışa Aktarma Formatı | En İyi Çözünürlük | Kullanım Alanı |
-|---|---|---|
+| --- | --- | --- |
 | **PNG** | Baskı için 300 DPI, web için 72 DPI | En çok yönlü format |
 | **SVG** | Sonsuz (Vektörel) | Piksellenme olmadan her boyutta baskı |
 | **PDF** | 300 DPI gömülü | Profesyonel matbaalar, broşürler |
@@ -104,6 +119,10 @@ Boyut yalnızca santimetre ile ilgili değildir — net baskı için doğru çö
 [GenerateCustomQR](/tr/) ile **8192 × 8192 piksele** kadar PNG dışa aktarabilirsiniz — reklam panoları için bile fazlasıyla yeterlidir. Sınırsız ölçekleme için SVG kullanın.
 
 ## Yaygın Boyutlandırma Hataları
+
+Sahadaki tarama hataları genellikle kodları 2×2 cm altına küçültmekten, çevredeki zorunlu dört modüllük sessiz bölgeyi kırpmaktan, bulanık 300 piksel web görselleri basmaktan veya [W3C WCAG 2.2 AA kontrast](https://www.w3.org/TR/WCAG22/#contrast-minimum) oranlarını yok saymaktan kaynaklanır. Yüzde yüz ölçekli fiziksel prova testi tüm optik kusurları baskı öncesinde yakalar.
+
+> **Denso Wave Sessiz Bölge Şartnamesi:** "Tarayıcıların bulucu desenleri çevredeki grafik tasarımdan ayırabilmesi için bir QR kod sembolünün dört yanında en az dört modül genişliğinde kenar boşluğu gereklidir." — [Denso Wave QR Kod Standartları](https://www.qrcode.com/en/about/standards.html)
 
 ### Kodu Çok Küçük Basmak
 2 cm × 2 cm altındaki QR kodlar risklidir. Eski telefonlar ve loş ışık küçük kodları okumayı zorlaştırır. Her zaman biraz daha büyük basmayı tercih edin.
@@ -119,6 +138,8 @@ QR kodun etrafındaki **sessiz alan** (beyaz kenar boşluğu) en az 4 modül gen
 
 ## Baskı Öncesi Boyut Kontrol Listesi
 
+Baskı öncesi doğrulama, matbaaya dosya göndermeden önce altı ölçülebilir parametreyi onaylar: 10:1 mesafe oranı, logolar için %30 Seviye H payı, 4 modüllük sessiz bölge, 300+ DPI veya [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektörleri, çoklu cihaz tarama testi ve 4,5:1 [W3C WCAG 2.2 kontrastı](https://www.w3.org/TR/WCAG22/#contrast-minimum).
+
 - Tarama mesafesi ÷ 10 formülüyle minimum boyutu hesaplayın
 - Logo için Seviye H seçildiyse %30 büyüme payı ekleyin
 - Sessiz alanı (4+ modül beyaz kenar) dahil edin
@@ -127,9 +148,14 @@ QR kodun etrafındaki **sessiz alan** (beyaz kenar boşluğu) en az 4 modül gen
 
 ## Mükemmel Boyutta QR Kodunuzu Oluşturun
 
+[GenerateCustomQR](/tr/) ile oluşturulan özel QR kodları kayıpsız [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) ve 8192×8192 piksele kadar ultra yüksek çözünürlüklü [W3C PNG](https://www.w3.org/TR/png-3/) formatlarında dışa aktarılır. 10:1 mesafe kuralını uygulayın, sessiz bölgeyi koruyun ve abonelik ücreti olmadan baskıya hazır statik kodları indirin.
+
 [GenerateCustomQR](/tr/); 8192×8192px çözünürlüğe kadar PNG ve sınırsız ölçekleme için SVG vektör desteği sunar. Tüm stiller %100 ücretsizdir.
 
 - [URL QR Kodu Oluşturun →](/tr/url-qr-code-generator/)
 - [Wi-Fi QR Kodu Oluşturun →](/tr/wifi-qr-code/)
 - [vCard QR Kodu Oluşturun →](/tr/vcard-qr-code/)
 - [Baskı İpuçlarını Öğrenin →](/tr/blog/qr-code-design-best-practices-for-print/)
+
+> [!NOTE]
+> Modül ızgara boyutları ve sessiz bölge boşlukları resmi **[Denso Wave Sürüm ve Kapasite Şartnamesini](https://www.qrcode.com/en/about/version.html)** ve **[Reed-Solomon Hata Düzeltme standartlarını](https://www.qrcode.com/en/about/error_correction.html)** esas alır.

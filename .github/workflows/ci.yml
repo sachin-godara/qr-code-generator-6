@@ -71,3 +71,11 @@ jobs:
           npm run test:seo
           npm run test:schemas
           node scripts/verify_production_seo.mjs
+          node scripts/submit_indexnow.mjs --dry-run
+          node scripts/ping_websub.mjs --dry-run
+
+      - name: Install Chromium for Headless CWV Gate
+        run: npx playwright-core install chromium --with-deps
+
+      - name: Run Headless Chromium CWV & SEO Gate
+        run: npm run test:cwv

@@ -19,9 +19,10 @@ const className = Astro.props.class || '';
   <button
     type="button"
     id="language-switcher-btn"
+    popovertarget="language-dropdown-menu"
     class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-on-surface bg-surface-container-high/60 hover:bg-surface-container-highest border border-outline-variant/50 hover:border-primary/40 transition-all shadow-xs touch-press focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
     aria-expanded="false"
-    aria-haspopup="true"
+    aria-controls="language-dropdown-menu"
     aria-label="Change language"
   >
     {currentLocale === 'en' && (
@@ -66,28 +67,29 @@ const className = Astro.props.class || '';
 
   <div
     id="language-dropdown-menu"
-    class="hidden absolute right-0 mt-1.5 w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md"
-    role="menu"
-    aria-orientation="vertical"
+    popover="auto"
+    class="anchored-dropdown w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md"
     aria-labelledby="language-switcher-btn"
   >
     <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70 border-b border-outline-variant/30">
       {t(currentLocale, 'nav.language')}
     </div>
+    <ul class="list-none m-0 p-0">
     {
       locales.map((loc) => {
         const info = localeConfig[loc];
         const isCurrent = loc === currentLocale;
         const targetUrl = getLocalizedUrl(loc, cleanPath);
         return (
+          <li>
           <a
             href={targetUrl}
+            aria-current={isCurrent ? 'true' : undefined}
             class={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
               isCurrent
                 ? 'bg-primary/10 text-primary font-bold'
                 : 'text-on-surface hover:bg-surface-container hover:text-primary'
             }`}
-            role="menuitem"
           >
             <span class="flex items-center gap-2">
               {loc === 'en' && (
@@ -132,9 +134,11 @@ const className = Astro.props.class || '';
               <HeaderNavIcons name="check" class="w-3.5 h-3.5 text-primary shrink-0" />
             )}
           </a>
+          </li>
         );
       })
     }
+    </ul>
   </div>
 </div>
 
@@ -148,27 +152,50 @@ const className = Astro.props.class || '';
     if (btn.dataset.initialized === 'true') return;
     btn.dataset.initialized = 'true';
 
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isHidden = menu.classList.contains('hidden');
-      if (isHidden) {
-        menu.classList.remove('hidden');
-        btn.setAttribute('aria-expanded', 'true');
-        chevron?.classList.add('rotate-180');
-      } else {
-        menu.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
-        chevron?.classList.remove('rotate-180');
-      }
-    });
+    const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+    const supportsAnchor = typeof CSS !== 'undefined' && CSS.supports('position-area: block-end');
 
-    document.addEventListener('click', (e) => {
-      if (!menu.contains(e.target as Node) && !btn.contains(e.target as Node)) {
-        menu.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
-        chevron?.classList.remove('rotate-180');
-      }
-    });
+    const positionMenuFallback = () => {
+      if (supportsAnchor) return;
+      const rect = btn.getBoundingClientRect();
+      menu.style.position = 'fixed';
+      menu.style.inset = 'auto';
+      menu.style.margin = '0';
+      menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+      menu.style.right = `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`;
+    };
+
+    if (supportsPopover) {
+      menu.addEventListener('toggle', (event) => {
+        const isOpen = (event as ToggleEvent).newState === 'open';
+        btn.setAttribute('aria-expanded', String(isOpen));
+        chevron?.classList.toggle('rotate-180', isOpen);
+        if (isOpen) positionMenuFallback();
+      });
+    } else {
+      menu.classList.add('hidden');
+      const setManualOpen = (open: boolean) => {
+        menu.classList.toggle('hidden', !open);
+        btn.setAttribute('aria-expanded', String(open));
+        chevron?.classList.toggle('rotate-180', open);
+        if (open) positionMenuFallback();
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setManualOpen(menu.classList.contains('hidden'));
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target as Node) && !btn.contains(e.target as Node)) {
+          setManualOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+          setManualOpen(false);
+          btn.focus();
+        }
+      });
+    }
   }
 
   setupLanguageSwitcher();

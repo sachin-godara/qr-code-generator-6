@@ -21,6 +21,18 @@
 /pt/qr-code-scanner/        /pt/escanear-qr-code/     301
 /pt/qr-code-scanner         /pt/escanear-qr-code/     301
 
+# Timeless Blog Slug 301 Redirects (Retires Year-Stamped Slug)
+/blog/qr-code-trends-2025/     /blog/qr-code-trends/     301
+/blog/qr-code-trends-2025      /blog/qr-code-trends/     301
+/es/blog/qr-code-trends-2025/  /es/blog/qr-code-trends/  301
+/es/blog/qr-code-trends-2025   /es/blog/qr-code-trends/  301
+/pt/blog/qr-code-trends-2025/  /pt/blog/qr-code-trends/  301
+/pt/blog/qr-code-trends-2025   /pt/blog/qr-code-trends/  301
+/de/blog/qr-code-trends-2025/  /de/blog/qr-code-trends/  301
+/de/blog/qr-code-trends-2025   /de/blog/qr-code-trends/  301
+/tr/blog/qr-code-trends-2025/  /tr/blog/qr-code-trends/  301
+/tr/blog/qr-code-trends-2025   /tr/blog/qr-code-trends/  301
+
 # Sitemap Aliases (for search engines & audit tools)
 /sitemap.xml        /sitemap-index.xml  301
 /sitemap_index.xml  /sitemap-index.xml  301

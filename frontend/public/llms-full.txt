@@ -167,4 +167,4 @@ END:VCALENDAR
 - [Restaurant Menu QR Codes](https://generatecustomqr.com/blog/qr-code-for-restaurant-menu/)
 - [Real Estate QR Codes](https://generatecustomqr.com/blog/qr-codes-for-real-estate/)
 - [QR Code vs Barcode Guide](https://generatecustomqr.com/blog/qr-code-vs-barcode/)
-- [QR Code Industry Trends](https://generatecustomqr.com/blog/qr-code-trends-2025/)
+- [QR Code Industry Trends](https://generatecustomqr.com/blog/qr-code-trends/)

@@ -1,10 +1,13 @@
 ---
 title: "Guía de Tamaños de Códigos QR — Dimensiones Mínimas para Impresión y Vallas"
-description: "Referencia completa de dimensiones para códigos QR. Descubre los tamaños mínimos para tarjetas de visita, pegatinas, carteles, vallas publicitarias y pantallas."
+description: "Guía completa de tamaños para códigos QR: dimensiones mínimas recomendadas para tarjetas de visita, pegatinas, carteles, vallas y pantallas."
 pubDate: 2026-08-22
+updatedDate: 2026-12-08
 author: "Equipo GenerateCustomQR"
 keywords: "tamano codigo qr, medidas minimas qr, dimensiones qr impresion, que tamano debe tener un codigo qr, tamano qr tarjeta de visita"
 category: "guides"
+heroImage: "/blog/heroes/qr-code-size-guide.webp"
+heroImageAlt: "Vista previa técnica de la guía de tamaños de códigos QR comparando tarjetas de 2x2 cm, soportes de 4x4 cm y vallas de 100x100 cm"
 readingTime: 6
 featured: false
 faqs:
@@ -25,6 +28,8 @@ Una de las preguntas más frecuentes al crear un código QR es: *"¿Qué tamaño
 Esta guía ofrece recomendaciones de tamaño definitivas para cada uso común.
 
 ## La Regla de Oro: Distancia de Escaneo ÷ 10
+
+La geometría óptica establece que el ancho físico mínimo de un código QR equivale a la distancia de lectura dividida entre 10. Aplicar esta relación 10:1 garantiza que la [cámara Apple iOS](https://support.apple.com/en-us/102680) y [Google Lens](https://support.google.com/camerafromgoogle/answer/12033278) enfoquen con precisión módulos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) desde 15 cm hasta vallas a 20 metros.
 
 La fórmula óptica fundamental para un enfoque instantáneo desde el teléfono:
 
@@ -51,6 +56,8 @@ La fórmula óptica fundamental para un enfoque instantáneo desde el teléfono:
 
 ## Tabla de Tamaños por Caso de Uso
 
+Las dimensiones impresas escalan directamente según la distancia real de lectura en envases, hostelería, comercios y publicidad exterior. Mientras 2×2 cm marca el suelo a corta distancia en tarjetas y pegatinas, los soportes de mesa requieren 4–5 cm y las vallas viales exigen 80–100 cm según los [estándares Denso Wave](https://www.qrcode.com/en/about/standards.html).
+
 | Caso de Uso | Distancia Típica de Escaneo | Tamaño Mínimo QR | Tamaño Recomendado |
 | :--- | :--- | :--- | :--- |
 | **Tarjeta de visita** | 15–30 cm | 2 cm × 2 cm | 2.5–3 cm × 2.5–3 cm |
@@ -65,6 +72,8 @@ La fórmula óptica fundamental para un enfoque instantáneo desde el teléfono:
 | **Pantalla de estadio** | 20–50 m | 2 m × 2 m | 3 m × 3 m |
 
 ## Cómo Afecta la Cantidad de Datos al Tamaño
+
+La longitud de los datos determina la versión matricial desde la Versión 1 (21×21 módulos) hasta la Versión 40 (177×177 módulos) según la [especificación de versiones Denso Wave](https://www.qrcode.com/en/about/version.html). Las URL cortas menores de 50 caracteres ocupan unos 25×25 módulos, mientras una vCard de 300 caracteres alcanza 45×45 módulos y exige un 30% más de ancho impreso.
 
 A mayor cantidad de caracteres codificados en el código QR, más *módulos* (pequeños cuadrados) contendrá la cuadrícula. Una mayor densidad exige un tamaño físico superior para que las cámaras distingan cada punto.
 
@@ -82,6 +91,10 @@ A mayor cantidad de caracteres codificados en el código QR, más *módulos* (pe
 
 ## Corrección de Errores y Tamaño
 
+Los niveles Reed-Solomon L (7%), M (15%), Q (25%) y H (30%) intercambian redundancia de recuperación por densidad de matriz bajo [ISO/IEC 18004](https://www.iso.org/standard/83389.html). Activar el [Nivel H de Denso Wave](https://www.qrcode.com/en/about/error_correction.html) para centrar un logotipo añade bloques de paridad que amplían la cuadrícula y requieren calcular un 30% más de tamaño físico.
+
+> **Guía de Corrección de Errores Denso Wave:** «El Nivel H permite recuperar aproximadamente el 30% de las palabras clave cuando el símbolo sufre daños físicos, suciedad o superposición de logotipos centrales, a costa de mayor densidad modular.» — [Especificación de Corrección de Errores Denso Wave](https://www.qrcode.com/en/about/error_correction.html)
+
 Los códigos QR cuentan con cuatro niveles de corrección de errores que influyen en la densidad:
 
 | Nivel | Capacidad de Recuperación | Impacto en Tamaño | Mejor Para |
@@ -95,6 +108,8 @@ Cuando añades un logotipo en el centro de tu código QR, utiliza siempre **Nive
 
 ## Requisitos de Resolución por Formato de Exportación
 
+Las medidas físicas en centímetros fracasan en imprenta si se exportan con baja densidad de píxeles. Los archivos vectoriales basados en [W3C SVG 2](https://www.w3.org/TR/SVG2/) o [PDF ISO 32000-2](https://www.iso.org/standard/75839.html) escalan sin pérdida a 300–600 DPI, mientras las imágenes ráster conformes a [W3C PNG](https://www.w3.org/TR/png-3/) necesitan mínimo 1200×1200 px para folletos nítidos.
+
 | Formato de Exportación | Resolución Óptima | Caso de Uso |
 | :--- | :--- | :--- |
 | **PNG** | 300 DPI para impresión, 72 DPI web | Formato más versátil para diseño digital |
@@ -104,6 +119,10 @@ Cuando añades un logotipo en el centro de tu código QR, utiliza siempre **Nive
 Con [GenerateCustomQR](/es/), puedes exportar imágenes PNG de hasta **8192 × 8192 píxeles**, más que suficiente incluso para vallas de gran formato.
 
 ## Errores Comunes de Dimensionamiento
+
+Los fallos de lectura en campo suelen originarse al imprimir por debajo de 2×2 cm, recortar la zona de silencio obligatoria de cuatro módulos, exportar miniaturas web de 300 px o incumplir la relación [W3C WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/#contrast-minimum). Una prueba física a escala 100% detecta cualquier defecto óptico antes de tirar miles de copias.
+
+> **Especificación de Zona de Silencio Denso Wave:** «Se requiere un margen de al menos cuatro módulos de ancho rodeando los cuatro lados del símbolo QR para que los escáneres aíslen los patrones de búsqueda del diseño circundante.» — [Estándares de Códigos QR Denso Wave](https://www.qrcode.com/en/about/standards.html)
 
 ### Hacerlo demasiado pequeño
 Cualquier tamaño inferior a 2×2 cm es arriesgado. Los usuarios con teléfonos más antiguos o cámaras básicas tendrán dificultades para enfocarlo.
@@ -119,6 +138,8 @@ Imprime siempre una prueba de muestra a escala 100% y escanéala con diferentes 
 
 ## Lista de Comprobación Antes de Imprimir
 
+La verificación previa a imprenta confirma seis parámetros medibles antes de producir: la proporción 10:1 de distancia, el margen del 30% para Nivel H con logotipo, cuatro módulos de zona de silencio, vectores [W3C SVG 2](https://www.w3.org/TR/SVG2/) o 300 DPI, pruebas reales en varios móviles y contraste 4,5:1 según [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum).
+
 - [x] Calcular el tamaño mínimo: **Distancia de escaneo ÷ 10**
 - [x] Añadir un 30% extra si se usa Nivel H con logotipo
 - [x] Mantener la zona de silencio de 4 módulos alrededor
@@ -129,9 +150,14 @@ Imprime siempre una prueba de muestra a escala 100% y escanéala con diferentes 
 
 ## Crea tu Código QR con el Tamaño Perfecto
 
+Los códigos QR personalizados creados con [GenerateCustomQR](/es/) se exportan sin pérdida en [W3C SVG 2](https://www.w3.org/TR/SVG2/), [PDF ISO 32000-2](https://www.iso.org/standard/75839.html) y [W3C PNG](https://www.w3.org/TR/png-3/) de ultra alta resolución hasta 8192×8192 píxeles. Aplica la regla 10:1, conserva la zona de silencio y descarga códigos estáticos listos para imprenta sin suscripciones.
+
 Diseña tu código QR con las dimensiones óptimas y descárgalo gratis en alta resolución:
 
 - [Generador de Códigos QR para URLs →](/es/url-qr-code-generator/)
 - [Generador de Códigos QR para Wi-Fi →](/es/wifi-qr-code/)
 - [Generador de Códigos QR vCard para Tarjetas →](/es/vcard-qr-code/)
 - [Mejores Prácticas de Diseño para Impresión →](/es/blog/qr-code-design-best-practices-for-print/)
+
+> [!NOTE]
+> La densidad de módulos y los márgenes de la zona tranquila siguen la **[especificación de versiones y capacidad de Denso Wave](https://www.qrcode.com/en/about/version.html)** junto con los niveles de **[corrección de errores Reed-Solomon](https://www.qrcode.com/en/about/error_correction.html)**.

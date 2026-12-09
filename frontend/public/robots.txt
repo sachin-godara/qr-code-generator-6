@@ -3,6 +3,7 @@
 
 User-agent: *
 Allow: /
+Allow: /_astro/
 Disallow: /api/
 Disallow: /cdn-cgi/
 
@@ -32,8 +33,8 @@ Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
 
-# AI & LLM Search Crawlers (GEO / Answer Engine Optimization)
-User-agent: ClaudeBot
+# AI Search Indexing Crawlers (GEO / Answer Engine Citations)
+User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
@@ -43,17 +44,59 @@ Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
 
-User-agent: GPTBot
+User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
 
+User-agent: Meta-WebIndexer
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+User-agent: Amzn-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+# User-Triggered AI Fetchers (Live Citation Retrieval)
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
 
-User-agent: PerplexityBot
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+User-agent: Amzn-User
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+# AI Training & Grounding Control Tokens
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
@@ -73,7 +116,7 @@ Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/
 
-User-agent: DuckAssistBot
+User-agent: Meta-ExternalAgent
 Allow: /
 Disallow: /api/
 Disallow: /cdn-cgi/

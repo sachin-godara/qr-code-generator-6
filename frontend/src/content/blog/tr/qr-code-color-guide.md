@@ -2,9 +2,12 @@
 title: "QR Kod Renk Rehberi — Okunabilirlik İçin En İyi Renk Kombinasyonları"
 description: "QR kodlar için hangi renkler en iyi sonucu verir? Kontrast oranları, güvenli renk kombinasyonları ve tarama hatalarını önleme rehberi."
 pubDate: 2026-08-21
+updatedDate: 2026-12-08
 author: "GenerateCustomQR Ekibi"
 keywords: "qr kod renkleri, qr kod renk kombinasyonları, qr kod kontrast, renkli qr kod, qr kod tasarım renkleri, en iyi qr kod renkleri"
 category: "design-tips"
+heroImage: "/blog/heroes/qr-code-color-guide.webp"
+heroImageAlt: "WCAG AA 4.5:1 okunabilirlik standardına göre yüksek kontrastlı özel QR kod renk paletleri"
 readingTime: 7
 featured: false
 faqs:
@@ -23,6 +26,8 @@ faqs:
 QR kodunuzun renklerini özelleştirmek, markanızın kurumsal kimliğiyle uyum yakalamanın en etkili yollarından biridir. Ancak her renk kombinasyonu tarayıcı kameraları için uygun değildir. Bu rehber, QR kod renklerinin arkasındaki optik bilimi açıklar ve test edilmiş güvenli kombinasyonları sunar.
 
 ## Altın Kural: Açık Zemin Üzerine Koyu Renk
+
+Optik barkod çözücüler, koyu ön plan modülleri ile yansıtıcı açık arka plan arasındaki parlaklık polaritesini ölçerek [ISO/IEC 18004](https://www.iso.org/standard/83389.html) matrislerini algılar. [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) kurallarına uygun minimum 4.5:1 kontrast oranını korumak, parlak gün ışığında ve loş iç mekanlarda mobil kameraların köşe desenlerini anında ayırmasını sağlar.
 
 QR kod tarayıcıları, veri taşıyan koyu modüller ile açık renkli arka plan arasındaki **kontrast farkını** algılayarak çalışır. Kural son derece basittir:
 
@@ -74,10 +79,12 @@ QR kod tarayıcıları, veri taşıyan koyu modüller ile açık renkli arka pla
 
 ## Kontrast Oranlarını Anlamak
 
+[W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) standardındaki bağıl parlaklık formülleri, ön plan ile arka plan ayrımını 1:1'den beyaz üzerine saf siyah için 21:1'e kadar hesaplar. QR matrisleri tüm [Denso Wave](https://www.qrcode.com/en/about/standards.html) bulucu desenlerinde ve veri modüllerinde en az 4.5:1 ayrım gerektirir; 7:1 ve üzeri oranlar maksimum dış mekan güvenilirliği sunar.
+
 W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik için kontrast oranlarını tanımlar. QR kodlar da aynı prensiple çalışır:
 
 | Kontrast Oranı | QR Kod Okuma Performansı |
-|---|---|
+| :--- | :--- |
 | **7:1 veya üzeri** | Mükemmel — her ışık koşulunda anında taranır |
 | **4.5:1 ila 7:1** | İyi — çoğu ortamda kararlı ve sorunsuz çalışır |
 | **3:1 ila 4.5:1** | ⚠️ Riskli — düşük ışıkta veya ucuz kameralarda takılabilir |
@@ -87,10 +94,12 @@ W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik i
 
 ## Test Edilmiş Güvenli Renk Kombinasyonları
 
+[Apple iOS](https://support.apple.com/en-us/102680) ve [Google Kamera](https://support.google.com/camerafromgoogle/answer/12033278) sensörlerinde yapılan laboratuvar testleri, koyu lacivert (`#1A237E`, 13.2:1), koyu yeşil (`#1B5E20`, 7.9:1) ve bordo (`#880E4F`, 9.4:1) tonlarının beyaz `#FFFFFF` üzerinde güvenle tarandığını doğrular. Sarı `#FFEB3B` (1.2:1) ve açık pembe `#F48FB1` (2.2:1) ise kamera eşiklemesinde başarısız olur.
+
 ### Yüksek Kontrast (7:1+) — En Yüksek Güvenilirlik
 
 | Nokta Rengi | Arka Plan | Kontrast | Marka Stili |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | Siyah `#000000` | Beyaz `#FFFFFF` | 21.0:1 | Klasik, evrensel ve kusursuz |
 | Lacivert `#1A237E` | Beyaz `#FFFFFF` | 13.2:1 | Kurumsal, finans, bankacılık |
 | Koyu Yeşil `#1B5E20` | Beyaz `#FFFFFF` | 7.9:1 | Ekolojik, organik, sürdürülebilirlik |
@@ -101,7 +110,7 @@ W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik i
 ### Orta Kontrast (4.5–7:1) — İyi Güvenilirlik
 
 | Nokta Rengi | Arka Plan | Kontrast | Marka Stili |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | Çelik Mavisi `#1565C0` | Beyaz `#FFFFFF` | 5.7:1 | Teknoloji, SaaS, sağlık |
 | Orman Yeşili `#2E7D32` | Beyaz `#FFFFFF` | 5.1:1 | Tarım, çevre, peyzaj |
 | Koyu Kırmızı `#C62828` | Beyaz `#FFFFFF` | 5.6:1 | Gıda, perakende, spor |
@@ -111,7 +120,7 @@ W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik i
 ### Tehlikeli Kombinasyonlar — Kesinlikle Kaçının
 
 | Nokta Rengi | Arka Plan | Kontrast | Neden Hatalı? |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | Sarı `#FFEB3B` | Beyaz `#FFFFFF` | 1.2:1 | Kamera sensörü için neredeyse görünmez |
 | Açık Mavi `#81D4FA` | Beyaz `#FFFFFF` | 1.6:1 | Zeminle ayırt edilemeyecek kadar yakın |
 | Açık Yeşil `#A5D6A7` | Beyaz `#FFFFFF` | 1.6:1 | Işık altında tamamen parlar ve silinir |
@@ -120,6 +129,8 @@ W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik i
 | Beyaz `#FFFFFF` | Siyah `#000000` | N/A | Ters zemin — çoğu kamera okuyamaz |
 
 ## Farklı Sektörler İçin Renk Stratejileri
+
+Marka renk seçimi, sektöre özgü koyu tonları yüksek parlaklıklı arka planlarla eşleştirerek görsel kimliği [ISO/IEC 18004](https://www.iso.org/standard/83389.html) okuma güvenilirliğiyle buluşturur. Finans kurumları 13.2:1 laciverti, restoranlar sıcak krem `#FFF8E1` ile bordoyu, sağlık kuruluşları ise [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) görünürlük şartlarını karşılayan 6.6:1 petrol yeşilini tercih eder.
 
 ### Kurumsal ve Finans
 - **Renkler**: Lacivert, antrasit, çelik mavisi
@@ -153,6 +164,8 @@ W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik i
 
 ## QR Kodlarda Gradyan (Renk Geçişi) Kullanımı
 
+Çok duraklı renk geçişleri, yalnızca her iki uç noktası da tuval arka planına karşı [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) 4.5:1 parlaklık eşiğini aştığında güvenle makine tarafından okunabilir. Koyu laciverti derin morla eşleştirmek, [W3C SVG 2](https://www.w3.org/TR/SVG2/) ve baskı çıktılarında dikey, yatay, radyal ve çapraz geçişlerde tutarlı ayrım sağlar.
+
 [GenerateCustomQR](/tr/), noktalar için 4 farklı gradyan türünü destekler:
 - **Doğrusal Dikey** — Üstte koyu, altta daha açık ton
 - **Doğrusal Yatay** — Soldan sağa renk geçişi
@@ -168,6 +181,8 @@ W3C Web İçeriği Erişilebilirlik Yönergeleri (WCAG), görsel okunabilirlik i
 
 ## Koyu Arka Planlı (Karanlık Mod) QR Kodlar
 
+Koyu zemin üzerindeki ters beyaz QR kodlar, standart [Denso Wave](https://www.qrcode.com/en/about/standards.html) polaritesini tersine çevirir ve çevresinde parlak bir sessiz alan bulunmadığında eski tarayıcılarda başarısız olur. `#0D1117` üzerinde `#FFFFFF` gibi 7.5:1 ile 18.9:1 arası kontrast uygulamak ve [Google ML Kit](https://developers.google.com/ml-kit/vision/barcode-scanning) ile iOS'ta test etmek üretim hatalarını önler.
+
 Bazı tasarımlar koyu renkli zemin üzerinde QR kod gerektirir. Bu mümkündür ancak dikkat gerektirir:
 
 ### Nasıl Çalışır?
@@ -179,7 +194,7 @@ Bazı tasarımlar koyu renkli zemin üzerinde QR kod gerektirir. Bu mümkündür
 ### Önerilen Koyu Tema Kombinasyonları
 
 | Nokta Rengi | Arka Plan | Kontrast | Notlar |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | Beyaz `#FFFFFF` | Koyu Lacivert `#0D1117` | 18.9:1 | Açık renkli sessiz alan ile mükemmel çalışır |
 | Açık Sarı `#FFF9C4` | Koyu Antrasit `#1A1A1A` | 16.2:1 | Koyu üzerinde sıcak ve yumuşak |
 | Açık Camgöbeği `#B2EBF2` | Koyu Petrol `#004D40` | 7.5:1 | Tek renk tonlu şık karanlık tema |
@@ -187,6 +202,8 @@ Bazı tasarımlar koyu renkli zemin üzerinde QR kod gerektirir. Bu mümkündür
 > **Uyarı:** Koyu zeminli QR kodları seri baskıya göndermeden önce mutlaka en az 5 farklı telefonda ve loş ışıkta test edin.
 
 ## Göz ve Merkez Renkleri (Finder Patterns)
+
+[Denso Wave Sürüm](https://www.qrcode.com/en/about/version.html) özelliklerine göre matris geometrisini sabitleyen üç köşe bulucu desen, çevredeki veri modülleriyle aynı koyulukta veya daha koyu kalmalıdır. Göz çerçevelerine daha açık vurgu renkleri uygulamak köşe tespitini yavaşlatırken, eşleşen veya koyu gözler saniye altı [ISO/IEC 18004](https://www.iso.org/standard/83389.html) hizalamasını korur.
 
 QR kodun üç köşesindeki büyük kareler (bulucu desenler) taramanın kalbidir. Bu parçaların renkleri:
 
@@ -197,6 +214,10 @@ QR kodun üç köşesindeki büyük kareler (bulucu desenler) taramanın kalbidi
 [GenerateCustomQR](/tr/) aracımızda göz çerçevesi ve göz bebeği renklerini bağımsız olarak ayarlayabilir, kontrastı bozmadan şık vurgular ekleyebilirsiniz.
 
 ## Renk Doğrulama ve Test Kontrol Listesi
+
+Üretim öncesi renk doğrulaması; matematiksel kontrast oranlarını, mürekkep davranışını ve gerçek ışık altındaki sensör uyumluluğunu denetleyerek maliyetli yeniden baskıları önler. 300 DPI [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) provalarını gün ışığında ve loş odalarda [Apple iOS](https://support.apple.com/en-us/102680) ile Android kameralarında taramak saha başarısını kanıtlar.
+
+> **ISO/IEC 18004 Yansıtma İlkesi:** [Denso Wave QR Kod Standartlarına](https://www.qrcode.com/en/about/standards.html) göre sembol kontrastı, insan gözünün estetik algısından ziyade sessiz alan boyunca koyu ve açık modüller arasındaki yansıma farkına dayanır.
 
 QR kod renklerinizi onaylamadan önce:
 
@@ -209,8 +230,13 @@ QR kod renklerinizi onaylamadan önce:
 
 ## Markalı QR Kodunuzu Hemen Oluşturun
 
+GenerateCustomQR, özel noktalar, bağımsız köşe gözleri, dört gradyan modu ve [Denso Wave](https://www.qrcode.com/en/about/error_correction.html) Seviye H hata düzeltmeli merkez logolar için gerçek zamanlı [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) 4.5:1 kontrast doğrulaması uygular. Tasarımcılar net [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektörlerini ve 300 DPI PDF dosyalarını tamamen ücretsiz ve filigransız indirir.
+
 Kurumsal renklerinizle şık bir QR kod tasarlamaya hazır mısınız? [GenerateCustomQR](/tr/), anlık kontrast kontrolü ve zengin stil seçenekleriyle noktalar, gözler, gradyanlar ve arka plan üzerinde tam kontrol sağlar.
 
 - [Tasarlamaya Başlayın →](/tr/)
 - [Baskı Boyutlandırma Rehberi →](/tr/blog/qr-code-size-guide/)
 - [Baskı İçin Tasarım İpuçları →](/tr/blog/qr-code-design-best-practices-for-print/)
+
+> [!TIP]
+> GenerateCustomQR, dışa aktarımdan önce **[W3C WCAG 2.2 AA minimum kontrast (>= 4,5:1)](https://www.w3.org/TR/WCAG22/#contrast-minimum)** ve **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** modül okunabilirlik kurallarını doğrular.

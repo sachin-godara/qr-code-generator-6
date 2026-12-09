@@ -83,13 +83,16 @@ blogDirs.forEach(({ locale, dir }) => {
 
     const fm = fmMatch[1];
     const titleMatch = fm.match(/title:\s*["']?([^"'\r\n]+)["']?/);
-    const descMatch = fm.match(/description:\s*["']?([^"'\r\n]+)["']?/);
+    const descMatch = fm.match(/description:\s*["']?([^\r\n]+?)["']?\s*$/m);
 
     const title = titleMatch ? titleMatch[1] : null;
-    const desc = descMatch ? descMatch[1] : null;
+    const desc = descMatch ? descMatch[1].replace(/^["']|["']$/g, '').trim() : null;
 
     if (!title) errors.push(`[blog/${locale}/${file}] Missing frontmatter title`);
     if (!desc) errors.push(`[blog/${locale}/${file}] Missing frontmatter description`);
+    if (desc && desc.length > 152) {
+      errors.push(`[blog/${locale}/${file}] Meta description exceeds 152 chars (${desc.length}) — triggers BaseLayout mid-sentence truncation`);
+    }
 
     const hasInternalLink = content.includes('](/') || content.includes('href="/');
     if (!hasInternalLink) {
@@ -128,6 +131,18 @@ locales.forEach(loc => {
       const data = JSON.parse(fs.readFileSync(seoFile, 'utf8'));
       if (!data.home || !data.scanner) {
         errors.push(`[seo] Missing home or scanner SEO in ${loc}.json`);
+      }
+      for (const pageKey of ['home', 'scanner']) {
+        const rawDesc = data[pageKey]?.description;
+        if (typeof rawDesc === 'string') {
+          const resolved = rawDesc
+            .replace(/\{dotCount\}/g, '47')
+            .replace(/\{maxPngPx\}/g, '8192')
+            .replace(/\{textStyleCount\}/g, '57');
+          if (resolved.length > 152) {
+            errors.push(`[seo/${loc}.json] ${pageKey}.description exceeds 152 chars (${resolved.length})`);
+          }
+        }
       }
     } catch (e) {
       errors.push(`[seo] Syntax error in seo/${loc}.json: ${e.message}`);
@@ -242,6 +257,12 @@ const requiredKeys = [
   'landing.showcase.browseAll',
   'landing.faq.sub',
   'landing.faq.guideLink',
+  'landing.versionUpdated',
+  'landing.toolOverviewTitle',
+  'studio.logo.uploadedPreviewAlt',
+  'blog.updatedOn',
+  'blog.editorialReviewed',
+  'blog.updatedGuidesBadge',
 ];
 
 const staleCountPatterns = [
@@ -314,7 +335,7 @@ blogDirs.forEach(({ locale, dir }) => {
   if (!fs.existsSync(dir)) return;
   fs.readdirSync(dir).filter(f => f.endsWith('.md')).forEach((file) => {
     const cleaned = fs.readFileSync(path.join(dir, file), 'utf8')
-      .replace(/Code 39/gi, 'Code_Symbology')
+      .replace(/Code[\s-]+39/gi, 'Code_Symbology')
       .replace(/^\s*keywords:.*$/gmi, '');
     contentStalePatterns.forEach(({ re, label }) => {
       totalChecks += 1;

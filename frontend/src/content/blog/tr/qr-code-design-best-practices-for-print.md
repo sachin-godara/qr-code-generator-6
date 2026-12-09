@@ -1,11 +1,14 @@
 ---
 title: "Baskı İçin QR Kod Tasarımı En İyi Uygulamaları — 2026 Uzman İpuçları"
 seoTitle: "Baskı İçin QR Kod Tasarımında En İyi Uygulamalar"
-description: "Baskıya hazır kusursuz QR kodlar tasarlayın. Optimum boyutlandırma, 300 DPI çözünürlük, renk kontrastı ve malzeme stratejileriyle her taramayı garanti altına alın."
+description: "Baskıya hazır kusursuz QR kodlar tasarlayın: optimum boyutlandırma, 300 DPI çözünürlük, renk kontrastı ve malzeme stratejileri rehberi."
 pubDate: 2026-08-20
+updatedDate: 2026-12-08
 author: "GenerateCustomQR Ekibi"
 keywords: "baskı için qr kod tasarımı, qr kod baskı boyutu, baskı için qr kod çözünürlüğü, qr kod tasarım ipuçları, qr kod nasıl basılır, qr kod minimum boyut"
 category: "design-tips"
+heroImage: "/blog/heroes/qr-code-design-best-practices-for-print.webp"
+heroImageAlt: "300 DPI vektör ızgaraları, 4 modüllü sessiz alanlar ve WCAG 2.2 kontrast hedeflerini gösteren baskıya hazır QR kod teknik önizlemesi"
 image: "/og-blog.jpg"
 imageAlt: "Kartvizite basılmış yüksek kaliteli özel tasarımlı QR kod"
 readingTime: 6
@@ -29,12 +32,12 @@ Bu teknik rehber, her türlü basılı yüzeyde her seferinde kusursuz taranan Q
 
 ## 1. Boyutun Önemi: Minimum Baskı Ölçüleri
 
-Basılı QR kodların okunamamasının en yaygın nedeni **aşırı küçük basılmalarıdır**. Akıllı telefon kameraları desene odaklanmak ve çözmek için minimum bir alana ihtiyaç duyar.
+Basılı QR kodlar yakın mesafeli kartvizitlerde en az 2 × 2 cm ölçüde olmalı ve [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) optik standartlarına göre 10:1 tarama mesafesi ile kod genişliği oranını korumalıdır. 0,4 mm'den küçük modüller kağıt üzerinde mürekkep dağılmasıyla bulanıklaşarak yoğun [Sürüm 1–40](https://www.qrcode.com/en/about/version.html) matrislerinde akıllı telefon kamerasının odaklanmasını engeller.
 
 ### Önerilen Minimum Boyutlar
 
 | Kullanım Alanı | Minimum Boyut | Önerilen İdeal Boyut |
-|---|---|---|
+| --- | --- | --- |
 | **Kartvizitler** | 2 × 2 cm (0.8 in) | 2.5 × 2.5 cm (1 in) |
 | **Masa kartları / Çıkartmalar** | 3 × 3 cm (1.2 in) | 4 × 4 cm (1.6 in) |
 | **El ilanları / Broşürler** | 2.5 × 2.5 cm (1 in) | 3 × 3 cm (1.2 in) |
@@ -42,11 +45,11 @@ Basılı QR kodların okunamamasının en yaygın nedeni **aşırı küçük bas
 | **Billboard ve Cephe Giydirme** | 30 × 30 cm (12 in) | 50 × 50 cm (20 in) |
 | **Ürün Ambalajları** | 1.5 × 1.5 cm (0.6 in) | 2 × 2 cm (0.8 in) |
 
-> **Altın Kural:** Tarama mesafesi kabaca **QR kod genişliğinin 10 katıdır**. 3 cm genişliğindeki bir kod, yaklaşık 30 cm mesafeden (kol mesafesi) sorunsuz taranır.
+> **ISO/IEC 18004 Boyutlandırma İlkesi:** Güvenilir kamera çözünürlüğü, yaklaşık **10:1 mesafe-genişlik oranının** korunmasını ve bireysel modüllerin baskı nokta kazancında bitişik açık hücrelere taşmayacak kadar geniş tutulmasını gerektirir.
 
 ## 2. Çözünürlük ve DPI Standartları
 
-Ekran çözünürlüğü (72–96 DPI) profesyonel baskı için fazlasıyla düşüktür. Her zaman matbaa standartlarında yüksek çözünürlüklü dışa aktarım yapın.
+Ticari ofset ve dijital baskı makineleri [W3C SVG 2](https://www.w3.org/TR/SVG2/) veya [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) vektör dosyaları ya da en az 300 DPI [W3C PNG](https://www.w3.org/TR/png-3/) çıktıları gerektirir; çünkü 72–96 DPI web görselleri modül kenarlarını yumuşatır. Yarım piksel bulanıklığı bulucu desen kontrastını düşürerek anında tarama hatalarına yol açar.
 
 - **PNG:** Minimum **300 DPI** çözünürlükte dışa aktarın. GenerateCustomQR, **8192 × 8192 px (8K)** çözünürlüğe kadar ultra yüksek çözünürlüklü PNG indirmeyi destekler.
 - **SVG:** Baskının altın standardı. Kartvizitten bina cephesine kadar kaliteden ödün vermeden sonsuz ölçeklenir. **Profesyonel baskı için daima SVG kullanın.**
@@ -54,11 +57,11 @@ Ekran çözünürlüğü (72–96 DPI) profesyonel baskı için fazlasıyla dü�
 
 ## 3. Renk ve Kontrast Yönetimi
 
-Tasarım odaklı QR kodların başarısız olduğu en kritik nokta burasıdır. Kontrast yetersiz olduğunda en şık renkler bile tarayıcıları kör edebilir.
+Basılı QR kodlar, açık zemin üzerinde koyu ön plan modülleriyle [W3C WCAG 2.2 Contrast Minimum](https://www.w3.org/TR/WCAG22/#contrast-minimum) eşiklerine uygun en az **4.5:1 parlaklık kontrast oranı** sunmalıdır. Kuşesiz kağıtta mürekkep emilimi yansımayı %10–18 oranında düşürerek pastel tonların ve düşük kontrastlı gradyanların iç mekan ışıklarında başarısız olmasına neden olur.
 
 ### 4.5:1 Kontrast Kuralı
 
-QR okuyucular, koyu renkli veri noktaları ile açık renkli arka plan arasındaki optik kontrastı ölçer. Kararlı tarama için **minimum kontrast oranı 4.5:1** olmalıdır (WCAG AA standardı).
+QR okuyucular, koyu renkli veri noktaları ile açık renkli arka plan arasındaki optik kontrastı ölçer. Kararlı tarama için **minimum kontrast oranı 4.5:1** olmalıdır ([WCAG 2.2 Başarı Ölçütü 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)).
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -112,7 +115,7 @@ QR okuyucular, koyu renkli veri noktaları ile açık renkli arka plan arasında
 
 ## 4. Sessiz Alan (Quiet Zone): Beyaz Çerçeve
 
-**Sessiz alan**, QR kodun etrafındaki boş beyaz kenar boşluğudur. Bu boşluk dekoratif değil, teknik olarak zorunludur. Tarayıcılar kodun nerede başlayıp bittiğini bu boşluk sayesinde anlar.
+[Denso Wave QR standartlarına](https://www.qrcode.com/en/about/standards.html) göre sessiz alanlar, matrisin dört kenarını çevreleyen kesintisiz 4 modüllük (standart kartvizitlerde yaklaşık 3–4 mm) boş bir kenarlık gerektirir. Bu sınırı kırpmak veya içine dekoratif çizgiler yerleştirmek, kenar algılama sırasında konum belirleme desenlerinin zeminden ayrılmasını engeller.
 
 - **Minimum sessiz alan:** 4 modül genişliğinde (4 nokta eni)
 - **Tasarımda sessiz alanı asla kırpmayın**
@@ -120,20 +123,20 @@ QR okuyucular, koyu renkli veri noktaları ile açık renkli arka plan arasında
 
 ## 5. Hata Düzeltme Seviyesi (Error Correction)
 
-QR kodlar dört hata düzeltme seviyesine sahiptir:
+[Denso Wave Error Correction](https://www.qrcode.com/en/about/error_correction.html) kapsamındaki Reed-Solomon hata düzeltmesi dört kurtarma kademesi —Seviye L (%7), Seviye M (%15), Seviye Q (%25) ve Seviye H (%30)— sunarak hasarlı veya logolu baskıların kayıp kod sözcüklerini onarmasını sağlar. Yüksek yedeklilik modül yoğunluğunu artırarak daha büyük fiziksel baskı ölçüleri gerektirir.
 
 | Seviye | Veri Kurtarma | En Uygun Kullanım |
-|---|---|---|
+| --- | --- | --- |
 | **L** (Düşük) | ~%7 | Basit kodlar, maksimum veri yoğunluğu |
 | **M** (Orta) | ~%15 | Genel kullanım, standart denge |
 | **Q** (Yüksek) | ~%25 | Kısmen yıpranabilecek etiketler |
 | **H** (Ultra) | ~%30 | Logo içeren kodlar, dış mekan baskıları |
 
-> QR koda **logo eklerken her zaman Seviye H kullanın**. Logo merkezdeki modüllerin üzerini kapatır; Seviye H kalan modüllerin veriyi eksiksiz kurtarmasını sağlar.
+> **Denso Wave Teknik Kuralı:** Hata Düzeltme Seviyesi H, kaybolan kod sözcüklerinin **%30'una kadarını geri yükler**; bu nedenle merkezde logo bulunduğunda veya basılı etiketler dış mekan aşınmasına maruz kaldığında zorunludur.
 
 ## 6. Logo Ekleme Kuralları
 
-Merkeze logo yerleştirmek marka bilinirliğini artırır ancak şu kurallara dikkat edilmelidir:
+Merkeze yerleştirilen marka logoları toplam matris alanının en fazla **%20 ile %25** arasındaki bölümünü kaplamalı, mutlaka Seviye H (%30 veri kurtarma) kullanmalı ve marka görselini veri modüllerinden ayıran kesintisiz beyaz bir dolgu halkası içermelidir. Aşırı büyük rozetler hizalama desenlerini kapatarak [Apple Camera](https://support.apple.com/en-us/102680) ve Android cihazlarda okumayı durdurur.
 
 - **Logo boyutu:** QR kod toplam alanının **%20–25'inden fazlasını kaplamamalıdır**
 - **Logo kenar boşluğu:** Logonun etrafına her zaman temiz bir beyaz ayırma halkası ekleyin
@@ -141,6 +144,8 @@ Merkeze logo yerleştirmek marka bilinirliğini artırır ancak şu kurallara di
 - **Hata düzeltme:** Logo varken daima Seviye H seçin
 
 ## 7. Malzemeye Özel Dikkat Edilecekler
+
+Fiziksel baskı yüzeyleri mürekkep yayılmasını, yansımayı ve yüzey düzlüğünü değiştirir; 300 DPI mat kuşe kağıttan dış mekan viniline ve [GS1 Digital Link](https://www.gs1.org/standards/gs1-digital-link) uyumlu perakende ambalajlarına kadar malzemeye özel ayarlamalar gerekir. Parlak laminasyonlar tavan aydınlatması altında akıllı telefon pozlama sensörlerini kör eden yönlü yansımalar oluşturur.
 
 ### Kağıt ve Karton
 - Standart ofset veya dijital baskıda mükemmel sonuç verir
@@ -163,6 +168,10 @@ Merkeze logo yerleştirmek marka bilinirliğini artırır ancak şu kurallara di
 
 ## 8. Baskı Öncesi Kontrol Listesi
 
+Baskı öncesi kalite kontrolü; seri üretimi onaylamadan önce vektör bütünlüğünü, 4.5:1 CMYK mürekkep kontrastını, bozulmamış 4 modüllük sessiz alanları ve iOS ile [Google Camera](https://support.google.com/camerafromgoogle/answer/12033278) cihazlarında fiziksel taramayı doğrular. 1:1 ölçekli masaüstü lazer provası yazdırmak, pahalı baskı kalıpları hazırlanmadan önce ölçekleme bozulmasını ve parlamayı yakalar.
+
+> **W3C WCAG 2.2 Kontrast İlkesi:** Ön plan mürekkebi ile kağıt yüzeyi arasında en az **4.5:1 parlaklık oranı** korunması, hem loş iç mekanlarda hem de parlak güneş ışığında güvenilir ikili eşikleme sağlar.
+
 Dosyanızı matbaaya göndermeden önce:
 
 - [ ] QR kodu ekrandan en az 3 farklı telefonla test edin
@@ -176,7 +185,7 @@ Dosyanızı matbaaya göndermeden önce:
 
 ## Baskıya Hazır Ücretsiz QR Kodlar Oluşturun
 
-[GenerateCustomQR](/tr/); sonsuz vektör kalitesinde **SVG**, 300 DPI **PDF** ve 8K **PNG** formatlarında tamamen ücretsiz ve filigransız dışa aktarma sağlar. 47 nokta stiliyle tasarlayın, logonuzu ekleyin ve saniyeler içinde indirin.
+[GenerateCustomQR](/tr/), filigransız şekilde [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) sessiz alan ve kontrast toleranslarını karşılayan kayıpsız [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektörleri, 300 DPI PDF sayfaları ve 8192 × 8192 px PNG dosyaları üretir. Özel nokta geometrileri, H Seviyesi hata düzeltme ve logo koruma halkaları ticari baskı için saniyeler içinde hazırlanır.
 
 - [Baskıya Hazır QR Kod Oluşturun](/tr/)
 - [Logolu QR Kod Oluşturma Rehberi](/tr/qr-code-with-logo/)

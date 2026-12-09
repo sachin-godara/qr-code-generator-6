@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
+import { ensureStudioFontsLoaded } from "@/utils/loadStudioFonts";
 
 interface PremiumFontSelectProps {
   value: string;
@@ -6,46 +7,76 @@ interface PremiumFontSelectProps {
   fonts: string[];
 }
 
-const GOOGLE_FRAME_FONTS = "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime:wght@400;700&family=Dancing+Script:wght@400;700&family=Fira+Code:wght@400;700&family=Geist:wght@400;600&family=Lora:wght@400;700&family=Montserrat:wght@400;700&family=Oswald:wght@400;700&family=Outfit:wght@400;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;700&family=Roboto:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap";
-
-function loadFrameFonts() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById("frame-custom-fonts")) return;
-  const link = document.createElement("link");
-  link.id = "frame-custom-fonts";
-  link.rel = "stylesheet";
-  link.href = GOOGLE_FRAME_FONTS;
-  document.head.appendChild(link);
-}
-
 export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const listboxId = useId();
 
   useEffect(() => {
-    loadFrameFonts();
+    ensureStudioFontsLoaded();
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isOpen) {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const selectedIdx = Math.max(0, fonts.indexOf(value));
+    optionRefs.current[selectedIdx]?.focus();
+  }, [isOpen, fonts, value]);
 
   const selectedFontFamily = value.split(" (")[0];
+
+  const handleOptionKeyDown = (index: number, e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = (index + 1) % fonts.length;
+      optionRefs.current[next]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = (index - 1 + fonts.length) % fonts.length;
+      optionRefs.current[prev]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      optionRefs.current[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      optionRefs.current[fonts.length - 1]?.focus();
+    }
+  };
 
   return (
     <div className="relative w-full" ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-3 border-2 border-outline-variant bg-white rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all outline-none group hover:border-primary/50"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-controls={listboxId}
+        className="w-full flex items-center justify-between p-3 border-2 border-outline-variant bg-white rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all outline-none group hover:border-primary/50 cursor-pointer"
       >
         <div className="flex items-center gap-3">
           <div 
             className="w-8 h-8 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-lg shadow-inner border border-primary/10"
             style={{ fontFamily: selectedFontFamily }}
+            aria-hidden="true"
           >
             Ag
           </div>
@@ -61,26 +92,37 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white/95 backdrop-blur-xl border border-outline-variant shadow-[0_12px_40px_-10px_rgb(0,0,0,0.15)] rounded-2xl overflow-hidden max-h-72 flex flex-col custom-scrollbar popover-enter">
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label="Font family"
+          className="absolute z-50 w-full mt-2 bg-white/95 backdrop-blur-xl border border-outline-variant shadow-[0_12px_40px_-10px_rgb(0,0,0,0.15)] rounded-2xl overflow-hidden max-h-72 flex flex-col custom-scrollbar popover-enter"
+        >
           <div className="p-2 flex flex-col gap-1 overflow-y-auto">
-            {fonts.map((font) => {
+            {fonts.map((font, index) => {
               const fontFamily = font.split(" (")[0];
               const isSelected = value === font;
               return (
                 <button
                   key={font}
+                  ref={(el) => { optionRefs.current[index] = el; }}
                   type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onKeyDown={(e) => handleOptionKeyDown(index, e)}
                   onClick={() => {
                     onChange(font);
                     setIsOpen(false);
+                    triggerRef.current?.focus();
                   }}
-                  className={`flex items-center gap-3 w-full p-2.5 rounded-xl transition-all duration-200 ${
+                  className={`flex items-center gap-3 w-full p-2.5 rounded-xl transition-all duration-200 cursor-pointer ${
                     isSelected 
                       ? "bg-primary text-white shadow-md shadow-primary/30" 
                       : "hover:bg-primary/5 text-on-surface hover:translate-x-1"
@@ -89,6 +131,7 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
                   <span 
                     className={`text-2xl leading-none w-10 text-center ${isSelected ? "text-white" : "text-primary/70"}`}
                     style={{ fontFamily }}
+                    aria-hidden="true"
                   >
                     Ag
                   </span>

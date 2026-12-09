@@ -69,6 +69,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
             <p className="font-bold text-on-surface">{t("studio.download.noCsvData", {}, "No CSV Data")}</p>
             <p className="text-sm text-on-surface-variant mt-1">{t("studio.download.uploadCsvFirst", {}, "Please upload a CSV file in the Content tab first.")}</p>
             <button 
+              type="button"
               onClick={onNavigateToContent} 
               className="mt-4 text-primary font-bold hover:underline text-sm bg-primary/10 px-4 py-2 rounded-lg"
             >
@@ -85,6 +86,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
                     <button 
                       key={fmt} 
                       type="button" 
+                      aria-pressed={batchFormat === fmt}
                       onClick={() => setBatchFormat(fmt as any)} 
                       className={`relative flex-1 py-2.5 rounded-md font-bold transition-colors text-sm outline-none ${batchFormat === fmt ? "text-primary" : "text-on-surface-variant hover:text-on-surface"}`}
                     >
@@ -104,6 +106,7 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
                       <button 
                         key={s} 
                         type="button" 
+                        aria-pressed={batchSize === s}
                         onClick={() => setBatchSize(s)} 
                         className={`relative flex-1 py-2.5 rounded-md font-bold transition-colors text-sm outline-none ${batchSize === s ? "text-primary" : "text-on-surface-variant hover:text-on-surface"}`}
                       >

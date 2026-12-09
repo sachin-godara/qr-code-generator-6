@@ -15,13 +15,26 @@ const { locale } = Astro.props;
 const metaMap: Record<Locale, {
   title: string;
   desc: string;
+  keywords: string;
   heading: string;
   lead: string;
   missionTitle: string;
   missionP1: string;
   missionP2: string;
+  standardsTitle: string;
+  standardsIntro: string;
+  editorialTitle: string;
+  editorialDesc: string;
+  standardsRows: Array<{ spec: string; target: string; rationale: string }>;
+  colSpec: string;
+  colTarget: string;
+  colRationale: string;
   diffTitle: string;
   diffItems: Array<{ icon: AstroIconName; title: string; desc: string }>;
+  linksHeading: string;
+  linkGuide: string;
+  linkScanner: string;
+  linkContact: string;
   ctaBtn: string;
 }> = {
   en: {
@@ -32,7 +45,40 @@ const metaMap: Record<Locale, {
     lead: "Built for Creators, Designers, and Developers. We believe generating professional, fully-customized QR codes should be free, fast, and secure.",
     missionTitle: "Our Mission",
     missionP1: "QR codes have become an essential bridge between the physical and digital worlds. However, finding a reliable generator that doesn't hide core features behind a paywall, force you to create an account, or secretly track your users via dynamic links has become increasingly difficult.",
-    missionP2: "We built GenerateCustomQR to solve this problem. Our mission is to provide the most powerful, design-focused QR code generator on the web, completely free of charge. We empower businesses, event organizers, and everyday users to create stunning QR codes that match their brand identity.",
+    missionP2: "We built GenerateCustomQR to solve this problem. Our mission is to provide the most powerful, design-focused QR code generator on the web, completely free of charge. We empower businesses, event organizers, and everyday users to create stunning QR codes that match their brand identity without recurring fees.",
+    standardsTitle: "Engineering & Scannability Standards",
+    standardsIntro: "Every tool and educational guide published by the GenerateCustomQR engineering team is verified against open international matrix, accessibility, and optical decode standards before release:",
+    editorialTitle: "Editorial & Engineering Verification Team",
+    editorialDesc: "All technical articles, security advisories (such as Quishing protection), and print specifications are authored and reviewed by the GenerateCustomQR Editorial & Engineering Team using ISO/IEC 18004 decoders, WCAG 2.2 contrast checks, and physical 300 DPI print tests.",
+    colSpec: "Engineering Domain",
+    colTarget: "Verified Baseline",
+    colRationale: "User & Print Guarantee",
+    standardsRows: [
+      {
+        spec: "Matrix Encoding (ISO/IEC 18004)",
+        target: "Versions 1–40, Direct Static Payload",
+        rationale: "Encodes destinations offline without intermediary redirect servers or expiration timers."
+      },
+      {
+        spec: "Logo Error Correction (ECC)",
+        target: "Automatic Level H (30% recovery)",
+        rationale: "Preserves quiet-zone margin and finder modules around brand logos at custom sizes."
+      },
+      {
+        spec: "Optical Contrast Ratio",
+        target: "WCAG 2.2 AA (>= 4.5:1 luminance)",
+        rationale: "Prevents inverted-module scan failures under dim indoor lighting or storefront glare."
+      },
+      {
+        spec: "Vector Print Geometry",
+        target: "SVG Paths & 300 DPI Print PDF",
+        rationale: "Scales cleanly from 1.5 cm business cards to large-format architectural banners."
+      }
+    ],
+    linksHeading: "Explore Documentation & Tools",
+    linkGuide: "How-to-Use & Print Guide",
+    linkScanner: "Client-Side QR Code Scanner",
+    linkContact: "Support & Bug Reports",
     diffTitle: "What Makes Us Different?",
     diffItems: [
       {
@@ -66,7 +112,40 @@ const metaMap: Record<Locale, {
     lead: "Diseñado para Creadores, Diseñadores y Empresas. Creemos que generar códigos QR profesionales y personalizados debe ser 100% gratuito, rápido y seguro.",
     missionTitle: "Nuestra Misión",
     missionP1: "Los códigos QR son hoy un puente indispensable entre el mundo físico y el digital. Sin embargo, la mayoría de herramientas cobran suscripciones caras, obligan a registrarse o rastrean a tus usuarios a través de enlaces dinámicos.",
-    missionP2: "Creamos GenerateCustomQR para ofrecer la herramienta de diseño QR más avanzada de la web, completamente gratuita y sin letras pequeñas.",
+    missionP2: "Creamos GenerateCustomQR para ofrecer la herramienta de diseño QR más avanzada de la web, completamente gratuita y sin letras pequeñas. Ayudamos a comercios, agencias y organizadores de eventos a crear códigos duraderos sin intermediarios.",
+    standardsTitle: "Estándares de Ingeniería y Verificación",
+    standardsIntro: "Cada herramienta y guía técnica publicada por el equipo de GenerateCustomQR se valida frente a especificaciones internacionales de codificación, contraste y decodificación antes de su lanzamiento:",
+    editorialTitle: "Equipo Editorial y de Verificación Técnica",
+    editorialDesc: "Todos los artículos técnicos, avisos de seguridad (como protección contra Quishing) y especificaciones de impresión son redactados y revisados por el equipo editorial y de ingeniería de GenerateCustomQR mediante decodificadores ISO/IEC 18004, controles de contraste WCAG 2.2 y pruebas físicas a 300 DPI.",
+    colSpec: "Ámbito Técnico",
+    colTarget: "Estándar Aplicado",
+    colRationale: "Garantía de Escaneo",
+    standardsRows: [
+      {
+        spec: "Codificación Matricial (ISO/IEC 18004)",
+        target: "Carga Estática Directa (Versiones 1–40)",
+        rationale: "Almacena la información sin acortadores externos, servidores puente ni caducidad."
+      },
+      {
+        spec: "Corrección para Logotipos",
+        target: "Nivel H Automático (30% de recuperación)",
+        rationale: "Protege la zona tranquila y reconstruye los módulos cubiertos por el icono central."
+      },
+      {
+        spec: "Contraste Óptico en Pantalla y Papel",
+        target: "WCAG 2.2 AA (Luminancia >= 4.5:1)",
+        rationale: "Evita fallos de lectura con poca luz ambiental o reflejos sobre papel satinado."
+      },
+      {
+        spec: "Geometría Vectorial de Imprenta",
+        target: "Trazado SVG y PDF a 300 DPI",
+        rationale: "Mantiene bordes nítidos desde tarjetas de visita de 1.5 cm hasta lonas de gran formato."
+      }
+    ],
+    linksHeading: "Documentación y Herramientas Relacionadas",
+    linkGuide: "Guía Paso a Paso de Uso e Impresión",
+    linkScanner: "Escáner QR Local en el Navegador",
+    linkContact: "Soporte Técnico y Contacto",
     diffTitle: "¿Qué nos hace diferentes?",
     diffItems: [
       {
@@ -100,7 +179,40 @@ const metaMap: Record<Locale, {
     lead: "Feito para Criadores, Designers e Empresas. Acreditamos que criar QR codes profissionais e personalizados deve ser gratuito, rápido e seguro.",
     missionTitle: "Nossa Missão",
     missionP1: "Os QR codes conectam o mundo físico ao digital. No entanto, a maioria das ferramentas na internet impõe assinaturas caras ou exige cadastros desnecessários.",
-    missionP2: "O GenerateCustomQR nasceu para entregar uma experiência premium de criação sem custos ou bloqueios.",
+    missionP2: "O GenerateCustomQR nasceu para entregar uma experiência premium de criação sem custos ou bloqueios, capacitando marcas, profissionais autônomos e desenvolvedores a produzir códigos permanentes com controle total de design.",
+    standardsTitle: "Padrões de Engenharia e Verificação",
+    standardsIntro: "Todas as ferramentas e guias técnicos publicados pela equipe do GenerateCustomQR são testados com base em normas internacionais de matriz 2D, acessibilidade visual e impressão comercial:",
+    editorialTitle: "Equipe Editorial e de Verificação Técnica",
+    editorialDesc: "Todos os artigos técnicos, alertas de segurança (como prevenção contra Quishing) e diretrizes de impressão são elaborados e revisados pela equipe editorial e de engenharia do GenerateCustomQR com decodificadores ISO/IEC 18004, verificação de contraste WCAG 2.2 e testes físicos em 300 DPI.",
+    colSpec: "Domínio Técnico",
+    colTarget: "Referência Adotada",
+    colRationale: "Garantia de Leitura",
+    standardsRows: [
+      {
+        spec: "Codificação da Matriz (ISO/IEC 18004)",
+        target: "Versões 1–40 com Dados Estáticos",
+        rationale: "Grava os dados diretamente no padrão sem servidores intermediários ou validade."
+      },
+      {
+        spec: "Recuperação para Logotipos",
+        target: "Nível H Automático (30% de recuperação)",
+        rationale: "Preserva a zona silenciosa e recupera os módulos cobertos pelo ícone da marca."
+      },
+      {
+        spec: "Contraste Óptico de Leitura",
+        target: "WCAG 2.2 AA (Luminância >= 4,5:1)",
+        rationale: "Evita falhas de autofoco em iluminação baixa ou superfícies com brilho."
+      },
+      {
+        spec: "Exportação Vetorial Gráfica",
+        target: "SVG Vetorial e PDF 300 DPI",
+        rationale: "Escala com nitidez perfeita de cartões de visita a painéis externos."
+      }
+    ],
+    linksHeading: "Documentação e Ferramentas",
+    linkGuide: "Guia Completo de Uso e Impressão",
+    linkScanner: "Leitor de QR Code no Navegador",
+    linkContact: "Suporte e Canal de Contato",
     diffTitle: "Por Que Escolher o GenerateCustomQR?",
     diffItems: [
       {
@@ -134,7 +246,40 @@ const metaMap: Record<Locale, {
     lead: "Entwickelt für Kreative, Designer und Unternehmen. Wir sind überzeugt: Professionelle QR-Codes sollten kostenlos, schnell und sicher sein.",
     missionTitle: "Unsere Mission",
     missionP1: "QR-Codes verbinden die physische mit der digitalen Welt. Leider verlangen viele Generatoren teure Abos oder sammeln heimlich Nutzerdaten über Umleitungs-Server.",
-    missionP2: "GenerateCustomQR bietet Ihnen ein hochmodernes Design-Studio für QR-Codes ohne Registrierungszwang oder versteckte Kosten.",
+    missionP2: "GenerateCustomQR bietet Ihnen ein hochmodernes Design-Studio für QR-Codes ohne Registrierungszwang oder versteckte Kosten — damit Unternehmen, Designer und Entwickler dauerhaft funktionierende Codes frei exportieren können.",
+    standardsTitle: "Technische Standards & Prüfmethodik",
+    standardsIntro: "Jedes Werkzeug und jeder Fachleitfaden des GenerateCustomQR-Teams wird vor Veröffentlichung anhand internationaler Normen für 2D-Codes, Kontrastverhältnisse und Druckauflösung validiert:",
+    editorialTitle: "Redaktions- & Verifizierungsteam",
+    editorialDesc: "Alle technischen Fachartikel, Sicherheitshinweise (wie Quishing-Schutz) und Druckvorgaben werden vom Redaktions- und Ingenieurteam von GenerateCustomQR mit ISO/IEC-18004-Decodern, WCAG-2.2-Kontrastprüfungen und physischen 300-DPI-Drucktests geprüft.",
+    colSpec: "Prüfbereich",
+    colTarget: "Technischer Standard",
+    colRationale: "Zuverlässige Scan-Garantie",
+    standardsRows: [
+      {
+        spec: "Matrix-Kodierung (ISO/IEC 18004)",
+        target: "Version 1–40, Direkte Nutzdaten",
+        rationale: "Speichert Links und Kontakte direkt im Code ohne Ablaufdatum oder Tracking-Server."
+      },
+      {
+        spec: "Fehlerkorrektur mit Logo",
+        target: "Automatisches Level H (30 % Reserve)",
+        rationale: "Schützt Suchmuster sowie Ruhezone rund um das eingebettete Markenlogo."
+      },
+      {
+        spec: "Optischer Farbkontrast",
+        target: "WCAG 2.2 AA (Kontrast >= 4,5:1)",
+        rationale: "Verhindert Scan-Abbrüche durch schwaches Licht oder spiegelnde Druckoberflächen."
+      },
+      {
+        spec: "Vektordruck-Ausgabe",
+        target: "Reines SVG & 300-DPI-Druck-PDF",
+        rationale: "Skaliert verlustfrei von der 1,5-cm-Visitenkarte bis zum großformatigen Plakat."
+      }
+    ],
+    linksHeading: "Dokumentation & Werkzeuge",
+    linkGuide: "Schritt-für-Schritt-Anleitung",
+    linkScanner: "Lokaler QR-Code Scanner",
+    linkContact: "Support & Fehlermeldungen",
     diffTitle: "Was zeichnet uns aus?",
     diffItems: [
       {
@@ -168,7 +313,40 @@ const metaMap: Record<Locale, {
     lead: "Üreticiler, Tasarımcılar ve Geliştiriciler İçin Geliştirildi. Profesyonel, tamamen özelleştirilmiş QR kodları oluşturmanın ücretsiz, hızlı ve güvenli olması gerektiğine inanıyoruz.",
     missionTitle: "Misyonumuz",
     missionP1: "QR kodları, fiziksel ve dijital dünyalar arasında vazgeçilmez bir köprü haline geldi. Ancak temel özellikleri ödeme duvarı arkasına saklamayan, hesap açmaya zorlamayan veya kullanıcılarınızı dinamik bağlantılarla gizlice izlemeyen güvenilir bir oluşturucu bulmak giderek zorlaştı.",
-    missionP2: "GenerateCustomQR'ı bu sorunu çözmek için geliştirdik. Misyonumuz, web'deki en güçlü, tasarım odaklı QR kod oluşturucuyu tamamen ücretsiz sunmaktır.",
+    missionP2: "GenerateCustomQR'ı bu sorunu çözmek için geliştirdik. Misyonumuz, işletmelerin, etkinlik düzenleyicilerin ve geliştiricilerin kalıcı QR kodları zahmetsizce üretebilmesi için web'deki en güçlü, tasarım odaklı QR kod oluşturucuyu tamamen ücretsiz sunmaktır.",
+    standardsTitle: "Mühendislik ve Doğrulama Standartları",
+    standardsIntro: "GenerateCustomQR mühendislik ekibi tarafından yayınlanan her araç ve teknik rehber, yayına alınmadan önce uluslararası karekod, erişilebilirlik ve baskı standartlarına göre doğrulanır:",
+    editorialTitle: "Editoryal ve Teknik Doğrulama Ekibi",
+    editorialDesc: "Tüm teknik makaleler, güvenlik rehberleri (Quishing koruması dahil) ve baskı standartları; GenerateCustomQR Editoryal ve Mühendislik Ekibi tarafından ISO/IEC 18004 çözücüleri, WCAG 2.2 kontrast kontrolleri ve 300 DPI fiziksel baskı testleriyle hazırlanıp doğrulanır.",
+    colSpec: "Teknik Alan",
+    colTarget: "Uygulanan Standart",
+    colRationale: "Tarama ve Baskı Güvencesi",
+    standardsRows: [
+      {
+        spec: "Matris Kodlama (ISO/IEC 18004)",
+        target: "Sürüm 1–40, Doğrudan Statik Veri",
+        rationale: "Veriyi üçüncü taraf yönlendirme sunucuları veya süre sınırı olmadan doğrudan matrise yazar."
+      },
+      {
+        spec: "Logo Hata Düzeltme (ECC)",
+        target: "Otomatik Seviye H (%30 kurtarma)",
+        rationale: "Marka logosunun çevresinde temiz sessiz bölge bırakarak odak modüllerini korur."
+      },
+      {
+        spec: "Optik Kontrast Oranı",
+        target: "WCAG 2.2 AA (>= 4,5:1 parlaklık)",
+        rationale: "Düşük iç mekan ışığında veya parlak baskı yüzeylerinde tarama hatalarını önler."
+      },
+      {
+        spec: "Vektörel Baskı Geometrisi",
+        target: "Vektörel SVG ve 300 DPI Baskı PDF",
+        rationale: "1,5 cm kartvizitten büyük açık hava afişlerine kadar piksel bozulması olmadan ölçeklenir."
+      }
+    ],
+    linksHeading: "Belgeler ve Araçlar",
+    linkGuide: "Adım Adım Kullanım ve Baskı Rehberi",
+    linkScanner: "Tarayıcı İçi QR Kod Okuyucu",
+    linkContact: "Destek ve Hata Bildirimi",
     diffTitle: "Bizi Farklı Kılan Nedir?",
     diffItems: [
       {
@@ -241,6 +419,41 @@ const breadcrumbs = [
   <p>{pageMeta.missionP1}</p>
   <p>{pageMeta.missionP2}</p>
 
+  <h2>{pageMeta.standardsTitle}</h2>
+  <p>{pageMeta.standardsIntro}</p>
+  <div class="overflow-x-auto my-6 not-prose">
+    <table class="w-full text-left border-collapse rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container/40 text-sm">
+      <thead>
+        <tr class="bg-surface-container border-b border-outline-variant/50 text-xs uppercase tracking-wider text-on-surface-variant">
+          <th class="py-3 px-4 font-bold">{pageMeta.colSpec}</th>
+          <th class="py-3 px-4 font-bold">{pageMeta.colTarget}</th>
+          <th class="py-3 px-4 font-bold">{pageMeta.colRationale}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-variant/30">
+        {pageMeta.standardsRows.map((row) => (
+          <tr>
+            <td class="py-3 px-4 font-semibold text-on-surface">{row.spec}</td>
+            <td class="py-3 px-4 text-primary font-mono text-xs">{row.target}</td>
+            <td class="py-3 px-4 text-on-surface-variant">{row.rationale}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <section id="editorial-team" class="scroll-mt-24 my-10 p-6 rounded-2xl bg-surface-container/60 border border-outline-variant/40 not-prose">
+    <div class="flex items-start gap-4">
+      <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        <AstroIcon name="badge-check" class="w-5 h-5 shrink-0" />
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-on-surface mb-2">{pageMeta.editorialTitle}</h2>
+        <p class="text-sm text-on-surface-variant leading-relaxed">{pageMeta.editorialDesc}</p>
+      </div>
+    </div>
+  </section>
+
   <h2>{pageMeta.diffTitle}</h2>
   <div class="space-y-6 mt-6 not-prose">
     {pageMeta.diffItems.map((item) => (
@@ -255,6 +468,13 @@ const breadcrumbs = [
       </div>
     ))}
   </div>
+
+  <h2>{pageMeta.linksHeading}</h2>
+  <ul>
+    <li><a href={getLocalizedUrl(locale, '/how-to-use')}>{pageMeta.linkGuide}</a></li>
+    <li><a href={getLocalizedUrl(locale, '/qr-code-scanner')}>{pageMeta.linkScanner}</a></li>
+    <li><a href={getLocalizedUrl(locale, '/contact')}>{pageMeta.linkContact}</a></li>
+  </ul>
 
   <div class="mt-16 text-center not-prose">
     <a

@@ -30,7 +30,6 @@ for (const file of files) {
   const scriptMatches = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)];
 
   for (const match of scriptMatches) {
-    totalSchemas++;
     let schema;
     try {
       schema = JSON.parse(match[1]);
@@ -39,66 +38,74 @@ for (const file of files) {
       continue;
     }
 
-    const type = schema['@type'];
     if (!schema['@context'] || !schema['@context'].includes('schema.org')) {
-      schemaIssues.push({ file: relPath, issue: `Missing @context in ${type}` });
+      schemaIssues.push({ file: relPath, issue: `Missing @context in JSON-LD block` });
     }
 
-    if (type === 'WebSite') {
-      if (!schema.name || !schema.url) {
-        schemaIssues.push({ file: relPath, issue: `WebSite missing name or url` });
-      }
-      if (schema.potentialAction && (!schema.potentialAction.target || !schema.potentialAction['query-input'])) {
-        schemaIssues.push({ file: relPath, issue: `WebSite SearchAction malformed` });
-      }
-    } else if (type === 'Organization') {
-      if (!schema.name || !schema.url || !schema.logo) {
-        schemaIssues.push({ file: relPath, issue: `Organization missing name, url, or logo` });
-      }
-    } else if (type === 'WebApplication') {
-      if (!schema.name || !schema.applicationCategory) {
-        schemaIssues.push({ file: relPath, issue: `WebApplication missing name or applicationCategory` });
-      }
-      // Check for illegal rating schemas (Rule 5)
-      if (schema.aggregateRating || schema.review) {
-        schemaIssues.push({ file: relPath, issue: `CRITICAL: Prohibited aggregateRating/review found in WebApplication!` });
-      }
-    } else if (type === 'Article') {
-      if (!schema.headline || !schema.author || !schema.publisher || !schema.datePublished) {
-        schemaIssues.push({ file: relPath, issue: `Article missing headline, author, publisher, or datePublished` });
-      }
-      if (schema.aggregateRating || schema.review) {
-        schemaIssues.push({ file: relPath, issue: `CRITICAL: Prohibited aggregateRating/review found in Article!` });
-      }
-    } else if (type === 'BreadcrumbList') {
-      if (!schema.itemListElement || !Array.isArray(schema.itemListElement) || schema.itemListElement.length === 0) {
-        schemaIssues.push({ file: relPath, issue: `BreadcrumbList has empty itemListElement` });
-      } else {
-        schema.itemListElement.forEach((item, idx) => {
-          if (!item.name || !item.item || item.position !== idx + 1) {
-            schemaIssues.push({ file: relPath, issue: `BreadcrumbList item ${idx + 1} invalid (name: ${item.name}, item: ${item.item}, pos: ${item.position})` });
-          }
-        });
-      }
-    } else if (type === 'HowTo') {
-      if (!schema.name || !schema.step || !Array.isArray(schema.step) || schema.step.length === 0) {
-        schemaIssues.push({ file: relPath, issue: `HowTo missing name or steps` });
-      } else {
-        schema.step.forEach((s, idx) => {
-          if (!s.name || !s.text || s.position !== idx + 1) {
-            schemaIssues.push({ file: relPath, issue: `HowTo step ${idx + 1} invalid` });
-          }
-        });
-      }
-    } else if (type === 'FAQPage') {
-      if (!schema.mainEntity || !Array.isArray(schema.mainEntity) || schema.mainEntity.length === 0) {
-        schemaIssues.push({ file: relPath, issue: `FAQPage has empty mainEntity` });
-      } else {
-        schema.mainEntity.forEach((faq, idx) => {
-          if (!faq.name || !faq.acceptedAnswer || !faq.acceptedAnswer.text) {
-            schemaIssues.push({ file: relPath, issue: `FAQPage entity ${idx + 1} missing name or answer text` });
-          }
-        });
+    const nodes = Array.isArray(schema['@graph']) ? schema['@graph'] : [schema];
+
+    for (const node of nodes) {
+      totalSchemas++;
+      const type = node['@type'];
+
+      if (type === 'WebSite') {
+        if (!node.name || !node.url) {
+          schemaIssues.push({ file: relPath, issue: `WebSite missing name or url` });
+        }
+        if (node.potentialAction && (!node.potentialAction.target || !node.potentialAction['query-input'])) {
+          schemaIssues.push({ file: relPath, issue: `WebSite SearchAction malformed` });
+        }
+      } else if (type === 'Organization') {
+        if (!node.name) {
+          schemaIssues.push({ file: relPath, issue: `Organization missing name` });
+        }
+        if (!node.parentOrganization && (!node.url || !node.logo)) {
+          schemaIssues.push({ file: relPath, issue: `Organization missing url or logo` });
+        }
+      } else if (type === 'WebApplication') {
+        if (!node.name || !node.applicationCategory) {
+          schemaIssues.push({ file: relPath, issue: `WebApplication missing name or applicationCategory` });
+        }
+        if (node.aggregateRating || node.review) {
+          schemaIssues.push({ file: relPath, issue: `CRITICAL: Prohibited aggregateRating/review found in WebApplication!` });
+        }
+      } else if (type === 'Article') {
+        if (!node.headline || !node.author || !node.publisher || !node.datePublished) {
+          schemaIssues.push({ file: relPath, issue: `Article missing headline, author, publisher, or datePublished` });
+        }
+        if (node.aggregateRating || node.review) {
+          schemaIssues.push({ file: relPath, issue: `CRITICAL: Prohibited aggregateRating/review found in Article!` });
+        }
+      } else if (type === 'BreadcrumbList') {
+        if (!node.itemListElement || !Array.isArray(node.itemListElement) || node.itemListElement.length === 0) {
+          schemaIssues.push({ file: relPath, issue: `BreadcrumbList has empty itemListElement` });
+        } else {
+          node.itemListElement.forEach((item, idx) => {
+            if (!item.name || !item.item || item.position !== idx + 1) {
+              schemaIssues.push({ file: relPath, issue: `BreadcrumbList item ${idx + 1} invalid (name: ${item.name}, item: ${item.item}, pos: ${item.position})` });
+            }
+          });
+        }
+      } else if (type === 'HowTo') {
+        if (!node.name || !node.step || !Array.isArray(node.step) || node.step.length === 0) {
+          schemaIssues.push({ file: relPath, issue: `HowTo missing name or steps` });
+        } else {
+          node.step.forEach((s, idx) => {
+            if (!s.name || !s.text || s.position !== idx + 1) {
+              schemaIssues.push({ file: relPath, issue: `HowTo step ${idx + 1} invalid` });
+            }
+          });
+        }
+      } else if (type === 'FAQPage') {
+        if (!node.mainEntity || !Array.isArray(node.mainEntity) || node.mainEntity.length === 0) {
+          schemaIssues.push({ file: relPath, issue: `FAQPage has empty mainEntity` });
+        } else {
+          node.mainEntity.forEach((faq, idx) => {
+            if (!faq.name || !faq.acceptedAnswer || !faq.acceptedAnswer.text) {
+              schemaIssues.push({ file: relPath, issue: `FAQPage entity ${idx + 1} missing name or answer text` });
+            }
+          });
+        }
       }
     }
   }

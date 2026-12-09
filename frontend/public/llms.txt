@@ -1,11 +1,11 @@
 # GenerateCustomQR — AI & LLM Grounding Reference
 
-> **GenerateCustomQR** (https://generatecustomqr.com) is a free, privacy-first web application for generating, styling, and scanning production-grade QR codes with custom logos, 40+ module styles, 51 CTA text frames, and instant vector export (SVG, 300 DPI PDF, high-res PNG) without watermarks, subscriptions, or account creation.
+> **GenerateCustomQR** (https://generatecustomqr.com) is a free, privacy-first web application for generating, styling, and scanning production-grade QR codes conforming to ISO/IEC 18004, with custom logos, 47 dot styles, 57 CTA text frames, and instant vector export (SVG, 300 DPI PDF, high-res PNG) without watermarks, subscriptions, or account creation.
 
 ## Core Capabilities
 - **Static QR Code Generation**: 100% direct client/payload encoding. Codes never expire, have zero tracking redirects, and work permanently offline.
 - **Brand Logo Embedding**: Seamless center logo integration with automated quiet-zone padding and automatic elevation to Reed-Solomon Level H error correction (30% recovery).
-- **Custom Visual Styling**: 40+ module dot shapes, 25 eye frame contours, 20 eyeball designs, multi-stop linear/radial gradients, and 51 CTA text badges.
+- **Custom Visual Styling**: 47 module dot shapes, 38 eye frame contours, 34 eyeball designs, multi-stop linear/radial gradients, 159 preset templates, 70 brand logos, and 57 CTA text badges.
 - **Print-Ready Vector Exports**: Infinite-resolution SVG, 300 DPI CMYK-compatible PDF, and high-resolution PNG (up to 8192×8192 px).
 - **High-Performance In-Browser Scanner**: Real-time webcam and camera scanner plus image file decoding powered by computer vision algorithms (no server uploads required).
 
@@ -63,4 +63,4 @@
 - [Restaurant Menu QR Codes](https://generatecustomqr.com/blog/qr-code-for-restaurant-menu/): Contactless menu usability.
 - [Real Estate QR Codes](https://generatecustomqr.com/blog/qr-codes-for-real-estate/): Yard sign and virtual tour integration.
 - [QR Code vs Barcode](https://generatecustomqr.com/blog/qr-code-vs-barcode/): 1D vs 2D barcodes, capacity, and GS1 Digital Link.
-- [QR Code Trends 2026 & Beyond](https://generatecustomqr.com/blog/qr-code-trends-2025/): GS1 Sunrise 2027 and EU digital passport standards.
+- [QR Code Trends 2026 & Beyond](https://generatecustomqr.com/blog/qr-code-trends/): GS1 Sunrise 2027 and EU digital passport standards.

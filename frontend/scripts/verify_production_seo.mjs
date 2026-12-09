@@ -13,6 +13,11 @@ const forbiddenDirs = [
   path.join(DIST_DIR, 'es/qr-code-scanner'),
   path.join(DIST_DIR, 'pt/qr-code-scanner'),
   path.join(DIST_DIR, 'tr/qr-code-scanner'),
+  path.join(DIST_DIR, 'blog/qr-code-trends-2025'),
+  path.join(DIST_DIR, 'de/blog/qr-code-trends-2025'),
+  path.join(DIST_DIR, 'es/blog/qr-code-trends-2025'),
+  path.join(DIST_DIR, 'pt/blog/qr-code-trends-2025'),
+  path.join(DIST_DIR, 'tr/blog/qr-code-trends-2025'),
 ];
 
 for (const d of forbiddenDirs) {
@@ -65,6 +70,16 @@ const requiredRedirectRules = [
   '/pt/qr-code-scanner /pt/escanear-qr-code/ 301',
   '/tr/qr-code-scanner/ /tr/qr-kod-okuyucu/ 301',
   '/tr/qr-code-scanner /tr/qr-kod-okuyucu/ 301',
+  '/blog/qr-code-trends-2025/ /blog/qr-code-trends/ 301',
+  '/blog/qr-code-trends-2025 /blog/qr-code-trends/ 301',
+  '/es/blog/qr-code-trends-2025/ /es/blog/qr-code-trends/ 301',
+  '/es/blog/qr-code-trends-2025 /es/blog/qr-code-trends/ 301',
+  '/pt/blog/qr-code-trends-2025/ /pt/blog/qr-code-trends/ 301',
+  '/pt/blog/qr-code-trends-2025 /pt/blog/qr-code-trends/ 301',
+  '/de/blog/qr-code-trends-2025/ /de/blog/qr-code-trends/ 301',
+  '/de/blog/qr-code-trends-2025 /de/blog/qr-code-trends/ 301',
+  '/tr/blog/qr-code-trends-2025/ /tr/blog/qr-code-trends/ 301',
+  '/tr/blog/qr-code-trends-2025 /tr/blog/qr-code-trends/ 301',
 ];
 
 const normalizedDistLines = distRedirects.split('\n').map(l => l.trim().replace(/\s+/g, ' '));

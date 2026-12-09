@@ -67,12 +67,11 @@ export function MobileBottomBar({
               </div>
 
               {/* Center: Large Preview */}
-              <div 
+              <button
+                type="button"
                 className="relative w-32 h-32 shrink-0 bg-white rounded-2xl border-2 border-outline-variant/60 shadow-md p-1.5 flex items-center justify-center group cursor-pointer touch-press active:scale-[0.98] transition-transform"
                 onClick={handleFullscreen}
                 aria-label={t("studio.preview.fullscreen") || "Fullscreen"}
-                role="button"
-                tabIndex={0}
               >
                 {(isLoading || isFetching) && !isError && !isClientRendered && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[2px] z-10 rounded-2xl">
@@ -87,12 +86,15 @@ export function MobileBottomBar({
                 <QRPreviewDisplay
                   imageUrl={imageUrl}
                   alt="QR Preview"
+                  width={128}
+                  height={128}
+                  fetchPriority="high"
                   className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
                 />
                 <div className="absolute inset-0 bg-black/10 opacity-0 group-active:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-20 rounded-2xl">
                   <Maximize2 className="w-6 h-6 text-black drop-shadow-sm shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </div>
-              </div>
+              </button>
 
               {/* Right side: Redo & Expand */}
               <div className="flex flex-col gap-2">
@@ -139,6 +141,8 @@ export function MobileBottomBar({
               <QRPreviewDisplay
                 imageUrl={imageUrl}
                 alt="QR"
+                width={40}
+                height={40}
                 className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
               />
             </div>

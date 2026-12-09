@@ -2,6 +2,9 @@
 title: "Gayrimenkul ve Emlak Sektörü İçin QR Kodlar — İlan Tabelaları ve Sanal Turlar"
 description: "Emlakçılar satılık tabelalarında ve broşürlerde alıcıları sanal turlara, ilanlara ve iletişim kartlarına yönlendirmek için QR kodları nasıl kullanır?"
 pubDate: 2026-08-21
+updatedDate: 2026-12-08
+heroImage: "/blog/heroes/qr-codes-for-real-estate.webp"
+heroImageAlt: "Alıcıları 3D sanal turlara ve danışman vCard kartvizitine yönlendiren yüksek kontrastlı 10x10 cm ISO/IEC 18004 QR kodlu satılık emlak tabelası"
 author: "GenerateCustomQR Ekibi"
 keywords: "emlak icin qr kod, satilik tabelasi qr kod, sanal tur icin qr kod, emlakci qr kod, gayrimenkul karekod olusturucu"
 category: "use-cases"
@@ -24,7 +27,7 @@ Gayrimenkul sektörü, QR kod teknolojisinin en hızlı yayıldığı ve en somu
 
 ## Emlak Danışmanları Neden QR Kod Kullanmalı?
 
-Geleneksel fiziksel tabelalar sınırlı bilgi sunar. Bir satılık tabelasında yalnızca bir telefon numarası yer alır; oysa yoldan geçen potansiyel alıcılar anında HD fotoğrafları, 3D sanal turu, kat planını ve fiyat detaylarını görmek ister.
+Geleneksel satılık tabelaları görünürlüğü yalnızca telefon numarası ve ofis logosuyla sınırlandırırken, [ISO/IEC 18004](https://www.iso.org/standard/83389.html) QR kodları sokaktan geçen alıcıları yerel [iOS](https://support.apple.com/en-us/102680) ve [Android](https://support.google.com/camerafromgoogle/answer/12033278) kameralarıyla iki saniyeden kısa sürede 50'den fazla yüksek çözünürlüklü fotoğrafa, 3D Matterport sanal turlara, kat planlarına ve vCard kartvizitlere bağlar.
 
 <div class="blog-flow-grid">
   <div class="blog-flow-card">
@@ -58,33 +61,39 @@ Geleneksel fiziksel tabelalar sınırlı bilgi sunar. Bir satılık tabelasında
 
 ## Emlak Sektörü İçin 7 Önemli QR Kod Kullanım Alanı
 
+Emlak ofisleri ve bağımsız danışmanlar taranabilir 2D matrisleri yedi ölçülebilir temas noktasında kullanmaktadır: satılık ilan tabelaları, 3D sanal turlar, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) kartvizitleri, dijital açık kapı kayıt formları, mahalle rehberleri, ön dolgulu kredi hesaplayıcıları ve [ISO PDF 32000-2](https://www.iso.org/standard/75839.html) uyumlu indirilebilir ekspertiz belgeleri.
+
 ### 1. Mülk İlan Sayfası QR Kodları
-Ayrıntılı ilan sayfasına doğrudan bağlantı verin:
+Ayrıntılı ilan sayfasına doğrudan bağlantı verin ([URL QR Kod Oluşturun →](/tr/url-qr-code-generator/)):
 - Dış mekan satılık/kiralık tabelaları
 - Broşür kutuları ve el ilanları
 - Emlak ofisi vitrin panoları
 
 ### 2. Sanal Tur QR Kodları
-Matterport veya YouTube sanal turlarına doğrudan bağlayın. Alıcılar evin önünden ayrılmadan akıllı telefonlarından tüm odayı 3D olarak gezebilir.
+Matterport veya [YouTube sanal tur videolarına](https://support.google.com/youtube) doğrudan bağlayın. Alıcılar evin önünden ayrılmadan akıllı telefonlarından tüm odayı 3D olarak gezebilir.
 
 ### 3. Danışman İletişim Kartı (vCard)
-Telefon numaranızı, e-postanızı, şirket unvanınızı ve fotoğrafınızı tek bir taramayla müşterinin rehberine kaydeden [vCard QR Kodu](/tr/vcard-qr-code/) oluşturun.
+Telefon numaranızı, e-postanızı, şirket unvanınızı ve fotoğrafınızı [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) standardında tek bir taramayla müşterinin rehberine kaydeden [vCard QR Kodu](/tr/vcard-qr-code/) oluşturun.
 
 ### 4. Açık Kapı (Open House) Ziyaretçi Kaydı
-Kapıya yerleştirilen bir QR kod ile ziyaretçilerin dijital kayıt formunu doldurmasını sağlayın; kağıt kalem karmaşasını bitirip CRM sisteminize temiz müşteri verisi toplayın.
+Kapıya yerleştirilen bir QR kod ile ziyaretçilerin dijital kayıt formunu doldurmasını sağlayın ve [RFC 5545 iCalendar](https://datatracker.ietf.org/doc/html/rfc5545) takvim hatırlatıcıları paylaşın; CRM sisteminize temiz müşteri verisi toplayın.
 
 ### 5. Mahalle ve Çevre Rehberleri
-Yakındaki okullar, metro durakları, hastaneler ve yaşam puanlarını içeren dijital bir bölge rehberi sunun.
+Yakındaki okullar, metro durakları, hastaneler ve [Google Haritalar](https://support.google.com/maps) konum pinini içeren dijital bir bölge rehberi sunun.
 
 ### 6. Kredi ve Taksit Hesaplama Aracı
 Mülkün fiyatına göre önceden doldurulmuş çevrimiçi konut kredisi hesaplama sayfasına yönlendirin.
 
 ### 7. Evrak ve Rapor İndirme
-Ekspertiz raporları, tapu detayları, imar durumu ve yönetim planı PDF'lerini tek tıkla indirtin.
+Ekspertiz raporları, tapu detayları, imar durumu ve yönetim planı için [ISO 32000-2](https://www.iso.org/standard/75839.html) uyumlu PDF belgelerini tek tıkla indirtin.
 
 ---
 
 ## Emlak QR Kodlarının Tasarımı
+
+3 ila 10 metre mesafeden taranan dış mekan emlak tabelaları en az 10×10 cm kod boyutu, keskin kenarlar için [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektör dışa aktarımı, merkez ofis logoları için [Seviye H hata düzeltme](https://www.qrcode.com/en/about/error_correction.html) (%30 kurtarma) ve en az 4,5:1 [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) parlaklık kontrastı gerektirir.
+
+> **Denso Wave Dış Mekan Dayanıklılık Standardı:** [ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) kapsamında [Seviye H hata düzeltme](https://www.qrcode.com/en/about/error_correction.html), güneşten solan veya merkez logoyla kapatılan kod sözcüklerinin %30'una kadarını kurtararak açık hava tabelalarında kesintisiz okuma sağlar.
 
 ### Renk ve Marka Kimliği
 
@@ -101,7 +110,7 @@ QR kod renklerinizi gayrimenkul ofisinizin kurumsal kimliğiyle eşleştirin:
 Tabelalar genellikle **3 ila 10 metre mesafeden** (araç içinden veya karşı kaldırımdan) taranır:
 
 | Yerleşim Yeri | Minimum QR Boyutu | Önerilen İdeal Boyut |
-|---|---|---|
+| :--- | :--- | :--- |
 | Tabela üst şeridi (Rider) | 8 cm × 8 cm | 10–12 cm × 10–12 cm |
 | Ana tabela panosu | 10 cm × 10 cm | 15 cm × 15 cm |
 | Ofis vitrin camı | 12 cm × 12 cm | 18 cm × 18 cm |
@@ -159,26 +168,36 @@ Tabelalar genellikle **3 ila 10 metre mesafeden** (araç içinden veya karşı k
 
 ## QR Kod Performansını ve Sonuçlarını Takip Etme
 
-Tabela ve ilanlarınızın etkinliğini ücretsiz olarak ölçün:
+Statik emlak QR kodları abonelik ücreti olmadan ömür boyu okunabilirlik korurken yapılandırılmış URL parametreleriyle tam müşteri kazanımı ölçümü sunar. Danışmanlar ilan bağlantılarına UTM etiketleri ekler, açık kapı trafiğini Google Analytics üzerinden izler ve alıcı gizliliğini üçüncü taraf takipçilere açmadan mahalle performansını ölçer.
+
+> **W3C WCAG 2.2 Açık Hava Kontrast Kuralı:** [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) uyarınca koyu modüller ile mat beyaz tabela yüzeyi arasında en az 4,5:1 parlaklık oranı korumak, güneş parlamasının telefon odaklamasını bozmasını engeller.
+
+Tabela ve ilanlarınızın etkinliğini ücretsiz ölçmek için:
 1. **UTM Parametreleri Ekleyin**: `?utm_source=tabela&utm_medium=qr&utm_campaign=ilan123`
-2. **Kısa Bağlantı ve İstatistik Araçları Kullanın**: Tıklama sayılarını anlık izleyin
+2. **Kendi alan adınızda kontrol edilen rotalar kullanın**: Satış sonrası benzer portföylere yönlendirin
 3. **Google Analytics ile Gelen Ziyaretçileri Analiz Edin**: Sokaktan gelen fiziksel trafiği ölçün
 
 ---
 
 ## Emlak QR Kod Kontrol Listesi
 
+Baskı öncesi doğrulama, konut ve ticari portföylerde maliyetli alüminyum ve dekota tabela yeniden basımlarını önler. Danışmanlar kurulumdan önce logolu tasarımlarda Seviye H hata düzeltmeyi, en az 10×10 cm dış mekan boyutunu, açıklayıcı CTA etiketlerini, [W3C SVG 2](https://www.w3.org/TR/SVG2/) dışa aktarımını ve 3 metreden canlı çoklu cihaz testini onaylar.
+
 - Ofis logosu eklerken Seviye **H** Hata Düzeltme kullanın
 - Dış mekan tabelalarında en az **10 cm** genişlikte basın
 - Kodun altına net bir açıklama metni ekleyin
 - Tabela siparişi vermeden önce 3+ metre mesafeden test edin
-- Tabela atölyeleri için **SVG** formatında dışa aktarın
+- Tabela atölyeleri için **[W3C SVG 2](https://www.w3.org/TR/SVG2/)** formatında dışa aktarın
 
 ---
 
 ## Emlak QR Kodunuzu Ücretsiz Oluşturun
 
+Gayrimenkul ekipleri satılık tabelaları, danışman kartvizitleri, e-posta talepleri ve planlı açık kapı etkinlikleri için filigransız statik QR oluşturucularla dakikalar içinde markalı pazarlama başlatır. Çözünürlükten bağımsız [W3C SVG 2](https://www.w3.org/TR/SVG2/) veya yüksek DPI PNG çıktıları, ilanın ilk gününden tapu devrine kadar kesintisiz tarama sağlar.
+
 - [İlanlar İçin URL QR Kodu →](/tr/url-qr-code-generator/)
 - [Danışman Kartviziti İçin vCard QR Kodu →](/tr/vcard-qr-code/)
 - [Açık Kapı Etkinlik QR Kodu →](/tr/event-qr-code/)
 - [Bilgi Alma İçin E-posta QR Kodu →](/tr/email-qr-code/)
+
+> **Vektör Baskı Özelliği:** Dış mekan alüminyum veya kompozit panolara baskı yapan tabelacılara, köşe bulucu desenlerini bozan düşük çözünürlüklü JPEG görseller yerine her zaman [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektörleri veya [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) dosyaları teslim edilmelidir.

@@ -2,9 +2,12 @@
 title: "Kartvizite QR Kod Nasıl Eklenir — Kapsamlı Rehber"
 description: "Kartvizitinize özel QR kod ekleme rehberi. vCard kurulumu, tasarım ipuçları, baskı boyutlandırması ve profesyonel sonuçlar için ücretsiz adımlar."
 pubDate: 2026-08-26
+updatedDate: 2026-12-08
 author: "GenerateCustomQR Ekibi"
 keywords: "kartvizit için qr kod, kartvizit qr kod ekleme, vcard qr kod, dijital kartvizit, ücretsiz kartvizit qr kod oluşturucu, kartvizite karekod ekleme"
 category: "use-cases"
+heroImage: "/blog/heroes/how-to-add-qr-code-to-business-card.webp"
+heroImageAlt: "Temiz sessiz alana sahip keskin vektörel vCard QR kodlu kurumsal kartvizit"
 image: "/og-blog.jpg"
 imageAlt: "Özel markalı QR koda sahip modern kartvizit"
 readingTime: 6
@@ -36,6 +39,8 @@ Kartvizitinizin üzerindeki bir QR kod, sıradan bir kağıt parçasını etkile
 İşte adım adım kartvizitiniz için profesyonel bir QR kod oluşturma rehberi:
 
 ## Kartvizit QR Kodunuz Nereye Bağlanmalı?
+
+Kartvizit QR kodları, çevrimdışı çalışan [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard kişi verisini veya [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) uyumlu bir HTTPS bağlantısını kodladığında en yüksek dönüşümü sağlar. Statik vCard matrisleri ad, telefon ve e-posta bilgilerini doğrudan modüllere yazarak iOS ve Android'de anında kayıt sunar.
 
 Tasarım yapmadan önce birisi kartvizitinizi taradığında ne olacağına karar verin. En popüler seçenekler şunlardır:
 
@@ -83,6 +88,8 @@ Sosyal medya profillerinize, portföyünüze, son projelerinize ve iletişim for
 
 ## Adım 1: QR Kodunuzu Oluşturun
 
+Taranabilir ve profesyonel bir kartvizit QR kodu üretmek için yapılandırılmış [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard biçimi veya [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) standardına tam uyumlu temiz bir HTTPS web adresi seçilmelidir. vCard alanlarını temel iletişim bilgileriyle sınırlamak modül yoğunluğunu düşürerek 1,5 cm boyutundaki küçük baskıların bile kameralarda net odaklanmasını sağlar.
+
 ### vCard QR Kodu İçin:
 
 1. [Ücretsiz vCard QR Kod Oluşturucuyu](/tr/vcard-qr-code/) açın
@@ -102,6 +109,8 @@ Sosyal medya profillerinize, portföyünüze, son projelerinize ve iletişim for
 3. QR kodunuz anında hazır hale gelir
 
 ## Adım 2: QR Kodunuzu Markanıza Göre Tasarlayın
+
+Markalı kartvizit QR kodları, kameralar tarafından kesintisiz okunabilmek için [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) standartlarına göre ön plan ile arka plan arasında en az 4.5:1 kontrast oranı gerektirir. Merkeze logo eklemek, %30 kurtarma kapasiteli [Denso Wave Seviye H](https://www.qrcode.com/en/about/error_correction.html) hata düzeltme ve beyaz boşluk halkası ister.
 
 Sıradan bir siyah-beyaz karekod, özenle tasarlanmış profesyonel bir kartvizitte uyumsuz görünebilir. İşte onu estetik kılmanın yolları:
 
@@ -130,6 +139,8 @@ Sıradan bir siyah-beyaz karekod, özenle tasarlanmış profesyonel bir kartvizi
 
 ## Adım 3: Kartvizit Üzerinde Boyutlandırma ve Yerleşim
 
+Standart 8,5 × 5,5 cm kartvizitler, mutlak minimum 1,5 × 1,5 cm olmak üzere ideal olarak 2,0 × 2,0 cm ile 2,5 × 2,5 cm arası QR kod alanını destekler. Matrisin dört kenarını çevreleyen 2–3 mm [Denso Wave sessiz alanı](https://www.qrcode.com/en/about/standards.html), kart kenarlarının köşe desenlerini bozmasını engeller.
+
 ### Boyutlandırma Kılavuzu
 
 - **Standart kartvizit ölçüsü:** 8.5 × 5.5 cm (veya 85 × 50 mm)
@@ -139,7 +150,7 @@ Sıradan bir siyah-beyaz karekod, özenle tasarlanmış profesyonel bir kartvizi
 ### Yerleşim Seçenekleri
 
 | Konum | Avantajları | Dikkat Edilmesi Gerekenler |
-|---|---|---|
+| :--- | :--- | :--- |
 | **Arka yüz merkez** | Maksimum alan, ferah ve modern tasarım | Kartın ön yüzü bakarken görünmez |
 | **Ön yüz sağ alt** | Her zaman görünür, kolay taranır | Diğer metin alanlarından yer alır |
 | **Ön yüz sol alt** | Sağdaki metinlerle dengeli duruş | Şirket logosu yerleşimi ile çakışabilir |
@@ -148,6 +159,10 @@ Sıradan bir siyah-beyaz karekod, özenle tasarlanmış profesyonel bir kartvizi
 > **Uzman İpucu:** QR kodu kartvizitin **arka yüzüne**, "İletişim bilgilerimi kaydetmek için tarayın" mesajıyla yerleştirin. Bu, ön yüzü temiz ve minimalist tutarken QR koda geniş bir alan kazandırır.
 
 ## Adım 4: Baskı İçin Dışa Aktarma
+
+Ticari ofset ve dijital matbaa makineleri, keskin modül kenarlarını korumak için çözünürlükten bağımsız [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektör dosyaları veya 300 DPI [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) çıktıları gerektirir. 2048 px veya 4096 px boyutundaki [W3C PNG](https://www.w3.org/TR/png-3/) dosyaları yalnızca vektör desteği olmayan düzen araçlarında yedek olarak kullanılmalıdır.
+
+> **Vektörel Baskı İlkesi:** [W3C SVG 2](https://www.w3.org/TR/SVG2/) ve [ISO 32000-2](https://www.iso.org/standard/75839.html) standartlarına göre vektörel yol koordinatları, matbaa kalıp pozlamasında piksel bulanıklığını ortadan kaldırarak 300+ DPI baskıda keskin geçişler sağlar.
 
 Kartvizit baskılarında **her zaman SVG veya PDF formatını** tercih edin:
 
@@ -159,6 +174,8 @@ GenerateCustomQR üzerinden tüm bu formatları ücretsiz ve filigransız indire
 
 ## Adım 5: Matbaa ve Baskı Süreci
 
+Kartvizit QR kodlarında baskı öncesi hazırlık; kesim hatalarını, mürekkep dağılmasını ve optik okumayı bozan ışık parlamasını önler. Vektör çizimi kesim çizgisinden 2–3 mm uzağa yerleştirmek, mat kağıt seçmek ve fiziksel provayı [Apple iOS](https://support.apple.com/en-us/102680) ile [Google Camera](https://support.google.com/camerafromgoogle/answer/12033278) üzerinden test etmek saha güvenilirliği sağlar.
+
 Tasarımınızı baskıya gönderirken şu kurallara dikkat edin:
 
 1. **SVG/PDF** QR kodunuzu tasarım programınıza (Canva, Figma, Illustrator, InDesign) yerleştirin
@@ -168,6 +185,8 @@ Tasarımınızı baskıya gönderirken şu kurallara dikkat edin:
 5. **Örnek baskı (Prova) isteyin** — Toplu sipariş vermeden önce tek bir numune bastırıp farklı telefonlarla test edin
 
 ## Kartvizit QR Kod Kuralları: Yapılması ve Yapılmaması Gerekenler
+
+Baskı üretim kalitesi, bir kartvizit QR kodunun bir saniyenin altında taranmasını veya iş görüşmelerinde başarısız olmasını doğrudan belirler. 2 × 2 cm boyut, vektörel çıktı, mat laminasyon ve özlü vCard yükü gibi [ISO/IEC 18004](https://www.iso.org/standard/83389.html) toleranslarına uymak, 72 DPI görsellerden veya parlak yansımalardan kaynaklanan odak sorunlarını ortadan kaldırır.
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -223,6 +242,8 @@ Tasarımınızı baskıya gönderirken şu kurallara dikkat edin:
 
 ## Sonuç
 
+Yapılandırılmış [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) kişi verilerini vektörel baskı mühendisliğiyle birleştirmek, fiziksel kartvizit üzerinde kalıcı ve aboneliksiz bir dijital temas noktası oluşturur. Alıcılar ad, telefon ve web adreslerini tek dokunuşla hatasız kaydederken, statik kodlama matrisin tüm telefonlarda süresiz geçerli kalmasını sağlar.
+
 Kartvizitinizdeki profesyonel bir QR kod:
 
 - Kişileri saniyeler içinde kaydettirir (manuel yazım gerekmez)
@@ -234,6 +255,9 @@ Kartvizitinizdeki profesyonel bir QR kod:
 
 ## Kartvizit QR Kodunuzu Hemen Oluşturun
 
-[GenerateCustomQR](/tr/), logonuz, kurumsal renkleriniz ve özel stillerinizle harika vCard QR kodları oluşturmanızı sağlar — mükemmel baskı kalitesi için SVG/PDF desteğiyle tamamen ücretsizdir.
+[GenerateCustomQR](/tr/), Seviye H hata düzeltme, özel nokta geometrisi, merkez logo boşluk koruması ve anında SVG, 300 DPI PDF ile 4096 px PNG indirme desteğiyle baskıya hazır statik vCard ve URL QR kodları üretir. Tüm matrisler filigransız ticari baskı için [Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) standardına uygundur.
 
 [vCard QR Kodunuzu Oluşturun →](/tr/vcard-qr-code/)
+
+> [!NOTE]
+> Tüm dijital kartvizit yükleri açık **[IETF RFC 6350 standardını](https://datatracker.ietf.org/doc/html/rfc6350)** ve **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** matris spesifikasyonunu takip ederek iOS ve Android cihazlarda çevrimdışı ve hatasız içe aktarılır.

@@ -124,8 +124,10 @@ export default function RegionCropOverlay({
         <img
           src={displayUrl}
           alt={t('scanner.aria.uploadedAttempt')}
+          width={320}
+          height={320}
           draggable={false}
-          className={`block max-w-full max-h-[320px] object-contain pointer-events-none ${invertColors ? 'invert' : ''}`}
+          className={`block w-auto h-auto max-w-full max-h-[320px] object-contain pointer-events-none ${invertColors ? 'invert' : ''}`}
         />
         <div
           aria-hidden="true"

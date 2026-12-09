@@ -2,6 +2,24 @@
 import { localeConfig, type Locale } from '../i18n/config';
 import { getLocaleFromUrl, getAllLocaleUrls } from '../i18n/utils';
 import { STUDIO_METRICS } from '../data/metrics';
+import releaseDates from '../seo/releaseDates.json';
+
+interface ArticleMeta {
+  headline: string;
+  description: string;
+  image: string;
+  heroImage?: string;
+  datePublished: string;
+  dateModified: string;
+  authorName?: string;
+  authorUrl?: string;
+  authorType?: 'Organization' | 'Person';
+  authorJobTitle?: string;
+  authorSameAs?: string[];
+  articleSection?: string;
+  wordCount?: number;
+  keywords?: string;
+}
 
 interface Props {
   locale?: Locale;
@@ -19,6 +37,7 @@ interface Props {
     steps: { name: string; text: string }[];
   };
   faqs?: { q: string; a: string }[];
+  article?: ArticleMeta;
   lastModified?: string;
   noindex?: boolean;
 }
@@ -35,9 +54,13 @@ const {
   breadcrumbs,
   howTo,
   faqs,
+  article,
   lastModified,
   noindex = false,
 } = Astro.props;
+
+// Explicit release date for static web app metadata (never auto-bump with new Date())
+const APP_RELEASE_DATE = releaseDates.appReleaseDate;
 
 const currentLocale = (locale || getLocaleFromUrl(Astro.url)) as Locale;
 const currentLocaleInfo = localeConfig[currentLocale] || localeConfig.en;
@@ -51,10 +74,300 @@ const resolvedOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogIm
 const alternateUrls = getAllLocaleUrls(Astro.url.pathname, siteUrl);
 const xDefaultUrl = alternateUrls.find((a) => a.locale === 'en')?.url || `${siteUrl}/`;
 
-const isArticle = pageType === 'article' || (Astro.url.pathname.includes('/blog/') && !Astro.url.pathname.endsWith('/blog') && !Astro.url.pathname.endsWith('/blog/'));
+const isArticle = Boolean(article) || pageType === 'article' || (Astro.url.pathname.includes('/blog/') && !Astro.url.pathname.endsWith('/blog') && !Astro.url.pathname.endsWith('/blog/'));
 const isScanner = pageType === 'scanner' || Astro.url.pathname.includes('/qr-code-scanner') || Astro.url.pathname.includes('/qr-kod-okuyucu') || Astro.url.pathname.includes('/qr-code-scannen') || Astro.url.pathname.includes('/escanear-codigo-qr') || Astro.url.pathname.includes('/escanear-qr-code');
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/es/' || Astro.url.pathname === '/pt/' || Astro.url.pathname === '/de/' || Astro.url.pathname === '/tr/' || Astro.url.pathname === '/es' || Astro.url.pathname === '/pt' || Astro.url.pathname === '/de' || Astro.url.pathname === '/tr';
 const isApp = !isArticle && (pageType === 'generator' || pageType === 'scanner' || isHome || isScanner);
+
+const authenticModified = article?.dateModified || lastModified;
+
+// Unified @graph entity IDs (immutable & decoupled from volatile slugs for org/website)
+const orgId = `${siteUrl}/entity/organization/generatecustomqr#org`;
+const logoId = `${siteUrl}/entity/image/logo#logo`;
+const websiteId = `${siteUrl}/#website`;
+const webpageId = `${resolvedCanonical}#webpage`;
+
+const graphEntities: Record<string, unknown>[] = [];
+
+if (!noindex) {
+  graphEntities.push({
+    '@type': 'Organization',
+    '@id': orgId,
+    name: 'GenerateCustomQR',
+    url: `${siteUrl}/`,
+    logo: {
+      '@type': 'ImageObject',
+      '@id': logoId,
+      url: `${siteUrl}/android-chrome-512x512.png`,
+      width: 512,
+      height: 512,
+    },
+    description: `Custom QR code generator with logo embedding, ${STUDIO_METRICS.dotCount} dot styles, and vector SVG/PDF export.`,
+    foundingDate: '2025',
+    knowsAbout: [
+      'QR Code Generation',
+      'ISO/IEC 18004',
+      'Vector SVG & Print PDF Export',
+      'Client-Side QR Code Scanning',
+    ],
+    publishingPrinciples: `${siteUrl}/about/`,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: `${siteUrl}/contact/`,
+    },
+  });
+
+  graphEntities.push({
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: 'GenerateCustomQR',
+    alternateName: ['Generate Custom QR', 'generatecustomqr.com'],
+    url: `${siteUrl}/`,
+    inLanguage: currentLocaleInfo.hreflang,
+    description: `Free custom QR code generator with logo, ${STUDIO_METRICS.dotCount} dot styles, and vector SVG/PDF export.`,
+    publisher: { '@id': orgId },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteUrl}${currentLocale === 'en' ? '' : '/' + currentLocale}/blog/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  });
+
+  const webpageType = resolvedCanonical.includes('/about/')
+    ? 'AboutPage'
+    : resolvedCanonical.includes('/contact/')
+    ? 'ContactPage'
+    : resolvedCanonical.endsWith('/blog/')
+    ? 'CollectionPage'
+    : 'WebPage';
+
+  const webpageNode: Record<string, unknown> = {
+    '@type': webpageType,
+    '@id': webpageId,
+    url: resolvedCanonical,
+    name: title,
+    description,
+    inLanguage: currentLocaleInfo.hreflang,
+    isPartOf: { '@id': websiteId },
+    publisher: { '@id': orgId },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: resolvedOgImage,
+      width: 1200,
+      height: 630,
+    },
+  };
+  if (authenticModified) {
+    webpageNode.dateModified = authenticModified;
+  }
+  graphEntities.push(webpageNode);
+
+  if (isApp) {
+    graphEntities.push(
+      isScanner
+        ? {
+            '@type': 'WebApplication',
+            '@id': `${resolvedCanonical}#app`,
+            name: 'GenerateCustomQR Scanner',
+            inLanguage: currentLocaleInfo.hreflang,
+            description,
+            url: resolvedCanonical,
+            datePublished: '2026-01-01T00:00:00Z',
+            dateModified: authenticModified || APP_RELEASE_DATE,
+            applicationCategory: 'UtilitiesApplication',
+            applicationSubCategory: 'QR Code & Barcode Scanner',
+            operatingSystem: 'All',
+            browserRequirements: 'Requires Camera access and JavaScript. Works on iPhone, Android, Windows, Mac.',
+            permissions: 'camera',
+            publisher: { '@id': orgId },
+            mainEntityOfPage: { '@id': webpageId },
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+            featureList: [
+              'Real-time camera QR code scanning with auto-focus',
+              'Image and screenshot upload QR code reader',
+              'Barcode scanning support: EAN-13, UPC-A, Code 128, ITF, QR Code',
+              'Zero server uploads — 100% private in-browser decoding',
+              'Copy decoded content to clipboard with 1 tap',
+              'Auto-detect URLs, Wi-Fi networks, vCards, SMS, and geolocation coordinates',
+              'Torch/Flashlight toggle and front/rear camera switcher',
+              '100% free with no app downloads or registration required',
+            ],
+            screenshot: resolvedOgImage,
+          }
+        : {
+            '@type': 'WebApplication',
+            '@id': `${resolvedCanonical}#app`,
+            name: 'GenerateCustomQR',
+            inLanguage: currentLocaleInfo.hreflang,
+            description,
+            url: resolvedCanonical,
+            datePublished: '2026-01-01T00:00:00Z',
+            dateModified: authenticModified || APP_RELEASE_DATE,
+            applicationCategory: 'DesignApplication',
+            applicationSubCategory: 'QR Code Generator',
+            operatingSystem: 'All',
+            browserRequirements: 'Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.',
+            permissions: 'none',
+            publisher: { '@id': orgId },
+            mainEntityOfPage: { '@id': webpageId },
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+            featureList: [
+              `${STUDIO_METRICS.dotCount} dot module styles including flower, star, heart, diamond, hexagon`,
+              `${STUDIO_METRICS.eyeFrameCount} eye frame shapes and ${STUDIO_METRICS.eyeballCount} eyeball styles`,
+              `${STUDIO_METRICS.textStyleCount} decorative text and CTA frames`,
+              `${STUDIO_METRICS.frameCount} layout frame designs`,
+              `${STUDIO_METRICS.templateCount} preset QR code templates`,
+              `${STUDIO_METRICS.logoCount} preset logo icons with brand colors`,
+              'Custom logo upload with background removal',
+              'Logo dot clearance control',
+              '4 gradient types: vertical, horizontal, radial, diagonal',
+              'Shadow effects: soft, elevated, neon',
+              '17 content types: URL, Text, WiFi, vCard, Email, SMS, WhatsApp, Event, Phone, UPI, Crypto, Location, PayPal, App Store, Google Play, Socials, Google Review',
+              `Download as PNG (up to ${STUDIO_METRICS.maxPngPx}px), SVG (vector), PDF (300 DPI), or animated GIF`,
+              'Transparent background export',
+              'Per-eye independent styling for all 3 corners',
+              'Background image with halftone blend modes',
+              'Copy to clipboard',
+              'Free to use with zero watermarks or mandatory account registration',
+            ],
+            screenshot: resolvedOgImage,
+          }
+    );
+  }
+
+  if (article) {
+    const authorSlug = (article.authorName || 'generatecustomqr-team')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const isPersonAuthor = article.authorType === 'Person';
+    const authorId = isPersonAuthor
+      ? `${siteUrl}/entity/person/${authorSlug}#author`
+      : `${siteUrl}/entity/organization/${authorSlug}#author`;
+
+    graphEntities.push(
+      isPersonAuthor
+        ? {
+            '@type': 'Person',
+            '@id': authorId,
+            name: article.authorName,
+            url: article.authorUrl || `${siteUrl}/about/`,
+            ...(article.authorJobTitle ? { jobTitle: article.authorJobTitle } : {}),
+            ...(article.authorSameAs?.length ? { sameAs: article.authorSameAs } : {}),
+            worksFor: { '@id': orgId },
+          }
+        : {
+            '@type': 'Organization',
+            '@id': authorId,
+            name: article.authorName || 'GenerateCustomQR Team',
+            url: article.authorUrl || `${siteUrl}/about/`,
+            parentOrganization: { '@id': orgId },
+            logo: { '@id': logoId },
+          }
+    );
+
+    const articleImages: Record<string, unknown>[] = [];
+    if (article.heroImage) {
+      const heroUrl = article.heroImage.startsWith('http')
+        ? article.heroImage
+        : `${siteUrl}${article.heroImage.startsWith('/') ? '' : '/'}${article.heroImage}`;
+      articleImages.push({
+        '@type': 'ImageObject',
+        url: heroUrl,
+        width: 1280,
+        height: 720,
+      });
+    }
+    articleImages.push({
+      '@type': 'ImageObject',
+      url: article.image,
+      width: 1200,
+      height: 630,
+    });
+
+    graphEntities.push({
+      '@type': 'Article',
+      '@id': `${resolvedCanonical}#article`,
+      inLanguage: currentLocaleInfo.hreflang,
+      headline: article.headline,
+      description: article.description,
+      image: articleImages,
+      thumbnailUrl: String(articleImages[0].url),
+      ...(article.articleSection ? { articleSection: article.articleSection } : {}),
+      ...(article.wordCount ? { wordCount: article.wordCount } : {}),
+      ...(article.keywords ? { keywords: article.keywords } : {}),
+      datePublished: article.datePublished,
+      dateModified: article.dateModified,
+      author: { '@id': authorId },
+      publisher: { '@id': orgId },
+      isPartOf: { '@id': webpageId },
+      mainEntityOfPage: { '@id': webpageId },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.blog-prose h2', '.blog-prose h2 + p'],
+      },
+    });
+  }
+
+  if (breadcrumbs && breadcrumbs.length > 1) {
+    graphEntities.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${resolvedCanonical}#breadcrumbs`,
+      itemListElement: breadcrumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: crumb.url.startsWith('http')
+          ? crumb.url
+          : `${siteUrl}${crumb.url.startsWith('/') ? '' : '/'}${crumb.url}`,
+      })),
+    });
+  }
+
+  if (howTo) {
+    graphEntities.push({
+      '@type': 'HowTo',
+      '@id': `${resolvedCanonical}#howto`,
+      name: howTo.name,
+      description: howTo.description,
+      totalTime: 'PT2M',
+      tool: {
+        '@type': 'HowToTool',
+        name: 'GenerateCustomQR (web browser)',
+      },
+      step: howTo.steps.map((step, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name: step.name,
+        text: step.text,
+      })),
+    });
+  }
+
+  if (faqs && faqs.length > 0) {
+    graphEntities.push({
+      '@type': 'FAQPage',
+      '@id': `${resolvedCanonical}#faq`,
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.a,
+        },
+      })),
+    });
+  }
+}
 ---
 
 <!-- Primary Meta Tags -->
@@ -62,16 +375,16 @@ const isApp = !isArticle && (pageType === 'generator' || pageType === 'scanner' 
 <meta name="title" content={title} />
 <meta name="description" content={description} />
 {keywords && <meta name="keywords" content={keywords} />}
-<meta name="author" content="GenerateCustomQR" />
+<meta name="author" content={article?.authorName || "GenerateCustomQR"} />
 {noindex ? (
   <meta name="robots" content="noindex, nofollow" />
 ) : (
   <>
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    {lastModified && (
+    {authenticModified && (
       <>
-        <meta name="last-modified" content={lastModified} />
-        <meta name="revised" content={lastModified} />
+        <meta name="last-modified" content={authenticModified} />
+        <meta name="revised" content={authenticModified} />
       </>
     )}
     <link rel="canonical" href={resolvedCanonical} />
@@ -100,7 +413,7 @@ const isApp = !isArticle && (pageType === 'generator' || pageType === 'scanner' 
   .map((a) => (
     <meta property="og:locale:alternate" content={localeConfig[a.locale].ogLocale} />
   ))}
-<meta property="og:updated_time" content={new Date().toISOString()} />
+{authenticModified && <meta property="og:updated_time" content={authenticModified} />}
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
@@ -109,170 +422,11 @@ const isApp = !isArticle && (pageType === 'generator' || pageType === 'scanner' 
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={resolvedOgImage} />
 
-<!-- WebSite Structured Data with Sitelinks SearchAction -->
-{!noindex && (
+<!-- Unified Connected Entity @graph Structured Data -->
+{!noindex && graphEntities.length > 0 && (
   <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "GenerateCustomQR",
-    "url": "https://generatecustomqr.com",
-    "inLanguage": currentLocaleInfo.hreflang,
-    "description": `Free custom QR code generator with logo, ${STUDIO_METRICS.dotCount} dot styles, and vector SVG/PDF export.`,
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": `${siteUrl}${currentLocale === 'en' ? '' : '/' + currentLocale}/blog/?q={search_term_string}`,
-      "query-input": "required name=search_term_string"
-    }
-  })} />
-)}
-
-{isApp && !noindex && (
-  <script type="application/ld+json" set:html={JSON.stringify(isScanner ? {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "GenerateCustomQR Scanner",
-    "inLanguage": currentLocaleInfo.hreflang,
-    "description": description,
-    "url": resolvedCanonical,
-    "datePublished": "2026-01-01T00:00:00Z",
-    "dateModified": new Date().toISOString(),
-    "applicationCategory": "UtilitiesApplication",
-    "applicationSubCategory": "QR Code & Barcode Scanner",
-    "operatingSystem": "All",
-    "browserRequirements": "Requires Camera access and JavaScript. Works on iPhone, Android, Windows, Mac.",
-    "permissions": "camera",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "featureList": [
-      "Real-time camera QR code scanning with auto-focus",
-      "Image and screenshot upload QR code reader",
-      "Barcode scanning support: EAN-13, UPC-A, Code 128, ITF, QR Code",
-      "Zero server uploads — 100% private in-browser decoding",
-      "Copy decoded content to clipboard with 1 tap",
-      "Auto-detect URLs, Wi-Fi networks, vCards, SMS, and geolocation coordinates",
-      "Torch/Flashlight toggle and front/rear camera switcher",
-      "100% free with no app downloads or registration required"
-    ],
-    "screenshot": resolvedOgImage
-  } : {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "GenerateCustomQR",
-    "inLanguage": currentLocaleInfo.hreflang,
-    "description": description,
-    "url": resolvedCanonical,
-    "datePublished": "2026-01-01T00:00:00Z",
-    "dateModified": new Date().toISOString(),
-    "applicationCategory": "DesignApplication",
-    "applicationSubCategory": "QR Code Generator",
-    "operatingSystem": "All",
-    "browserRequirements": "Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.",
-    "permissions": "none",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "featureList": [
-      `${STUDIO_METRICS.dotCount} dot module styles including flower, star, heart, diamond, hexagon`,
-      `${STUDIO_METRICS.eyeFrameCount} eye frame shapes and ${STUDIO_METRICS.eyeballCount} eyeball styles`,
-      `${STUDIO_METRICS.textStyleCount} decorative text and CTA frames`,
-      `${STUDIO_METRICS.frameCount} layout frame designs`,
-      `${STUDIO_METRICS.templateCount} preset QR code templates`,
-      `${STUDIO_METRICS.logoCount} preset logo icons with brand colors`,
-      "Custom logo upload with background removal",
-      "Logo dot clearance control",
-      "4 gradient types: vertical, horizontal, radial, diagonal",
-      "Shadow effects: soft, elevated, neon",
-      "17 content types: URL, Text, WiFi, vCard, Email, SMS, WhatsApp, Event, Phone, UPI, Crypto, Location, PayPal, App Store, Google Play, Socials, Google Review",
-      `Download as PNG (up to ${STUDIO_METRICS.maxPngPx}px), SVG (vector), PDF (300 DPI), or animated GIF`,
-      "Transparent background export",
-      "Per-eye independent styling for all 3 corners",
-      "Background image with halftone blend modes",
-      "Copy to clipboard",
-      "Free to use with zero watermarks or mandatory account registration"
-    ],
-    "screenshot": resolvedOgImage
-  })} />
-)}
-
-<!-- Organization Structured Data -->
-{!noindex && (
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "GenerateCustomQR",
-    "url": "https://generatecustomqr.com",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://generatecustomqr.com/apple-touch-icon.png",
-      "width": 180,
-      "height": 180
-    },
-    "description": `Custom QR code generator with logo embedding, ${STUDIO_METRICS.dotCount} dot styles, and vector SVG/PDF export.`,
-    "foundingDate": "2025",
-    "sameAs": [],
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "contactType": "customer support",
-      "url": "https://generatecustomqr.com/contact/"
-    }
-  })} />
-)}
-
-<!-- BreadcrumbList Structured Data (minimum 2 items required by Google) -->
-{!noindex && breadcrumbs && breadcrumbs.length > 1 && (
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": breadcrumbs.map((crumb, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "name": crumb.name,
-      "item": crumb.url.startsWith('http')
-        ? crumb.url
-        : `${siteUrl}${crumb.url.startsWith('/') ? '' : '/'}${crumb.url}`
-    }))
-  })} />
-)}
-
-<!-- HowTo Structured Data (if howTo provided) -->
-{!noindex && howTo && (
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    "name": howTo.name,
-    "description": howTo.description,
-    "totalTime": "PT2M",
-    "tool": {
-      "@type": "HowToTool",
-      "name": "GenerateCustomQR (web browser)"
-    },
-    "step": howTo.steps.map((step, index) => ({
-      "@type": "HowToStep",
-      "position": index + 1,
-      "name": step.name,
-      "text": step.text
-    }))
-  })} />
-)}
-
-<!-- FAQPage Structured Data (if faqs provided) -->
-{!noindex && faqs && faqs.length > 0 && (
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
-      "@type": "Question",
-      "name": faq.q,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.a
-      }
-    }))
+    '@context': 'https://schema.org',
+    '@graph': graphEntities,
   })} />
 )}
 

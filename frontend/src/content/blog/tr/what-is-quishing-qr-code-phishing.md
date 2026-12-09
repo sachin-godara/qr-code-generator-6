@@ -3,6 +3,9 @@ title: "Quishing Nedir? QR Kod Oltalama Saldırıları Nasıl Tanınır ve Korun
 seoTitle: "Quishing Nedir? QR Kod Oltalama Saldırıları Rehberi"
 description: "Quishing (QR kod oltalama) saldırıları rehberi. Siber suçluların e-posta filtrelerini nasıl aştığını ve kurumunuzu koruma yöntemlerini öğrenin."
 pubDate: 2026-08-25
+updatedDate: 2026-12-08
+heroImage: "/blog/heroes/what-is-quishing-qr-code-phishing.webp"
+heroImageAlt: "Dört aşamalı quishing QR kod oltalama saldırı zincirini ve kurumsal savunma katmanlarını gösteren güvenlik şeması"
 author: "GenerateCustomQR Güvenlik Araştırma Ekibi"
 keywords: "quishing nedir, qr kod oltalama, quishing nasil onlenir, bu qr kod guvenli mi, qr kod guvenligi, kurumsal quishing savunmasi"
 category: "industry"
@@ -40,10 +43,12 @@ E-posta metninde düz bağlantılara dayanan klasik oltalama saldırılarının 
 
 ## Quishing Neden Geleneksel Güvenlik Duvarlarını Aşar?
 
+Quishing (QR kod oltalama), incelenebilir düz metin bağlantıları yerine optik barkod görsellerinin içine zararlı [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) URI adresleri kodlayarak geleneksel güvenlik denetimlerini aşar. [FBI IC3 PSA220118 uyarısına](https://www.ic3.gov/PSA/2022/PSA220118) göre optik yönlendirme, çalışanları denetimli şirket bilgisayarlarından uç nokta koruması bulunmayan kişisel telefonlara taşır.
+
 Dört teknik etken, QR kod tabanlı oltalama saldırılarını klasik e-posta oltalamasından daha zor yakalanır hale getirir:
 
 | Risk Etkeni | Klasik Bağlantılı Oltalama | Optik Quishing Saldırısı | Teknik Savunma |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | **E-posta Denetimi** | Güvenlik ağ geçitleri metin URL'leri tarar | Hedef bağlantı PNG veya PDF görsellerin içine gizlenir | Ağ geçitlerinde optik QR çözümleme (OCR) |
 | **Çalışma Cihazı** | EDR ve güvenlik duvarlı şirket bilgisayarı | Yönetilmeyen kişisel akıllı telefon | Kurumsal MDM DNS filtreleme ve FIDO2 anahtarları |
 | **Görsel Kontrol** | Kullanıcı fareyle üzerine gelerek linki görür | İnsan gözü QR noktalarını doğrudan okuyamaz | Tarama sonrası kamera ekranındaki tam alan adını inceleyin |
@@ -51,11 +56,13 @@ Dört teknik etken, QR kod tabanlı oltalama saldırılarını klasik e-posta ol
 
 Quishing saldırılarının temel gücü, kullanıcıyı denetimli şirket bilgisayarından kişisel telefonuna geçirerek güvenlik katmanlarının dışına çıkarmasıdır.
 
+> "Siber suçlular, kurbanları oturum açma ve finansal bilgileri çalan kötü amaçlı sitelere yönlendirmek amacıyla QR kodları manipüle etmektedir; taranan herhangi bir bağlantıyı açmadan önce URL önizlemesini doğrulayın." — [FBI IC3 Kamu Hizmeti Duyurusu PSA220118](https://www.ic3.gov/PSA/2022/PSA220118)
+
 ---
 
 ## Quishing Saldırı Zincirinin Anatomisi
 
-Quishing saldırıları, korumalı kurumsal masaüstü bilgisayarlar ile savunmasız kişisel akıllı telefonlar arasındaki geçiş açığından faydalanır:
+Ortadaki saldırgan (AiTM) quishing kampanyaları, kurumsal e-posta teslimatından yönetilmeyen mobil cihazlarda kimlik bilgisi hırsızlığına uzanan dört aşamalı yapılandırılmış bir zincir izler. Saldırganlar, [NIST tarafından tanımlanan oltalama](https://csrc.nist.gov/glossary/term/phishing) yemlerini klonlanmış kimlik portallarıyla birleştirerek çalışanlar şirket ağı dışında ekleri taradıktan sonra canlı MFA oturum çerezlerini ele geçirir.
 
 <div class="blog-threat-container">
   <div class="blog-threat-header">
@@ -90,6 +97,8 @@ Quishing saldırıları, korumalı kurumsal masaüstü bilgisayarlar ile savunma
 
 ## Geleneksel Güvenlik Duvarları Neden Yetersiz Kalıyor?
 
+Standart Güvenli E-posta Ağ Geçitleri (SEG), ASCII bağlantı etiketlerini ve düz metin köprülerini incelediği için gömülü [ISO/IEC 18004](https://www.iso.org/standard/83389.html) barkod grafiklerini varsayılan olarak ayrıştırmadan geçirir. Optik QR yükleri hedefleri PNG veya PDF eklerinde gizleyip gecikmeli bulut yönlendirmeleri kullandığından geleneksel kara listeler aktif oltalama yemlerini tamamen kaçırır.
+
 Standart Güvenlik Ağ Geçitleri (SEG) metin tabanlı analiz için geliştirilmiştir. Bir e-postada normal bir bağlantı olduğunda `href` etiketini okur ve kara listedeki alan adlarıyla karşılaştırır.
 
 Quishing bu koruma kalkanını şu yollarla aşar:
@@ -98,9 +107,13 @@ Quishing bu koruma kalkanını şu yollarla aşar:
 2. **Dinamik Yönlendirme Kalkanı:** Saldırganlar ilk sayfayı SharePoint, Google Docs veya Canva gibi güvenilir alan adlarında barındırır. E-posta teslim edildikten saatler sonra adresi sahte portala yönlendirirler.
 3. **Optik Karıştırma:** OCR (Optik Karakter Tanıma) tarayıcılarını yanıltmak için arka plana hafif gürültü pikselleri eklenirken telefon kameralarının kodu kolayca okuması sağlanır.
 
+> "Dolandırıcılar kişisel bilgileri çalmak amacıyla QR kodların içine zararlı bağlantılar gizler ve sahte mesajları sıklıkla acil teslimat bildirimleri veya hesap güvenliği uyarıları gibi gösterir." — [Federal Ticaret Komisyonu (FTC) Tüketici Tavsiyesi](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information)
+
 ---
 
 ## En Yaygın 4 Quishing Saldırı Vektörü
+
+Tehdit aktörleri kurumsal gelen kutuları, belediye otopark altyapıları, konaklama mekanları ve halka açık kablosuz ağlarda dört ana quishing vektörü kullanır. [Federal Ticaret Komisyonu (FTC)](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information) tarafından belgelendiği üzere, üst üste yapıştırılan vinil etiketler ve sahte MFA sıfırlama ekleri kurbanları sürekli yanıltır.
 
 ### 1. Kurumsal Sahte MFA Sıfırlama Bildirimleri
 En yaygın saldırı türüdür. Çalışanlara hesaplarının kapatılmaması için 24 saat içinde QR kodu tarayarak iki faktörlü doğrulamayı (MFA) güncellemeleri gerektiği söylenir.
@@ -118,6 +131,8 @@ Havalimanları ve otellerde "Ücretsiz Yüksek Hızlı İnternet" vadeden kareko
 
 ## Yaygın Quishing Saldırı Senaryoları ve Mekanizması
 
+Operasyonel quishing olayları genellikle BT güvenlik son tarihlerini taklit eden kurumsal PDF ekleri içinde veya gözetimsiz açık alan ödeme kiosklarında ortaya çıkar. Her iki mekanizma da kullanıcıların tanıdık görsel iş akışlarına olan güvenini istismar ederek kurbanlar [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) alan adını incelemeden mobil tarayıcıları sahte ödeme veya giriş sayfalarına yönlendirir.
+
 ### Senaryo 1: Acil İK veya MFA Yenileme Ekli PDF Mesajları
 Saldırganlar sahte MFA süresi dolumu veya maaş/hak güncellemesi temalı PDF eklerinin içine QR kodlar yerleştirir. Kişisel telefondan tarandığında kurumun giriş sayfasını taklit eden bir ters vekil sunucu (AiTM), FIDO2 donanım anahtarı zorunlu değilse hem parolayı hem de oturum çerezini ele geçirir.
 
@@ -128,7 +143,7 @@ Dolandırıcılar halka açık otopark veya şarj istasyonlarındaki orijinal QR
 
 ## Saldırganlar Zararlı QR Bağlantılarını Nasıl Gizler?
 
-Teknik bağlantı yapılarını anlamak sahte kodları tanımanızı sağlar:
+Siber suçlular zararlı QR hedeflerini yazım taklitli marka alan adları, güvenilir arama motorlarındaki açık yönlendirme zincirleri ve [ZXing URI](https://github.com/zxing/zxing/wiki/Barcode-Contents) veri yükleriyle gizler. Bu yapısal URL kalıplarını tanımak ve [iOS](https://support.apple.com/en-us/102680) ile [Android](https://support.google.com/camerafromgoogle/answer/12033278) yerel kamera önizleme şeritlerini kontrol etmek aldatıcı bağlantıları dokunmadan önce açığa çıkarır.
 
 <div class="blog-endpoint-box">
   <span class="blog-endpoint-tag">Yazım Taklidi (Typosquatting)</span>
@@ -145,9 +160,13 @@ Teknik bağlantı yapılarını anlamak sahte kodları tanımanızı sağlar:
   <span class="blog-endpoint-url">data:text/html;base64,PHNjcmlwdD53aW5kb3cubG9jYXRpb249...</span>
 </div>
 
+> "Oltalama (phishing), e-posta veya bir web sitesindeki sahte bir talep aracılığıyla banka hesap numaraları gibi hassas verileri ele geçirmeye çalışmaya yönelik bir tekniktir." — [NIST Bilgisayar Güvenliği Kaynak Merkezi (CSRC)](https://csrc.nist.gov/glossary/term/phishing)
+
 ---
 
 ## Kurumsal Savunma Rehberi: 4 Katmanlı Güvenlik
+
+Kurumsal güvenlik ekipleri optik QR oltalamasını; yapay zeka destekli görsel e-posta denetimi, donanıma bağlı FIDO2 kimlik doğrulama anahtarları, mobil DNS filtreleme ve düzenli çalışan tatbikatlarını birleştirerek durdurur. Tarayıcı düzeyinde [Barcode Detection API](https://developer.mozilla.org/en-US/docs/Web/API/Barcode_Detection_API) taraması ve sıfır güven kimlik doğrulaması uygulamak, kullanıcılar zararlı görselleri tarasa bile oturum çalmayı engeller.
 
 <div class="blog-flow-grid">
   <div class="blog-flow-card">
@@ -183,6 +202,8 @@ Teknik bağlantı yapılarını anlamak sahte kodları tanımanızı sağlar:
 ---
 
 ## Kullanıcı ve Çalışan Güvenliği Kontrol Listesi
+
+Bireysel dikkat, [Apple iPhone](https://support.apple.com/en-us/102680) ve [Google Kamera](https://support.google.com/camerafromgoogle/answer/12033278) üzerindeki yerel alan adı önizlemeleriyle birleştiğinde fiziksel etiket müdahalelerinin ve gelen kutusu kaynaklı quishing ihlallerinin çoğunu önler. Dış mekan çıkartmalarında çift katmanlı kenarları kontrol etmek ve tam HTTPS kök alan adını doğrulamak bankacılık, bordro ve kurumsal hesapları korur.
 
 <div class="blog-checklist-grid">
   <div class="blog-checklist-card do">
@@ -240,7 +261,7 @@ Teknik bağlantı yapılarını anlamak sahte kodları tanımanızı sağlar:
 
 ## Doğrudan Statik QR Kodlama Yönlendirme Saldırılarına Karşı Neden Daha Güvenlidir?
 
-Kurumsal güvenlik açıklarının önemli bir kısmı aracı dinamik yönlendirme platformlarından kaynaklanır. Trafik üçüncü taraf bir sunucu üzerinden geçtiğinde, o servisin ele geçirilmesi basılı tüm kodların başka adreslere yönlendirilmesine yol açabilir.
+Dinamik QR aracıları her taramayı üçüncü taraf yönlendirme veritabanlarından geçirerek basılı ambalaj ve tabelaları hesap ele geçirme riskine açık bırakır. [Denso Wave QR standartları](https://www.qrcode.com/en/about/standards.html) kapsamındaki statik kodlama ise değişmez hedef adresi doğrudan geometrik modül matrisine gömerek aracı vekil sunucuları ve tarama telemetrisi kaydını tamamen ortadan kaldırır.
 
 **[GenerateCustomQR](/tr/)** ile oluşturulan statik kodlar, hedefinizi tarama anında aracı yönlendirme sunucusu olmadan doğrudan QR matrisinin içine kodlar (canlı önizleme ve PNG üretimi doğrudan tarayıcınızda çalışır):
 
@@ -248,9 +269,15 @@ Kurumsal güvenlik açıklarının önemli bir kısmı aracı dinamik yönlendir
 - **Tarama Telemetrisi Tutulmaz:** Tarama anında zaman damgası, IP adresi veya konum kaydı oluşturulmaz.
 - **Yönlendirme Ele Geçirmesine Kapalı:** Statik içerik basıldıktan sonra sabit kalır; dış bir hesap ele geçirilse bile uzaktan değiştirilemez.
 
+> "iPhone ve iPad'de yerleşik Kamera uygulamasını bir QR koda doğrultmak, Safari hedefi açmadan önce çözülen alan adını gösteren bir bildirim şeridi görüntüler." — [Apple Destek QR Kod Rehberi](https://support.apple.com/en-us/102680)
+
 ---
 
 ## Özet ve Güvenlik Adımları
+
+Etkili quishing savunması; kullanıcı alan adı doğrulaması, donanım FIDO2 kimlik doğrulaması, doğrudan statik QR kodlama ve bilinmeyen adresleri açmadan önce çevrimdışı içerik denetimini birleştirir. [FBI IC3](https://www.ic3.gov/PSA/2022/PSA220118) ve [FTC](https://consumer.ftc.gov/articles/scammers-hide-harmful-links-qr-codes-steal-your-information) uyarılarını izlemek hem kurumsal gelen kutularında hem de fiziksel noktalarda kimlik bilgisi riskini azaltır.
+
+Ayrıca [statik ve dinamik QR kod karşılaştırmamıza](/tr/blog/static-vs-dynamic-qr-codes/) göz atarak şu dört adımı uygulayın:
 
 1. **Personeli Eğitin:** E-posta eklerindeki QR kodlardan açılan sayfalarda alan adını kontrol etmeyi alışkanlık haline getirin.
 2. **Kimlik Doğrulamayı Güçlendirin:** FIDO2 donanım anahtarlarına geçerek vekil sunucu oltalamasını engelleyin.

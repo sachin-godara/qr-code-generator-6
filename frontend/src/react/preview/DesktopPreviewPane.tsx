@@ -158,6 +158,7 @@ export function DesktopPreviewPane({
               imageUrl={imageUrl}
               alt="QR Code Preview"
               isPaused={isAnimPaused || forcePaused}
+              fetchPriority="high"
               style={downloadSize === 0 && (settings.box_size ?? 10) <= 6 ? { imageRendering: "pixelated" } : undefined}
               className={`w-full aspect-square max-w-[230px] max-h-[230px] xl:max-w-[255px] xl:max-h-[255px] object-contain mx-auto transition-all duration-300 ${isComparing ? 'grayscale contrast-125 opacity-90' : ''} ${isError ? 'opacity-40 grayscale' : ''}`}
             />

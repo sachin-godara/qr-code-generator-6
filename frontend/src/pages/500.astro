@@ -17,7 +17,7 @@ const locale = defaultLocale;
   <div class="min-h-screen bg-surface flex flex-col">
     <Header locale={locale} />
 
-    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-16">
+    <main id="main-content" tabindex="-1" class="flex-1 flex items-center justify-center px-4 sm:px-6 py-16">
       <div class="max-w-lg w-full bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 sm:p-10 text-center space-y-6 surface-ring-vercel">
         <div class="flex flex-col items-center gap-3">
           <div class="w-12 h-12 rounded-xl bg-error-container border border-error/20 flex items-center justify-center text-error">
@@ -40,7 +40,7 @@ const locale = defaultLocale;
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
             type="button"
-            onclick="window.location.reload()"
+            id="reload-page-btn"
             class="w-full sm:w-auto px-5 py-2.5 bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <AstroIcon name="refresh-cw" class="w-[18px] h-[18px] shrink-0" />
@@ -60,3 +60,9 @@ const locale = defaultLocale;
     <Footer locale={locale} />
   </div>
 </BaseLayout>
+
+<script>
+  document.getElementById('reload-page-btn')?.addEventListener('click', () => {
+    window.location.reload();
+  });
+</script>

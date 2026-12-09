@@ -139,7 +139,7 @@ export const commsAndFreeToolsLanding: Record<'email' | 'event' | 'logo' | 'free
         ctaBtn: 'Voltar ao Gerador',
       },
       de: {
-        title: 'Kostenloser E-Mail-QR-Code-Generator — Vorbereitete Mailto-Links',
+        title: 'E-Mail-QR-Code-Generator — Mailto-Links kostenlos erstellen',
         desc: 'Erstellen Sie statische E-Mail-QR-Codes, die das Mail-Programm mit Empfänger, Betreff und Textvorlage öffnen. Export als PNG, SVG oder PDF.',
         keywords: 'email qr code generator, mailto qr code, kontakt qr code, support qr code',
         badge: 'mailto:-URI-Standard',
@@ -182,7 +182,7 @@ export const commsAndFreeToolsLanding: Record<'email' | 'event' | 'logo' | 'free
         ctaBtn: 'Zum Generator',
       },
       tr: {
-        title: 'Ücretsiz E-posta QR Kod Oluşturucu — Hazır Mailto Bağlantıları',
+        title: 'Ücretsiz E-posta QR Kod Oluşturucu — Hazır Mailto Kodları',
         desc: 'Alıcı, konu ve mesaj taslağı önceden doldurulmuş e-posta uygulamasını açan statik QR kodlar oluşturun. PNG, SVG veya PDF indirin.',
         keywords: 'eposta qr kod olusturucu, mailto qr kod, musteri destek qr, hazir eposta qr',
         badge: 'mailto: URI Standardı',
@@ -275,7 +275,7 @@ export const commsAndFreeToolsLanding: Record<'email' | 'event' | 'logo' | 'free
         ctaBtn: 'Back to Generator',
       },
       es: {
-        title: 'Generador QR para Eventos — Invitaciones VEVENT de Calendario',
+        title: 'Generador QR para Eventos — Invitaciones VEVENT Gratis',
         desc: 'Crea códigos QR iCalendar (VEVENT) que añaden título, fecha, ubicación y descripción directamente al calendario móvil. Descarga PNG, SVG o PDF.',
         keywords: 'qr evento, codigo qr calendario, invitacion qr vevent, qr fecha evento',
         badge: 'iCalendar VEVENT',
@@ -361,7 +361,7 @@ export const commsAndFreeToolsLanding: Record<'email' | 'event' | 'logo' | 'free
         ctaBtn: 'Voltar ao Gerador',
       },
       de: {
-        title: 'Kostenloser Event-QR-Code-Generator — Kalender-Einladungen (VEVENT)',
+        title: 'Event-QR-Code-Generator — Kalender-Einladungen (VEVENT)',
         desc: 'Erstellen Sie iCalendar-QR-Codes (VEVENT), die Titel, Datum, Uhrzeit, Ort und Beschreibung direkt in Smartphone-Kalender eintragen.',
         keywords: 'event qr code generator, kalender qr code, vevent qr, einladung qr code',
         badge: 'iCalendar VEVENT',
@@ -404,7 +404,7 @@ export const commsAndFreeToolsLanding: Record<'email' | 'event' | 'logo' | 'free
         ctaBtn: 'Zum Generator',
       },
       tr: {
-        title: 'Ücretsiz Etkinlik QR Kod Oluşturucu — Takvim VEVENT Davetleri',
+        title: 'Etkinlik QR Kod Oluşturucu — Takvim VEVENT Davetleri',
         desc: 'Başlık, başlangıç/bitiş tarihi, konum ve açıklamayı doğrudan mobil takvimlere ekleyen iCalendar (VEVENT) QR kodları oluşturun.',
         keywords: 'etkinlik qr kod olusturucu, takvim qr kodu, vevent qr, davetiye qr',
         badge: 'iCalendar VEVENT',
