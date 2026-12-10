@@ -6,7 +6,7 @@ import { PRESET_TEMPLATES } from '@/data/templates';
 import { buildCanvasQRConfig } from '@/engines/clientQR/configBuilder';
 import { DOT_DRAWER_REGISTRY } from '@/engines/clientQR/drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from '@/engines/clientQR/eyeRegistry';
-import { encodeGif89a, type GifFrameInput } from '@/engines/clientQR/gifEncoder';
+import { encodeGif89a, encodeGif89aStreaming, type GifFrameInput } from '@/engines/clientQR/gifEncoder';
 import { ANIMATION_SPEED_MS, prepareAnimationCache, renderAnimatedFrameFromCache } from '@/engines/clientQR/animationEngine';
 import { calculateScannability } from '@/utils/scannability';
 import { defaultSettings } from '@/types/qr';
@@ -331,5 +331,40 @@ describe('Option D (Animated GIF89a) & Creative Pack', () => {
     expect(String.fromCharCode(...bigGif.slice(0, 6))).toBe('GIF89a');
     expect(bigGif[bigGif.length - 1]).toBe(0x3b);
     expect(bigGif.length).toBeGreaterThan(20000);
+  });
+
+  it('produces byte-for-byte identical output in encodeGif89aStreaming vs encodeGif89a', () => {
+    const w = 20;
+    const h = 20;
+    const frames: GifFrameInput[] = [0, 1, 2].map((f) => {
+      const rgba = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          rgba[i] = (x * 13 + f * 41) & 255;
+          rgba[i + 1] = (y * 17 + x * 3) & 255;
+          rgba[i + 2] = ((x + y) * 9 + f * 23) & 255;
+          rgba[i + 3] = 255;
+        }
+      }
+      return { rgba, width: w, height: h };
+    });
+
+    const passCounts = { p1: 0, p2: 0 };
+    const batch = encodeGif89a(frames, 50);
+    const streamed = encodeGif89aStreaming(
+      frames.length,
+      w,
+      h,
+      (idx) => frames[idx].rgba,
+      50,
+      (_idx, pass) => {
+        if (pass === 1) passCounts.p1++;
+        else passCounts.p2++;
+      }
+    );
+
+    expect(passCounts).toEqual({ p1: 3, p2: 3 });
+    expect(streamed).toEqual(batch);
   });
 });

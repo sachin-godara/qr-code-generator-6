@@ -8,6 +8,23 @@ import { renderQRFromSettings } from "@/engines/clientQR";
 import { useTranslation } from "@/i18n/useTranslation";
 import { yieldToMain } from "@/utils/yieldToMain";
 
+/**
+ * Triggers a browser download from a Blob without revoking the Object URL synchronously,
+ * preventing iOS Safari and mobile WebViews from aborting async reads.
+ */
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export function useDownloadHandlers() {
   const { settings, batchCsvRows, batchDataColumn, batchFilenameColumn } = useQRStore();
   const {
@@ -109,12 +126,7 @@ export function useDownloadHandlers() {
           });
 
           if (blob) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = getEffectiveFilename("gif");
-            a.click();
-            URL.revokeObjectURL(url);
+            triggerBlobDownload(blob, getEffectiveFilename("gif"));
             setDownloadSuccess(true);
             setToast({ message: t("studio.download.gifDownloaded", { size: gifSize }, `Downloaded ${gifSize}px as GIF`), icon: "done", duration: 5000 });
             setTimeout(() => setDownloadSuccess(false), 3000);
@@ -141,12 +153,7 @@ export function useDownloadHandlers() {
           });
 
           if (blob) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = getEffectiveFilename("png");
-            a.click();
-            URL.revokeObjectURL(url);
+            triggerBlobDownload(blob, getEffectiveFilename("png"));
             setDownloadSuccess(true);
             setToast({ message: t("studio.download.downloadedAs", { res: resLabel, format: "PNG" }, `Downloaded ${resLabel} as PNG`), icon: "done", duration: 5000 });
             setTimeout(() => setDownloadSuccess(false), 3000);
@@ -157,12 +164,7 @@ export function useDownloadHandlers() {
           try {
             const res = await renderQRFromSettings(settings, { targetSize: downloadSize > 0 ? downloadSize : undefined, noStretching });
             const blob = await canvasToBlob(res.canvas, 'image/png');
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = getEffectiveFilename('png');
-            a.click();
-            URL.revokeObjectURL(url);
+            triggerBlobDownload(blob, getEffectiveFilename('png'));
             setDownloadSuccess(true);
             setToast({ message: t('studio.download.success') || 'Downloaded!', icon: 'done', duration: 5000 });
             setTimeout(() => setDownloadSuccess(false), 3000);
@@ -236,12 +238,7 @@ export function useDownloadHandlers() {
         });
       }
       const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = getEffectiveFilename(ext);
-      a.click();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, getEffectiveFilename(ext));
       setDownloadSuccess(true);
       setToast({ message: t("studio.download.downloadedAs", { res: resLabel, format: ext.toUpperCase() }, `Downloaded ${resLabel} as ${ext.toUpperCase()}`), icon: "done", duration: 5000 });
       setTimeout(() => setDownloadSuccess(false), 3000);
@@ -338,12 +335,7 @@ export function useDownloadHandlers() {
         throw new Error("Batch generation failed: " + errorText);
       }
       const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "batch_qrcodes.zip";
-      a.click();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, "batch_qrcodes.zip");
       setToast({ message: t("studio.forms.batch.zipSuccess", {}, "Batch ZIP downloaded successfully"), icon: "done", duration: 4000 });
     } catch (err: any) {
       console.error(err);

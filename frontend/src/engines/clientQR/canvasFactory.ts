@@ -6,8 +6,20 @@
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 export type AnyCanvasContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | any;
 
+/**
+ * Verifies both OffscreenCanvas availability and actual 2D context creation,
+ * preventing worker crashes on mobile browsers (e.g., iOS 16.x Safari) where
+ * OffscreenCanvas exists without 2D support.
+ */
 export function isOffscreenCanvasSupported(): boolean {
-  return typeof OffscreenCanvas !== 'undefined';
+  if (typeof OffscreenCanvas === 'undefined') {
+    return false;
+  }
+  try {
+    return Boolean(new OffscreenCanvas(1, 1).getContext('2d'));
+  } catch {
+    return false;
+  }
 }
 
 /**

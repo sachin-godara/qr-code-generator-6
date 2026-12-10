@@ -223,4 +223,63 @@ describe('QRPreviewDisplay live animated canvas mounting', () => {
     ensureStudioFontsLoaded();
     expect(document.querySelectorAll('link[data-studio-fonts="true"]').length).toBe(1);
   });
+
+  it('still mounts animated canvas when Element.prototype.checkVisibility rejects hidden canvas elements', async () => {
+    const proto = Element.prototype as Element & { checkVisibility?: () => boolean };
+    const hadCheckVisibility = Object.prototype.hasOwnProperty.call(proto, 'checkVisibility');
+    const origCheckVisibility = proto.checkVisibility;
+
+    proto.checkVisibility = function checkVisibilityMock(this: Element) {
+      let cur: Element | null = this;
+      while (cur) {
+        if (cur instanceof HTMLElement) {
+          if (cur.classList.contains('hidden') || getComputedStyle(cur).display === 'none') {
+            return false;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      return true;
+    };
+
+    try {
+      useQRStore.getState().updateSettings({
+        animation_style: 'liquid_shimmer',
+        preset_logo: 'None',
+        logo_image: null,
+      });
+
+      const { container } = render(
+        <MobileBottomBar
+          isLoading={false}
+          isFetching={false}
+          isError={false}
+          imageUrl="data:image/png;base64,mobile"
+          handleFullscreen={vi.fn()}
+          mobileMainTab="content"
+          setMobileMainTab={vi.fn()}
+          showMiniPreview={false}
+          isClientRendered={true}
+        />
+      );
+
+      const canvasEl = container.querySelector('canvas') as HTMLCanvasElement;
+      expect(canvasEl).not.toBeNull();
+      await waitFor(() => {
+        expect(canvasEl.className).toContain('block');
+        expect(canvasEl.className).not.toContain('hidden');
+      });
+
+      const liveGifBtn = screen.getByRole('button', { name: /Pause Motion/i });
+      expect(liveGifBtn).toBeDefined();
+      fireEvent.click(liveGifBtn);
+      expect(screen.getByRole('button', { name: /Resume Motion/i })).toBeDefined();
+    } finally {
+      if (hadCheckVisibility) {
+        proto.checkVisibility = origCheckVisibility;
+      } else {
+        delete proto.checkVisibility;
+      }
+    }
+  });
 });

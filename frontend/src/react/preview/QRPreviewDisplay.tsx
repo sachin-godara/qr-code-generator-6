@@ -24,12 +24,12 @@ function isHostHidden(el: HTMLElement | null): boolean {
   if (typeof document !== "undefined" && document.visibilityState === "hidden") {
     return true;
   }
-  if (el && typeof (el as HTMLElement & { checkVisibility?: () => boolean }).checkVisibility === "function") {
-    return !(el as HTMLElement & { checkVisibility: () => boolean }).checkVisibility();
-  }
   let cur: HTMLElement | null = el?.parentElement ?? null;
   while (cur && cur !== document.documentElement) {
-    if (typeof getComputedStyle === "function" && getComputedStyle(cur).display === "none") {
+    if (
+      cur.hidden ||
+      (typeof getComputedStyle === "function" && getComputedStyle(cur).display === "none")
+    ) {
       return true;
     }
     cur = cur.parentElement;
@@ -208,8 +208,8 @@ export function QRPreviewDisplay({
       <canvas
         ref={canvasRef}
         aria-label={alt}
-        width={canvasDims?.w ?? width}
-        height={canvasDims?.h ?? height}
+        width={width}
+        height={height}
         className={`${canvasClassName} ${canvasReady ? "block" : "hidden"}`}
         style={{
           ...style,

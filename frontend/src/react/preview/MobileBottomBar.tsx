@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Loader2, Maximize2, Redo2, RotateCcw, SlidersHorizontal, Undo2, WifiOff } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Maximize2, Pause, Play, Redo2, RotateCcw, SlidersHorizontal, Undo2, WifiOff } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useDownloadHandlers } from "@/hooks/useDownloadHandlers";
@@ -31,10 +31,12 @@ export function MobileBottomBar({
   isClientRendered
 }: MobileBottomBarProps) {
   const { t } = useTranslation();
-  const { undo, redo, resetSettings, history, historyIndex } = useQRStore();
+  const { settings, undo, redo, resetSettings, history, historyIndex } = useQRStore();
   const { downloadFormat, isDownloading, downloadSuccess } = useDownloadStore();
   const { handleDownloadCustom } = useDownloadHandlers();
   const [previewExpanded, setPreviewExpanded] = useState(true);
+  const [isAnimPaused, setIsAnimPaused] = useState(false);
+  const isAnimated = Boolean(settings.animation_style && settings.animation_style !== "none");
 
   return (
     <>
@@ -88,6 +90,7 @@ export function MobileBottomBar({
                   alt="QR Preview"
                   width={128}
                   height={128}
+                  isPaused={isAnimPaused}
                   fetchPriority="high"
                   className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
                 />
@@ -117,14 +120,33 @@ export function MobileBottomBar({
                 </button>
               </div>
             </div>
-            {/* Collapse button */}
-            <button
-              onClick={() => setPreviewExpanded(false)}
-              className="mx-auto mt-2 flex items-center gap-1 text-[10px] font-bold text-on-surface-variant/70 hover:text-on-surface-variant transition-colors"
-            >
-              <ChevronUp className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-              {t("studio.preview.hidePreview") || "Hide preview"}
-            </button>
+            {/* Collapse & Live GIF controls */}
+            <div className="mt-2 flex items-center justify-center gap-3">
+              {isAnimated && (
+                <button
+                  type="button"
+                  onClick={() => setIsAnimPaused((p) => !p)}
+                  className="px-2.5 py-0.5 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors touch-press"
+                  aria-label={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
+                  title={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
+                >
+                  {isAnimPaused ? (
+                    <Play className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Pause className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  )}
+                  <span>{t("studio.animation.liveGifBadge", {}, "LIVE GIF")}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPreviewExpanded(false)}
+                className="flex items-center gap-1 text-[10px] font-bold text-on-surface-variant/70 hover:text-on-surface-variant transition-colors"
+              >
+                <ChevronUp className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                {t("studio.preview.hidePreview") || "Hide preview"}
+              </button>
+            </div>
           </div>
         ) : (
           /* ── COLLAPSED: Thin bar with mini QR ── */
@@ -143,6 +165,7 @@ export function MobileBottomBar({
                 alt="QR"
                 width={40}
                 height={40}
+                isPaused={isAnimPaused}
                 className={`w-full h-full object-contain ${isError ? 'opacity-40 grayscale' : ''}`}
               />
             </div>

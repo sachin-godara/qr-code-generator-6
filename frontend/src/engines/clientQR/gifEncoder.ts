@@ -40,23 +40,25 @@ function buildBox(items: Array<{ r: number; g: number; b: number; count: number 
   return { colors: items, rMin, rMax, gMin, gMax, bMin, bMax };
 }
 
-function buildGlobalPalette(frames: GifFrameInput[]): { palette: Uint8Array; usedCount: number } {
+function buildGlobalPalette(
+  numFrames: number,
+  width: number,
+  height: number,
+  getFrameRgba: (frameIndex: number) => Uint8ClampedArray
+): { palette: Uint8Array; usedCount: number } {
   const exactMap = new Map<number, { r: number; g: number; b: number; count: number }>();
   const bucket15 = new Map<number, { rSum: number; gSum: number; bSum: number; count: number }>();
+  const totalPixels = width * height;
+  const useSubsample = totalPixels > 250000;
 
-  for (let fIdx = 0; fIdx < frames.length; fIdx++) {
-    const frame = frames[fIdx];
-    const data = frame.rgba;
-    const w = frame.width;
-    const h = frame.height;
-    const totalPixels = w * h;
-    const useSubsample = totalPixels > 250000;
+  for (let fIdx = 0; fIdx < numFrames; fIdx++) {
+    const data = getFrameRgba(fIdx);
 
-    for (let y = 0; y < h; y++) {
+    for (let y = 0; y < height; y++) {
       const startX = useSubsample ? ((fIdx + y) & 1) : 0;
       const stepX = useSubsample ? 2 : 1;
-      for (let x = startX; x < w; x += stepX) {
-        const i = (y * w + x) * 4;
+      for (let x = startX; x < width; x += stepX) {
+        const i = (y * width + x) * 4;
         const r = data[i];
         const g = data[i + 1];
         const b = data[i + 2];
@@ -211,16 +213,29 @@ function lzwEncode(indices: Uint8Array, minCodeSize = 8): Uint8Array {
     nextCode = eoiCode + 1;
   };
 
-  const outBytes: number[] = [];
+  const BLOCK_CAP = 8192;
+  const outChunks: Uint8Array[] = [];
+  let curBuf = new Uint8Array(BLOCK_CAP);
+  let curLen = 0;
+  const pushOutByte = (b: number) => {
+    if (curLen === BLOCK_CAP) {
+      outChunks.push(curBuf);
+      curBuf = new Uint8Array(BLOCK_CAP);
+      curLen = 0;
+    }
+    curBuf[curLen++] = b;
+  };
+
   let bitAcc = 0;
   let bitLen = 0;
-  const subBlock: number[] = [];
+  const subBlock = new Uint8Array(255);
+  let subLen = 0;
 
   const flushSubBlock = () => {
-    if (subBlock.length > 0) {
-      outBytes.push(subBlock.length);
-      for (let i = 0; i < subBlock.length; i++) outBytes.push(subBlock[i]);
-      subBlock.length = 0;
+    if (subLen > 0) {
+      pushOutByte(subLen);
+      for (let i = 0; i < subLen; i++) pushOutByte(subBlock[i]);
+      subLen = 0;
     }
   };
 
@@ -228,8 +243,8 @@ function lzwEncode(indices: Uint8Array, minCodeSize = 8): Uint8Array {
     bitAcc |= code << bitLen;
     bitLen += width;
     while (bitLen >= 8) {
-      subBlock.push(bitAcc & 0xff);
-      if (subBlock.length === 255) flushSubBlock();
+      subBlock[subLen++] = bitAcc & 0xff;
+      if (subLen === 255) flushSubBlock();
       bitAcc >>= 8;
       bitLen -= 8;
     }
@@ -273,25 +288,45 @@ function lzwEncode(indices: Uint8Array, minCodeSize = 8): Uint8Array {
   writeBits(prefix, codeSize);
   writeBits(eoiCode, codeSize);
   if (bitLen > 0) {
-    subBlock.push(bitAcc & 0xff);
+    subBlock[subLen++] = bitAcc & 0xff;
   }
   flushSubBlock();
-  outBytes.push(0x00); // Block terminator
-  return new Uint8Array(outBytes);
+  pushOutByte(0x00); // Block terminator
+  if (curLen > 0) {
+    outChunks.push(curBuf.subarray(0, curLen));
+  }
+  let total = 0;
+  for (const c of outChunks) total += c.length;
+  const result = new Uint8Array(total);
+  let off = 0;
+  for (const c of outChunks) {
+    result.set(c, off);
+    off += c.length;
+  }
+  return result;
 }
 
 /**
- * Encodes an array of RGBA frames into a standard infinite-looping GIF89a Uint8Array.
- * `delayMs` is quantized to GIF centiseconds (1 cs = 10 ms).
+ * Streaming two-pass GIF89a encoder: builds the global palette in pass 1 and quantizes/encodes
+ * each frame individually in pass 2 so only one RGBA frame buffer lives in RAM at a time.
  */
-export function encodeGif89a(frames: GifFrameInput[], delayMs = 50): Uint8Array {
-  if (!frames || frames.length === 0) {
+export function encodeGif89aStreaming(
+  numFrames: number,
+  width: number,
+  height: number,
+  getFrameRgba: (frameIndex: number, pass: 1 | 2) => Uint8ClampedArray,
+  delayMs = 50,
+  onProgress?: (frameIndex: number, pass: 1 | 2) => void
+): Uint8Array {
+  if (numFrames <= 0) {
     throw new Error('Cannot encode GIF with zero frames');
   }
-  const width = frames[0].width;
-  const height = frames[0].height;
   const delayCs = Math.max(2, Math.round(delayMs / 10));
-  const { palette, usedCount } = buildGlobalPalette(frames);
+  const { palette, usedCount } = buildGlobalPalette(numFrames, width, height, (fIdx) => {
+    const rgba = getFrameRgba(fIdx, 1);
+    onProgress?.(fIdx, 1);
+    return rgba;
+  });
 
   const chunks: Uint8Array[] = [];
   const pushBytes = (arr: number[]) => chunks.push(new Uint8Array(arr));
@@ -316,8 +351,8 @@ export function encodeGif89a(frames: GifFrameInput[], delayMs = 50): Uint8Array 
     0x03, 0x01, 0x00, 0x00, 0x00,
   ]);
 
-  // 5. Each Frame
-  for (const frame of frames) {
+  // 5. Each Frame (quantized & LZW-encoded one at a time)
+  for (let fIdx = 0; fIdx < numFrames; fIdx++) {
     // Graphic Control Extension (disposal=2 restore background -> 0x08)
     pushBytes([
       0x21, 0xf9, 0x04,
@@ -337,8 +372,10 @@ export function encodeGif89a(frames: GifFrameInput[], delayMs = 50): Uint8Array 
 
     // LZW minimum code size (8) + LZW compressed raster blocks
     pushBytes([0x08]);
-    const indices = quantizeFrameIndices(frame.rgba, width, height, palette, usedCount);
+    const rgba = getFrameRgba(fIdx, 2);
+    const indices = quantizeFrameIndices(rgba, width, height, palette, usedCount);
     chunks.push(lzwEncode(indices, 8));
+    onProgress?.(fIdx, 2);
   }
 
   // 6. GIF Trailer
@@ -353,5 +390,22 @@ export function encodeGif89a(frames: GifFrameInput[], delayMs = 50): Uint8Array 
     offset += c.length;
   }
   return output;
+}
+
+/**
+ * Encodes an array of RGBA frames into a standard infinite-looping GIF89a Uint8Array.
+ * `delayMs` is quantized to GIF centiseconds (1 cs = 10 ms).
+ */
+export function encodeGif89a(frames: GifFrameInput[], delayMs = 50): Uint8Array {
+  if (!frames || frames.length === 0) {
+    throw new Error('Cannot encode GIF with zero frames');
+  }
+  return encodeGif89aStreaming(
+    frames.length,
+    frames[0].width,
+    frames[0].height,
+    (fIdx) => frames[fIdx].rgba,
+    delayMs
+  );
 }
 

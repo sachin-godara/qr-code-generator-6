@@ -6,7 +6,7 @@
  */
 import { createCanvas, type AnyCanvas } from './canvasFactory';
 import type { CanvasQRConfig } from './types';
-import { encodeGif89a, type GifFrameInput } from './gifEncoder';
+import { encodeGif89aStreaming } from './gifEncoder';
 import { SILHOUETTE_SPECS, type ContourCmd } from './silhouetteData';
 import { traceContourCmdsToCtx } from './silhouetteEngine';
 
@@ -737,25 +737,32 @@ export function generateGifBytesFromBase(
   };
 
   const cache = prepareAnimationCache(baseCanvas, normalizedConfig);
-  const frames: GifFrameInput[] = [];
-  let scratchCanvas: AnyCanvas | undefined;
+  let scratchCanvas = renderAnimatedFrameFromCache(cache, 0);
+  const frameWidth = scratchCanvas.width;
+  const frameHeight = scratchCanvas.height;
 
-  for (let k = 0; k < numFrames; k++) {
-    const phase = k / numFrames;
-    scratchCanvas = renderAnimatedFrameFromCache(cache, phase, scratchCanvas);
+  const getFrameRgba = (k: number): Uint8ClampedArray => {
+    scratchCanvas = renderAnimatedFrameFromCache(cache, k / numFrames, scratchCanvas);
     const fCtx = scratchCanvas.getContext('2d', { willReadFrequently: true }) as any;
-    const imgData = fCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height);
-    frames.push({
-      rgba: new Uint8ClampedArray(imgData.data),
-      width: scratchCanvas.width,
-      height: scratchCanvas.height,
-    });
-    if (options?.onProgress && (k % 4 === 0 || k === numFrames - 1)) {
-      const pct = 35 + Math.round(((k + 1) / numFrames) * 45);
-      options.onProgress(pct, `Rendering GIF frame ${k + 1}/${numFrames}...`);
-    }
-  }
+    const imgData = fCtx.getImageData(0, 0, frameWidth, frameHeight);
+    return imgData.data;
+  };
 
-  options?.onProgress?.(85, 'Encoding GIF89a palette & LZW stream...');
-  return encodeGif89a(frames, delayMs);
+  return encodeGif89aStreaming(
+    numFrames,
+    frameWidth,
+    frameHeight,
+    getFrameRgba,
+    delayMs,
+    (k, pass) => {
+      if (!options?.onProgress) return;
+      if (pass === 1 && (k % 5 === 0 || k === numFrames - 1)) {
+        const pct = 35 + Math.round(((k + 1) / numFrames) * 15);
+        options.onProgress(pct, `Analyzing GIF palette ${k + 1}/${numFrames}...`);
+      } else if (pass === 2 && (k % 4 === 0 || k === numFrames - 1)) {
+        const pct = 50 + Math.round(((k + 1) / numFrames) * 40);
+        options.onProgress(pct, `Encoding GIF frame ${k + 1}/${numFrames}...`);
+      }
+    }
+  );
 }
