@@ -58,7 +58,7 @@ import {
 } from "./components/StudioIcons"
 import { getLocalizedUrl } from "@/i18n/urlUtils"
 
-function App() {
+function App({ pathname }: { pathname?: string } = {}) {
   const { t, locale } = useTranslation()
   const { settings, undo, redo, resetSettings, history, historyIndex } = useQRStore()
   const { hasComplexStyling } = useDownloadHandlers()
@@ -405,7 +405,7 @@ function App() {
 
           {/* Right Area: Language Switcher + Mobile Hamburger Menu */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <ReactLanguageSwitcher />
+            <ReactLanguageSwitcher pathname={pathname} />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-surface-container transition-colors touch-press"

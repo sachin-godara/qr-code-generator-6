@@ -291,6 +291,7 @@ let unslashedLinks = 0;
 const longTitles = [];
 const thinGeneratorMainPages = [];
 let srOnlyH1Count = 0;
+let invalidH1Count = 0;
 let imgsMissingDims = 0;
 let blogPostsMissingHeroImg = 0;
 let truncatedDescriptions = 0;
@@ -343,6 +344,11 @@ for (const f of allHtml) {
 
   const isIndexable = !html.includes('content="noindex') && !html.includes('http-equiv="refresh"');
   if (isIndexable) {
+    const h1Matches = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi) || [];
+    if (h1Matches.length !== 1) {
+      invalidH1Count++;
+      console.error(`   ❌ INVALID H1 COUNT (${h1Matches.length}) IN INDEXABLE PAGE: ${relPath}`);
+    }
     if (/<h1\b[^>]*class=["'][^"']*\bsr-only\b[^"']*["']/i.test(html)) {
       srOnlyH1Count++;
       console.error(`   ❌ SR-ONLY H1 VIOLATION: ${relPath}`);
@@ -446,6 +452,7 @@ const gatesOk =
   redirectHits === 0 &&
   unslashedLinks === 0 &&
   srOnlyH1Count === 0 &&
+  invalidH1Count === 0 &&
   imgsMissingDims === 0 &&
   blogPostsMissingHeroImg === 0 &&
   truncatedDescriptions === 0 &&
@@ -454,7 +461,7 @@ const gatesOk =
 if (gatesOk) {
   console.log(`   ✅ PASS: All HTML <head> blocks valid, SEO tags precede gtag, zero oversized payloads, Speculation Rules enabled, all indexable <title> <= 60 chars, 100% FAQPage visible DOM parity, all ${generatorPagesChecked} generator <main> blocks >= 300 words, zero sr-only H1s, all <img> explicit width/height, 100/100 blog posts include 16:9 fetchpriority=high heroes, 0 internal redirect/unslashed links, all core AI/Search bots enabled, and studio fonts excluded from blog pages.`);
 } else {
-  console.error(`   ❌ FAIL: oversized=${oversizedPages}, brokenHead=${brokenHeadPages}, gtagEarly=${gtagAboveHeadSeo}, missingBots=${missingBots.join(',')}, blogStudioFonts=${blogHasStudioFonts}, missingSpeculation=${missingSpeculationRules}, longTitles=${longTitles.length}, thinGenMain=${thinGeneratorMainPages.length}, redirectHits=${redirectHits}, unslashedLinks=${unslashedLinks}, srOnlyH1=${srOnlyH1Count}, imgsMissingDims=${imgsMissingDims}, blogPostsMissingHeroImg=${blogPostsMissingHeroImg}, faqParity=${faqVisibleParityFailures}`);
+  console.error(`   ❌ FAIL: oversized=${oversizedPages}, brokenHead=${brokenHeadPages}, gtagEarly=${gtagAboveHeadSeo}, missingBots=${missingBots.join(',')}, blogStudioFonts=${blogHasStudioFonts}, missingSpeculation=${missingSpeculationRules}, longTitles=${longTitles.length}, thinGenMain=${thinGeneratorMainPages.length}, redirectHits=${redirectHits}, unslashedLinks=${unslashedLinks}, srOnlyH1=${srOnlyH1Count}, invalidH1=${invalidH1Count}, imgsMissingDims=${imgsMissingDims}, blogPostsMissingHeroImg=${blogPostsMissingHeroImg}, faqParity=${faqVisibleParityFailures}`);
   pass = false;
 }
 

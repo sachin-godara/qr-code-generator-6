@@ -134,15 +134,15 @@ const howTo = {
       </div>
     </header>
     {locale === 'es' ? (
-      <QRGeneratorEs client:load />
+      <QRGeneratorEs client:load pathname={Astro.url.pathname} />
     ) : locale === 'pt' ? (
-      <QRGeneratorPt client:load />
+      <QRGeneratorPt client:load pathname={Astro.url.pathname} />
     ) : locale === 'de' ? (
-      <QRGeneratorDe client:load />
+      <QRGeneratorDe client:load pathname={Astro.url.pathname} />
     ) : locale === 'tr' ? (
-      <QRGeneratorTr client:load />
+      <QRGeneratorTr client:load pathname={Astro.url.pathname} />
     ) : (
-      <QRGeneratorEn client:load />
+      <QRGeneratorEn client:load pathname={Astro.url.pathname} />
     )}
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14 text-on-surface" id="about">

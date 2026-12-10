@@ -53,7 +53,7 @@ export function FlagIcon({ code }: { code: Locale }) {
   }
 }
 
-export function ReactLanguageSwitcher({ className = '' }: { className?: string }) {
+export function ReactLanguageSwitcher({ className = '', pathname }: { className?: string; pathname?: string }) {
   const { t, locale: currentLocale } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [supportsPopover, setSupportsPopover] = useState(false);
@@ -113,8 +113,14 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
   }, [supportsPopover, isOpen]);
 
   const getTargetUrl = (targetLocale: Locale) => {
-    if (typeof window === 'undefined') return targetLocale === 'en' ? '/' : `/${targetLocale}/`;
-    const cleanPath = getCleanPathname(window.location.pathname);
+    const activePath =
+      pathname ||
+      (typeof window !== 'undefined'
+        ? window.location.pathname
+        : targetLocale === 'en'
+          ? '/'
+          : `/${currentLocale}/`);
+    const cleanPath = getCleanPathname(activePath);
     return getLocalizedUrl(targetLocale, cleanPath);
   };
 
@@ -152,48 +158,46 @@ export function ReactLanguageSwitcher({ className = '' }: { className?: string }
         />
       </button>
 
-      {(supportsPopover || isOpen) && (
-        <div
-          ref={popoverRef}
-          id={popoverId}
-          {...(supportsPopover ? { popover: 'auto' } : {})}
-          className={`${supportsPopover ? 'anchored-dropdown' : 'absolute right-0 mt-1.5'} w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md`}
-        >
-          <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70 border-b border-outline-variant/30">
-            {t('nav.language')}
-          </div>
-          <ul className="list-none m-0 p-0">
-            {locales.map((loc) => {
-              const info = localeConfig[loc];
-              const isCurrent = loc === currentLocale;
-              const targetUrl = getTargetUrl(loc);
-
-              return (
-                <li key={loc}>
-                  <a
-                    href={targetUrl}
-                    onClick={closeMenu}
-                    aria-current={isCurrent ? 'true' : undefined}
-                    className={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
-                      isCurrent
-                        ? 'bg-primary/10 text-primary font-bold'
-                        : 'text-on-surface hover:bg-surface-container hover:text-primary'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <FlagIcon code={loc} />
-                      <span>{info.name}</span>
-                    </span>
-                    {isCurrent && (
-                      <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+      <div
+        ref={popoverRef}
+        id={popoverId}
+        {...(supportsPopover ? { popover: 'auto' } : {})}
+        className={`${supportsPopover ? 'anchored-dropdown' : `absolute right-0 mt-1.5 ${isOpen ? '' : 'hidden'}`} w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md`}
+      >
+        <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70 border-b border-outline-variant/30">
+          {t('nav.language')}
         </div>
-      )}
+        <ul className="list-none m-0 p-0">
+          {locales.map((loc) => {
+            const info = localeConfig[loc];
+            const isCurrent = loc === currentLocale;
+            const targetUrl = getTargetUrl(loc);
+
+            return (
+              <li key={loc}>
+                <a
+                  href={targetUrl}
+                  onClick={closeMenu}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  className={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
+                    isCurrent
+                      ? 'bg-primary/10 text-primary font-bold'
+                      : 'text-on-surface hover:bg-surface-container hover:text-primary'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <FlagIcon code={loc} />
+                    <span>{info.name}</span>
+                  </span>
+                  {isCurrent && (
+                    <Check className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2} aria-hidden="true" />
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

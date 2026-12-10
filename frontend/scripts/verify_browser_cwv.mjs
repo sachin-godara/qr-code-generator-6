@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,8 +8,19 @@ import { chromium } from 'playwright-core';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_DIR = path.resolve(__dirname, '..');
 const ASTRO_BIN = path.join(FRONTEND_DIR, 'node_modules', 'astro', 'bin', 'astro.mjs');
-const PORT = Number(process.env.CWV_PREVIEW_PORT || 4322);
-const BASE = `http://127.0.0.1:${PORT}`;
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 4322;
+      server.close(() => resolve(port));
+    });
+  });
+}
 const GOOGLEBOT_MOBILE_UA =
   'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 
@@ -27,7 +39,7 @@ function resolveChromeExecutable() {
   return candidates.find((p) => fs.existsSync(p));
 }
 
-async function waitForServer(url, timeoutMs = 30000) {
+async function waitForServer(url, getLogs, timeoutMs = 45000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -36,7 +48,8 @@ async function waitForServer(url, timeoutMs = 30000) {
     } catch {}
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error(`Timed out waiting for astro preview at ${url}`);
+  const logs = getLogs();
+  throw new Error(`Timed out waiting for astro preview at ${url}${logs ? `\nServer output:\n${logs}` : ''}`);
 }
 
 const ROUTES = [
@@ -56,13 +69,18 @@ const ROUTES = [
 ];
 
 async function main() {
+  const PORT = process.env.CWV_PREVIEW_PORT ? Number(process.env.CWV_PREVIEW_PORT) : await getFreePort();
+  const BASE = `http://127.0.0.1:${PORT}`;
   const preview = spawn(process.execPath, [ASTRO_BIN, 'preview', '--port', String(PORT), '--host', '127.0.0.1'], {
     cwd: FRONTEND_DIR,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  let serverLogs = '';
+  preview.stdout?.on('data', (chunk) => { serverLogs += chunk.toString(); });
+  preview.stderr?.on('data', (chunk) => { serverLogs += chunk.toString(); });
 
   try {
-    await waitForServer(`${BASE}/`);
+    await waitForServer(`${BASE}/`, () => serverLogs.trim());
 
     const executablePath = resolveChromeExecutable();
     const browser = await chromium.launch({
@@ -146,6 +164,7 @@ async function main() {
         if (failedReqs.length > 0) routeIssues.push(`failedReqs=${failedReqs.length}`);
         if (googleFontReqs.length > 0) routeIssues.push(`eagerGoogleFonts=${googleFontReqs.length}`);
         if (externalApiReqs.length > 0) routeIssues.push(`eagerExternalApi=${externalApiReqs.length}`);
+        if (!dom.h1) routeIssues.push('missingH1');
         if (dom.dupTitleH1) routeIssues.push('title===h1');
         if (dom.dupH1H2) routeIssues.push('h1===h2');
         if (dom.imgsMissingDims > 0) routeIssues.push(`imgsMissingDims=${dom.imgsMissingDims}`);

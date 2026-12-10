@@ -80,7 +80,7 @@ const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     scroll-target-group: auto;
   }
 
-  .toc-link:is(:target-current, .target-current) {
+  .toc-link:is([aria-current="true"], .target-current) {
     color: var(--color-primary);
     font-weight: 700;
     background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);

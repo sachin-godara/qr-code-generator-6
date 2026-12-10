@@ -28,14 +28,15 @@ const queryClient = new QueryClient({
 interface QRGeneratorAppProps {
   locale?: string;
   initialDict?: ClientDictionary;
+  pathname?: string;
 }
 
-export default function QRGeneratorApp({ locale = 'en', initialDict }: QRGeneratorAppProps) {
+export default function QRGeneratorApp({ locale = 'en', initialDict, pathname }: QRGeneratorAppProps) {
   return (
     <ErrorBoundary errorsDict={initialDict?.errors}>
       <TranslationProvider locale={locale} initialDict={initialDict}>
         <QueryClientProvider client={queryClient}>
-          <App />
+          <App pathname={pathname} />
         </QueryClientProvider>
       </TranslationProvider>
     </ErrorBoundary>
