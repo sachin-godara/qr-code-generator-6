@@ -763,20 +763,25 @@ export function renderHalftonePresetToCtx(
     ctx.arc(cx, cy, headR * 0.44, 0, Math.PI * 2);
     ctx.fill();
   } else if (key === 'prism_orbit') {
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
 
     const cx = size * 0.5;
     const cy = size * 0.5;
-    const outerR = size * 0.38;
-    const ringW = Math.max(4, size * 0.16);
+    const outerR = size * 0.345;
+    const ringW = Math.max(4, size * 0.145);
     const deg = (d: number) => (d * Math.PI) / 180;
 
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.clip();
+
     const slices: Array<[number, number, string]> = [
-      [210, 330, '#ea4335'],
-      [330, 45, '#4285f4'],
-      [45, 145, '#34a853'],
-      [145, 210, '#fbbc05'],
+      [216, 318, '#ea4335'],
+      [142, 216, '#fbbc05'],
+      [40, 142, '#34a853'],
+      [0, 40, '#4285f4'],
     ];
     for (const [a0, a1, col] of slices) {
       ctx.fillStyle = col;
@@ -787,20 +792,21 @@ export function renderHalftonePresetToCtx(
       ctx.fill();
     }
 
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(cx, cy, Math.max(2, outerR - ringW), 0, Math.PI * 2);
     ctx.fill();
 
-    const barH = Math.max(2, ringW * 0.72);
+    const barH = Math.max(2, ringW * 0.88);
     ctx.fillStyle = '#4285f4';
     ctx.beginPath();
     if (typeof ctx.roundRect === 'function') {
-      ctx.roundRect(cx - outerR * 0.05, cy - barH * 0.5, outerR * 1.01, barH, Math.max(1, barH * 0.25));
+      ctx.roundRect(cx - outerR * 0.02, cy - barH * 0.5, outerR * 1.07, barH, Math.max(1, barH * 0.14));
     } else {
-      ctx.rect(cx - outerR * 0.05, cy - barH * 0.5, outerR * 1.01, barH);
+      ctx.rect(cx - outerR * 0.02, cy - barH * 0.5, outerR * 1.07, barH);
     }
     ctx.fill();
+    ctx.restore();
   } else if (key === 'heart_pulse') {
     ctx.fillStyle = '#fff1f2';
     ctx.fillRect(0, 0, size, size);

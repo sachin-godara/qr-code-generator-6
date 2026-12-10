@@ -559,3 +559,37 @@ def test_halftone_default_bleed_and_mask_scale_customization():
         },
     ).getvalue()
     assert _decode_png(mono_small) == "MONO_SCALE"
+
+
+def test_prism_orbit_artwork_has_open_cutout_pure_white_bg_and_scans_all_modes():
+    from engines.halftone.presets import render_halftone_preset
+    import math
+
+    art = render_halftone_preset("prism_orbit", 512).convert("RGB")
+    # Crisp white backdrop so quiet-zone bleed aligns cleanly with white cards
+    assert art.getpixel((8, 8)) == (255, 255, 255)
+    # Upper-right notch (~335 deg along mid-ring radius) must remain open white
+    mid_r = 512 * (0.345 - 0.145 * 0.5)
+    ang = math.radians(335)
+    nx = int(round(256 + mid_r * math.cos(ang)))
+    ny = int(round(256 + mid_r * math.sin(ang)))
+    assert art.getpixel((nx, ny)) == (255, 255, 255)
+    # Horizontal blue crossbar must be filled at center-right
+    bx = int(round(256 + 512 * 0.18))
+    assert art.getpixel((bx, 256))[2] > 200
+
+    for mode in ("smooth", "mosaic", "variable_dots", "liquid_fluid", "glass_mosaic", "duotone_etch"):
+        payload = f"https://example.com/prism/{mode}"
+        img_io = generate_qr_image(
+            payload,
+            {
+                "halftone_mode": mode,
+                "halftone_preset": "prism_orbit",
+                "halftone_core_ratio": 0.40,
+                "halftone_min_version": 5,
+                "error_correction": "H",
+                "target_size": 500,
+            },
+        )
+        assert _decode_png(img_io.getvalue()) == payload, f"prism_orbit failed in mode={mode}"
+

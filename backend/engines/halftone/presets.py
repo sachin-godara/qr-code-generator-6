@@ -82,31 +82,41 @@ def _draw_map_pin(size: int) -> Image.Image:
 
 
 def _draw_prism_orbit(size: int) -> Image.Image:
-    img = Image.new("RGBA", (size, size), (248, 250, 252, 255))
-    draw = ImageDraw.Draw(img)
+    ss = max(512, size * 2)
+    img = Image.new("RGBA", (ss, ss), (255, 255, 255, 255))
+    ring_layer = Image.new("RGBA", (ss, ss), (255, 255, 255, 255))
+    r_draw = ImageDraw.Draw(ring_layer)
 
-    cx, cy = size * 0.5, size * 0.5
-    outer_r = size * 0.38
-    ring_w = max(4, int(round(size * 0.16)))
+    cx, cy = ss * 0.5, ss * 0.5
+    outer_r = ss * 0.345
+    ring_w = max(8, ss * 0.145)
     bbox = [cx - outer_r, cy - outer_r, cx + outer_r, cy + outer_r]
 
-    # Four vibrant brand-style arcs (Red top, Blue right, Green bottom, Yellow left)
-    draw.pieslice(bbox, start=210, end=330, fill=(234, 67, 53, 255))
-    draw.pieslice(bbox, start=330, end=45, fill=(66, 133, 244, 255))
-    draw.pieslice(bbox, start=45, end=145, fill=(52, 168, 83, 255))
-    draw.pieslice(bbox, start=145, end=210, fill=(251, 188, 5, 255))
+    # Four balanced prism arcs with open upper-right cutout (Red top, Yellow left, Green bottom, Blue right)
+    r_draw.pieslice(bbox, start=216, end=318, fill=(234, 67, 53, 255))
+    r_draw.pieslice(bbox, start=142, end=216, fill=(251, 188, 5, 255))
+    r_draw.pieslice(bbox, start=40, end=142, fill=(52, 168, 83, 255))
+    r_draw.pieslice(bbox, start=0, end=40, fill=(66, 133, 244, 255))
 
     # Cut inner hole to create bold prism ring
-    inner_r = max(2, outer_r - ring_w)
-    draw.ellipse([cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r], fill=(248, 250, 252, 255))
+    inner_r = max(4, outer_r - ring_w)
+    r_draw.ellipse([cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r], fill=(255, 255, 255, 255))
 
-    # Horizontal blue bar accent
-    bar_h = max(2, ring_w * 0.72)
-    draw.rounded_rectangle(
-        [cx - outer_r * 0.05, cy - bar_h * 0.5, cx + outer_r * 0.96, cy + bar_h * 0.5],
-        radius=max(1, int(bar_h * 0.25)),
+    # Integrated horizontal blue crossbar clipped cleanly to outer_r
+    bar_h = max(4, ring_w * 0.88)
+    r_draw.rounded_rectangle(
+        [cx - outer_r * 0.02, cy - bar_h * 0.5, cx + outer_r * 1.05, cy + bar_h * 0.5],
+        radius=max(2, int(round(bar_h * 0.14))),
         fill=(66, 133, 244, 255),
     )
+
+    clip_mask = Image.new("L", (ss, ss), 0)
+    m_draw = ImageDraw.Draw(clip_mask)
+    m_draw.ellipse(bbox, fill=255)
+    img.paste(ring_layer, (0, 0), clip_mask)
+
+    if ss != size:
+        img = img.resize((size, size), Image.Resampling.LANCZOS)
     return img
 
 
