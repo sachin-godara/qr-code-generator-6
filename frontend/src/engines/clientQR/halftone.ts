@@ -1409,6 +1409,7 @@ export function renderHalftoneMatrix(
   // 4. Draw Halftone Pips, Liquid Capsules & Protected Alignment Patterns
   const hasLogo = Boolean(config.logoImage);
   const logoSizeRatio = config.logoSizeRatio || 0.18;
+  const logoClearSize = config.logoClearSize ?? 0.5;
   const clearCx = (n - 1) * 0.5;
   const clearCy = (n - 1) * 0.5;
   const clarity = (config.halftoneEmblemClarity || 'textured').toLowerCase();
@@ -1416,7 +1417,7 @@ export function renderHalftoneMatrix(
   const cutoutRSq = clarity === 'clean_cutout' ? Math.pow(0.185 * n, 2) : -1;
 
   const isInCutoutOrLogo = (rr: number, cc: number, zoneVal: number) => {
-    if (hasLogo && isModuleInLogoClearZone(rr, cc, n, logoSizeRatio, 0.5, config.quietZone ?? 4)) return true;
+    if (hasLogo && isModuleInLogoClearZone(rr, cc, n, logoSizeRatio, logoClearSize, config.quietZone ?? 4)) return true;
     if (cutoutRSq > 0 && zoneVal === ZONE_DATA) {
       const dsq = (cc - clearCx) * (cc - clearCx) + (rr - clearCy) * (rr - clearCy);
       if (dsq < cutoutRSq) return true;

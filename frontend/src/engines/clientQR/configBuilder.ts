@@ -158,6 +158,7 @@ export function buildCanvasQRConfig(
 
     // Logo
     logoSizeRatio: settings.logo_size_ratio || 0.18,
+    logoClearSize: settings.logo_clear_size ?? 0.5,
     logoCardShape: cardShape,
     logoCardPadding: settings.logo_card_padding ?? 10,
     logoBgColor: settings.logo_bg_color || '#ffffff',

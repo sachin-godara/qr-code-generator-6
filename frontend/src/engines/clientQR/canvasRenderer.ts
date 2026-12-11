@@ -41,8 +41,9 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
   // 2. Clear center modules if logo exists (halftone path skips pips cleanly without mutating modules to 0)
   const initialQz = config.quietZone ?? 4;
+  const logoClearSize = config.logoClearSize ?? 0.5;
   if (config.logoImage && !isHalftone) {
-    clearLogoAreaModules(modules, modulesCount, config.logoSizeRatio || 0.18, 0.5, initialQz);
+    clearLogoAreaModules(modules, modulesCount, config.logoSizeRatio || 0.18, logoClearSize, initialQz);
   }
 
   // 1. Determine whether frames or canvas effects are active

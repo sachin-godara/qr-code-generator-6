@@ -73,6 +73,7 @@ export interface CanvasQRConfig {
   // Logo
   logoImage?: HTMLImageElement | ImageBitmap | null;
   logoSizeRatio: number;
+  logoClearSize?: number;
   logoCardShape: 'none' | 'circle' | 'rounded';
   logoCardPadding: number;
   logoBgColor: string;

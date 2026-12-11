@@ -108,7 +108,7 @@ class QRRequest(BaseModel):
     remove_logo_bg: bool = False
     logo_size_ratio: float = Field(0.18, ge=0.05, le=0.5)
     logo_card_padding: int = Field(10, ge=0, le=100)
-    logo_clear_size: float = Field(0.5, ge=0.0, le=5.0)
+    logo_clear_size: float = Field(0.5, ge=-1.0, le=5.0)
     logo_bg_color: str = Field("#ffffff", max_length=50)
     logo_bg_tolerance: int = Field(30, ge=0, le=255)
     

@@ -275,3 +275,20 @@ class TestSmallAndOddModuleSizes:
         white0 = int(((arr0[:, :, 0] > 230) & (arr0[:, :, 1] > 230) & (arr0[:, :, 2] > 230)).sum())
         white10 = int(((arr10[:, :, 0] > 230) & (arr10[:, :, 1] > 230) & (arr10[:, :, 2] > 230)).sum())
         assert white10 > white0
+
+    def test_logo_clear_size_controls_cleared_area(self):
+        logo = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        counts = {}
+        for clear_val in (-1.0, 0.0, 2.0):
+            im = generate_styled_qr(
+                "https://example.com",
+                box_size=10,
+                quiet_zone=4,
+                logo_image=logo,
+                logo_size_ratio=0.22,
+                logo_clear_size=clear_val,
+                logo_card_shape="None",
+            )
+            arr = np.array(im)[:, :, :3]
+            counts[clear_val] = int(((arr[:, :, 0] > 230) & (arr[:, :, 1] > 230) & (arr[:, :, 2] > 230)).sum())
+        assert counts[-1.0] < counts[0.0] < counts[2.0]

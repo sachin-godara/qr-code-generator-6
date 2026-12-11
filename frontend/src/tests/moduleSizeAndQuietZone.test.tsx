@@ -243,4 +243,88 @@ describe('Module Size (box_size) & Quiet Zone (quiet_zone) Regressions', () => {
     const size = fitFontSize(mockCtx, 'HI', 200, 8, 'Outfit (Modern)');
     expect(size).toBe(8);
   });
+
+  it('configBuilder forwards logo_clear_size including 0 and -1 without coercing to 0.5', () => {
+    expect(buildCanvasQRConfig({ ...DEFAULT_QR_SETTINGS, logo_clear_size: -1 }).logoClearSize).toBe(-1);
+    expect(buildCanvasQRConfig({ ...DEFAULT_QR_SETTINGS, logo_clear_size: 0 }).logoClearSize).toBe(0);
+    expect(buildCanvasQRConfig({ ...DEFAULT_QR_SETTINGS, logo_clear_size: 2.0 }).logoClearSize).toBe(2.0);
+  });
+
+  it('renderQRToCanvas honors logoClearSize in standard and halftone modes', () => {
+    const drawCounts: number[] = [];
+    const origGetContext = HTMLCanvasElement.prototype.getContext;
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement, ...args: any[]) {
+      const ctx = origGetContext.apply(this, args as any) as CanvasRenderingContext2D | null;
+      if (ctx && !(ctx as any).__spiedClearCount) {
+        (ctx as any).__spiedClearCount = true;
+        const origFillRect = ctx.fillRect.bind(ctx);
+        const origArc = ctx.arc.bind(ctx);
+        ctx.fillRect = ((x: number, y: number, w: number, h: number) => {
+          if (drawCounts.length > 0 && w === 10 && h === 10) {
+            drawCounts[drawCounts.length - 1] += 1;
+          }
+          return origFillRect(x, y, w, h);
+        }) as any;
+        ctx.arc = ((...arcArgs: any[]) => {
+          if (drawCounts.length > 0) {
+            drawCounts[drawCounts.length - 1] += 1;
+          }
+          return (origArc as any)(...arcArgs);
+        }) as any;
+      }
+      return ctx;
+    });
+
+    const mockLogo = { width: 64, height: 64 } as unknown as HTMLImageElement;
+
+    const countStandardDraws = (logoClearSize: number) => {
+      drawCounts.push(0);
+      const cfg = buildCanvasQRConfig(
+        {
+          ...DEFAULT_QR_SETTINGS,
+          box_size: 10,
+          quiet_zone: 4,
+          dots_style: 'square',
+          logo_size_ratio: 0.22,
+          logo_clear_size: logoClearSize,
+          logo_card_shape: 'None',
+        },
+        { logoImage: mockLogo }
+      );
+      renderQRToCanvas(cfg);
+      return drawCounts[drawCounts.length - 1];
+    };
+
+    const stdOverlap = countStandardDraws(-1);
+    const stdTight = countStandardDraws(0);
+    const stdWide = countStandardDraws(2.0);
+    expect(stdOverlap).toBeGreaterThan(stdTight);
+    expect(stdTight).toBeGreaterThan(stdWide);
+
+    const countHalftoneDraws = (logoClearSize: number) => {
+      drawCounts.push(0);
+      const cfg = buildCanvasQRConfig(
+        {
+          ...DEFAULT_QR_SETTINGS,
+          box_size: 10,
+          quiet_zone: 4,
+          halftone_mode: 'smooth',
+          halftone_preset: 'radial_glow',
+          halftone_pip_shape: 'circle',
+          logo_size_ratio: 0.22,
+          logo_clear_size: logoClearSize,
+          logo_card_shape: 'None',
+        },
+        { logoImage: mockLogo }
+      );
+      renderQRToCanvas(cfg);
+      return drawCounts[drawCounts.length - 1];
+    };
+
+    const htOverlap = countHalftoneDraws(-1);
+    const htTight = countHalftoneDraws(0);
+    const htWide = countHalftoneDraws(2.0);
+    expect(htOverlap).toBeGreaterThan(htTight);
+    expect(htTight).toBeGreaterThan(htWide);
+  });
 });

@@ -90,3 +90,14 @@ def test_rate_limit_429_includes_retry_after_header():
     assert last_response.headers.get("Permissions-Policy", "").endswith("unload=()")
 
 
+def test_generate_qr_accepts_negative_one_logo_clear_size():
+    res_ok = client.post("/api/generator/generate", json={"data": "https://example.com", "logo_clear_size": -1.0})
+    assert res_ok.status_code == 200
+
+    res_svg = client.post("/api/generator/generate/svg", json={"data": "https://example.com", "logo_clear_size": -1.0})
+    assert res_svg.status_code == 200
+
+    res_invalid = client.post("/api/generator/generate", json={"data": "https://example.com", "logo_clear_size": -1.5})
+    assert res_invalid.status_code == 422
+
+

@@ -346,7 +346,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
             logo_card_shape=p.get("logo_card_shape", "None"),
             logo_card_padding=p.get("logo_card_padding", 10),
             logo_size_ratio=p.get("logo_size_ratio", 0.18),
-            logo_clear_size=p.get("logo_clear_size", 0.5),
+            logo_clear_size=0.5 if p.get("logo_clear_size") is None else p.get("logo_clear_size"),
             logo_bg_color=p.get("logo_bg_color", "#ffffff"),
             logo_bg_tolerance=p.get("logo_bg_tolerance", 30),
             error_correction=p.get("error_correction", "H"),
