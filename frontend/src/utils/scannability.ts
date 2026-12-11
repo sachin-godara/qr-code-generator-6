@@ -81,7 +81,7 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
   // 2. Dot Style Penalty
   const dotStyle = settings.dots_style || "square";
   const safeDots = ["square", "rounded", "circle", "classy"];
-  const moderateDots = ["diamond", "hexagon", "octagon", "gapped", "isometric_3d", "love_gifts", "music_notes", "binary_bits", "crypto_glyphs"];
+  const moderateDots = ["diamond", "hexagon", "octagon", "gapped"];
   const riskyDots = ["star", "heart", "plus", "vertical_bars", "horizontal_bars"];
   
   if (!safeDots.includes(dotStyle) && !moderateDots.includes(dotStyle) && !riskyDots.includes(dotStyle)) {

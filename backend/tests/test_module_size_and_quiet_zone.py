@@ -185,7 +185,6 @@ class TestSmallAndOddModuleSizes:
         corner_styles = (
             "rounded",
             "bevel",
-            "scalloped",
             "stepped",
             "swallowtail",
             "shield_connect",

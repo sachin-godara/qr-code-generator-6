@@ -1,6 +1,6 @@
 import { createCanvas, type AnyCanvas } from '../canvasFactory';
 import { SILHOUETTE_SPECS } from '../silhouetteData';
-import { fitFontSize, getCanvasFont, hexToRgb, hexToRgbaStr, shadeHex } from './colorAndFontUtils';
+import { fitFontSize, getCanvasFont, hexToRgb, hexToRgbaStr, mixHex, ensureReadableInkHex, shadeHex } from './colorAndFontUtils';
 import type { TextFrameParams } from './textTypes';
 
 export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
@@ -405,15 +405,17 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 29. menu_board
   if (textStyle === 'menu_board') {
-    const boardH = qrH + pad * 2;
-    const boardW = qrW + pad * 2;
-    const legW = pad;
-    const legH = pad * 2;
+    const boardPad = Math.max(sc(14), Math.round(pad * 0.85));
+    const boardW = qrW + boardPad * 2;
+    const boardH = qrH + boardPad * 2;
+    const legW = Math.max(sc(10), Math.round(pad * 0.65));
+    const legH = Math.max(sc(28), Math.round(pad * 1.4));
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, boardW - pad, textSize, fontName);
-    const plankH = fontSize + pad * 2;
-    const newW = boardW + legW * 2;
-    const newH = boardH + plankH + legH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, boardW - sc(12), textSize, fontName) : textSize;
+    const plankH = text ? fontSize + Math.round(pad * 1.4) : Math.max(sc(22), pad);
+    const frameThick = Math.max(sc(8), Math.round(pad * 0.45));
+    const newW = boardW + frameThick * 2 + legW * 2;
+    const newH = pad + plankH + boardH + frameThick + legH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -421,37 +423,77 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Wooden legs
-    ctx.fillStyle = frameColor;
+    const legColor = shadeHex(frameColor, -28);
+    // Flared A-frame easel legs
+    ctx.fillStyle = legColor;
     ctx.beginPath();
-    ctx.moveTo(legW, 0); ctx.lineTo(legW * 2, 0); ctx.lineTo(legW, newH); ctx.lineTo(0, newH);
+    ctx.moveTo(legW, pad + sc(10));
+    ctx.lineTo(legW + frameThick, pad + sc(10));
+    ctx.lineTo(sc(14), newH - pad * 0.3);
+    ctx.lineTo(sc(4), newH - pad * 0.3);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(newW - legW * 2, 0); ctx.lineTo(newW - legW, 0); ctx.lineTo(newW, newH); ctx.lineTo(newW - legW, newH);
+    ctx.moveTo(newW - legW - frameThick, pad + sc(10));
+    ctx.lineTo(newW - legW, pad + sc(10));
+    ctx.lineTo(newW - sc(4), newH - pad * 0.3);
+    ctx.lineTo(newW - sc(14), newH - pad * 0.3);
     ctx.closePath();
     ctx.fill();
 
-    // Chalkboard base
-    const boardX1 = legW;
-    const boardY1 = plankH;
-    const boardX2 = newW - legW;
-    const boardY2 = boardY1 + boardH;
-    ctx.fillStyle = '#282828';
-    ctx.fillRect(boardX1, boardY1, boardX2 - boardX1, boardY2 - boardY1);
-
-    // Plank header
+    // Wooden/brand outer board housing
+    const outerX = legW;
+    const outerY = pad;
+    const outerW = newW - legW * 2;
+    const outerH = plankH + boardH + frameThick;
     ctx.fillStyle = frameColor;
-    ctx.fillRect(0, 0, newW, plankH);
+    ctx.beginPath();
+    ctx.roundRect(outerX, outerY, outerW, outerH, sc(12));
+    ctx.fill();
 
-    ctx.drawImage(baseCanvas, boardX1 + pad, boardY1 + pad);
+    // Top sign header divider highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.fillRect(outerX + frameThick, outerY + plankH - Math.max(1, sc(2)), outerW - frameThick * 2, Math.max(1, sc(2)));
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, plankH / 2);
+    // Slate chalkboard interior
+    const slateX = outerX + frameThick;
+    const slateY = outerY + plankH;
+    ctx.fillStyle = '#1e242b';
+    ctx.beginPath();
+    ctx.roundRect(slateX, slateY, boardW, boardH, sc(6));
+    ctx.fill();
+
+    // Subtle dashed chalk border
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.setLineDash([sc(6), sc(5)]);
+    ctx.strokeRect(slateX + sc(6), slateY + sc(6), boardW - sc(12), boardH - sc(12));
+    ctx.restore();
+
+    // Clean white QR card inside chalkboard
+    const matPad = sc(6);
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = slateY + boardPad;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(6));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, outerY + plankH / 2);
+    } else {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(newW / 2 - sc(26), outerY + plankH / 2 - sc(2), sc(52), sc(4), sc(2));
+      ctx.fill();
+    }
     return out;
   }
 
@@ -1023,13 +1065,15 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 39. shopping_bag
   if (textStyle === 'shopping_bag') {
-    const handleH = sc(70);
+    const handleH = sc(56);
+    const cuffH = sc(22);
     const newW = qrW + pad * 4;
     const maxBagW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxBagW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + handleH + labelH;
+    const labelH = text ? fontSize + Math.round(pad * 1.7) : pad;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.6)) : sc(4);
+    const newH = pad + handleH + cuffH + qrH + pad * 2.2 + labelH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1037,66 +1081,90 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Handle (single thick arc at the top matching PIL)
-    const handleRx = sc(60);
-    const handleRy = (handleH + sc(10)) / 2;
-    const handleCy = pad + handleRy;
-    ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(2, sc(12));
+    const bagX = pad;
+    const bagY = pad + handleH;
+    const bagW = newW - pad * 2;
+    const bagH = newH - pad - bagY;
+    const rad = Math.min(sc(14), Math.max(sc(6), cornerRadius));
+    const cx = newW / 2;
+
+    // Back cord loop hint + front rope cord handle anchored to metallic eyelets
+    const gromDist = Math.min(bagW * 0.28, sc(56));
+    const gromY = bagY + cuffH * 0.62;
+    ctx.strokeStyle = shadeHex(frameColor, -34);
+    ctx.lineWidth = Math.max(3, sc(7));
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(newW / 2, handleCy, handleRx, handleRy, 0, Math.PI, 0);
+    ctx.moveTo(cx - gromDist + sc(6), gromY);
+    ctx.bezierCurveTo(cx - gromDist + sc(6), pad, cx + gromDist + sc(6), pad, cx + gromDist + sc(6), gromY);
     ctx.stroke();
 
-    // Bag body
-    const bagY1 = pad + handleH;
-    const bagY2 = newH - pad;
+    // Bag body fill
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(bagX, bagY, bagW, bagH, rad);
+    ctx.fill();
 
-    if (borderThickness > 0) {
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(pad, bagY1, newW - pad * 2, bagY2 - bagY1, cornerRadius);
-      ctx.fill();
+    // Subtle vertical retail side gusset shadows
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(bagX, bagY, bagW, bagH, rad);
+    ctx.clip();
+    const gussetW = Math.max(sc(8), Math.round(pad * 0.45));
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.1);
+    ctx.fillRect(bagX, bagY, gussetW, bagH);
+    ctx.fillRect(bagX + bagW - gussetW, bagY, gussetW, bagH);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(
-        pad + borderThickness,
-        bagY1 + borderThickness,
-        newW - pad * 2 - borderThickness * 2,
-        bagY2 - bagY1 - borderThickness * 2,
-        Math.max(0, cornerRadius - borderThickness)
-      );
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(pad, bagY1, newW - pad * 2, bagY2 - bagY1, cornerRadius);
-      ctx.fill();
-    }
+    // Top fold-over boutique cuff
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.16);
+    ctx.fillRect(bagX, bagY, bagW, cuffH);
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.35);
+    ctx.fillRect(bagX, bagY + cuffH - Math.max(1, sc(1.5)), bagW, Math.max(1, sc(1.5)));
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = bagY1 + Math.floor((bagY2 - bagY1 - labelH - qrH) / 2) + sc(5);
-    ctx.drawImage(baseCanvas, qrX, qrY);
-
+    // Bottom solid brand banner
     if (text) {
-      const lblY1 = bagY2 - labelH;
+      const lblY = bagY + bagH - labelH;
       ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(
-        pad + borderThickness,
-        lblY1 - Math.floor(borderThickness / 2),
-        newW - pad * 2 - borderThickness * 2,
-        labelH - Math.floor(borderThickness / 2),
-        Math.max(0, cornerRadius - borderThickness)
-      );
-      ctx.fill();
+      ctx.fillRect(bagX, lblY, bagW, labelH);
 
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillText(text, cx, lblY + labelH / 2);
     }
+    ctx.restore();
+
+    // Outer bag outline stroke
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
+    ctx.beginPath();
+    ctx.roundRect(bagX + bt / 2, bagY + bt / 2, bagW - bt, bagH - bt, rad);
+    ctx.stroke();
+
+    // Metallic eyelets + front cord handle
+    const eR = Math.max(sc(4), sc(5.5));
+    for (const ex of [cx - gromDist, cx + gromDist]) {
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.arc(ex, gromY, eR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = Math.max(1, sc(2));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(3, sc(8));
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - gromDist, gromY);
+    ctx.bezierCurveTo(cx - gromDist, pad - sc(4), cx + gromDist, pad - sc(4), cx + gromDist, gromY);
+    ctx.stroke();
+
+    // QR cleanly centered inside bag well
+    const wellTop = bagY + cuffH;
+    const wellBot = bagY + bagH - (text ? labelH : bt);
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = Math.floor(wellTop + (wellBot - wellTop - qrH) / 2);
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
     return out;
   }
@@ -1318,12 +1386,14 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 41. security_shield
   if (textStyle === 'security_shield') {
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
+    const newW = qrW + pad * 4.4;
+    const maxLabelW = newW - pad * 4.4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + labelH + sc(30);
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.4) : pad;
+    const crestH = sc(30);
+    const tipH = sc(48);
+    const newH = pad + crestH + qrH + pad * 1.6 + labelH + tipH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1331,75 +1401,85 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const yTop = pad + sc(25);
-    const yBottom = newH - pad;
-    const bt = borderThickness > 0 ? borderThickness : Math.max(1, sc(8));
+    const cx = newW / 2;
+    const bt = Math.max(sc(5), borderThickness > 0 ? Math.round(borderThickness * 0.75) : sc(8));
+    const shX1 = pad;
+    const shX2 = newW - pad;
+    const shTopPeak = pad + sc(12);
+    const shShoulderY = shTopPeak + sc(20);
+    const shCurveStartY = newH - pad - tipH - sc(8);
+    const shTipY = newH - pad;
 
-    // Outer shield solid in frame color
+    const traceShield = (ins: number) => {
+      const x1 = shX1 + ins;
+      const x2 = shX2 - ins;
+      const topY = shTopPeak + ins;
+      const shY = shShoulderY + ins * 0.6;
+      const cY = shCurveStartY - ins * 0.4;
+      const botY = shTipY - ins * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(x2, shY);
+      ctx.lineTo(x2, cY);
+      ctx.quadraticCurveTo(x2, botY - sc(12), cx, botY);
+      ctx.quadraticCurveTo(x1, botY - sc(12), x1, cY);
+      ctx.lineTo(x1, shY);
+      ctx.closePath();
+    };
+
+    // Outer shield + metallic inner bevel + white QR zone
     ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.moveTo(newW / 2, pad);
-    ctx.lineTo(newW - pad, yTop);
-    ctx.lineTo(newW - pad, yBottom - sc(45));
-    ctx.lineTo(newW / 2, yBottom);
-    ctx.lineTo(pad, yBottom - sc(45));
-    ctx.lineTo(pad, yTop);
-    ctx.closePath();
+    traceShield(0);
     ctx.fill();
 
-    // Inner white shield
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(newW / 2, pad + bt);
-    ctx.lineTo(newW - pad - bt, yTop + Math.floor(bt / 2));
-    ctx.lineTo(newW - pad - bt, yBottom - sc(45) - Math.floor(bt / 2));
-    ctx.lineTo(newW / 2, yBottom - bt);
-    ctx.lineTo(pad + bt, yBottom - sc(45) - Math.floor(bt / 2));
-    ctx.lineTo(pad + bt, yTop + Math.floor(bt / 2));
-    ctx.closePath();
-    ctx.fill();
-
-    // Checkmark badge at top center
-    const badgeX = Math.floor(newW / 2);
-    const badgeY = pad + sc(15);
-    const brr = sc(14);
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.arc(badgeX, badgeY, brr, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = textColor;
-    ctx.lineWidth = Math.max(1, sc(3));
-    ctx.beginPath();
-    ctx.moveTo(badgeX - sc(6), badgeY);
-    ctx.lineTo(badgeX - sc(2), badgeY + sc(4));
-    ctx.lineTo(badgeX + sc(6), badgeY - sc(4));
+    ctx.strokeStyle = mixHex('#ffffff', frameColor, 0.35);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    traceShield(Math.max(2, Math.round(bt * 0.4)));
     ctx.stroke();
 
-    // Paste QR
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = yTop + Math.floor((yBottom - yTop - labelH - qrH) / 2);
-    ctx.drawImage(baseCanvas, qrX, qrY);
+    ctx.fillStyle = '#ffffff';
+    traceShield(bt);
+    ctx.fill();
 
-    // Label V-banner at bottom inside the shield
+    // Clipped bottom heraldic V-ribbon inside inner shield
     if (text) {
-      const lblY1 = yBottom - sc(45) - Math.floor(bt / 2) - labelH;
+      ctx.save();
+      traceShield(bt);
+      ctx.clip();
+      const banTop = shCurveStartY - labelH - sc(4);
       ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.moveTo(pad + bt, lblY1);
-      ctx.lineTo(newW - pad - bt, lblY1);
-      ctx.lineTo(newW - pad - bt, yBottom - sc(45) - Math.floor(bt / 2));
-      ctx.lineTo(newW / 2, yBottom - bt);
-      ctx.lineTo(pad + bt, yBottom - sc(45) - Math.floor(bt / 2));
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillRect(shX1, banTop, shX2 - shX1, shTipY - banTop);
 
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillText(text, cx, banTop + labelH / 2 + sc(2));
+      ctx.restore();
     }
+
+    // Verified crest medallion straddling top shield peak
+    const badgeY = shTopPeak + sc(6);
+    const brr = sc(16);
+    ctx.fillStyle = frameColor;
+    ctx.beginPath(); ctx.arc(cx, badgeY, brr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2, sc(2.5));
+    ctx.stroke();
+
+    ctx.strokeStyle = ensureReadableInkHex('#ffffff', frameColor);
+    ctx.lineWidth = Math.max(2, sc(3));
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - sc(6), badgeY + sc(1));
+    ctx.lineTo(cx - sc(1.5), badgeY + sc(5.5));
+    ctx.lineTo(cx + sc(7), badgeY - sc(4.5));
+    ctx.stroke();
+
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = shShoulderY + Math.round(pad * 0.9);
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
     return out;
   }
@@ -1407,12 +1487,16 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
   // 42. laptop_mockup
   if (textStyle === 'laptop_mockup') {
     const deckH = sc(30);
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
+    const deckLip = sc(6);
+    const deckFlare = sc(18);
+    const sidePad = Math.max(pad * 2, deckFlare + pad);
+    const newW = qrW + sidePad * 2;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + deckH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad * 2 - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.4) : 0;
+    const bezPad = sc(12);
+    const screenH = qrH + pad * 2 + bezPad;
+    const newH = pad + screenH + deckH + deckLip + (text ? sc(12) + labelH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1420,63 +1504,86 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const screenX1 = pad;
-    const screenY1 = pad;
-    const screenX2 = newW - pad;
-    const screenY2 = newH - pad - deckH - labelH;
+    const scrX1 = sidePad - sc(10);
+    const scrW = qrW + sc(20) + pad * 2;
+    const scrX2 = scrX1 + scrW;
+    const scrY1 = pad;
+    const scrY2 = scrY1 + screenH;
+    const cx = newW / 2;
 
-    // Dark screen bezel
-    ctx.fillStyle = '#1e1e1e';
+    // Ultrabook lid + subtle metallic frame rim
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.roundRect(screenX1, screenY1, screenX2 - screenX1, screenY2 - screenY1, sc(15));
+    ctx.roundRect(scrX1, scrY1, scrW, screenH, [sc(14), sc(14), sc(4), sc(4)]);
     ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.stroke();
 
-    // White display content area
+    // Webcam lens dot + green active indicator
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(cx, scrY1 + sc(7), Math.max(2, sc(3)), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath(); ctx.arc(cx + sc(8), scrY1 + sc(7), Math.max(1, sc(1.5)), 0, Math.PI * 2); ctx.fill();
+
+    // Bright white display screen inside lid
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(screenX1 + sc(10), screenY1 + sc(10), screenX2 - screenX1 - sc(20), screenY2 - screenY1 - sc(20), sc(10));
-    ctx.fill();
-
-    // Camera dot
-    ctx.fillStyle = '#333333';
-    ctx.beginPath();
-    ctx.arc(newW / 2, screenY1 + sc(6), Math.max(1, sc(2)), 0, Math.PI * 2);
+    ctx.roundRect(scrX1 + bezPad, scrY1 + bezPad, scrW - bezPad * 2, screenH - bezPad - sc(8), sc(6));
     ctx.fill();
 
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = screenY1 + Math.floor((screenY2 - screenY1 - qrH) / 2) + sc(4);
+    const qrY = scrY1 + bezPad + Math.floor((screenH - bezPad - sc(8) - qrH) / 2);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    // Aluminum keyboard deck
-    const deckY1 = screenY2;
+    // 3D perspective brushed aluminum keyboard deck
+    const deckY1 = scrY2;
     const deckY2 = deckY1 + deckH;
-    ctx.fillStyle = '#d2d2d2';
+    ctx.fillStyle = '#cbd5e1';
     ctx.beginPath();
-    ctx.moveTo(screenX1 - sc(15), deckY2);
-    ctx.lineTo(screenX2 + sc(15), deckY2);
-    ctx.lineTo(screenX2, deckY1);
-    ctx.lineTo(screenX1, deckY1);
+    ctx.moveTo(scrX1, deckY1);
+    ctx.lineTo(scrX2, deckY1);
+    ctx.lineTo(scrX2 + deckFlare, deckY2);
+    ctx.lineTo(scrX1 - deckFlare, deckY2);
     ctx.closePath();
     ctx.fill();
 
-    // Thumb groove notch
-    ctx.fillStyle = '#333333';
+    // Recessed keyboard well hint + trackpad outline + front aluminum thickness lip
+    ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
-    ctx.roundRect(newW / 2 - sc(25), deckY1, sc(50), Math.max(2, sc(6)), Math.max(1, sc(3)));
+    ctx.moveTo(scrX1 + sc(16), deckY1 + sc(5));
+    ctx.lineTo(scrX2 - sc(16), deckY1 + sc(5));
+    ctx.lineTo(scrX2 - sc(8), deckY1 + Math.round(deckH * 0.56));
+    ctx.lineTo(scrX1 + sc(8), deckY1 + Math.round(deckH * 0.56));
+    ctx.closePath();
     ctx.fill();
 
-    // Text banner below deck
-    const lblY1 = deckY2 + sc(10);
-    ctx.fillStyle = frameColor;
+    ctx.fillStyle = '#64748b';
     ctx.beginPath();
-    ctx.roundRect(pad + borderThickness, lblY1, newW - (pad + borderThickness) * 2, labelH, sc(10));
+    ctx.roundRect(scrX1 - deckFlare, deckY2, scrW + deckFlare * 2, deckLip, [0, 0, sc(6), sc(6)]);
     ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+    // Thumb notch centered along lip
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.roundRect(cx - sc(24), deckY2, sc(48), Math.max(2, sc(4)), sc(2));
+    ctx.fill();
+
+    if (text) {
+      const banY = deckY2 + deckLip + sc(10);
+      const banW = Math.min(newW - pad * 2, scrW + deckFlare);
+      const banX = Math.floor((newW - banW) / 2);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, labelH, Math.min(sc(10), labelH / 2));
+      ctx.fill();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + labelH / 2);
+    }
     return out;
   }
 
@@ -1545,13 +1652,16 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 44. game_console
   if (textStyle === 'game_console') {
-    const controlsH = sc(135);
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
+    const controlsH = sc(122);
+    const newW = qrW + pad * 4.5;
+    const maxLabelW = newW - pad * 4.5;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + controlsH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.5) : 0;
+    const bezelPad = sc(14);
+    const bezelTop = pad * 1.6;
+    const bezelH = qrH + bezelPad * 2 + sc(8);
+    const newH = bezelTop + bezelH + controlsH + (text ? labelH + sc(10) : pad) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1559,91 +1669,122 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const cardX1 = pad;
-    const cardY1 = pad;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
+    const cX = pad;
+    const cY = pad;
+    const cW = newW - pad * 2;
+    const cH = newH - pad * 2;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.5)) : sc(4);
+    const shellBg = mixHex('#f1f5f9', frameColor, 0.1);
+    const brCorner = Math.max(sc(28), cornerRadius * 2);
 
-    ctx.fillStyle = '#f5f5f5';
+    // Classic handheld shell with signature large bottom-right rounded heel
+    ctx.fillStyle = shellBg;
     ctx.beginPath();
-    ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, sc(20));
+    ctx.roundRect(cX, cY, cW, cH, [sc(16), sc(16), brCorner, sc(16)]);
+    ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
+    ctx.stroke();
+
+    // Dark glossy LCD bezel
+    const scrBezX = cX + pad * 0.85;
+    const scrBezW = cW - pad * 1.7;
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(scrBezX, bezelTop, scrBezW, bezelH, [sc(10), sc(10), sc(20), sc(10)]);
     ctx.fill();
 
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
-      ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness / 2,
-        cardY1 + borderThickness / 2,
-        cardX2 - cardX1 - borderThickness,
-        cardY2 - cardY1 - borderThickness,
-        sc(20)
-      );
-      ctx.stroke();
+    // Red power LED inside bezel left
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(scrBezX + sc(8), bezelTop + bezelH * 0.42, Math.max(2, sc(3)), 0, Math.PI * 2); ctx.fill();
+
+    // White LCD display + QR
+    const matPad = sc(6);
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = bezelTop + bezelPad;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(4));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    // D-pad on bottom-left
+    const ctrlMidY = bezelTop + bezelH + sc(48);
+    const dCx = cX + pad * 1.5 + sc(16);
+    const armLen = Math.max(sc(28), sc(34));
+    const armW = Math.max(sc(8), sc(11));
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.roundRect(dCx - armW / 2, ctrlMidY - armLen / 2, armW, armLen, sc(3));
+    ctx.roundRect(dCx - armLen / 2, ctrlMidY - armW / 2, armLen, armW, sc(3));
+    ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(dCx, ctrlMidY, armW * 0.35, 0, Math.PI * 2); ctx.fill();
+
+    // Tactile diagonal A / B buttons on bottom-right
+    const btnAreaX = cX + cW - pad * 1.6 - sc(26);
+    const btnR = Math.max(sc(9), sc(11.5));
+    const btnColor = frameColor;
+    for (const [bx, by] of [[btnAreaX, ctrlMidY + sc(11)], [btnAreaX + sc(26), ctrlMidY - sc(9)]]) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.beginPath(); ctx.arc(bx, by + sc(2), btnR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = btnColor;
+      ctx.beginPath(); ctx.arc(bx, by, btnR, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Screen area
-    const scrX1 = pad * 2;
-    const scrY1 = pad * 2;
-    const scrX2 = newW - pad * 2;
-    const scrY2 = qrH + pad * 2;
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(scrX1, scrY1, scrX2 - scrX1, scrY2 - scrY1);
-    ctx.strokeStyle = '#333333';
-    ctx.lineWidth = Math.max(1, sc(3));
-    ctx.strokeRect(scrX1, scrY1, scrX2 - scrX1, scrY2 - scrY1);
-
-    ctx.drawImage(baseCanvas, pad * 2, pad * 2);
-
-    // D-pad on left
-    const dx = pad * 2 + sc(40);
-    const dy = scrY2 + sc(50);
-    const crossW = Math.max(2, sc(12));
-    const crossL = Math.max(4, sc(36));
-    ctx.fillStyle = frameColor;
-    ctx.fillRect(dx - crossW / 2, dy - crossL / 2, crossW, crossL);
-    ctx.fillRect(dx - crossL / 2, dy - crossW / 2, crossL, crossW);
-
-    // A/B Buttons on right
-    const bx = newW - pad * 2 - sc(50);
-    const by = scrY2 + sc(50);
-    ctx.fillStyle = '#e74c3c';
-    ctx.beginPath(); ctx.arc(bx, by + sc(17), sc(12), 0, Math.PI * 2); ctx.fill(); // B
-    ctx.beginPath(); ctx.arc(bx + sc(28), by - sc(3), sc(12), 0, Math.PI * 2); ctx.fill(); // A
-
-    // Select/Start slanted buttons
-    const sx = newW / 2;
-    const sy = scrY2 + sc(75);
-    ctx.fillStyle = '#888888';
-    ctx.beginPath(); ctx.roundRect(sx - sc(35), sy, sc(25), sc(8), sc(3)); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(sx + sc(10), sy, sc(25), sc(8), sc(3)); ctx.fill();
-
-    const lblY1 = cardY2 - labelH;
-    ctx.fillStyle = frameColor;
+    // Select / Start capsule buttons + speaker louver slots
+    const pillY = ctrlMidY + sc(38);
+    ctx.fillStyle = '#64748b';
     ctx.beginPath();
-    ctx.roundRect(cardX1 + borderThickness, lblY1, cardX2 - cardX1 - borderThickness * 2, labelH, sc(10));
+    ctx.roundRect(newW / 2 - sc(30), pillY, sc(24), sc(7), sc(3.5));
+    ctx.roundRect(newW / 2 + sc(6), pillY, sc(24), sc(7), sc(3.5));
     ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+    // Speaker grill slots near bottom-right heel
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = Math.max(1.5, sc(2.2));
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const gx = cX + cW - sc(46) + i * sc(8);
+      const gy = ctrlMidY + sc(34) + i * sc(2);
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + sc(8), gy + sc(14)); ctx.stroke();
+    }
+
+    if (text) {
+      const banW = cW - pad * 1.7;
+      const banX = Math.floor((newW - banW) / 2);
+      const banY = cY + cH - labelH - pad * 0.55;
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, labelH, Math.min(sc(10), labelH / 2));
+      ctx.fill();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, banY + labelH / 2);
+    }
     return out;
   }
 
   // 45. map_pin
   if (textStyle === 'map_pin') {
-    const pointerH = sc(75);
+    const diag = Math.hypot(qrW, qrH);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, qrW - sc(40), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const circleD = qrH + labelH + pad * 2 + sc(30);
-    const r = Math.floor(circleD / 2);
-    const newW = circleD + pad * 4;
-    const newH = circleD + pad * 4 + pointerH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.15) : 0;
+    const clearance = Math.max(sc(10), Math.round(pad * 0.55));
+    const rInner = Math.ceil(diag / 2 + clearance);
+    const ringW = Math.max(sc(14), Math.round(borderThickness * 1.25));
+    const rOuter = rInner + ringW;
+    const pointerH = Math.max(sc(64), Math.round(rOuter * 0.55));
+    const shadowGap = sc(14);
+    const newW = (rOuter + pad) * 2;
+    const cx = Math.floor(newW / 2);
+    const cy = pad + rOuter;
+    const tipY = cy + rOuter + pointerH;
+    const newH = tipY + shadowGap + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1651,72 +1792,72 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const cx = Math.floor(newW / 2);
-    const cy = pad * 2 + r;
-    const tipX = cx;
-    const tipY = newH - pad;
-    const shY = cy + Math.floor(r * 0.7);
-    const shOffset = Math.floor(r * 0.7);
+    // Ground drop shadow ellipse beneath pin tip
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(cx, tipY + sc(4), Math.round(rOuter * 0.36), Math.max(sc(5), sc(8)), 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Pointer tip
+    // Smooth teardrop silhouette from tangent shoulders down to tip
+    const ang = 0.44;
+    const tanX = rOuter * Math.cos(ang);
+    const tanY = cy + rOuter * Math.sin(ang);
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.moveTo(cx - shOffset, shY);
-    ctx.lineTo(tipX, tipY);
-    ctx.lineTo(cx + shOffset, shY);
+    ctx.arc(cx, cy, rOuter, ang, Math.PI - ang, true);
+    ctx.quadraticCurveTo(cx - tanX * 0.55, tipY - pointerH * 0.38, cx, tipY);
+    ctx.quadraticCurveTo(cx + tanX * 0.55, tipY - pointerH * 0.38, cx + tanX, tanY);
     ctx.closePath();
     ctx.fill();
 
-    // Outer circle
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
+    // Inner specular ring + circular white QR well (zero QR corner clipping!)
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.25);
+    ctx.beginPath(); ctx.arc(cx, cy, rInner + sc(3), 0, Math.PI * 2); ctx.fill();
 
-    // Inner white circle & pointer
-    const bt = borderThickness > 0 ? borderThickness : Math.max(1, sc(8));
-    const innerR = r - bt;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.fill();
 
-    ctx.beginPath();
-    ctx.moveTo(cx - shOffset + bt, shY - bt);
-    ctx.lineTo(tipX, tipY - bt * 2);
-    ctx.lineTo(cx + shOffset - bt, shY - bt);
-    ctx.closePath();
-    ctx.fill();
+    ctx.drawImage(baseCanvas, Math.floor(cx - qrW / 2), Math.floor(cy - qrH / 2));
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cy - r + bt + pad + sc(10);
-    ctx.drawImage(baseCanvas, qrX, qrY);
+    // Floating badge across lower collar (safely below QR square)
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.2, Math.round(rOuter * 1.08)));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = Math.floor(cy + rInner + ringW * 0.45);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+      ctx.beginPath();
+      ctx.roundRect(banX, banY + sc(3), banW, labelH, labelH / 2);
+      ctx.fill();
 
-    const lblY1 = cy + innerR - labelH - sc(15);
-    ctx.font = getCanvasFont(fontName, fontSize);
-    const tw = ctx.measureText(text).width;
-    const lblW = Math.max(tw + pad * 2, sc(130));
-    const lblX1 = Math.floor((newW - lblW) / 2);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, labelH, labelH / 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, sc(2.2));
+      ctx.stroke();
 
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(lblX1, lblY1, lblW, labelH, sc(10));
-    ctx.fill();
-
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + labelH / 2);
+    }
     return out;
   }
 
   // 46. diploma_scroll
   if (textStyle === 'diploma_scroll') {
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
+    const rollerH = sc(24);
+    const rollHang = sc(14);
+    const newW = qrW + pad * 4.5 + rollHang * 2;
+    const sheetW = newW - pad * 2 - rollHang * 2;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, sheetW - sc(24), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.4) : 0;
+    const sheetH = qrH + pad * 2.4 + (text ? labelH + sc(12) : 0);
+    const newH = pad * 2 + rollerH * 2 + sheetH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1724,103 +1865,75 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const cardX1 = pad;
-    const cardY1 = pad;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
+    const sheetX = pad + rollHang;
+    const sheetY = pad + rollerH;
 
-    // Draw parchment base scroll card
-    if (borderThickness > 0) {
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, sc(15));
-      ctx.fill();
+    // Warm cream parchment sheet
+    ctx.fillStyle = '#fffdf2';
+    ctx.fillRect(sheetX, sheetY, sheetW, sheetH);
+    ctx.strokeStyle = mixHex('#fffdf2', frameColor, 0.35);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.strokeRect(sheetX, sheetY, sheetW, sheetH);
 
-      ctx.fillStyle = '#fffdf0'; // Soft cream parchment
-      ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness,
-        cardY1 + borderThickness,
-        cardX2 - cardX1 - borderThickness * 2,
-        cardY2 - cardY1 - borderThickness * 2,
-        Math.max(0, sc(15) - borderThickness)
-      );
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#fffdf0';
-      ctx.beginPath();
-      ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, sc(15));
-      ctx.fill();
-    }
-
-    // Full-height scroll curls at sides
+    // Classic certificate inner double filigree border
+    const inM = sc(9);
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(1, sc(2));
-    ctx.beginPath();
-    ctx.ellipse(cardX1, (cardY1 + cardY2) / 2, sc(10), (cardY2 - cardY1) / 2 - sc(10), 0, Math.PI / 2, (3 * Math.PI) / 2);
-    ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.strokeRect(sheetX + inM, sheetY + inM, sheetW - inM * 2, sheetH - inM * 2);
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.45);
+    ctx.lineWidth = Math.max(1, sc(1.2));
+    ctx.strokeRect(sheetX + inM + sc(4), sheetY + inM + sc(4), sheetW - (inM + sc(4)) * 2, sheetH - (inM + sc(4)) * 2);
 
-    ctx.beginPath();
-    ctx.ellipse(cardX2, (cardY1 + cardY2) / 2, sc(10), (cardY2 - cardY1) / 2 - sc(10), 0, -Math.PI / 2, Math.PI / 2);
-    ctx.stroke();
+    // 3D cylindrical parchment rollers (top & bottom)
+    const drawRoller = (ry: number) => {
+      const rX = pad;
+      const rW = newW - pad * 2;
+      const rad = rollerH / 2;
+      ctx.fillStyle = shadeHex(frameColor, -18);
+      ctx.beginPath();
+      ctx.roundRect(rX, ry, rW, rollerH, rad);
+      ctx.fill();
 
-    // Graduation cap tilted at top-left
-    const capCx = cardX1 + sc(35);
-    const capCy = cardY1 + sc(25);
-    ctx.fillStyle = frameColor;
+      // Cylindrical light highlight stripe
+      ctx.fillStyle = mixHex('#ffffff', frameColor, 0.38);
+      ctx.beginPath();
+      ctx.roundRect(rX + sc(6), ry + sc(4), rW - sc(12), Math.max(3, sc(5)), sc(2.5));
+      ctx.fill();
 
-    // Cap diamond top
-    ctx.beginPath();
-    ctx.moveTo(capCx, capCy - sc(12));
-    ctx.lineTo(capCx + sc(25), capCy);
-    ctx.lineTo(capCx, capCy + sc(12));
-    ctx.lineTo(capCx - sc(25), capCy);
-    ctx.closePath();
-    ctx.fill();
+      // Finial wooden/bronze end caps + hollow spiral end circles
+      const capW = sc(12);
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.roundRect(rX - sc(3), ry + sc(2), capW, rollerH - sc(4), sc(4));
+      ctx.roundRect(rX + rW - capW + sc(3), ry + sc(2), capW, rollerH - sc(4), sc(4));
+      ctx.fill();
+    };
+    drawRoller(pad);
+    drawRoller(sheetY + sheetH);
 
-    // Cap base
-    ctx.beginPath();
-    ctx.moveTo(capCx - sc(12), capCy + sc(6));
-    ctx.lineTo(capCx + sc(12), capCy + sc(6));
-    ctx.lineTo(capCx + sc(8), capCy + sc(15));
-    ctx.lineTo(capCx - sc(8), capCy + sc(15));
-    ctx.closePath();
-    ctx.fill();
-
-    // Tassel
-    ctx.strokeStyle = '#d35400';
-    ctx.lineWidth = Math.max(1, sc(2));
-    ctx.beginPath();
-    ctx.moveTo(capCx + sc(10), capCy + sc(4));
-    ctx.lineTo(capCx + sc(20), capCy + sc(16));
-    ctx.stroke();
-
-    // Paste QR
+    // Clean white QR card centered on parchment
+    const matPad = sc(6);
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cardY1 + Math.floor((cardY2 - cardY1 - labelH - qrH) / 2) + sc(10);
+    const qrY = sheetY + Math.round(pad * 1.15);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    // Scroll text banner at bottom
     if (text) {
-      const lblY1 = cardY2 - labelH;
+      const banW = sheetW - sc(28);
+      const banX = Math.floor((newW - banW) / 2);
+      const banY = qrY + qrH + sc(12);
       ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness,
-        lblY1 - Math.floor(borderThickness / 2),
-        cardX2 - cardX1 - borderThickness * 2,
-        labelH - Math.floor(borderThickness / 2),
-        sc(8)
-      );
+      ctx.roundRect(banX, banY, banW, labelH, sc(6));
       ctx.fill();
 
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillText(text, newW / 2, banY + labelH / 2);
     }
-
     return out;
   }
 
@@ -1889,12 +2002,14 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
   // 48. ufo_abduction
   if (textStyle === 'ufo_abduction') {
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
-    const thLbl = fontSize;
-    const ufoW = sc(160);
-    const ufoH = sc(60);
-    const newW = qrW + pad * 4;
-    const newH = qrH + pad * 2 + ufoH + sc(100) + thLbl + sc(20);
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW - sc(10), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.4) : 0;
+    const ufoW = Math.min(qrW + pad, sc(170));
+    const ufoH = sc(44);
+    const newW = qrW + pad * 4.5;
+    const ufoY = pad + sc(22);
+    const qrY = ufoY + ufoH + sc(28);
+    const newH = qrY + qrH + pad + (text ? labelH + sc(14) : pad);
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1902,68 +2017,121 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Dark night sky
-    ctx.fillStyle = '#0a0a1e';
-    ctx.fillRect(0, 0, newW, newH);
-
-    // Stars
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(sc(40), sc(40), Math.max(1, sc(2)), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(newW - sc(60), sc(80), Math.max(1, sc(2)), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(sc(80), newH - sc(100), Math.max(1, sc(2)), 0, Math.PI * 2); ctx.fill();
-
     const cx = Math.floor(newW / 2);
-    const ufoY = pad;
-
-    // Glowing beam
-    const beamTopW = sc(60);
-    const beamBottomW = qrW + pad * 2;
-    ctx.fillStyle = hexToRgbaStr(frameColor, 0.35);
+    // Deep cosmic space background rounded frame
+    ctx.fillStyle = '#090d1f';
     ctx.beginPath();
-    ctx.moveTo(cx - beamTopW / 2, ufoY + ufoH / 2);
-    ctx.lineTo(cx + beamTopW / 2, ufoY + ufoH / 2);
-    ctx.lineTo(cx + beamBottomW / 2, newH - thLbl - pad);
-    ctx.lineTo(cx - beamBottomW / 2, newH - thLbl - pad);
+    ctx.roundRect(0, 0, newW, newH, Math.max(sc(14), cornerRadius));
+    ctx.fill();
+
+    // Ambient starfield
+    const stars: Array<[number, number, number]> = [
+      [sc(28), sc(28), 2.2], [newW - sc(32), sc(36), 1.8], [sc(48), sc(84), 1.4],
+      [newW - sc(50), sc(98), 2.0], [sc(22), newH - sc(74), 1.6], [newW - sc(26), newH - sc(62), 2.2],
+      [cx - sc(95), sc(48), 1.3], [cx + sc(92), sc(56), 1.5],
+    ];
+    for (const [sx, sy, sr] of stars) {
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, sc(sr)), 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Layered glowing tractor beam cone
+    const beamTopW = ufoW * 0.36;
+    const beamBotW = qrW + pad * 1.8;
+    const beamBotY = newH - pad - (text ? labelH + sc(6) : 0);
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.28);
+    ctx.beginPath();
+    ctx.moveTo(cx - beamTopW / 2, ufoY + ufoH * 0.65);
+    ctx.lineTo(cx + beamTopW / 2, ufoY + ufoH * 0.65);
+    ctx.lineTo(cx + beamBotW / 2, beamBotY);
+    ctx.lineTo(cx - beamBotW / 2, beamBotY);
     ctx.closePath();
     ctx.fill();
 
-    // UFO Saucer
-    ctx.fillStyle = 'rgb(150, 150, 160)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
     ctx.beginPath();
-    ctx.ellipse(cx, ufoY + ufoH / 2, ufoW / 2, ufoH / 2, 0, 0, Math.PI * 2);
+    ctx.moveTo(cx - beamTopW * 0.28, ufoY + ufoH * 0.65);
+    ctx.lineTo(cx + beamTopW * 0.28, ufoY + ufoH * 0.65);
+    ctx.lineTo(cx + (qrW + sc(16)) / 2, beamBotY);
+    ctx.lineTo(cx - (qrW + sc(16)) / 2, beamBotY);
+    ctx.closePath();
     ctx.fill();
 
-    // UFO glass dome
-    ctx.fillStyle = 'rgba(173, 216, 230, 0.8)';
+    // Translucent cyan glass cockpit dome
+    ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
-    ctx.ellipse(cx, ufoY + sc(10), ufoW / 4, sc(18), 0, Math.PI, 0);
+    ctx.ellipse(cx, ufoY + sc(4), ufoW * 0.24, sc(20), 0, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.beginPath();
+    ctx.arc(cx - ufoW * 0.08, ufoY - sc(5), sc(6), Math.PI * 1.1, Math.PI * 1.65);
+    ctx.stroke();
+
+    // Metallic UFO saucer body + rim lights
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.ellipse(cx, ufoY + ufoH * 0.48, ufoW / 2, ufoH * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.ellipse(cx, ufoY + ufoH * 0.34, ufoW * 0.44, ufoH * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lights
-    ctx.fillStyle = '#ff0000';
-    ctx.beginPath(); ctx.arc(cx - sc(60), ufoY + ufoH / 2 + sc(5), sc(5), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#00ff00';
-    ctx.beginPath(); ctx.arc(cx, ufoY + ufoH / 2 + sc(8), sc(5), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ff0000';
-    ctx.beginPath(); ctx.arc(cx + sc(60), ufoY + ufoH / 2 + sc(5), sc(5), 0, Math.PI * 2); ctx.fill();
+    const lightCols = ['#ef4444', '#facc15', '#22c55e', '#facc15', '#ef4444'];
+    lightCols.forEach((lc, i) => {
+      const lx = cx + (i - 2) * (ufoW * 0.16);
+      const ly = ufoY + ufoH * 0.48 + (Math.abs(i - 2) === 0 ? sc(3) : 0);
+      ctx.fillStyle = lc;
+      ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, sc(3.6)), 0, Math.PI * 2); ctx.fill();
+    });
 
-    const qrY = ufoY + ufoH + sc(40);
-    ctx.drawImage(baseCanvas, cx - qrW / 2, qrY);
+    // Crisp white rounded QR mount inside tractor beam
+    const matPad = sc(6);
+    const qrX = Math.floor((newW - qrW) / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(8));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, cx, newH - pad - thLbl / 2);
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2, qrW + sc(16)));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = qrY + qrH + sc(12);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, labelH, labelH / 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = Math.max(1, sc(1.5));
+      ctx.stroke();
+
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + labelH / 2);
+    }
     return out;
   }
 
   // 49. retro_tv_set
   if (textStyle === 'retro_tv_set') {
-    const panelW = sc(80);
-    const tvPad = sc(30);
-    const newW = qrW + tvPad * 2 + panelW;
-    const newH = qrH + tvPad * 2 + sc(120);
+    const panelW = sc(74);
+    const bezPad = sc(14);
+    const antH = sc(44);
+    const legsH = sc(22);
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + panelW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.4) : sc(14);
+    const cabW = qrW + bezPad * 2 + pad * 2 + panelW;
+    const newW = cabW + pad * 2;
+    const cabY1 = pad + antH;
+    const scrH = qrH + bezPad * 2;
+    const cabH = pad + scrH + labelH + pad * 1.5;
+    const newH = cabY1 + cabH + legsH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1971,74 +2139,138 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Twin antennas
-    const ax = Math.floor(newW / 2);
-    const ay = sc(50);
-    ctx.strokeStyle = 'rgb(180, 180, 180)';
-    ctx.lineWidth = Math.max(1, sc(4));
-    ctx.beginPath(); ctx.moveTo(ax - sc(10), ay); ctx.lineTo(ax - sc(60), sc(10)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ax + sc(10), ay); ctx.lineTo(ax + sc(50), sc(5)); ctx.stroke();
+    const cabX1 = pad;
+    const cabX2 = cabX1 + cabW;
+    const cx = Math.floor(newW / 2);
 
-    ctx.fillStyle = 'rgb(200, 200, 200)';
-    ctx.beginPath(); ctx.arc(ax - sc(60), sc(10), Math.max(2, sc(6)), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ax + sc(50), sc(5), Math.max(2, sc(6)), 0, Math.PI * 2); ctx.fill();
+    // Mid-century angled wooden TV legs at bottom
+    const legCol = shadeHex(frameColor, -34);
+    ctx.fillStyle = legCol;
+    ctx.beginPath();
+    ctx.moveTo(cabX1 + sc(26), cabY1 + cabH - sc(4));
+    ctx.lineTo(cabX1 + sc(42), cabY1 + cabH - sc(4));
+    ctx.lineTo(cabX1 + sc(24), cabY1 + cabH + legsH);
+    ctx.lineTo(cabX1 + sc(12), cabY1 + cabH + legsH);
+    ctx.closePath();
+    ctx.fill();
 
-    // TV wooden cabinet
-    const tvY1 = sc(50);
+    ctx.beginPath();
+    ctx.moveTo(cabX2 - sc(42), cabY1 + cabH - sc(4));
+    ctx.lineTo(cabX2 - sc(26), cabY1 + cabH - sc(4));
+    ctx.lineTo(cabX2 - sc(12), cabY1 + cabH + legsH);
+    ctx.lineTo(cabX2 - sc(24), cabY1 + cabH + legsH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rabbit-ear V-antennas + spherical tips
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(cx, cabY1 + sc(2), sc(14), Math.PI, 0);
+    ctx.fill();
+
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = Math.max(2, sc(3.5));
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - sc(4), cabY1); ctx.lineTo(cx - sc(54), pad + sc(6)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + sc(4), cabY1); ctx.lineTo(cx + sc(50), pad + sc(2)); ctx.stroke();
+
+    for (const [tx, ty] of [[cx - sc(54), pad + sc(6)], [cx + sc(50), pad + sc(2)]]) {
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.arc(tx, ty, Math.max(3, sc(5.5)), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(tx - sc(1.2), ty - sc(1.2), Math.max(1.2, sc(2)), 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Rounded TV console cabinet
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(0, tvY1, newW, newH - tvY1, sc(20));
+    ctx.roundRect(cabX1, cabY1, cabW, cabH, Math.max(sc(16), cornerRadius));
     ctx.fill();
-
-    ctx.strokeStyle = 'rgb(80, 40, 20)';
-    ctx.lineWidth = Math.max(1, sc(5));
-    ctx.beginPath();
-    ctx.roundRect(0, tvY1, newW, newH - tvY1, sc(20));
+    ctx.strokeStyle = shadeHex(frameColor, -38);
+    ctx.lineWidth = Math.max(2, sc(3.5));
     ctx.stroke();
 
-    // CRT screen
-    const scrX1 = tvPad - sc(10);
-    const scrY1 = tvY1 + tvPad - sc(10);
-    const scrX2 = scrX1 + qrW + sc(20);
-    const scrY2 = scrY1 + qrH + sc(20);
-    ctx.fillStyle = '#282828';
+    // Recessed CRT bezel & bright curved white screen framing QR
+    const scrX1 = cabX1 + pad;
+    const scrY1 = cabY1 + pad;
+    const scrW = qrW + bezPad * 2;
+    ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.roundRect(scrX1, scrY1, scrX2 - scrX1, scrY2 - scrY1, sc(15));
+    ctx.roundRect(scrX1, scrY1, scrW, scrH, sc(16));
     ctx.fill();
 
-    ctx.drawImage(baseCanvas, tvPad, tvY1 + tvPad);
+    const matPad = sc(6);
+    const qrX = scrX1 + bezPad;
+    const qrY = scrY1 + bezPad;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(10));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
-    // Control panel dials & speaker grill
-    const dialCx = scrX2 + Math.floor(panelW / 2);
-    const dialY = scrY1 + sc(30);
-    ctx.fillStyle = '#646464';
-    ctx.beginPath(); ctx.arc(dialCx, dialY + sc(15), sc(15), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(dialCx, dialY + sc(75), sc(15), 0, Math.PI * 2); ctx.fill();
+    // Control panel recessed well (twin rotary knobs + speaker louvres)
+    const pnlX = scrX1 + scrW + sc(8);
+    const pnlW = panelW - sc(12);
+    ctx.fillStyle = shadeHex(frameColor, -22);
+    ctx.beginPath();
+    ctx.roundRect(pnlX, scrY1, pnlW, scrH, sc(10));
+    ctx.fill();
 
-    ctx.strokeStyle = '#1e0f0a';
-    ctx.lineWidth = Math.max(1, sc(3));
-    const grillY = dialY + sc(120);
+    const dialCx = pnlX + pnlW / 2;
+    const knobR = Math.min(sc(14), Math.max(sc(9), Math.round(pnlW * 0.24)));
+    for (const dy of [scrY1 + sc(26), scrY1 + sc(66)]) {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(dialCx, dy, knobR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(dialCx, dy, knobR * 0.58, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = Math.max(1.5, sc(2));
+      ctx.beginPath(); ctx.moveTo(dialCx, dy - knobR * 0.48); ctx.lineTo(dialCx + sc(3), dy); ctx.stroke();
+    }
+
+    const grillTop = Math.min(scrY1 + scrH - sc(46), scrY1 + sc(96));
+    ctx.strokeStyle = shadeHex(frameColor, -55);
+    ctx.lineWidth = Math.max(1.5, sc(2.5));
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
-      ctx.moveTo(dialCx - sc(15), grillY + i * sc(8));
-      ctx.lineTo(dialCx + sc(15), grillY + i * sc(8));
+      ctx.moveTo(dialCx - pnlW * 0.28, grillTop + i * sc(8));
+      ctx.lineTo(dialCx + pnlW * 0.28, grillTop + i * sc(8));
       ctx.stroke();
     }
 
-    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, newW - sc(40), textSize, fontName);
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, (scrY2 + newH) / 2);
+    if (text) {
+      const banBg = shadeHex(frameColor, -30);
+      const banY = scrY1 + scrH + Math.round(pad * 0.65);
+      const banW = cabW - pad * 2;
+      const banX = cabX1 + pad;
+      ctx.fillStyle = banBg;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, labelH, Math.min(sc(8), labelH / 2));
+      ctx.fill();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, banBg);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + labelH / 2);
+    }
     return out;
   }
 
   // 50. magic_mirror
   if (textStyle === 'magic_mirror') {
-    const newW = qrW + pad * 4;
-    const newH = qrH + pad * 5 + sc(100);
+    const newW = qrW + pad * 5;
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad - sc(12), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.4) : 0;
+    const crownH = sc(28);
+    const frameThick = sc(16);
+    const innerArchTop = pad + crownH + frameThick;
+    const archR = Math.floor((newW - pad * 2) / 2);
+    const innerArchR = archR - frameThick;
+    const qrY = innerArchTop + Math.max(sc(22), Math.round(innerArchR * 0.24));
+    const sillBot = qrY + qrH + pad * 1.4 + (text ? labelH * 0.45 : sc(10));
+    const newH = Math.ceil(sillBot + (text ? labelH * 0.65 : sc(12)) + pad);
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -2046,58 +2278,105 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const gold = 'rgb(212, 175, 55)';
+    const cx = Math.floor(newW / 2);
     const mx1 = pad;
-    const my1 = sc(80);
     const mx2 = newW - pad;
-    const my2 = newH - pad;
+    const archCy = pad + crownH + archR;
 
-    // Gold ornate mirror frame
-    ctx.fillStyle = gold;
-    ctx.beginPath();
-    ctx.arc(newW / 2, my1 + (mx2 - mx1) / 2, (mx2 - mx1) / 2, Math.PI, 0);
-    ctx.lineTo(mx2, my2);
-    ctx.lineTo(mx1, my2);
-    ctx.closePath();
-    ctx.fill();
-
-    // Inner mirror
-    const gx1 = mx1 + sc(20);
-    const gy1 = my1 + sc(20);
-    const gx2 = mx2 - sc(20);
-    const gy2 = my2 - sc(20);
+    // Ornate crown finial spire above mirror arch
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.arc(newW / 2, gy1 + (gx2 - gx1) / 2, (gx2 - gx1) / 2, Math.PI, 0);
-    ctx.lineTo(gx2, gy2);
-    ctx.lineTo(gx1, gy2);
+    ctx.moveTo(cx - sc(28), pad + crownH + sc(6));
+    ctx.quadraticCurveTo(cx - sc(14), pad + sc(10), cx, pad + sc(2));
+    ctx.quadraticCurveTo(cx + sc(14), pad + sc(10), cx + sc(28), pad + crownH + sc(6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.35);
+    ctx.beginPath(); ctx.arc(cx, pad + sc(7), sc(4), 0, Math.PI * 2); ctx.fill();
+
+    // Sculpted arched mirror outer frame + beveled accent trim
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.arc(cx, archCy, archR, Math.PI, 0);
+    ctx.lineTo(mx2, sillBot);
+    ctx.lineTo(mx1, sillBot);
     ctx.closePath();
     ctx.fill();
 
-    // Gold crown medallion at top
-    ctx.fillStyle = gold;
+    ctx.strokeStyle = mixHex('#ffffff', frameColor, 0.4);
+    ctx.lineWidth = Math.max(2, sc(2.5));
     ctx.beginPath();
-    ctx.ellipse(newW / 2, sc(60), sc(60), sc(40), 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(cx, archCy, archR - sc(6), Math.PI, 0);
+    ctx.lineTo(mx2 - sc(6), sillBot - sc(6));
+    ctx.lineTo(mx1 + sc(6), sillBot - sc(6));
+    ctx.closePath();
+    ctx.stroke();
 
+    // Reflective mirror glass well + clipped diagonal sheen lines
+    const gx1 = mx1 + frameThick;
+    const gx2 = mx2 - frameThick;
+    const gBot = sillBot - frameThick;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, archCy, innerArchR, Math.PI, 0);
+    ctx.lineTo(gx2, gBot);
+    ctx.lineTo(gx1, gBot);
+    ctx.closePath();
+    ctx.fillStyle = mixHex('#eef2ff', frameColor, 0.14);
+    ctx.fill();
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+    ctx.beginPath();
+    ctx.moveTo(gx1, archCy - innerArchR * 0.2);
+    ctx.lineTo(gx1 + sc(58), innerArchTop - sc(10));
+    ctx.lineTo(gx1 + sc(86), innerArchTop - sc(10));
+    ctx.lineTo(gx1, archCy + sc(12));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Crisp white QR plate centered inside mirror glass
+    const matPad = sc(6);
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = gy1 + Math.floor((gy2 - gy1 - qrH) / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(8));
+    ctx.fill();
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, sc(100), textSize, fontName);
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, sc(60));
+    // Sculpted plaque at base sill holding legible CTA
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const plqW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.2, qrW + pad * 0.8));
+      const plqX = Math.floor(cx - plqW / 2);
+      const plqY = Math.floor(sillBot - labelH * 0.45);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(plqX, plqY + sc(3), plqW, labelH, labelH / 2);
+      ctx.fill();
+
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(plqX, plqY, plqW, labelH, labelH / 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, sc(2.2));
+      ctx.stroke();
+
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, plqY + labelH / 2);
+    }
     return out;
   }
 
   // 51. open_book
   if (textStyle === 'open_book') {
-    const newW = qrW * 2 + pad * 4;
-    const newH = qrH + pad * 3;
+    const newW = qrW * 2 + pad * 5;
+    const newH = qrH + pad * 3.5;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -2105,71 +2384,102 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Cover
+    const cx = Math.floor(newW / 2);
+    const covPad = sc(10);
+    // Hardcover cloth/leather binding backing
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(sc(10), sc(10), newW - sc(20), newH - sc(20), sc(15));
+    ctx.roundRect(covPad, covPad, newW - covPad * 2, newH - covPad * 2, sc(12));
     ctx.fill();
+    ctx.strokeStyle = shadeHex(frameColor, -34);
+    ctx.lineWidth = Math.max(2, sc(3));
+    ctx.stroke();
 
-    // Left page
-    const lx1 = sc(25);
-    const ly1 = sc(25);
-    const lx2 = Math.floor(newW / 2) - sc(5);
-    const ly2 = newH - sc(25);
-    ctx.fillStyle = '#fdf5e6';
+    // Stacked page edges under pages
+    const pageM = sc(20);
+    const spineW = sc(8);
+    ctx.fillStyle = '#e2d9c8';
     ctx.beginPath();
-    ctx.roundRect(lx1, ly1, lx2 - lx1, ly2 - ly1, sc(10));
+    ctx.roundRect(pageM - sc(4), pageM + sc(3), newW - (pageM - sc(4)) * 2, newH - pageM * 2, sc(6));
     ctx.fill();
 
-    // Right page
-    const rx1 = Math.floor(newW / 2) + sc(5);
-    const ry1 = sc(25);
-    const rx2 = newW - sc(25);
-    const ry2 = newH - sc(25);
+    // Left & right ivory book pages
+    const lx1 = pageM;
+    const ly1 = pageM;
+    const lx2 = cx - Math.floor(spineW / 2);
+    const ly2 = newH - pageM;
+    const rx1 = cx + Math.floor(spineW / 2);
+    const ry1 = pageM;
+    const rx2 = newW - pageM;
+    const ry2 = newH - pageM;
+
+    ctx.fillStyle = '#fffdf7';
     ctx.beginPath();
-    ctx.roundRect(rx1, ry1, rx2 - rx1, ry2 - ry1, sc(10));
+    ctx.roundRect(lx1, ly1, lx2 - lx1, ly2 - ly1, [sc(6), sc(2), sc(2), sc(6)]);
+    ctx.roundRect(rx1, ry1, rx2 - rx1, ry2 - ry1, [sc(2), sc(6), sc(6), sc(2)]);
     ctx.fill();
 
-    // Center spine
-    ctx.fillStyle = 'rgb(200, 190, 175)';
-    ctx.fillRect(Math.floor(newW / 2) - sc(5), sc(20), sc(10), newH - sc(40));
+    // Center spine gutter shadow + ribbon bookmark at bottom spine
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+    ctx.fillRect(cx - Math.floor(spineW / 2), ly1, spineW, ly2 - ly1);
+    ctx.fillStyle = shadeHex(frameColor, -22);
+    ctx.beginPath();
+    ctx.moveTo(cx - sc(8), ly2 - sc(2));
+    ctx.lineTo(cx + sc(8), ly2 - sc(2));
+    ctx.lineTo(cx + sc(8), ly2 + sc(14));
+    ctx.lineTo(cx, ly2 + sc(8));
+    ctx.lineTo(cx - sc(8), ly2 + sc(14));
+    ctx.closePath();
+    ctx.fill();
 
-    const qx = rx1 + Math.floor((rx2 - rx1 - qrW) / 2);
-    const qy = ry1 + Math.floor((ry2 - ry1 - qrH) / 2);
+    // Crisp white QR frame on right page
+    const qx = Math.floor(rx1 + (rx2 - rx1 - qrW) / 2);
+    const qy = Math.floor(ry1 + (ry2 - ry1 - qrH) / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qx - sc(4), qy - sc(4), qrW + sc(8), qrH + sc(8));
     ctx.drawImage(baseCanvas, qx, qy);
 
-    // Multi-line wrapped text on left page matching Python's textwrap width=15
+    // Decorative editorial plaque on left page holding readable text
+    const leftW = lx2 - lx1;
+    const leftCx = Math.floor((lx1 + lx2) / 2);
+    const leftCy = Math.floor((ly1 + ly2) / 2);
+    // Faint ruled book page header & footer rules
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.25);
+    ctx.fillRect(lx1 + sc(22), ly1 + sc(22), leftW - sc(44), Math.max(1, sc(2)));
+    ctx.fillRect(lx1 + sc(22), ly2 - sc(22), leftW - sc(44), Math.max(1, sc(2)));
+
     if (text) {
       const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-      const fontSize = fitFontSize(dummyCtx, text, lx2 - lx1 - sc(40), textSize, fontName);
+      const cardW = leftW - sc(32);
+      const fontSize = fitFontSize(dummyCtx, text, cardW - sc(20), textSize, fontName);
+      const cardH = Math.min(ly2 - ly1 - sc(64), Math.max(sc(64), fontSize + pad * 2));
+      const cardX = Math.floor(leftCx - cardW / 2);
+      const cardY = Math.floor(leftCy - cardH / 2);
+
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, sc(10));
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = Math.max(1, sc(1.5));
+      ctx.beginPath();
+      ctx.roundRect(cardX + sc(4), cardY + sc(4), cardW - sc(8), cardH - sc(8), sc(6));
+      ctx.stroke();
+
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-
-      // 15-char line wrapper
-      const words = text.split(' ');
-      const lines: string[] = [];
-      let curLine = '';
-      for (const w of words) {
-        if (!curLine) {
-          curLine = w;
-        } else if ((curLine + ' ' + w).length <= 15) {
-          curLine += ' ' + w;
-        } else {
-          lines.push(curLine);
-          curLine = w;
-        }
-      }
-      if (curLine) lines.push(curLine);
-
-      let lineY = ly1 + sc(50);
-      for (const line of lines) {
-        ctx.fillText(line, (lx1 + lx2) / 2, lineY);
-        lineY += fontSize + sc(10);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, leftCx, leftCy);
+    } else {
+      ctx.fillStyle = hexToRgbaStr(frameColor, 0.2);
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.roundRect(lx1 + sc(28), leftCy + i * sc(18), leftW - sc(56), sc(4), sc(2));
+        ctx.fill();
       }
     }
-
     return out;
   }
 

@@ -35,9 +35,6 @@ ContourCmd = Tuple[Any, ...]
 _MANIFEST_PATH = Path(__file__).resolve().parents[2] / "assets" / "silhouettes_manifest.json"
 
 _OVERFLOW_DOT_STYLES = frozenset({
-    "isometric_3d",
-    "love_gifts",
-    "music_notes",
     "leaf_connect",
     "circuit_bridge",
     "shield_connect",

@@ -17,11 +17,8 @@ export const DOT_STYLES = [
   "rounded_plus",
   "sheared",
   "bevel",
-  "scalloped",
   "stepped",
   "squircle",
-  "target_bullseye",
-  "diamond_target",
   "dotted_cross",
   "arrow",
   "gear_dot",
@@ -44,12 +41,6 @@ export const DOT_STYLES = [
   "leaf_connect",
   "circuit_bridge",
   "block_bridge",
-  // Glyph-Matrix & 3D Print Shaders
-  "love_gifts",
-  "music_notes",
-  "binary_bits",
-  "crypto_glyphs",
-  "isometric_3d",
 ];
 export const EYE_FRAME_STYLES = [
   // Normal

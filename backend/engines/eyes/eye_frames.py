@@ -349,24 +349,24 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
         draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
         draw_crystal_frame_func(draw, px, py, s, eye_rgb + (255,))
     elif eye_frame_style == "squircle":
-        draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(2.5*s), fill=eye_rgb)
-        draw.rounded_rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], radius=int(1.5*s), fill=(255,255,255))
+        draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(2.5*s), fill=eye_rgb + (255,))
+        draw.rounded_rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], radius=int(1.5*s), fill=bg + (255,))
     elif eye_frame_style == "notched_ring":
-        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb)
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=(255,255,255))
+        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
+        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
         cx, cy = px + 3.5*s, py + 3.5*s
-        draw.rectangle([cx - 0.4*s, py, cx + 0.4*s, py + 0.8*s], fill=(255,255,255))
-        draw.rectangle([cx - 0.4*s, py + 6.2*s, cx + 0.4*s, py + 7*s], fill=(255,255,255))
-        draw.rectangle([px, cy - 0.4*s, px + 0.8*s, cy + 0.4*s], fill=(255,255,255))
-        draw.rectangle([px + 6.2*s, cy - 0.4*s, px + 7*s, cy + 0.4*s], fill=(255,255,255))
+        draw.rectangle([cx - 0.4*s, py, cx + 0.4*s, py + 0.8*s], fill=bg + (255,))
+        draw.rectangle([cx - 0.4*s, py + 6.2*s, cx + 0.4*s, py + 7*s], fill=bg + (255,))
+        draw.rectangle([px, cy - 0.4*s, px + 0.8*s, cy + 0.4*s], fill=bg + (255,))
+        draw.rectangle([px + 6.2*s, cy - 0.4*s, px + 7*s, cy + 0.4*s], fill=bg + (255,))
     elif eye_frame_style == "circuit_trace":
         out_pts = [
             (px, py), (px + 5.5*s, py), (px + 7*s, py + 1.5*s), (px + 7*s, py + 7*s),
             (px + 1.5*s, py + 7*s), (px, py + 5.5*s)
         ]
-        draw.polygon(out_pts, fill=eye_rgb)
-        draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=(255,255,255))
-        draw.rectangle([px + 2*s, py, px + 3.5*s, py + 0.8*s], fill=(255,255,255))
+        draw.polygon(out_pts, fill=eye_rgb + (255,))
+        draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
+        draw.rectangle([px + 2*s, py, px + 3.5*s, py + 0.8*s], fill=bg + (255,))
     elif eye_frame_style == "fluted_bezel":
         pts = []
         cx, cy = px + 3.5*s, py + 3.5*s
@@ -378,8 +378,8 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
             x = cx + r * math.cos(rad)
             y = cy + r * math.sin(rad)
             pts.append((x, y))
-        draw.polygon(pts, fill=eye_rgb)
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=(255,255,255))
+        draw.polygon(pts, fill=eye_rgb + (255,))
+        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
     elif eye_frame_style == "cushion_cut":
         pts = []
         steps = 20
@@ -398,8 +398,8 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
         pts.extend(curve_edge((7, 0), (7, 7), (1, 0)))
         pts.extend(curve_edge((7, 7), (0, 7), (0, 1)))
         pts.extend(curve_edge((0, 7), (0, 0), (-1, 0)))
-        draw.polygon(pts, fill=eye_rgb)
-        draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=(255,255,255))
+        draw.polygon(pts, fill=eye_rgb + (255,))
+        draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
     elif eye_frame_style == "hex_nut":
         pts = []
         cx, cy = px + 3.5*s, py + 3.5*s
@@ -408,17 +408,17 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
             x = cx + 3.5 * s * math.cos(rad)
             y = cy + 3.5 * s * math.sin(rad)
             pts.append((x, y))
-        draw.polygon(pts, fill=eye_rgb)
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=(255,255,255))
+        draw.polygon(pts, fill=eye_rgb + (255,))
+        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
     elif eye_frame_style == "split_crosshairs":
-        draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb)
-        draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=(255,255,255))
+        draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
+        draw.rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
         cx, cy = px + 3.5*s, py + 3.5*s
         gap = 0.3 * s
-        draw.rectangle([cx - gap, py, cx + gap, py + 1.2*s], fill=(255,255,255))
-        draw.rectangle([cx - gap, py + 5.8*s, cx + gap, py + 7*s], fill=(255,255,255))
-        draw.rectangle([px, cy - gap, px + 1.2*s, cy + gap], fill=(255,255,255))
-        draw.rectangle([px + 5.8*s, cy - gap, px + 7*s, cy + gap], fill=(255,255,255))
+        draw.rectangle([cx - gap, py, cx + gap, py + 1.2*s], fill=bg + (255,))
+        draw.rectangle([cx - gap, py + 5.8*s, cx + gap, py + 7*s], fill=bg + (255,))
+        draw.rectangle([px, cy - gap, px + 1.2*s, cy + gap], fill=bg + (255,))
+        draw.rectangle([px + 5.8*s, cy - gap, px + 7*s, cy + gap], fill=bg + (255,))
     elif eye_frame_style == "camera_lens":
         draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
         draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))

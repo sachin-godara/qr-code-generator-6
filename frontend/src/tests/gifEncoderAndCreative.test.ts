@@ -11,7 +11,7 @@ import { ANIMATION_SPEED_MS, prepareAnimationCache, renderAnimatedFrameFromCache
 import { calculateScannability } from '@/utils/scannability';
 import { defaultSettings } from '@/types/qr';
 
-const NEW_DOTS = ['love_gifts', 'music_notes', 'binary_bits', 'crypto_glyphs', 'isometric_3d'] as const;
+const NEW_DOTS = ['block_bridge', 'squircle', 'bevel'] as const;
 const NEW_EYES = ['basketball', 'soccer_ball', 'vinyl_disc', 'compass_rose', 'target_crosshair', 'coffee_bean_eye'] as const;
 const NEW_TEMPLATES = [
   'Neon Synthwave GIF',
@@ -95,7 +95,7 @@ describe('Option D (Animated GIF89a) & Creative Pack', () => {
     expect(gradBytes[gradBytes.length - 1]).toBe(0x3b);
   });
 
-  it('registers all glyph/3D dot drawers and motif eye/eyeball renderers without errors', () => {
+  it('registers creative dot drawers and motif eye/eyeball renderers without errors', () => {
     const ctx = createMockCtx();
     const neighbors = { n: false, s: false, e: false, w: false, nw: false, ne: false, sw: false, se: false };
 
@@ -130,7 +130,7 @@ describe('Option D (Animated GIF89a) & Creative Pack', () => {
 
     const cfg = buildCanvasQRConfig({
       ...defaultSettings,
-      dots_style: 'isometric_3d',
+      dots_style: 'block_bridge',
       eye_frame_style: 'basketball',
       eyeball_style: 'basketball',
       effect_risograph: true,
@@ -144,7 +144,7 @@ describe('Option D (Animated GIF89a) & Creative Pack', () => {
 
     const scan = calculateScannability({
       ...defaultSettings,
-      dots_style: 'isometric_3d',
+      dots_style: 'rounded',
       eye_frame_style: 'basketball',
       eyeball_style: 'basketball',
       animation_style: 'cyber_glitch',

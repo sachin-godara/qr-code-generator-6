@@ -29,11 +29,9 @@ MOTIF_EYES = [
 ]
 
 CREATIVE_DOTS = [
-    "love_gifts",
-    "music_notes",
-    "binary_bits",
-    "crypto_glyphs",
-    "isometric_3d",
+    "block_bridge",
+    "squircle",
+    "bevel",
 ]
 
 
@@ -61,7 +59,7 @@ def test_motif_eyes_decode_clean_and_blurred(eye_style):
 
 
 @pytest.mark.parametrize("dot_style", CREATIVE_DOTS)
-def test_glyph_and_3d_dots_decode_clean_and_blurred(dot_style):
+def test_creative_dots_decode_clean_and_blurred(dot_style):
     assert dot_style in MODULE_DRAWER_REGISTRY
     payload = f"https://generatecustomqr.com/dot/{dot_style}"
     params = {
@@ -88,7 +86,7 @@ def test_glyph_and_3d_dots_decode_clean_and_blurred(dot_style):
 def test_risograph_cmyk_print_effect_renders_and_decodes(bg_transparent):
     payload = "https://generatecustomqr.com/risograph-print"
     base_params = {
-        "dots_style": "love_gifts",
+        "dots_style": "heart",
         "dots_color": "#831843",
         "bg_color": "#ffffff",
         "bg_transparent": bg_transparent,
@@ -164,7 +162,7 @@ def test_option_d_gif_every_frame_is_scannable(animation_style):
 def test_gif_endpoint_and_speed_timings(speed, expected_ms):
     payload = {
         "data": "https://generatecustomqr.com/api-gif-test",
-        "dots_style": "isometric_3d",
+        "dots_style": "block_bridge",
         "dots_color": "#0f172a",
         "bg_color": "#ffffff",
         "effect_risograph": True,

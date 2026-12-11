@@ -1,6 +1,14 @@
 import { createCanvas, type AnyCanvas } from '../canvasFactory';
 import { SILHOUETTE_SPECS } from '../silhouetteData';
-import { fitFontSize, getCanvasFont, hexToRgb, hexToRgbaStr, shadeHex } from './colorAndFontUtils';
+import {
+  fitFontSize,
+  getCanvasFont,
+  hexToRgb,
+  hexToRgbaStr,
+  shadeHex,
+  mixHex,
+  ensureReadableInkHex,
+} from './colorAndFontUtils';
 import type { TextFrameParams } from './textTypes';
 
 export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null {
@@ -333,14 +341,14 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
   // 7. chat_bubble
   if (textStyle === 'chat_bubble') {
-    const tailH = 24;
-    const headerH = 45;
+    const tailH = sc(24);
+    const headerH = sc(40);
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - 20, textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + tailH + labelH + headerH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(24), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + pad * 1.6 : pad;
+    const newH = qrH + pad * 3.5 + tailH + labelH + headerH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -352,105 +360,124 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const by1 = pad;
     const bx2 = newW - pad;
     const by2 = newH - pad - tailH;
-    const bt = borderThickness > 0 ? borderThickness : 8;
+    const bt = Math.max(sc(4), borderThickness > 0 ? Math.round(borderThickness * 0.7) : sc(6));
+    const bRad = Math.max(sc(14), cornerRadius);
 
-    // Balloon body & tail
+    // Unified two-pass bubble body + curved messenger tail
+    const drawBubbleShape = (ins: number) => {
+      const x1 = bx1 + ins;
+      const y1 = by1 + ins;
+      const x2 = bx2 - ins;
+      const y2 = by2 - ins;
+      const r = Math.max(sc(4), bRad - ins);
+      const txTip = bx2 - sc(20) - ins * 0.4;
+      const tyTip = newH - pad - ins * 1.3;
+      const txStart = bx2 - sc(56);
+      const txEnd = bx2 - sc(24) - ins;
+      ctx.beginPath();
+      ctx.moveTo(x1 + r, y1);
+      ctx.lineTo(x2 - r, y1);
+      ctx.quadraticCurveTo(x2, y1, x2, y1 + r);
+      ctx.lineTo(x2, y2 - r);
+      ctx.quadraticCurveTo(x2, y2, Math.max(txEnd, x2 - r), y2);
+      ctx.lineTo(txEnd, y2);
+      ctx.quadraticCurveTo(txEnd + sc(2), tyTip - sc(4), txTip, tyTip);
+      ctx.quadraticCurveTo(txStart + sc(10), y2 + sc(4), txStart, y2);
+      ctx.lineTo(x1 + r, y2);
+      ctx.quadraticCurveTo(x1, y2, x1, y2 - r);
+      ctx.lineTo(x1, y1 + r);
+      ctx.quadraticCurveTo(x1, y1, x1 + r, y1);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = frameColor;
+    drawBubbleShape(0);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    drawBubbleShape(bt);
+    ctx.fill();
+
+    // Language-neutral messenger header bar (avatar + typing dots + online status dot)
+    const hdrX = bx1 + bt;
+    const hdrY = by1 + bt;
+    const hdrW = bx2 - bx1 - bt * 2;
+    const hdrR = Math.max(0, bRad - bt);
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(bx1, by1, bx2 - bx1, by2 - by1, cornerRadius);
+    ctx.roundRect(hdrX, hdrY, hdrW, headerH, [hdrR, hdrR, 0, 0]);
     ctx.fill();
 
+    const hdrCy = hdrY + headerH / 2;
+    // Mini avatar circle + shoulders
+    const avX = hdrX + sc(22);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
     ctx.beginPath();
-    ctx.moveTo(bx2 - 50, by2 - 2);
-    ctx.lineTo(bx2 - 20, newH - pad);
-    ctx.lineTo(bx2 - 20, by2 - 2);
-    ctx.closePath();
+    ctx.arc(avX, hdrCy, sc(11), 0, Math.PI * 2);
     ctx.fill();
-
-    // Inner white body & tail
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(bx1 + bt, by1 + bt, bx2 - bx1 - bt * 2, by2 - by1 - bt * 2, Math.max(0, cornerRadius - bt));
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(bx2 - 50 + bt, by2 - bt);
-    ctx.lineTo(bx2 - 20 - bt, newH - pad - bt * 2);
-    ctx.lineTo(bx2 - 20 - bt, by2 - bt);
-    ctx.closePath();
-    ctx.fill();
-
-    // 3. Draw colored Chat Header at top
-    const hdrY1 = by1 + bt;
-    const hdrY2 = hdrY1 + headerH;
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(bx1 + bt, hdrY1, bx2 - bx1 - bt * 2, headerH, [Math.max(0, cornerRadius - bt), Math.max(0, cornerRadius - bt), 0, 0]);
-    ctx.fill();
-
-    // 4. Support Icon (small white bubble) in header
-    const iconCx = bx1 + bt + 25;
-    const iconCy = hdrY1 + Math.floor(headerH / 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(iconCx, iconCy, 10, 8, 0, 0, Math.PI * 2);
+    ctx.arc(avX, hdrCy - sc(2.5), sc(3.5), 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(iconCx - 6, iconCy + 6);
-    ctx.lineTo(iconCx - 10, iconCy + 10);
-    ctx.lineTo(iconCx - 2, iconCy + 8);
-    ctx.closePath();
+    ctx.arc(avX, hdrCy + sc(6.5), sc(6), Math.PI, 0);
     ctx.fill();
 
-    // 5. "Support Online" text in header
-    ctx.font = getCanvasFont(fontName, 14);
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Support Online', iconCx + 18, iconCy);
+    // Typing dots (...)
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.55 + i * 0.2})`;
+      ctx.beginPath();
+      ctx.arc(avX + sc(22) + i * sc(10), hdrCy, Math.max(1.5, sc(2.8)), 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // 6. Green Status Dot in header
-    const dotCx = bx2 - bt - 20;
-    const dotCy = hdrY1 + Math.floor(headerH / 2);
-    ctx.fillStyle = '#2ecc71';
+    // Green online indicator dot with subtle ring
+    const dotX = bx2 - bt - sc(20);
+    ctx.fillStyle = '#22c55e';
     ctx.beginPath();
-    ctx.arc(dotCx, dotCy, 5, 0, Math.PI * 2);
+    ctx.arc(dotX, hdrCy, Math.max(3, sc(5.5)), 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = Math.max(1, sc(1.6));
+    ctx.stroke();
 
-    // Paste QR
+    // QR centered inside chat body
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = hdrY2 + Math.floor((by2 - hdrY2 - labelH - qrH) / 2) + 10;
+    const bodyTop = hdrY + headerH;
+    const bodyBot = text ? by2 - bt - labelH - sc(8) : by2 - bt;
+    const qrY = Math.floor(bodyTop + (bodyBot - bodyTop - qrH) / 2);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    // Chat bubble label pill at bottom
+    // Pill CTA inside bubble
     if (text) {
       ctx.font = getCanvasFont(fontName, fontSize);
       const tw = ctx.measureText(text).width;
-      const lblW = Math.max(tw + pad * 2, 130);
-      const lblX1 = Math.floor((newW - lblW) / 2);
-      const lblY1 = by2 - labelH;
+      const lblW = Math.min(hdrW - sc(16), Math.max(tw + pad * 2.2, sc(120)));
+      const lblX = Math.floor((newW - lblW) / 2);
+      const lblY = by2 - bt - labelH - sc(4);
+      const pillH = labelH - sc(4);
       ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(lblX1, lblY1 - Math.floor(bt / 2), lblW, labelH - Math.floor(bt / 2), 12);
+      ctx.roundRect(lblX, lblY, lblW, pillH, pillH / 2);
       ctx.fill();
 
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, lblY1 + Math.floor(labelH / 2) - Math.floor(bt / 4));
+      ctx.fillText(text, newW / 2, lblY + pillH / 2);
     }
     return out;
   }
 
   // 8. browser_window
   if (textStyle === 'browser_window') {
-    const headerH = sc(55);
+    const headerH = sc(50);
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + headerH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + pad * 1.8 : 0;
+    const newH = qrH + pad * 3.5 + headerH + labelH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -460,87 +487,123 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
     const cardX1 = pad;
     const cardY1 = pad;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
-    const bRad = sc(15);
+    const cardW = newW - pad * 2;
+    const cardH = newH - pad * 2;
+    const bRad = Math.max(sc(12), cornerRadius);
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.55)) : 0;
 
-    if (borderThickness > 0) {
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, bRad);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness,
-        cardY1 + borderThickness,
-        cardX2 - cardX1 - borderThickness * 2,
-        cardY2 - cardY1 - borderThickness * 2,
-        Math.max(0, bRad - borderThickness)
-      );
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, bRad);
-      ctx.fill();
-    }
+    // Subtle soft shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.1)';
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1 + sc(4), cardW, cardH, bRad);
+    ctx.fill();
 
-    // Browser Header
-    const headerY1 = cardY1 + borderThickness;
-    const headerY2 = headerY1 + headerH;
-    ctx.fillStyle = '#f4f4f5';
-    ctx.fillRect(cardX1 + borderThickness, headerY1, cardX2 - cardX1 - borderThickness * 2, headerH);
+    // Window body
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, cardW, cardH, bRad);
+    ctx.fill();
 
-    // macOS window dots
-    const cy = headerY1 + Math.floor(headerH / 2);
-    const dots = ['#FF5F56', '#FFBD2E', '#27C93F'];
-    dots.forEach((c, i) => {
+    const inX = cardX1 + bt;
+    const inY = cardY1 + bt;
+    const inW = cardW - bt * 2;
+    const inR = Math.max(0, bRad - bt);
+
+    // Tinted browser chrome header
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.1);
+    ctx.beginPath();
+    ctx.roundRect(inX, inY, inW, headerH, [inR, inR, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.22);
+    ctx.fillRect(inX, inY + headerH - Math.max(1, sc(1.5)), inW, Math.max(1, sc(1.5)));
+
+    // macOS traffic lights
+    const cy = inY + Math.floor(headerH / 2);
+    const dotR = Math.max(2, sc(4.8));
+    ['#FF5F56', '#FFBD2E', '#27C93F'].forEach((c, i) => {
       ctx.fillStyle = c;
       ctx.beginPath();
-      ctx.arc(cardX1 + borderThickness + sc(20) + i * sc(16), cy, Math.max(1, sc(5)), 0, Math.PI * 2);
+      ctx.arc(inX + sc(18) + i * sc(15), cy, dotR, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Address bar
-    const addrX1 = cardX1 + borderThickness + sc(70);
-    const addrX2 = cardX2 - borderThickness - sc(20);
+    // Sleek URL bar with mini lock glyph + URL shimmer line
+    const addrX1 = inX + sc(64);
+    const addrW = Math.max(sc(40), inX + inW - sc(16) - addrX1);
+    const addrH = sc(24);
+    const addrY = cy - addrH / 2;
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#cccccc';
-    ctx.lineWidth = Math.max(1, sc(1));
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.25);
+    ctx.lineWidth = Math.max(1, sc(1.2));
     ctx.beginPath();
-    ctx.roundRect(addrX1, cy - sc(10), addrX2 - addrX1, sc(20), sc(6));
+    ctx.roundRect(addrX1, addrY, addrW, addrH, addrH / 2);
     ctx.fill();
     ctx.stroke();
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = headerY2 + Math.floor((cardY2 - borderThickness - headerY2 - labelH - qrH) / 2) + sc(10);
-    ctx.drawImage(baseCanvas, qrX, qrY);
-
-    const lblY1 = cardY2 - borderThickness - labelH;
-    ctx.fillStyle = frameColor;
+    // Mini padlock inside address bar
+    const lkX = addrX1 + sc(10);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = Math.max(1, sc(1.3));
     ctx.beginPath();
-    ctx.roundRect(cardX1 + borderThickness, lblY1, cardX2 - cardX1 - borderThickness * 2, labelH, sc(10));
+    ctx.arc(lkX + sc(3), cy - sc(1.5), sc(2.6), Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(lkX, cy - sc(1), sc(6), sc(5));
+
+    // URL skeleton bar
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.roundRect(lkX + sc(12), cy - sc(2), Math.min(addrW * 0.45, sc(72)), sc(4), sc(2));
     ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+    // Outer window border stroke
+    if (bt > 0) {
+      ctx.strokeStyle = frameColor;
+      ctx.lineWidth = bt;
+      ctx.beginPath();
+      ctx.roundRect(cardX1 + bt / 2, cardY1 + bt / 2, cardW - bt, cardH - bt, bRad);
+      ctx.stroke();
+    }
+
+    const contentTop = inY + headerH;
+    const contentBot = cardY1 + cardH - bt - labelH;
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = Math.floor(contentTop + (contentBot - contentTop - qrH) / 2);
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    if (text) {
+      const lblY = cardY1 + cardH - bt - labelH;
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(inX, lblY, inW, labelH, [0, 0, inR, inR]);
+      ctx.fill();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, lblY + labelH / 2);
+    }
     return out;
   }
 
   // 9. award_badge
   if (textStyle === 'award_badge') {
-    const ribbonH = sc(90);
+    const diag = Math.hypot(qrW, qrH);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, qrW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const circleD = qrH + labelH + pad * 2 + sc(20);
-    const r = Math.floor(circleD / 2);
-    const newW = circleD + pad * 4;
-    const newH = circleD + pad * 4 + ribbonH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW - sc(10), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.1) : 0;
+    const clearance = Math.max(sc(10), Math.round(pad * 0.55));
+    const rInner = Math.ceil(diag / 2 + clearance);
+    const ringW = Math.max(sc(10), Math.round(borderThickness * 1.05));
+    const rOuter = rInner + ringW;
+    const lobeR = Math.max(sc(10), Math.round(rOuter * 0.085));
+    const ribbonH = Math.max(sc(66), Math.round(pad * 3.2));
+    const sideMargin = lobeR + pad;
+    const newW = Math.ceil((rOuter + sideMargin) * 2);
+    const cx = Math.floor(newW / 2);
+    const cy = pad + lobeR + rOuter;
+    const newH = cy + rOuter + ribbonH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -548,72 +611,92 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const ryTop = newH - ribbonH - sc(40);
-    const shadowColor = shadeHex(frameColor, -40);
-    ctx.fillStyle = shadowColor;
+    // Twin folded swallowtail ribbon tails behind bottom of medallion
+    const tailY0 = cy + rOuter * 0.65;
+    const tailY1 = newH - pad;
+    const tailHalf = Math.max(sc(22), Math.round(rOuter * 0.22));
+    const tailSpread = Math.max(sc(42), Math.round(rOuter * 0.42));
 
-    // Left ribbon tail
-    ctx.beginPath();
-    ctx.moveTo(Math.floor(newW / 2) - sc(40), ryTop);
-    ctx.lineTo(Math.floor(newW / 2) - sc(80), newH - pad);
-    ctx.lineTo(Math.floor(newW / 2) - sc(55), newH - pad - sc(15));
-    ctx.lineTo(Math.floor(newW / 2) - sc(25), newH - pad);
-    ctx.lineTo(Math.floor(newW / 2) - sc(10), ryTop);
-    ctx.closePath();
-    ctx.fill();
+    const drawTail = (dir: -1 | 1) => {
+      const innerX = cx + dir * sc(8);
+      const outerX = cx + dir * tailSpread;
+      const midX = (innerX + outerX) / 2;
+      const tipShift = dir * sc(16);
+      ctx.fillStyle = shadeHex(frameColor, -26);
+      ctx.beginPath();
+      ctx.moveTo(innerX, tailY0);
+      ctx.lineTo(outerX, tailY0 - sc(8));
+      ctx.lineTo(outerX + tipShift, tailY1);
+      ctx.lineTo(midX + tipShift * 0.85, tailY1 - sc(16));
+      ctx.lineTo(innerX + tipShift * 0.5, tailY1);
+      ctx.closePath();
+      ctx.fill();
 
-    // Right ribbon tail
-    ctx.beginPath();
-    ctx.moveTo(Math.floor(newW / 2) + sc(10), ryTop);
-    ctx.lineTo(Math.floor(newW / 2) + sc(25), newH - pad);
-    ctx.lineTo(Math.floor(newW / 2) + sc(55), newH - pad - sc(15));
-    ctx.lineTo(Math.floor(newW / 2) + sc(80), newH - pad);
-    ctx.lineTo(Math.floor(newW / 2) + sc(40), ryTop);
-    ctx.closePath();
-    ctx.fill();
+      // Subtle inner fold stripe
+      ctx.fillStyle = shadeHex(frameColor, -45);
+      ctx.beginPath();
+      ctx.moveTo(innerX, tailY0);
+      ctx.lineTo(innerX + dir * tailHalf * 0.35, tailY0);
+      ctx.lineTo(innerX + tipShift * 0.5 + dir * tailHalf * 0.28, tailY1 - sc(4));
+      ctx.lineTo(innerX + tipShift * 0.5, tailY1);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawTail(-1);
+    drawTail(1);
 
-    const cx = Math.floor(newW / 2);
-    const cy = pad * 2 + r;
-
-    // Medallion outer circle
+    // 20-lobe scalloped award rosette perimeter
+    const lobes = 20;
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < lobes; i++) {
+      const a = (i * Math.PI * 2) / lobes;
+      ctx.beginPath();
+      ctx.arc(cx + (rOuter - lobeR * 0.25) * Math.cos(a), cy + (rOuter - lobeR * 0.25) * Math.sin(a), lobeR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Inner gold/light accent ring + crisp white QR medallion well
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.22);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner + sc(4), 0, Math.PI * 2);
     ctx.fill();
 
-    // Inner white circle
-    const innerR = borderThickness > 0 ? Math.max(1, r - borderThickness) : r;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-    ctx.clip();
-
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, newW, newH);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+    ctx.fill();
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cy - r + borderThickness + pad + sc(10);
-    ctx.drawImage(baseCanvas, qrX, qrY);
+    ctx.drawImage(baseCanvas, Math.floor(cx - qrW / 2), Math.floor(cy - qrH / 2));
 
+    // Sculpted floating banner across bottom rim of medallion
     if (text) {
-      const lblY1 = qrY + qrH + sc(15);
       ctx.font = getCanvasFont(fontName, fontSize);
       const tw = ctx.measureText(text).width;
-      const lblW = Math.max(tw + pad * 2, sc(120));
-      const lblX1 = Math.floor((newW - lblW) / 2);
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.4, Math.round(rOuter * 1.15)));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = Math.floor(cy + rOuter - labelH * 0.45);
+      // Banner shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.beginPath();
+      ctx.roundRect(banX, banY + sc(3), banW, labelH, labelH / 2);
+      ctx.fill();
 
       ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(lblX1, lblY1, lblW, labelH, sc(10));
+      ctx.roundRect(banX, banY, banW, labelH, labelH / 2);
       ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, sc(2.5));
+      ctx.stroke();
 
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillText(text, cx, banY + labelH / 2);
     }
-
-    ctx.restore();
     return out;
   }
 
@@ -622,9 +705,9 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(40), textSize, fontName);
-    const labelH = fontSize + pad * 2 + sc(20);
-    const newH = qrH + pad * 4 + labelH;
+    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(32), textSize, fontName);
+    const labelH = fontSize + pad * 1.8;
+    const newH = qrH + pad * 4 + labelH + sc(16);
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -634,34 +717,51 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
     const cardX1 = pad;
     const cardY1 = pad;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
+    const cardW = newW - pad * 2;
+    const cardH = newH - pad * 2;
+    const cRad = Math.max(sc(14), cornerRadius);
 
-    ctx.fillStyle = '#141414';
+    // Rich deep obsidian-tinted card with subtle frameColor accent rim
+    const cardBg = mixHex('#111827', frameColor, 0.18);
+    ctx.fillStyle = cardBg;
     ctx.beginPath();
-    ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, cornerRadius);
+    ctx.roundRect(cardX1, cardY1, cardW, cardH, cRad);
     ctx.fill();
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cardY1 + sc(15);
-    ctx.drawImage(baseCanvas, qrX, qrY);
-
-    const btnX1 = cardX1 + pad;
-    const btnX2 = cardX2 - pad;
-    const btnY1 = qrY + qrH + sc(15);
-    const btnY2 = cardY2 - sc(15);
-
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = Math.max(1, sc(3));
-    ctx.beginPath();
-    ctx.roundRect(btnX1, btnY1, btnX2 - btnX1, btnY2 - btnY1, sc(10));
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.85);
+    ctx.lineWidth = Math.max(2, sc(2.5));
     ctx.stroke();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
+    // Clean white inner QR mat
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = cardY1 + pad;
+    const matPad = sc(6);
     ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, (btnX1 + btnX2) / 2, (btnY1 + btnY2) / 2);
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, Math.max(sc(6), cRad - sc(6)));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    if (text) {
+      const btnX1 = cardX1 + pad;
+      const btnW = cardW - pad * 2;
+      const btnY1 = qrY + qrH + pad + sc(4);
+      const btnH = cardY1 + cardH - pad - btnY1;
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(btnX1, btnY1, btnW, btnH, Math.min(sc(12), btnH / 2));
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = Math.max(1, sc(1.5));
+      ctx.stroke();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, btnY1 + btnH / 2);
+    }
     return out;
   }
 
@@ -1016,10 +1116,12 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + labelH;
-    const yDiv = newH - labelH - Math.floor(pad * 1.5);
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.9) : pad * 2;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.65)) : sc(4);
+    const notchGap = sc(14);
+    const newH = qrH + pad * 3 + notchGap + labelH + pad;
+    const yDiv = pad + pad + qrH + Math.round(notchGap / 2) + sc(6);
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1031,56 +1133,61 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const cardY1 = pad;
     const cardX2 = newW - pad;
     const cardY2 = newH - pad;
+    const tRad = Math.max(sc(10), cornerRadius);
 
+    // Outer white ticket card
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, cornerRadius);
+    ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, tRad);
     ctx.fill();
 
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
+    // Solid bottom ticket stub in frameColor
+    if (text) {
+      const stubY = yDiv + sc(6);
+      const stubH = cardY2 - bt / 2 - stubY;
+      ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness / 2,
-        cardY1 + borderThickness / 2,
-        cardX2 - cardX1 - borderThickness,
-        cardY2 - cardY1 - borderThickness,
-        cornerRadius
-      );
-      ctx.stroke();
+      ctx.roundRect(cardX1 + bt / 2, stubY, cardX2 - cardX1 - bt, stubH, [0, 0, Math.max(0, tRad - bt / 2), Math.max(0, tRad - bt / 2)]);
+      ctx.fill();
     }
 
-    // Cutout notches on left and right
-    const cutR = Math.max(2, sc(16));
+    // Outer border
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
+    ctx.beginPath();
+    ctx.roundRect(cardX1 + bt / 2, cardY1 + bt / 2, cardX2 - cardX1 - bt, cardY2 - cardY1 - bt, tRad);
+    ctx.stroke();
+
+    // Semicircular side tear notches
+    const cutR = Math.max(sc(8), sc(14));
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
     ctx.beginPath(); ctx.arc(cardX1, yDiv, cutR, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(cardX2, yDiv, cutR, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
-      ctx.beginPath(); ctx.arc(cardX1, yDiv, cutR, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cardX2, yDiv, cutR, Math.PI / 2, (3 * Math.PI) / 2); ctx.stroke();
-    }
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
+    ctx.beginPath(); ctx.arc(cardX1, yDiv, cutR, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cardX2, yDiv, cutR, Math.PI / 2, (3 * Math.PI) / 2); ctx.stroke();
 
-    // Dotted division line
-    ctx.fillStyle = frameColor;
-    const dotSpacing = Math.max(4, sc(15));
-    const dotR = Math.max(1, sc(3));
-    for (let x = cardX1 + cutR + sc(4); x < cardX2 - cutR - sc(4); x += dotSpacing) {
+    // Perforation dots along yDiv
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.75);
+    const dotSpacing = Math.max(4, sc(12));
+    const dotR = Math.max(1.5, sc(2.6));
+    for (let x = cardX1 + cutR + sc(8); x < cardX2 - cutR - sc(8); x += dotSpacing) {
       ctx.beginPath(); ctx.arc(x, yDiv, dotR, 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.drawImage(baseCanvas, pad * 2, cardY1 + pad);
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = frameColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, yDiv + labelH / 2 + sc(10));
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, (yDiv + sc(6) + cardY2 - bt / 2) / 2);
+    }
     return out;
   }
 
@@ -1089,9 +1196,9 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 3;
-    const newH = qrH + pad * 5 + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 2.2) : pad * 2;
+    const newH = qrH + pad * 4.5 + labelH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1101,65 +1208,67 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
     const cardX1 = pad;
     const cardY1 = pad;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
-    const pRad = sc(12);
+    const cardW = newW - pad * 2;
+    const cardH = newH - pad * 2;
+    const pRad = sc(8);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, pRad);
-    ctx.fill();
-
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
+    // Elevated drop shadow
+    for (let i = 5; i >= 1; i--) {
+      ctx.fillStyle = `rgba(15, 23, 42, ${(0.05 * (6 - i)) / 2})`;
       ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness / 2,
-        cardY1 + borderThickness / 2,
-        cardX2 - cardX1 - borderThickness,
-        cardY2 - cardY1 - borderThickness,
-        pRad
-      );
-      ctx.stroke();
+      ctx.roundRect(cardX1 - i * 0.5, cardY1 + sc(4) - i * 0.2, cardW + i, cardH + i, pRad + i);
+      ctx.fill();
     }
 
-    // Photo area
-    const photoX1 = pad * 2;
-    const photoY1 = pad * 2;
-    const photoX2 = newW - pad * 2;
-    const photoY2 = newH - pad * 2 - labelH;
+    ctx.fillStyle = '#fdfcfb';
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, cardW, cardH, pRad);
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = Math.max(1.2, sc(1.5));
+    ctx.stroke();
 
-    ctx.fillStyle = '#f5f5f5';
-    ctx.fillRect(photoX1, photoY1, photoX2 - photoX1, photoY2 - photoY1);
+    // Recessed photo well
+    const photoX = pad * 1.75;
+    const photoY = pad * 1.75;
+    const photoW = newW - pad * 3.5;
+    const photoH = newH - pad * 2.5 - labelH;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(photoX, photoY, photoW, photoH);
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.55);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.strokeRect(photoX, photoY, photoW, photoH);
 
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = Math.max(1, Math.floor(borderThickness / 3));
-      ctx.strokeRect(photoX1, photoY1, photoX2 - photoX1, photoY2 - photoY1);
-    }
+    // Inner photo shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+    ctx.fillRect(photoX, photoY, photoW, sc(3));
+    ctx.fillRect(photoX, photoY, sc(2.5), photoH);
 
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = photoY1 + Math.floor((photoY2 - photoY1 - qrH) / 2);
+    const qrY = Math.floor(photoY + (photoH - qrH) / 2);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = frameColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, photoY2 + labelH / 2);
+    if (text) {
+      const inkPref = ensureReadableInkHex(textColor, '#fdfcfb', ensureReadableInkHex(frameColor, '#fdfcfb'));
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = inkPref;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, photoY + photoH + (cardY1 + cardH - (photoY + photoH)) / 2);
+    }
     return out;
   }
 
   // 19. price_tag
   if (textStyle === 'price_tag') {
-    const taperH = sc(65);
+    const stringH = sc(28);
+    const taperH = sc(60);
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + taperH + labelH;
+    const labelH = text ? fontSize + pad * 1.8 : pad * 1.5;
+    const newH = stringH + qrH + pad * 3.5 + taperH + labelH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1167,87 +1276,80 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const yTop = pad + taperH;
+    const yPeak = pad + stringH;
+    const yTop = yPeak + taperH;
     const yBottom = newH - pad;
-    const taperOffset = sc(40);
+    const taperOffset = Math.max(sc(34), Math.round((newW - pad * 2) * 0.16));
+    const bt = borderThickness > 0 ? Math.max(sc(4), Math.round(borderThickness * 0.7)) : 0;
 
-    if (borderThickness > 0) {
-      // Outer polygon in frameColor
+    // Hanging twine cord loop above eyelet
+    const hx = Math.floor(newW / 2);
+    const hy = yPeak + sc(24);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = Math.max(2, sc(2.8));
+    ctx.beginPath();
+    ctx.moveTo(hx - sc(10), sc(6));
+    ctx.quadraticCurveTo(hx, hy - sc(4), hx + sc(10), sc(6));
+    ctx.stroke();
+
+    const traceTag = (ins: number) => {
+      const shOff = Math.round(ins * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(pad + ins, yTop + shOff);
+      ctx.lineTo(hx - taperOffset + shOff, yPeak + ins);
+      ctx.lineTo(hx + taperOffset - shOff, yPeak + ins);
+      ctx.lineTo(newW - pad - ins, yTop + shOff);
+      ctx.lineTo(newW - pad - ins, yBottom - ins);
+      ctx.lineTo(pad + ins, yBottom - ins);
+      ctx.closePath();
+    };
+
+    if (bt > 0) {
       ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.moveTo(pad, yTop);
-      ctx.lineTo(Math.floor(newW / 2) - taperOffset, pad);
-      ctx.lineTo(Math.floor(newW / 2) + taperOffset, pad);
-      ctx.lineTo(newW - pad, yTop);
-      ctx.lineTo(newW - pad, yBottom);
-      ctx.lineTo(pad, yBottom);
-      ctx.closePath();
+      traceTag(0);
       ctx.fill();
-
-      // Inner white polygon
-      const bt = borderThickness;
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(pad + bt, yTop + Math.floor(bt / 2));
-      ctx.lineTo(Math.floor(newW / 2) - taperOffset + Math.floor(bt / 2), pad + bt);
-      ctx.lineTo(Math.floor(newW / 2) + taperOffset - Math.floor(bt / 2), pad + bt);
-      ctx.lineTo(newW - pad - bt, yTop + Math.floor(bt / 2));
-      ctx.lineTo(newW - pad - bt, yBottom - bt);
-      ctx.lineTo(pad + bt, yBottom - bt);
-      ctx.closePath();
+      traceTag(bt);
       ctx.fill();
     } else {
-      // Solid white tag body when borderThickness === 0
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(pad, yTop);
-      ctx.lineTo(Math.floor(newW / 2) - taperOffset, pad);
-      ctx.lineTo(Math.floor(newW / 2) + taperOffset, pad);
-      ctx.lineTo(newW - pad, yTop);
-      ctx.lineTo(newW - pad, yBottom);
-      ctx.lineTo(pad, yBottom);
-      ctx.closePath();
+      traceTag(0);
       ctx.fill();
     }
 
-    // Tag hole
-    const hx = Math.floor(newW / 2);
-    const hy = pad + sc(24);
-    const hr = Math.max(2, sc(8));
+    // Subtle inner stitched accent line
     ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.25);
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.setLineDash([sc(6), sc(4)]);
+    traceTag(bt + sc(6));
+    ctx.stroke();
     ctx.restore();
 
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = Math.max(1, sc(3));
-      ctx.beginPath();
-      ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    // Punched grommet hole
+    const hr = Math.max(sc(5), sc(8.5));
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(3.5));
+    ctx.beginPath(); ctx.arc(hx, hy, hr + sc(1.5), 0, Math.PI * 2); ctx.stroke();
 
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = yTop + Math.floor((yBottom - yTop - labelH - qrH) / 2) + sc(10);
+    const qrY = yTop + Math.floor((yBottom - bt - labelH - yTop - qrH) / 2);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
     if (text) {
-      const lblY1 = yBottom - labelH;
+      const lblY1 = yBottom - bt - labelH;
       ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(
-        pad + borderThickness,
-        lblY1 - Math.floor(borderThickness / 2),
-        newW - (pad + borderThickness) * 2,
-        labelH - Math.floor(borderThickness / 2),
-        sc(10)
-      );
+      ctx.roundRect(pad + bt, lblY1, newW - (pad + bt) * 2, labelH, [0, 0, sc(4), sc(4)]);
       ctx.fill();
 
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
@@ -1361,13 +1463,14 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
   // 21. shipping_label
   if (textStyle === 'shipping_label') {
+    const hdrH = sc(34);
+    const barcodeH = sc(32);
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const thLbl = fontSize;
-    const labelH = thLbl + pad * 2 + sc(40);
-    const newH = qrH + pad * 4 + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.7) : pad;
+    const newH = hdrH + qrH + pad * 3.5 + barcodeH + labelH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1377,49 +1480,114 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
     const cardX1 = pad;
     const cardY1 = pad;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
+    const cardW = newW - pad * 2;
+    const cardH = newH - pad * 2;
+    const bw = Math.max(sc(3), Math.round(borderThickness * 0.55));
+    const rad = Math.min(sc(10), cornerRadius);
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1);
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, cardW, cardH, rad);
+    ctx.fill();
 
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = Math.max(1, borderThickness);
-    ctx.strokeRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1);
+    // Top thermal shipping header bar with parcel icon + route rules
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.14);
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, cardW, hdrH, [rad, rad, 0, 0]);
+    ctx.fill();
 
+    const pBoxX = cardX1 + sc(16);
+    const pBoxY = cardY1 + Math.floor((hdrH - sc(18)) / 2);
+    ctx.fillStyle = frameColor;
+    ctx.fillRect(pBoxX, pBoxY, sc(18), sc(18));
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1, sc(1.6));
+    ctx.beginPath();
+    ctx.moveTo(pBoxX, pBoxY + sc(6));
+    ctx.lineTo(pBoxX + sc(18), pBoxY + sc(6));
+    ctx.moveTo(pBoxX + sc(9), pBoxY);
+    ctx.lineTo(pBoxX + sc(9), pBoxY + sc(6));
+    ctx.stroke();
+
+    // Routing skeleton lines
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.45);
+    ctx.beginPath();
+    ctx.roundRect(pBoxX + sc(28), pBoxY + sc(3), Math.min(cardW * 0.38, sc(96)), sc(4), sc(2));
+    ctx.roundRect(pBoxX + sc(28), pBoxY + sc(11), Math.min(cardW * 0.24, sc(58)), sc(4), sc(2));
+    ctx.fill();
+
+    // Horizontal divider below header
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.beginPath();
+    ctx.moveTo(cardX1, cardY1 + hdrH);
+    ctx.lineTo(cardX1 + cardW, cardY1 + hdrH);
+    ctx.stroke();
+
+    // QR Code centered cleanly
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cardY1 + pad;
+    const qrY = cardY1 + hdrH + Math.round(pad * 0.85);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const barY1 = qrY + qrH + sc(15);
-    const barY2 = cardY2 - pad - thLbl - sc(15);
-    if (barY2 > barY1) {
-      ctx.fillStyle = '#000000';
-      let bx = cardX1 + pad;
-      while (bx < cardX2 - pad) {
-        const bw = Math.max(1, sc((bx % 5) + 2));
-        if (bx + bw > cardX2 - pad) break;
-        ctx.fillRect(bx, barY1, bw, barY2 - barY1);
-        bx += bw + Math.max(1, sc(4));
-      }
+    // Decorative barcode cleanly ABOVE the solid CTA footer bar
+    const barY1 = qrY + qrH + Math.round(pad * 0.6);
+    const barY2 = barY1 + barcodeH;
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.35);
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.beginPath();
+    ctx.moveTo(cardX1 + sc(12), barY1 - sc(6));
+    ctx.lineTo(cardX1 + cardW - sc(12), barY1 - sc(6));
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    let bx = cardX1 + pad;
+    let barIdx = 0;
+    while (bx < cardX1 + cardW - pad) {
+      const bThick = Math.max(1, sc(((barIdx * 7 + 3) % 4) + 1.5));
+      if (bx + bThick > cardX1 + cardW - pad) break;
+      ctx.fillRect(bx, barY1, bThick, barcodeH);
+      bx += bThick + Math.max(2, sc(((barIdx * 5) % 3) + 2.5));
+      barIdx++;
     }
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = '#000000';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, cardY2 - pad - thLbl / 2);
+    // Solid bottom footer bar holding text with zero overlap
+    if (text) {
+      const lblY = barY2 + sc(10);
+      const lblHReal = cardY1 + cardH - lblY;
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(cardX1, lblY, cardW, lblHReal, [0, 0, rad, rad]);
+      ctx.fill();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, lblY + lblHReal / 2);
+    }
+
+    // Outer label border stroke
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bw;
+    ctx.beginPath();
+    ctx.roundRect(cardX1 + bw / 2, cardY1 + bw / 2, cardW - bw, cardH - bw, rad);
+    ctx.stroke();
+
     return out;
   }
 
   // 22. thought_cloud
   if (textStyle === 'thought_cloud') {
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW - sc(10), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.5) : 0;
+    const bt = Math.max(sc(4), borderThickness > 0 ? Math.round(borderThickness * 0.65) : sc(6));
+    const puffPad = Math.max(sc(34), Math.round(pad * 1.9));
+    const trailH = sc(48);
+    const bodyW = qrW + pad * 2;
+    const bodyH = qrH + pad * 1.5 + (text ? labelH + sc(10) : 0);
+    const newW = bodyW + puffPad * 2;
+    const newH = bodyH + puffPad * 2 + trailH;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1427,78 +1595,97 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const bt = borderThickness > 0 ? borderThickness : Math.max(1, sc(6));
-    const cardY2Outer = newH - pad;
+    const cx = newW / 2;
+    const cloudTop = puffPad;
+    const cloudBot = puffPad + bodyH;
+    const cloudLeft = puffPad;
+    const cloudRight = newW - puffPad;
 
-    // Three trailing thought cloud circles at bottom left
-    const c1Cx = pad + sc(40); const c1Cy = cardY2Outer - sc(25);
-    const c2Cx = pad + sc(20); const c2Cy = cardY2Outer - sc(5);
-    const c3Cx = pad + sc(5);  const c3Cy = cardY2Outer + sc(8);
+    // Fluffy cloud puff coordinates wrapping smoothly around the inner card
+    const puffs: Array<[number, number, number]> = [
+      [cx, cloudTop - sc(4), Math.max(sc(44), bodyW * 0.25)],
+      [cloudLeft + bodyW * 0.22, cloudTop + sc(6), Math.max(sc(36), bodyW * 0.2)],
+      [cloudRight - bodyW * 0.22, cloudTop + sc(6), Math.max(sc(36), bodyW * 0.2)],
+      [cloudLeft - sc(4), cloudTop + bodyH * 0.26, Math.max(sc(34), bodyH * 0.19)],
+      [cloudRight + sc(4), cloudTop + bodyH * 0.26, Math.max(sc(34), bodyH * 0.19)],
+      [cloudLeft - sc(6), cloudTop + bodyH * 0.64, Math.max(sc(36), bodyH * 0.2)],
+      [cloudRight + sc(6), cloudTop + bodyH * 0.64, Math.max(sc(36), bodyH * 0.2)],
+      [cloudLeft + bodyW * 0.22, cloudBot - sc(4), Math.max(sc(34), bodyW * 0.19)],
+      [cloudRight - bodyW * 0.22, cloudBot - sc(4), Math.max(sc(34), bodyW * 0.19)],
+      [cx, cloudBot + sc(2), Math.max(sc(38), bodyW * 0.22)],
+    ];
 
+    // Pass 1: Outer colored cloud silhouette
     ctx.fillStyle = frameColor;
-    ctx.beginPath(); ctx.arc(c1Cx, c1Cy, Math.max(1, sc(15)), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(c2Cx, c2Cy, Math.max(1, sc(10)), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(c3Cx, c3Cy, Math.max(1, sc(6)), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(cloudLeft - sc(10), cloudTop, bodyW + sc(20), bodyH, sc(24));
+    ctx.fill();
+    for (const [px, py, pr] of puffs) {
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    const bt1 = Math.min(bt, sc(12));
-    const bt2 = Math.min(bt, sc(8));
-    const bt3 = Math.min(bt, sc(4));
-
+    // Pass 2: Inner white cloud silhouette (merges seamlessly!)
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(c1Cx, c1Cy, Math.max(1, sc(15) - bt1), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(c2Cx, c2Cy, Math.max(1, sc(10) - bt2), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(c3Cx, c3Cy, Math.max(1, sc(6) - bt3), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(cloudLeft - sc(10) + bt, cloudTop + bt, bodyW + sc(20) - bt * 2, bodyH - bt * 2, Math.max(0, sc(24) - bt));
+    ctx.fill();
+    for (const [px, py, pr] of puffs) {
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(2, pr - bt), 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Main puffy cloud silhouette
-    const cardX1 = pad * 2;
-    const cardY1 = pad + sc(40);
-    const cardX2 = newW - pad * 2;
-    const cardY2 = newH - pad;
-
-    ctx.fillStyle = frameColor;
-    // Left puff
-    ctx.beginPath(); ctx.ellipse(cardX1, cardY1 + sc(50), sc(50), sc(50), 0, 0, Math.PI * 2); ctx.fill();
-    // Right puff
-    ctx.beginPath(); ctx.ellipse(cardX2, cardY1 + sc(50), sc(50), sc(50), 0, 0, Math.PI * 2); ctx.fill();
-    // Top tall puff
-    ctx.beginPath(); ctx.ellipse(newW / 2, cardY1 + sc(30), sc(65), sc(65), 0, 0, Math.PI * 2); ctx.fill();
-    // Base card
-    ctx.beginPath(); ctx.roundRect(cardX1, cardY1 + sc(25), cardX2 - cardX1, cardY2 - cardY1 - sc(25), sc(15)); ctx.fill();
-
-    // Inner white cloud to merge puffs
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.ellipse(cardX1, cardY1 + sc(50), Math.max(1, sc(50) - bt), Math.max(1, sc(50) - bt), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cardX2, cardY1 + sc(50), Math.max(1, sc(50) - bt), Math.max(1, sc(50) - bt), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(newW / 2, cardY1 + sc(30), Math.max(1, sc(65) - bt), Math.max(1, sc(65) - bt), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(cardX1 + bt, cardY1 + sc(25) + bt, cardX2 - cardX1 - bt * 2, cardY2 - cardY1 - sc(25) - bt * 2, Math.max(0, sc(15) - bt)); ctx.fill();
+    // 3 graduated trailing thought bubbles at bottom-left
+    const trailBubbles: Array<[number, number, number]> = [
+      [cloudLeft + bodyW * 0.22, cloudBot + sc(24), sc(12)],
+      [cloudLeft + bodyW * 0.13, cloudBot + sc(46), sc(8)],
+      [cloudLeft + bodyW * 0.06, cloudBot + sc(62), sc(5)],
+    ];
+    for (const [bx, by, br] of trailBubbles) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = frameColor;
+      ctx.lineWidth = Math.max(2, Math.round(bt * 0.6));
+      ctx.stroke();
+    }
 
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cardY1 + sc(25) + Math.floor((cardY2 - cardY1 - sc(25) - labelH - qrH) / 2) + sc(10);
+    const qrY = cloudTop + Math.round(pad * 0.65);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
     if (text) {
-      const lblY1 = cardY2 - labelH;
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const lblW = Math.min(bodyW - sc(8), Math.max(tw + pad * 2, sc(120)));
+      const lblX = Math.floor((newW - lblW) / 2);
+      const lblY = qrY + qrH + sc(10);
       ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(cardX1 + bt, lblY1 - Math.floor(bt / 2), cardX2 - cardX1 - bt * 2, labelH, Math.max(0, sc(15) - bt));
+      ctx.roundRect(lblX, lblY, lblW, labelH, labelH / 2);
       ctx.fill();
 
-      ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillText(text, newW / 2, lblY + labelH / 2);
     }
-
     return out;
   }
 
   // 23. padlock
   if (textStyle === 'padlock') {
-    const shackleR = Math.floor(qrW / 2) + pad;
-    const shackleThick = Math.max(4, sc(30));
+    const shackleR = Math.floor(qrW * 0.42) + pad;
+    const shackleThick = Math.max(sc(16), sc(24));
+    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.6) : pad;
     const newW = qrW + pad * 4;
-    const newH = qrH + pad * 4 + shackleR + sc(60);
+    const shackleTop = pad;
+    const bodyY1 = shackleTop + shackleR + sc(18);
+    const bodyH = qrH + pad * 2.5 + labelH;
+    const newH = bodyY1 + bodyH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1506,52 +1693,91 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const silver = 'rgb(180, 180, 190)';
     const cx = Math.floor(newW / 2);
-    const cy = shackleR + sc(20);
+    const archCy = shackleTop + shackleR;
 
-    // Shackle arch
-    ctx.fillStyle = silver;
+    // Brushed steel U-shackle with outer shadow + inner specular highlight
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = shackleThick;
+    ctx.lineCap = 'butt';
     ctx.beginPath();
-    ctx.arc(cx, cy, shackleR, Math.PI, 0);
-    ctx.arc(cx, cy, shackleR - shackleThick, 0, Math.PI, true);
-    ctx.closePath();
+    ctx.arc(cx, archCy, shackleR - shackleThick / 2, Math.PI, 0);
+    ctx.lineTo(cx + shackleR - shackleThick / 2, bodyY1 + sc(6));
+    ctx.moveTo(cx - shackleR + shackleThick / 2, archCy);
+    ctx.lineTo(cx - shackleR + shackleThick / 2, bodyY1 + sc(6));
+    ctx.stroke();
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = Math.max(2, Math.round(shackleThick * 0.42));
+    ctx.beginPath();
+    ctx.arc(cx, archCy, shackleR - shackleThick / 2, Math.PI, 0);
+    ctx.lineTo(cx + shackleR - shackleThick / 2, bodyY1 + sc(4));
+    ctx.moveTo(cx - shackleR + shackleThick / 2, archCy);
+    ctx.lineTo(cx - shackleR + shackleThick / 2, bodyY1 + sc(4));
+    ctx.stroke();
+
+    // Metallic shackle collar rings at lock body entry
+    const colW = shackleThick + sc(8);
+    const colH = sc(8);
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.roundRect(cx - shackleR - sc(4), bodyY1 - colH + sc(2), colW, colH, sc(3));
+    ctx.roundRect(cx + shackleR - shackleThick - sc(4), bodyY1 - colH + sc(2), colW, colH, sc(3));
     ctx.fill();
 
-    // Shackle straight legs
-    ctx.fillRect(cx - shackleR, cy, shackleThick, sc(40));
-    ctx.fillRect(cx + shackleR - shackleThick, cy, shackleThick, sc(40));
-
-    const bodyY1 = cy + sc(30);
-    const bodyY2 = newH;
+    // Solid rounded padlock body + top specular bevel
+    const bodyX = pad;
+    const bodyW = newW - pad * 2;
+    const bRad = Math.max(sc(18), cornerRadius);
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(pad, bodyY1, newW - pad * 2, bodyY2 - bodyY1, sc(20));
+    ctx.roundRect(bodyX, bodyY1, bodyW, bodyH, bRad);
     ctx.fill();
 
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.beginPath();
+    ctx.roundRect(bodyX + sc(2), bodyY1 + sc(2), bodyW - sc(4), bodyH - sc(4), Math.max(0, bRad - sc(2)));
+    ctx.stroke();
+
+    // White QR plate inset
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = bodyY1 + pad;
+    const qrY = bodyY1 + Math.round(pad * 1.1);
+    const platePad = sc(6);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - platePad, qrY - platePad, qrW + platePad * 2, qrH + platePad * 2, sc(8));
+    ctx.fill();
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, newW - pad * 4, textSize, fontName);
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, bodyY2 - pad - fontSize / 2);
+    if (text) {
+      const plateY = qrY + qrH + sc(12);
+      const plateH = bodyY1 + bodyH - sc(10) - plateY;
+      ctx.fillStyle = shadeHex(frameColor, -28);
+      ctx.beginPath();
+      ctx.roundRect(qrX - platePad, plateY, qrW + platePad * 2, plateH, Math.min(sc(8), plateH / 2));
+      ctx.fill();
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, shadeHex(frameColor, -28));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, plateY + plateH / 2);
+    }
     return out;
   }
 
   // 24. rsvp_envelope
   if (textStyle === 'rsvp_envelope') {
-    const envelopeH = sc(100);
     const newW = qrW + pad * 4;
     const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + envelopeH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.6) : pad;
+    const pocketBodyH = sc(62) + labelH;
+    const cardOverlap = sc(24);
+    const cardH = qrH + pad * 2 + cardOverlap;
+    const newH = pad + cardH + pocketBodyH - cardOverlap + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1559,76 +1785,96 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Peeking card
-    const cardX1 = pad * 2;
-    const cardY1 = pad;
-    const cardX2 = newW - pad * 2;
-    const cardY2 = pad + qrH + sc(40);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, sc(10));
-    ctx.fill();
-
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
-      ctx.beginPath();
-      ctx.roundRect(
-        cardX1 + borderThickness / 2,
-        cardY1 + borderThickness / 2,
-        cardX2 - cardX1 - borderThickness,
-        cardY2 - cardY1 - borderThickness,
-        sc(10)
-      );
-      ctx.stroke();
-    }
-
-    ctx.drawImage(baseCanvas, pad * 2, pad + sc(20));
-
-    // Envelope pocket
     const envX1 = pad;
-    const envY1 = cardY2 - sc(20);
     const envX2 = newW - pad;
+    const envW = envX2 - envX1;
+    const envY1 = pad + qrH + pad * 1.6;
     const envY2 = newH - pad;
+    const envH = envY2 - envY1;
 
-    ctx.fillStyle = frameColor;
-    ctx.fillRect(envX1, envY1, envX2 - envX1, envY2 - envY1);
-
-    // White triangular flap lines
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = Math.max(1, sc(2));
+    // Back envelope interior wall
+    ctx.fillStyle = shadeHex(frameColor, -34);
     ctx.beginPath();
-    ctx.moveTo(envX1, envY1);
-    ctx.lineTo(newW / 2, envY1 + sc(45));
-    ctx.lineTo(envX1, envY2);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(envX2, envY1);
-    ctx.lineTo(newW / 2, envY1 + sc(45));
-    ctx.lineTo(envX2, envY2);
-    ctx.stroke();
-
-    // Wax seal
-    const waxX = Math.floor(newW / 2);
-    const waxY = envY1 + sc(40);
-    ctx.fillStyle = '#d35400';
-    ctx.beginPath(); ctx.arc(waxX, waxY, sc(18), 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(waxX, waxY, sc(10), 0, (3 * Math.PI) / 2); ctx.stroke();
-
-    const lblY1 = envY2 - labelH;
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(envX1 + borderThickness, lblY1, envX2 - envX1 - borderThickness * 2, labelH, sc(10));
+    ctx.roundRect(envX1, envY1 - sc(10), envW, envH + sc(10), sc(10));
     ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+    // Luxury cream invitation card emerging from pocket
+    const cardX1 = pad * 1.75;
+    const cardW = newW - pad * 3.5;
+    const cardY1 = pad;
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.roundRect(cardX1, cardY1, cardW, cardH, sc(10));
+    ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(2.5));
+    ctx.stroke();
+
+    ctx.drawImage(baseCanvas, Math.floor((newW - qrW) / 2), cardY1 + pad);
+
+    // Front envelope pocket with crisp diagonal side & bottom folds
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(envX1, envY1, envW, envH, [0, 0, sc(12), sc(12)]);
+    ctx.clip();
+
+    ctx.fillStyle = frameColor;
+    ctx.fillRect(envX1, envY1, envW, envH);
+
+    // Shaded side flaps
+    const apexY = envY1 + sc(42);
+    ctx.fillStyle = shadeHex(frameColor, -14);
+    ctx.beginPath();
+    ctx.moveTo(envX1, envY1); ctx.lineTo(newW / 2, apexY); ctx.lineTo(envX1, envY2); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(envX2, envY1); ctx.lineTo(newW / 2, apexY); ctx.lineTo(envX2, envY2); ctx.closePath(); ctx.fill();
+
+    // Shaded bottom flap
+    ctx.fillStyle = shadeHex(frameColor, -26);
+    ctx.beginPath();
+    ctx.moveTo(envX1, envY2); ctx.lineTo(newW / 2, apexY - sc(6)); ctx.lineTo(envX2, envY2); ctx.closePath(); ctx.fill();
+
+    // Crisp fold crease highlights
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = Math.max(1, sc(1.6));
+    ctx.beginPath();
+    ctx.moveTo(envX1, envY1); ctx.lineTo(newW / 2, apexY); ctx.lineTo(envX2, envY1);
+    ctx.moveTo(envX1, envY2); ctx.lineTo(newW / 2, apexY - sc(6)); ctx.lineTo(envX2, envY2);
+    ctx.stroke();
+
+    // Clean dedicated bottom label band (zero overlap with wax seal or diagonal creases!)
+    if (text) {
+      const lblY = envY2 - labelH;
+      ctx.fillStyle = frameColor;
+      ctx.fillRect(envX1, lblY, envW, labelH);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.fillRect(envX1, lblY, envW, Math.max(1, sc(1.5)));
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, newW / 2, lblY + labelH / 2);
+    }
+    ctx.restore();
+
+    // Sculpted scalloped wax seal sitting cleanly above the label band
+    const waxX = Math.floor(newW / 2);
+    const waxY = envY1 + sc(26);
+    const waxR = sc(16);
+    ctx.fillStyle = '#b91c1c';
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI * 2) / 10;
+      ctx.beginPath();
+      ctx.arc(waxX + waxR * 0.72 * Math.cos(a), waxY + waxR * 0.72 * Math.sin(a), waxR * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(waxX, waxY, waxR * 0.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.beginPath(); ctx.arc(waxX, waxY, waxR * 0.52, 0, Math.PI * 2); ctx.stroke();
+
     return out;
   }
 

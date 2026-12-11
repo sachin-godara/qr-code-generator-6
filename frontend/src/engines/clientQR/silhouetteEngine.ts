@@ -15,9 +15,6 @@ type Pt = [number, number];
 type Rgb = [number, number, number];
 
 const OVERFLOW_DOT_STYLES = new Set([
-  'isometric_3d',
-  'love_gifts',
-  'music_notes',
   'leaf_connect',
   'circuit_bridge',
   'shield_connect',

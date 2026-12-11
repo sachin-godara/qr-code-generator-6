@@ -172,9 +172,9 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(result.canvas.width).toBeLessThan(1024);
   });
 
-  it('renders all 47 dot patterns cleanly without error', () => {
+  it('renders all 39 dot patterns cleanly without error', () => {
     const dotKeys = Object.keys(DOT_DRAWER_REGISTRY);
-    expect(dotKeys.length).toBe(47);
+    expect(dotKeys.length).toBe(39);
 
     for (const dotStyle of dotKeys) {
       const config = getBaseConfig({ dotStyle, targetSize: 256 });

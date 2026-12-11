@@ -91,7 +91,7 @@ export function TemplatesPanel() {
             >
               <div className="relative w-full h-full group/template">
                 <img
-                  src={`/previews/templates/${cleanName}.png?v=8`}
+                  src={`/previews/templates/${cleanName}.png?v=9`}
                   alt={`${template.name} QR code template`}
                   loading="lazy"
                   width={120}

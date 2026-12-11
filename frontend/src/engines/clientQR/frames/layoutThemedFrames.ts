@@ -1,6 +1,6 @@
 import { createCanvas, type AnyCanvas } from '../canvasFactory';
 import type { CanvasQRConfig } from '../types';
-import { hexToRgb, hexToRgbaStr, shadeHex } from './colorAndFontUtils';
+import { hexToRgb, hexToRgbaStr, shadeHex, mixHex } from './colorAndFontUtils';
 import type { LayoutFrameParams } from './layoutTypes';
 
 export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | null {
@@ -8,100 +8,110 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
 
   // 22. cellular_automata_frame
   if (style === 'cellular_automata_frame') {
-    const p = pad * 3;
-    const newW = qrW + p * 2;
-    const newH = qrH + p * 2;
+    const cellSize = Math.max(sc(9), Math.round(pad * 0.45));
+    const borderCells = 3;
+    const band = cellSize * borderCells;
+    const innerGap = Math.max(sc(6), Math.round(pad * 0.35));
+    const p = band + innerGap;
+    const cols = Math.ceil((qrW + p * 2) / cellSize);
+    const rows = Math.ceil((qrH + p * 2) / cellSize);
+    const newW = cols * cellSize;
+    const newH = rows * cellSize;
+    const ox = Math.floor((newW - qrW) / 2);
+    const oy = Math.floor((newH - qrH) / 2);
+
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
-    // Deterministic pseudo-random CA grid simulation
-    const scale = 2;
-    const gw = Math.floor(newW / scale);
-    const gh = Math.floor(newH / scale);
-    const innerX = Math.floor(p / scale);
-    const innerY = Math.floor(p / scale);
-    const outerX = Math.floor((newW - p) / scale);
-    const outerY = Math.floor((newH - p) / scale);
-    const thick = Math.max(1, Math.floor((borderThickness || 10) / scale));
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, newW, newH, Math.min(sc(10), cornerRadius));
+    ctx.fill();
 
-    let grid = new Uint8Array(gw * gh);
-    for (let y = innerY; y < outerY; y++) {
-      for (let x = innerX; x < outerX; x++) {
-        grid[y * gw + x] = 1;
-      }
-    }
-    for (let y = innerY + thick; y < outerY - thick; y++) {
-      for (let x = innerX + thick; x < outerX - thick; x++) {
-        grid[y * gw + x] = 0;
-      }
-    }
-
-    // Seeded pseudo-random noise generator
-    let seed = 42;
-    function prng() {
+    // Deterministic 4-way symmetric Conway-inspired mosaic border
+    const halfC = Math.ceil(cols / 2);
+    const halfR = Math.ceil(rows / 2);
+    let grid = new Uint8Array(rows * cols);
+    let seed = 1337;
+    const prng = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 4294967296;
-    }
-    for (let i = 0; i < gw * 3; i++) {
-      const rx = Math.floor(prng() * gw);
-      const ry = Math.floor(prng() * gh);
-      if (!(ry >= innerY + thick && ry <= outerY - thick && rx >= innerX + thick && rx <= outerX - thick)) {
-        grid[ry * gw + rx] = prng() > 0.5 ? 1 : 0;
+    };
+
+    for (let r = 0; r < halfR; r++) {
+      for (let c = 0; c < halfC; c++) {
+        const inBorder = r < borderCells || c < borderCells;
+        const val = inBorder && prng() > 0.38 ? 1 : 0;
+        grid[r * cols + c] = val;
+        grid[r * cols + (cols - 1 - c)] = val;
+        grid[(rows - 1 - r) * cols + c] = val;
+        grid[(rows - 1 - r) * cols + (cols - 1 - c)] = val;
       }
     }
 
-    // 5 iterations of CA rules
-    for (let step = 0; step < 5; step++) {
-      const nextGrid = new Uint8Array(gw * gh);
-      for (let y = 0; y < gh; y++) {
-        for (let x = 0; x < gw; x++) {
+    // 2 gentle CA smoothing passes keeping symmetry
+    for (let step = 0; step < 2; step++) {
+      const next = new Uint8Array(rows * cols);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (r >= borderCells && r < rows - borderCells && c >= borderCells && c < cols - borderCells) continue;
           let n = 0;
-          for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              if (dx === 0 && dy === 0) continue;
-              const nx = (x + dx + gw) % gw;
-              const ny = (y + dy + gh) % gh;
-              n += grid[ny * gw + nx];
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const rr = (r + dr + rows) % rows;
+              const cc = (c + dc + cols) % cols;
+              n += grid[rr * cols + cc];
             }
           }
-          const curr = grid[y * gw + x];
-          if (n === 3 || (curr === 1 && (n === 2 || n === 4))) {
-            nextGrid[y * gw + x] = 1;
-          }
+          next[r * cols + c] = n === 3 || (grid[r * cols + c] === 1 && (n === 2 || n === 4)) ? 1 : 0;
         }
       }
-      grid = nextGrid;
+      grid = next;
     }
 
-    for (let y = innerY; y < outerY; y++) {
-      for (let x = innerX; x < outerX; x++) {
-        grid[y * gw + x] = 0;
-      }
-    }
+    const tintCol = mixHex('#ffffff', frameColor, 0.3);
+    const gap = Math.max(1, Math.round(cellSize * 0.14));
+    const drawS = cellSize - gap;
+    const cellR = Math.max(1, Math.round(drawS * 0.25));
 
-    // Render grid
-    ctx.fillStyle = frameColor;
-    for (let y = 0; y < gh; y++) {
-      for (let x = 0; x < gw; x++) {
-        if (grid[y * gw + x]) {
-          ctx.fillRect(x * scale, y * scale, scale, scale);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (r >= borderCells && r < rows - borderCells && c >= borderCells && c < cols - borderCells) continue;
+        const alive = grid[r * cols + c] === 1;
+        if (alive) {
+          ctx.fillStyle = frameColor;
+        } else if ((r + c) % 2 === 0) {
+          ctx.fillStyle = tintCol;
+        } else {
+          continue;
         }
+        ctx.beginPath();
+        ctx.roundRect(c * cellSize + gap / 2, r * cellSize + gap / 2, drawS, drawS, cellR);
+        ctx.fill();
       }
     }
 
+    // Crisp white inner card with border separating mosaic from quiet zone
+    const cardOff = band;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(p, p, newW - p * 2, newH - p * 2);
+    ctx.beginPath();
+    ctx.roundRect(cardOff, cardOff, newW - cardOff * 2, newH - cardOff * 2, Math.max(sc(4), Math.round(cornerRadius * 0.4)));
+    ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(2.2));
+    ctx.stroke();
 
-    ctx.drawImage(qrCanvas, p, p);
+    ctx.drawImage(qrCanvas, ox, oy);
     return out;
   }
 
   // 23. sdf_metaball_frame
   if (style === 'sdf_metaball_frame') {
-    const p = pad * 3;
+    const p = Math.max(pad * 2.8, sc(52));
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
     const out = createCanvas(10, 10);
@@ -112,20 +122,21 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
 
     const cx = newW / 2;
     const cy = newH / 2;
-    const boxW = qrW / 2 + pad;
-    const boxH = qrH / 2 + pad;
-    const rCircle = pad * 1.5;
-    const thick = Math.max(1, (borderThickness || 10) * 1.5);
+    const boxW = qrW / 2 + Math.max(sc(10), pad * 0.65);
+    const boxH = qrH / 2 + Math.max(sc(10), pad * 0.65);
+    const rCircle = Math.max(sc(18), pad * 1.1);
+    const thick = Math.max(sc(5), (borderThickness || 10) * 0.9);
     const [rgbR, rgbG, rgbB] = hexToRgb(frameColor);
 
-    function smin(a: number, b: number, k = 20.0): number {
+    const smin = (a: number, b: number, k = Math.max(16, sc(22))): number => {
       const h = Math.max(k - Math.abs(a - b), 0.0) / k;
       return Math.min(a, b) - h * h * k * 0.25;
-    }
+    };
 
     if (typeof ctx.createImageData === 'function' && typeof ctx.putImageData === 'function') {
       const imgData = ctx.createImageData(newW, newH);
       const data = imgData.data;
+      const aa = 1.5;
 
       for (let y = 0; y < newH; y++) {
         const dy = Math.abs(y - cy) - boxH;
@@ -151,41 +162,68 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
           d = smin(d, c3);
           d = smin(d, c4);
 
-          const frameDist = Math.abs(d) - thick / 2.0;
-          if (frameDist < 0) {
-            const idx = (y * newW + x) * 4;
+          const idx = (y * newW + x) * 4;
+          const strokeEdge = Math.abs(d) - thick / 2.0;
+          if (strokeEdge < aa) {
+            const cov = Math.max(0, Math.min(1, (aa - strokeEdge) / (2 * aa)));
             data[idx] = rgbR;
             data[idx + 1] = rgbG;
             data[idx + 2] = rgbB;
+            data[idx + 3] = Math.round(cov * 255);
+          } else if (d < 0) {
+            data[idx] = 255;
+            data[idx + 1] = 255;
+            data[idx + 2] = 255;
             data[idx + 3] = 255;
           }
         }
       }
-
       ctx.putImageData(imgData, 0, 0);
     } else {
       ctx.strokeStyle = frameColor;
       ctx.lineWidth = thick;
-      ctx.strokeRect(cx - boxW, cy - boxH, boxW * 2, boxH * 2);
+      ctx.beginPath();
+      ctx.roundRect(cx - boxW, cy - boxH, boxW * 2, boxH * 2, rCircle);
+      ctx.stroke();
     }
 
+    const dropR = Math.max(sc(4), Math.round(thick * 0.55));
+    const dropOff = Math.round(rCircle * 1.42);
+    ctx.fillStyle = frameColor;
+    for (const [dxS, dyS] of [
+      [-1, -1], [1, -1], [-1, 1], [1, 1],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(cx + dxS * (boxW + dropOff), cy + dyS * (boxH + dropOff), dropR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const innerPad = Math.max(sc(8), Math.round(pad * 0.45));
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(p, p, newW - p * 2, newH - p * 2);
+    ctx.beginPath();
+    ctx.roundRect(p - innerPad, p - innerPad, qrW + innerPad * 2, qrH + innerPad * 2, Math.max(sc(8), cornerRadius));
+    ctx.fill();
+
     ctx.drawImage(qrCanvas, p, p);
     return out;
   }
 
   // 24. modern_arch
   if (style === 'modern_arch') {
-    const p = pad * 2;
-    const newW = qrW + p * 2;
+    const sidePad = Math.max(sc(24), pad * 1.5);
+    const botPad = Math.max(sc(22), pad * 1.3);
+    const newW = qrW + sidePad * 2;
     const archRadius = Math.floor(newW / 2);
-    const newH = qrH + p * 2 + archRadius - p;
+    const tympanumExtra = Math.max(sc(20), Math.round(archRadius * 0.22));
+    const qrY = archRadius + tympanumExtra - Math.round(sidePad * 0.35);
+    const newH = qrY + qrH + botPad;
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
+
+    const bw = Math.max(sc(4), Math.round(borderThickness * 0.7));
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -195,25 +233,60 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
     ctx.closePath();
     ctx.fill();
 
-    if (borderThickness > 0) {
-      const bw = Math.max(1, Math.floor(borderThickness / 2));
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = bw;
+    const inset = bw + sc(6);
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.08);
+    ctx.beginPath();
+    ctx.arc(archRadius, archRadius, Math.max(10, archRadius - inset), Math.PI, 0);
+    ctx.lineTo(newW - inset, newH - inset);
+    ctx.lineTo(inset, newH - inset);
+    ctx.closePath();
+    ctx.fill();
+
+    const sunCx = archRadius;
+    const sunCy = Math.round(archRadius * 0.56);
+    const sunR = Math.max(sc(10), Math.round(archRadius * 0.14));
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.55);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.beginPath();
+    ctx.arc(sunCx, sunCy, sunR, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(sunCx - sunR * 1.6, sunCy);
+    ctx.lineTo(sunCx + sunR * 1.6, sunCy);
+    ctx.stroke();
+    for (let k = 0; k <= 4; k++) {
+      const a = Math.PI + (k * Math.PI) / 4;
       ctx.beginPath();
-      ctx.arc(archRadius, archRadius, archRadius - bw / 2, Math.PI, 0);
-      ctx.lineTo(newW - bw / 2, newH - bw / 2);
-      ctx.lineTo(bw / 2, newH - bw / 2);
-      ctx.closePath();
+      ctx.moveTo(sunCx + (sunR + sc(4)) * Math.cos(a), sunCy + (sunR + sc(4)) * Math.sin(a));
+      ctx.lineTo(sunCx + (sunR + sc(12)) * Math.cos(a), sunCy + (sunR + sc(12)) * Math.sin(a));
       ctx.stroke();
     }
 
-    ctx.drawImage(qrCanvas, p, archRadius + p - pad);
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bw;
+    ctx.beginPath();
+    ctx.arc(archRadius, archRadius, archRadius - bw / 2, Math.PI, 0);
+    ctx.lineTo(newW - bw / 2, newH - bw / 2);
+    ctx.lineTo(bw / 2, newH - bw / 2);
+    ctx.closePath();
+    ctx.stroke();
+
+    const cardPad = Math.max(sc(6), Math.round(sidePad * 0.25));
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(sidePad - cardPad, qrY - cardPad, qrW + cardPad * 2, qrH + cardPad * 2, sc(8));
+    ctx.fill();
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.3);
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, sidePad, qrY);
     return out;
   }
 
   // 25. chamfered_monolith
   if (style === 'chamfered_monolith') {
-    const p = pad * 2;
+    const p = Math.max(pad * 1.8, sc(32));
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
     const out = createCanvas(10, 10);
@@ -222,34 +295,48 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
-    const chamfer = p;
-    // Outer white polygon
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(chamfer, 0);
-    ctx.lineTo(newW, 0);
-    ctx.lineTo(newW, newH - chamfer);
-    ctx.lineTo(newW - chamfer, newH);
-    ctx.lineTo(0, newH);
-    ctx.lineTo(0, chamfer);
-    ctx.closePath();
+    const ch = Math.max(sc(18), Math.round(p * 0.85));
+    const traceChamfer = (ins: number) => {
+      const c = Math.max(4, ch - ins * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(ins + c, ins);
+      ctx.lineTo(newW - ins, ins);
+      ctx.lineTo(newW - ins, newH - ins - c);
+      ctx.lineTo(newW - ins - c, newH - ins);
+      ctx.lineTo(ins, newH - ins);
+      ctx.lineTo(ins, ins + c);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = frameColor;
+    traceChamfer(0);
     ctx.fill();
 
-    if (borderThickness > 0) {
-      const bw = Math.max(1, Math.floor(borderThickness / 2));
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = bw;
-      ctx.lineJoin = 'round';
+    const bw = Math.max(sc(6), Math.round(borderThickness * 0.85));
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.08);
+    traceChamfer(bw);
+    ctx.fill();
+
+    const stepOff = bw + sc(5);
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.45);
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    traceChamfer(stepOff);
+    ctx.stroke();
+
+    const rivR = Math.max(2, sc(3));
+    ctx.fillStyle = frameColor;
+    for (const [rx, ry] of [
+      [newW - bw - sc(10), bw + sc(10)],
+      [bw + sc(10), newH - bw - sc(10)],
+    ]) {
       ctx.beginPath();
-      ctx.moveTo(chamfer, bw / 2);
-      ctx.lineTo(newW - bw / 2, bw / 2);
-      ctx.lineTo(newW - bw / 2, newH - chamfer);
-      ctx.lineTo(newW - chamfer, newH - bw / 2);
-      ctx.lineTo(bw / 2, newH - bw / 2);
-      ctx.lineTo(bw / 2, chamfer);
-      ctx.closePath();
-      ctx.stroke();
+      ctx.arc(rx, ry, rivR, 0, Math.PI * 2);
+      ctx.fill();
     }
+
+    const qPad = Math.max(sc(6), Math.round(p * 0.22));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(p - qPad, p - qPad, qrW + qPad * 2, qrH + qPad * 2);
 
     ctx.drawImage(qrCanvas, p, p);
     return out;
@@ -257,102 +344,117 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
 
   // 26. aperture_orbit
   if (style === 'aperture_orbit') {
-    const p = pad * 3;
-    const size = Math.max(qrW, qrH) + p * 2;
+    const diag = Math.hypot(qrW, qrH);
+    const clearance = Math.max(sc(10), Math.round(pad * 0.5));
+    const rInner = diag / 2 + clearance;
+    const bw = Math.max(sc(4), Math.round(borderThickness * 0.65));
+    const rOrbit = rInner + bw / 2 + sc(4);
+    const rTickOut = rOrbit + bw / 2 + sc(12);
+    const size = Math.ceil((rTickOut + sc(6)) * 2);
+    const normSize = size % 2 === 0 ? size : size + 1;
     const out = createCanvas(10, 10);
-    out.width = size;
-    out.height = size;
+    out.width = normSize;
+    out.height = normSize;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
-    const cx = size / 2;
-    const cy = size / 2;
-    const r = (size - p) / 2;
+    const cx = normSize / 2;
+    const cy = normSize / 2;
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx, cy, rTickOut + sc(2), 0, Math.PI * 2);
     ctx.fill();
 
-    const bw = Math.max(2, borderThickness);
-    const gap = 15;
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.28);
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner - sc(1), 0, Math.PI * 2);
+    ctx.stroke();
+
     ctx.strokeStyle = frameColor;
     ctx.lineWidth = bw;
+    ctx.lineCap = 'round';
     ctx.fillStyle = frameColor;
-
-    for (const startAngle of [0, 90, 180, 270]) {
-      const startRad = ((startAngle + gap) * Math.PI) / 180;
-      const endRad = ((startAngle + 90) * Math.PI) / 180;
+    const gapDeg = 18;
+    for (const startDeg of [0, 90, 180, 270]) {
+      const a0 = ((startDeg + gapDeg) * Math.PI) / 180;
+      const a1 = ((startDeg + 90 - gapDeg) * Math.PI) / 180;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, startRad, endRad);
+      ctx.arc(cx, cy, rOrbit, a0, a1);
       ctx.stroke();
 
-      const sx = cx + r * Math.cos(startRad);
-      const sy = cy + r * Math.sin(startRad);
-      const ex = cx + r * Math.cos(endRad);
-      const ey = cy + r * Math.sin(endRad);
-
+      const midA = ((startDeg + 90) * Math.PI) / 180;
       ctx.beginPath();
-      ctx.arc(sx, sy, bw / 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(ex, ey, bw / 2, 0, Math.PI * 2);
+      ctx.arc(cx + rOrbit * Math.cos(midA), cy + rOrbit * Math.sin(midA), Math.max(2.5, bw * 0.45), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    ctx.drawImage(qrCanvas, Math.floor((size - qrW) / 2), Math.floor((size - qrH) / 2));
+    const rTickIn = rOrbit + bw / 2 + sc(5);
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI * 2) / 24;
+      const isMajor = i % 6 === 0;
+      ctx.strokeStyle = hexToRgbaStr(frameColor, isMajor ? 0.85 : 0.35);
+      ctx.lineWidth = Math.max(1, sc(isMajor ? 2.2 : 1.3));
+      ctx.beginPath();
+      ctx.moveTo(cx + rTickIn * Math.cos(a), cy + rTickIn * Math.sin(a));
+      ctx.lineTo(cx + (isMajor ? rTickOut : rTickIn + (rTickOut - rTickIn) * 0.55) * Math.cos(a), cy + (isMajor ? rTickOut : rTickIn + (rTickOut - rTickIn) * 0.55) * Math.sin(a));
+      ctx.stroke();
+    }
+
+    ctx.drawImage(qrCanvas, Math.floor((normSize - qrW) / 2), Math.floor((normSize - qrH) / 2));
     return out;
   }
 
   // 27. single_droplet_plaque
   if (style === 'single_droplet_plaque') {
-    const p = pad * 2;
-    const newW = qrW + p * 2;
-    const newH = qrH + p * 2;
+    const p = Math.max(pad * 1.75, sc(30));
+    const shOff = sc(7);
+    const cardW = qrW + p * 2;
+    const cardH = qrH + p * 2;
+    const newW = cardW + shOff;
+    const newH = cardH + shOff;
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
-    const r = p;
-    // Sharp top-right corner, 3 rounded corners
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(r, 0);
-    ctx.lineTo(newW, 0); // Sharp top-right corner
-    ctx.lineTo(newW, newH - r);
-    ctx.arc(newW - r, newH - r, r, 0, Math.PI / 2); // Bottom-right corner
-    ctx.lineTo(r, newH);
-    ctx.arc(r, newH - r, r, Math.PI / 2, Math.PI); // Bottom-left corner
-    ctx.lineTo(0, r);
-    ctx.arc(r, r, r, Math.PI, (3 * Math.PI) / 2); // Top-left corner
-    ctx.closePath();
+    const r = Math.max(sc(28), Math.round(p * 1.15));
+    const traceDroplet = (ox: number, oy: number, w: number, h: number, rad: number) => {
+      const rr = Math.min(rad, Math.floor(Math.min(w, h) / 2) - 2);
+      ctx.beginPath();
+      ctx.moveTo(ox + rr, oy);
+      ctx.lineTo(ox + w, oy);
+      ctx.lineTo(ox + w, oy + h - rr);
+      ctx.arc(ox + w - rr, oy + h - rr, rr, 0, Math.PI / 2);
+      ctx.lineTo(ox + rr, oy + h);
+      ctx.arc(ox + rr, oy + h - rr, rr, Math.PI / 2, Math.PI);
+      ctx.lineTo(ox, oy + rr);
+      ctx.arc(ox + rr, oy + rr, rr, Math.PI, (3 * Math.PI) / 2);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.25);
+    traceDroplet(shOff, shOff, cardW, cardH, r);
     ctx.fill();
 
-    if (borderThickness > 0) {
-      const bw = Math.max(1, Math.floor(borderThickness / 2));
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = bw;
+    const bw = Math.max(sc(4), Math.round(borderThickness * 0.6));
+    ctx.fillStyle = '#ffffff';
+    traceDroplet(0, 0, cardW, cardH, r);
+    ctx.fill();
 
-      // Lines
-      ctx.beginPath();
-      ctx.moveTo(newW - bw / 2, r); ctx.lineTo(newW - bw / 2, bw / 2); ctx.lineTo(newW - r, bw / 2); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(r, bw / 2); ctx.lineTo(newW - r, bw / 2); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(newW - bw / 2, r); ctx.lineTo(newW - bw / 2, newH - r); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(r, newH - bw / 2); ctx.lineTo(newW - r, newH - bw / 2); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(bw / 2, r); ctx.lineTo(bw / 2, newH - r); ctx.stroke();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bw;
+    ctx.lineJoin = 'miter';
+    traceDroplet(bw / 2, bw / 2, cardW - bw, cardH - bw, Math.max(4, r - bw / 2));
+    ctx.stroke();
 
-      // Arcs for the 3 rounded corners
-      ctx.beginPath(); ctx.arc(r, r, r - bw / 2, Math.PI, (3 * Math.PI) / 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(r, newH - r, r - bw / 2, Math.PI / 2, Math.PI); ctx.stroke();
-      ctx.beginPath(); ctx.arc(newW - r, newH - r, r - bw / 2, 0, Math.PI / 2); ctx.stroke();
-    }
+    const ins = bw + sc(5);
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.3);
+    ctx.lineWidth = Math.max(1, sc(1.4));
+    traceDroplet(ins, ins, cardW - ins * 2, cardH - ins * 2, Math.max(4, r - ins));
+    ctx.stroke();
 
     ctx.drawImage(qrCanvas, p, p);
     return out;
@@ -360,103 +462,151 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
 
   // 28. floating_gallery_canvas
   if (style === 'floating_gallery_canvas') {
-    const p = pad * 3;
-    const newW = qrW + p * 2;
-    const newH = qrH + p * 2;
-    const canvasW = newW + pad * 2;
-    const canvasH = newH + pad * 2;
+    const shM = Math.max(sc(16), Math.round(pad * 0.8));
+    const molding = Math.max(sc(10), Math.round(borderThickness * 0.9));
+    const matPad = Math.max(sc(22), Math.round(pad * 1.25));
+    const cardW = qrW + (molding + matPad) * 2;
+    const cardH = qrH + (molding + matPad) * 2;
+    const newW = cardW + shM * 2;
+    const newH = cardH + shM * 2;
     const out = createCanvas(10, 10);
-    out.width = canvasW;
-    out.height = canvasH;
+    out.width = newW;
+    out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
-    const shadowLayers = 8;
-    const shadowOffsetY = Math.floor(pad / 2);
-    for (let i = 0; i < shadowLayers; i++) {
-      const spread = i * 4;
-      const alpha = Math.floor(45 / (i + 1.5)) / 255;
-      ctx.fillStyle = `rgba(0, 0, 0, ${alpha.toFixed(3)})`;
+    const fx = shM;
+    const fy = shM - sc(2);
+
+    for (let i = 8; i >= 1; i--) {
+      const alpha = (0.038 * (9 - i)) / 3;
+      ctx.fillStyle = `rgba(15, 23, 42, ${alpha.toFixed(3)})`;
       ctx.beginPath();
-      ctx.roundRect(
-        pad - spread,
-        pad + shadowOffsetY - spread + i * 2,
-        newW + spread * 2,
-        newH + spread * 2,
-        pad
-      );
+      ctx.roundRect(fx - i * 0.6, fy + sc(6) - i * 0.2, cardW + i * 1.2, cardH + i * 1.2, sc(4) + i);
       ctx.fill();
     }
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(pad, pad, newW, newH, Math.max(2, Math.floor(pad / 2)));
+    ctx.roundRect(fx, fy, cardW, cardH, sc(3));
     ctx.fill();
 
-    ctx.drawImage(qrCanvas, pad + p, pad + p);
+    ctx.strokeStyle = shadeHex(frameColor, -28);
+    ctx.lineWidth = Math.max(1, sc(1.5));
+    ctx.beginPath();
+    ctx.moveTo(fx, fy); ctx.lineTo(fx + molding, fy + molding);
+    ctx.moveTo(fx + cardW, fy); ctx.lineTo(fx + cardW - molding, fy + molding);
+    ctx.moveTo(fx, fy + cardH); ctx.lineTo(fx + molding, fy + cardH - molding);
+    ctx.moveTo(fx + cardW, fy + cardH); ctx.lineTo(fx + cardW - molding, fy + cardH - molding);
+    ctx.stroke();
+
+    const mx = fx + molding;
+    const my = fy + molding;
+    const mw = cardW - molding * 2;
+    const mh = cardH - molding * 2;
+    ctx.fillStyle = '#f8f7f3';
+    ctx.fillRect(mx, my, mw, mh);
+
+    const wx = fx + molding + matPad - sc(4);
+    const wy = fy + molding + matPad - sc(4);
+    const ww = qrW + sc(8);
+    const wh = qrH + sc(8);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(wx, wy, ww, wh);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.strokeRect(wx, wy, ww, wh);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.1)';
+    ctx.fillRect(wx, wy, ww, sc(3));
+    ctx.fillRect(wx, wy, sc(3), wh);
+
+    ctx.drawImage(qrCanvas, fx + molding + matPad, fy + molding + matPad);
     return out;
   }
 
   // 29. guilloche_security
   if (style === 'guilloche_security') {
-    const p = pad * 3;
-    const newW = qrW + p * 2;
-    const newH = qrH + p * 2;
+    const diag = Math.hypot(qrW, qrH);
+    const clearance = Math.max(sc(8), Math.round(pad * 0.4));
+    const rInner = diag / 2 + clearance;
+    const bandW = Math.max(sc(28), Math.round(pad * 1.4));
+    const rOuter = rInner + bandW;
+    const size = Math.ceil((rOuter + sc(8)) * 2);
+    const normSize = size % 2 === 0 ? size : size + 1;
     const out = createCanvas(10, 10);
-    out.width = newW;
-    out.height = newH;
+    out.width = normSize;
+    out.height = normSize;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
+    const cx = normSize / 2;
+    const cy = normSize / 2;
+
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(pad, pad, newW - pad * 2, newH - pad * 2);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter + sc(3), 0, Math.PI * 2);
+    ctx.fill();
 
-    const cx = newW / 2;
-    const cy = newH / 2;
-    const rBase = Math.floor(Math.max(qrW, qrH) / 2) + pad;
-    const numWaves = 12;
-    const amplitude = pad * 0.8;
-    ctx.strokeStyle = frameColor;
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = mixHex('#ffffff', frameColor, 0.08);
+    ctx.lineWidth = bandW;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner + bandW / 2, 0, Math.PI * 2);
+    ctx.stroke();
 
-    for (let phase = 0; phase < 360; phase += 15) {
+    const rMid = rInner + bandW / 2;
+    const amp = bandW * 0.42;
+    const numWaves = 16;
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.55);
+    ctx.lineWidth = Math.max(1, sc(1.2));
+
+    for (let phase = 0; phase < 360; phase += 30) {
       const phaseRad = (phase * Math.PI) / 180;
       ctx.beginPath();
       for (let angle = 0; angle <= 360; angle += 2) {
         const rad = (angle * Math.PI) / 180;
-        const rVary = rBase + Math.sin(rad * numWaves + phaseRad) * amplitude;
+        const rVary = rMid + Math.sin(rad * numWaves + phaseRad) * amp;
         const x = cx + rVary * Math.cos(rad);
         const y = cy + rVary * Math.sin(rad);
-        if (angle === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        if (angle === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
-    ctx.drawImage(qrCanvas, p, p);
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(2.2));
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, sc(1.6));
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.drawImage(qrCanvas, Math.floor((normSize - qrW) / 2), Math.floor((normSize - qrH) / 2));
     return out;
   }
 
   // 30. isometric_pedestal
   if (style === 'isometric_pedestal') {
-    const p = pad * 3;
-    const newW = qrW + p * 2;
-    const depth = pad * 2;
-    const newH = qrH + p * 2 + depth;
+    const p = Math.max(pad * 2, sc(32));
+    const dx = Math.max(sc(16), Math.round(pad * 0.95));
+    const dy = Math.max(sc(22), Math.round(pad * 1.35));
+    const bx1 = Math.max(sc(8), Math.round(pad * 0.45));
+    const by1 = Math.max(sc(8), Math.round(pad * 0.45));
+    const cardSizeW = qrW + (p - bx1) * 2;
+    const cardSizeH = qrH + (p - by1) * 2;
+    const bx2 = bx1 + cardSizeW;
+    const by2 = by1 + cardSizeH;
+    const newW = bx2 + dx + bx1;
+    const newH = by2 + dy + by1;
     const out = createCanvas(10, 10);
     out.width = newW;
     out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
-    const bx1 = p - pad;
-    const by1 = p - pad;
-    const bx2 = newW - p + pad;
-    const by2 = newH - depth - p + pad;
-    const dx = pad;
-    const dy = pad * 1.5;
-
-    ctx.fillStyle = frameColor;
-    // Bottom face
+    ctx.fillStyle = shadeHex(frameColor, -14);
     ctx.beginPath();
     ctx.moveTo(bx1, by2);
     ctx.lineTo(bx1 + dx, by2 + dy);
@@ -465,7 +615,7 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
     ctx.closePath();
     ctx.fill();
 
-    // Right face
+    ctx.fillStyle = shadeHex(frameColor, -34);
     ctx.beginPath();
     ctx.moveTo(bx2, by1);
     ctx.lineTo(bx2 + dx, by1 + dy);
@@ -477,7 +627,7 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = borderThickness;
+    ctx.lineWidth = Math.max(2, borderThickness);
     ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
 
     ctx.drawImage(qrCanvas, p, p);
@@ -486,7 +636,7 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
 
   // 31. moire_interference
   if (style === 'moire_interference') {
-    const p = pad * 4;
+    const p = Math.max(pad * 3, sc(52));
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
     const out = createCanvas(10, 10);
@@ -495,26 +645,45 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
     const ctx = out.getContext('2d') as any;
     if (!ctx) return qrCanvas;
 
+    const rCard = Math.max(sc(8), cornerRadius);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, newW, newH, rCard);
+    ctx.clip();
+
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, newW, newH);
 
-    const cx1 = newW / 2 - pad;
+    const shift = Math.max(sc(12), Math.round(pad * 0.75));
+    const cx1 = newW / 2 - shift;
     const cy1 = newH / 2;
-    const cx2 = newW / 2 + pad;
+    const cx2 = newW / 2 + shift;
     const cy2 = newH / 2;
-    const maxR = Math.floor(Math.hypot(newW, newH) / 1.5);
-    const step = Math.max(4, Math.floor(pad / 2));
+    const maxR = Math.hypot(newW, newH) * 0.65;
+    const step = Math.max(sc(8), Math.round(pad * 0.45));
 
-    ctx.strokeStyle = frameColor;
-    ctx.lineWidth = 1;
-    for (let r = 10; r < maxR; r += step) {
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.52);
+    ctx.lineWidth = Math.max(1, sc(1.4));
+    for (let r = step; r < maxR; r += step) {
       ctx.beginPath(); ctx.arc(cx1, cy1, r, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx2, cy2, r, 0, Math.PI * 2); ctx.stroke();
     }
+    ctx.restore();
 
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(2.2));
+    ctx.beginPath();
+    ctx.roundRect(sc(1), sc(1), newW - sc(2), newH - sc(2), rCard);
+    ctx.stroke();
+
+    const innerPad = Math.max(sc(6), Math.round(pad * 0.35));
     ctx.fillStyle = '#ffffff';
-    const innerP = p - Math.floor(pad / 2);
-    ctx.fillRect(innerP, innerP, newW - innerP * 2, newH - innerP * 2);
+    ctx.beginPath();
+    ctx.roundRect(p - innerPad, p - innerPad, qrW + innerPad * 2, qrH + innerPad * 2, Math.max(sc(4), Math.round(rCard * 0.4)));
+    ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.stroke();
 
     ctx.drawImage(qrCanvas, p, p);
     return out;
@@ -522,7 +691,7 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
 
   // 32. l_system_fractal
   if (style === 'l_system_fractal') {
-    const p = pad * 3;
+    const p = Math.max(pad * 2.8, sc(50));
     const newW = qrW + p * 2;
     const newH = qrH + p * 2;
     const out = createCanvas(10, 10);
@@ -532,30 +701,49 @@ export function applyThemedLayoutFrame(params: LayoutFrameParams): AnyCanvas | n
     if (!ctx) return qrCanvas;
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, newW, newH);
-    ctx.strokeStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, newW, newH, Math.min(sc(12), cornerRadius));
+    ctx.fill();
 
-    function drawBranch(x: number, y: number, angle: number, depth: number, length: number) {
-      if (depth === 0) return;
+    const outerM = Math.max(sc(6), Math.round(pad * 0.3));
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.35);
+    ctx.lineWidth = Math.max(1.5, sc(1.8));
+    ctx.strokeRect(outerM, outerM, newW - outerM * 2, newH - outerM * 2);
+
+    ctx.lineCap = 'round';
+    const budCol = mixHex('#ffffff', frameColor, 0.55);
+    const drawBranch = (x: number, y: number, angle: number, depth: number, length: number) => {
+      if (depth <= 0) return;
       const x2 = x + length * Math.cos(angle);
       const y2 = y + length * Math.sin(angle);
-      ctx!.lineWidth = Math.max(1, depth);
-      ctx!.beginPath(); ctx!.moveTo(x, y); ctx!.lineTo(x2, y2); ctx!.stroke();
-      drawBranch(x2, y2, angle - (25 * Math.PI) / 180, depth - 1, length * 0.75);
-      drawBranch(x2, y2, angle + (15 * Math.PI) / 180, depth - 1, length * 0.8);
-    }
+      ctx.strokeStyle = frameColor;
+      ctx.lineWidth = Math.max(1, sc(depth * 0.65));
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      if (depth <= 2) {
+        ctx.fillStyle = budCol;
+        ctx.beginPath();
+        ctx.arc(x2, y2, Math.max(1.5, sc(2.5)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawBranch(x2, y2, angle - (26 * Math.PI) / 180, depth - 1, length * 0.74);
+      drawBranch(x2, y2, angle + (22 * Math.PI) / 180, depth - 1, length * 0.78);
+    };
 
-    drawBranch(0, 0, (45 * Math.PI) / 180, 6, pad * 1.5);
-    drawBranch(newW, 0, (135 * Math.PI) / 180, 6, pad * 1.5);
-    drawBranch(0, newH, (-45 * Math.PI) / 180, 6, pad * 1.5);
-    drawBranch(newW, newH, (-135 * Math.PI) / 180, 6, pad * 1.5);
+    const stemLen = Math.max(sc(18), Math.round(p * 0.58));
+    drawBranch(outerM, outerM, (45 * Math.PI) / 180, 5, stemLen);
+    drawBranch(newW - outerM, outerM, (135 * Math.PI) / 180, 5, stemLen);
+    drawBranch(outerM, newH - outerM, (-45 * Math.PI) / 180, 5, stemLen);
+    drawBranch(newW - outerM, newH - outerM, (-135 * Math.PI) / 180, 5, stemLen);
 
+    const innerPad = Math.max(sc(8), Math.round(pad * 0.4));
     ctx.fillStyle = '#ffffff';
-    const innerP = p - Math.floor(pad / 2);
-    ctx.fillRect(innerP, innerP, newW - innerP * 2, newH - innerP * 2);
+    ctx.fillRect(p - innerPad, p - innerPad, qrW + innerPad * 2, qrH + innerPad * 2);
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = borderThickness;
-    ctx.strokeRect(innerP, innerP, newW - innerP * 2, newH - innerP * 2);
+    ctx.lineWidth = Math.max(2, Math.round(borderThickness * 0.5));
+    ctx.strokeRect(p - innerPad, p - innerPad, qrW + innerPad * 2, qrH + innerPad * 2);
 
     ctx.drawImage(qrCanvas, p, p);
     return out;
