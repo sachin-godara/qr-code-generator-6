@@ -62,89 +62,6 @@ export function EffectsPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Kinetic Motion & Animated GIF (Option D) */}
-      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-sm font-bold text-on-surface flex items-center gap-2">
-            <Film className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            {t("studio.animation.sectionTitle", {}, "Kinetic Motion & Animated GIF")}
-          </div>
-          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
-            {activeAnimation !== "none"
-              ? t("studio.animation.liveGifBadge", {}, "LIVE GIF")
-              : t("studio.animation.staticBadge", {}, "Static")}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {ANIMATION_STYLES.map((style) => {
-            const meta = animationMeta[style] || { Icon: Activity, name: style };
-            const AnimIcon = meta.Icon;
-            const isSelected = activeAnimation === style;
-            return (
-              <button
-                key={style}
-                type="button"
-                onClick={() => {
-                  updateSettings({ animation_style: style as any });
-                  if (style !== "none") {
-                    if (downloadFormat !== "GIF") setDownloadFormat("GIF");
-                    if (!downloadSize || downloadSize > 1024) setDownloadSize(560);
-                  }
-                }}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition-all ${
-                  isSelected
-                    ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
-                    : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
-                }`}
-              >
-                <AnimIcon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-xs leading-tight">{meta.name}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {activeAnimation !== "none" && (
-          <div className="space-y-2.5 pt-2 border-t border-outline-variant/50">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-on-surface">
-                {t("studio.animation.speedLabel", {}, "Motion Cadence")}
-              </span>
-              {downloadFormat === "GIF" && (
-                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                  {t("studio.animation.gifExportReady", {}, "GIF export selected")}
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
-              {(
-                [
-                  ["slow", t("studio.animation.speedSlow", {}, "Slow (1.5s)")],
-                  ["normal", t("studio.animation.speedNormal", {}, "Smooth (1.0s)")],
-                  ["fast", t("studio.animation.speedFast", {}, "Fast (0.7s)")],
-                ] as const
-              ).map(([spd, label]) => (
-                <button
-                  key={spd}
-                  type="button"
-                  onClick={() => updateSettings({ animation_speed: spd })}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
-                    animSpeed === spd
-                      ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
-                      : "text-on-surface-variant hover:text-on-surface"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Invert Colors Toggle */}
-
       {/* Module Color Gradient Effect */}
       <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
         <div className="flex items-center justify-between">
@@ -453,6 +370,87 @@ export function EffectsPanel() {
               <Info className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{t("studio.effects.borderInfo", {}, "Curves match your Canvas Corner Rounding.")}</span>
             </p>
+          </div>
+        )}
+      </div>
+
+      {/* Kinetic Motion & Animated GIF (Option D) */}
+      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-sm font-bold text-on-surface flex items-center gap-2">
+            <Film className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {t("studio.animation.sectionTitle", {}, "Kinetic Motion & Animated GIF")}
+          </div>
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+            {activeAnimation !== "none"
+              ? t("studio.animation.liveGifBadge", {}, "LIVE GIF")
+              : t("studio.animation.staticBadge", {}, "Static")}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {ANIMATION_STYLES.map((style) => {
+            const meta = animationMeta[style] || { Icon: Activity, name: style };
+            const AnimIcon = meta.Icon;
+            const isSelected = activeAnimation === style;
+            return (
+              <button
+                key={style}
+                type="button"
+                onClick={() => {
+                  updateSettings({ animation_style: style as any });
+                  if (style !== "none") {
+                    if (downloadFormat !== "GIF") setDownloadFormat("GIF");
+                    if (!downloadSize || downloadSize > 1024) setDownloadSize(560);
+                  }
+                }}
+                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition-all ${
+                  isSelected
+                    ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
+                    : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
+                }`}
+              >
+                <AnimIcon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="text-xs leading-tight">{meta.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeAnimation !== "none" && (
+          <div className="space-y-2.5 pt-2 border-t border-outline-variant/50">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-on-surface">
+                {t("studio.animation.speedLabel", {}, "Motion Cadence")}
+              </span>
+              {downloadFormat === "GIF" && (
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  {t("studio.animation.gifExportReady", {}, "GIF export selected")}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
+              {(
+                [
+                  ["slow", t("studio.animation.speedSlow", {}, "Slow (1.5s)")],
+                  ["normal", t("studio.animation.speedNormal", {}, "Smooth (1.0s)")],
+                  ["fast", t("studio.animation.speedFast", {}, "Fast (0.7s)")],
+                ] as const
+              ).map(([spd, label]) => (
+                <button
+                  key={spd}
+                  type="button"
+                  onClick={() => updateSettings({ animation_speed: spd })}
+                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
+                    animSpeed === spd
+                      ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
+                      : "text-on-surface-variant hover:text-on-surface"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>

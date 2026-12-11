@@ -259,53 +259,6 @@ class BevelModuleDrawer(StyledPilQRModuleDrawer):
         self.img._img.paste(se, (x + off, y + off))
         self.img._img.paste(sw, (x, y + off))
 
-class ScallopedModuleDrawer(StyledPilQRModuleDrawer):
-    needs_neighbors = True
-    
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        self.corner_width = max(1, (self.img.box_size + 1) // 2)
-        self.setup_corners()
-        
-    def setup_corners(self):
-        mode = self.img.mode
-        back_color = self.img.color_mask.back_color
-        front_color = self.img.paint_color
-        self.SQUARE = Image.new(mode, (self.corner_width, self.corner_width), front_color)
-        
-        fake_width = self.corner_width * ANTIALIASING_FACTOR
-        base = Image.new(mode, (fake_width, fake_width), front_color)
-        base_draw = ImageDraw.Draw(base)
-        
-        # Draw a circle (pie slice) using back_color at the top-left (0,0) corner
-        radius = int(fake_width * 0.9) # Slightly smaller than the full corner for a nice edge
-        base_draw.pieslice([-radius, -radius, radius, radius], 0, 360, fill=back_color)
-        
-        self.NW_CORNER = base.resize((self.corner_width, self.corner_width), Image.Resampling.LANCZOS)
-        self.SW_CORNER = self.NW_CORNER.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-        self.SE_CORNER = self.NW_CORNER.transpose(Image.Transpose.ROTATE_180)
-        self.NE_CORNER = self.NW_CORNER.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        
-    def drawrect(self, box, is_active: "ActiveWithNeighbors"):
-        if not is_active:
-            return
-        nw_exposed = not is_active.W and not is_active.N
-        ne_exposed = not is_active.N and not is_active.E
-        se_exposed = not is_active.E and not is_active.S
-        sw_exposed = not is_active.S and not is_active.W
-        
-        nw = self.NW_CORNER if nw_exposed else self.SQUARE
-        ne = self.NE_CORNER if ne_exposed else self.SQUARE
-        se = self.SE_CORNER if se_exposed else self.SQUARE
-        sw = self.SW_CORNER if sw_exposed else self.SQUARE
-        
-        x, y = box[0]
-        off = self.img.box_size - self.corner_width
-        self.img._img.paste(nw, (x, y))
-        self.img._img.paste(ne, (x + off, y))
-        self.img._img.paste(se, (x + off, y + off))
-        self.img._img.paste(sw, (x, y + off))
-
 class SteppedModuleDrawer(StyledPilQRModuleDrawer):
     needs_neighbors = True
     
@@ -460,70 +413,6 @@ class HexagonModuleDrawer(StyledPilQRModuleDrawer):
         if is_active:
             self.img._img.paste(self.img_module, (box[0][0], box[0][1]))
 
-class TargetBullseyeModuleDrawer(StyledPilQRModuleDrawer):
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        box_size = self.img.box_size
-        fake_size = box_size * ANTIALIASING_FACTOR
-        self.img_module = Image.new(
-            self.img.mode,
-            (fake_size, fake_size),
-            self.img.color_mask.back_color,
-        )
-        draw = ImageDraw.Draw(self.img_module)
-        
-        draw.ellipse([0, 0, fake_size - 1, fake_size - 1], fill=self.img.paint_color)
-        hole_start = fake_size // 5
-        hole_end = fake_size - hole_start - 1
-        draw.ellipse([hole_start, hole_start, hole_end, hole_end], fill=self.img.color_mask.back_color)
-        dot_start = fake_size // 3
-        dot_end = fake_size - dot_start - 1
-        draw.ellipse([dot_start, dot_start, dot_end, dot_end], fill=self.img.paint_color)
-        
-        self.img_module = self.img_module.resize((box_size, box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if is_active:
-            self.img._img.paste(self.img_module, (box[0][0], box[0][1]))
-
-class DiamondTargetModuleDrawer(StyledPilQRModuleDrawer):
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        box_size = self.img.box_size
-        fake_size = box_size * ANTIALIASING_FACTOR
-        self.img_module = Image.new(
-            self.img.mode,
-            (fake_size, fake_size),
-            self.img.color_mask.back_color,
-        )
-        draw = ImageDraw.Draw(self.img_module)
-        
-        p1 = (fake_size // 2, 0)
-        p2 = (fake_size - 1, fake_size // 2)
-        p3 = (fake_size // 2, fake_size - 1)
-        p4 = (0, fake_size // 2)
-        draw.polygon([p1, p2, p3, p4], fill=self.img.paint_color)
-        
-        offset1 = fake_size // 5
-        h1 = (fake_size // 2, offset1)
-        h2 = (fake_size - 1 - offset1, fake_size // 2)
-        h3 = (fake_size // 2, fake_size - 1 - offset1)
-        h4 = (offset1, fake_size // 2)
-        draw.polygon([h1, h2, h3, h4], fill=self.img.color_mask.back_color)
-        
-        offset2 = fake_size // 3
-        d1 = (fake_size // 2, offset2)
-        d2 = (fake_size - 1 - offset2, fake_size // 2)
-        d3 = (fake_size // 2, fake_size - 1 - offset2)
-        d4 = (offset2, fake_size // 2)
-        draw.polygon([d1, d2, d3, d4], fill=self.img.paint_color)
-        
-        self.img_module = self.img_module.resize((box_size, box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if is_active:
-            self.img._img.paste(self.img_module, (box[0][0], box[0][1]))
-
 class OctagonModuleDrawer(StyledPilQRModuleDrawer):
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
@@ -637,10 +526,14 @@ class HourglassModuleDrawer(StyledPilQRModuleDrawer):
             self.img.color_mask.back_color,
         )
         draw = ImageDraw.Draw(self.img_module)
+        s = float(fake_size)
         pts = [
-            (0, 0), (fake_size - 1, 0),
-            (fake_size // 2, fake_size // 2),
-            (fake_size - 1, fake_size - 1), (0, fake_size - 1)
+            (s * 0.06, s * 0.04),
+            (s * 0.94, s * 0.04),
+            (s * 0.64, s * 0.50),
+            (s * 0.94, s * 0.96),
+            (s * 0.06, s * 0.96),
+            (s * 0.36, s * 0.50),
         ]
         draw.polygon(pts, fill=self.img.paint_color)
         self.img_module = self.img_module.resize((box_size, box_size), Image.Resampling.LANCZOS)
@@ -702,10 +595,23 @@ class PillowModuleDrawer(StyledPilQRModuleDrawer):
             self.img.color_mask.back_color,
         )
         draw = ImageDraw.Draw(self.img_module)
-        margin = fake_size // 8
-        draw.ellipse([0, margin, fake_size - 1, fake_size - margin - 1], fill=self.img.paint_color)
-        draw.ellipse([margin, 0, fake_size - margin - 1, fake_size - 1], fill=self.img.paint_color)
-        draw.rectangle([margin, margin, fake_size - margin - 1, fake_size - margin - 1], fill=self.img.paint_color)
+        s = float(fake_size)
+        edges = [
+            ((0.11 * s, 0.11 * s), (0.50 * s, -0.09 * s), (0.89 * s, 0.11 * s)),
+            ((0.89 * s, 0.11 * s), (1.09 * s, 0.50 * s), (0.89 * s, 0.89 * s)),
+            ((0.89 * s, 0.89 * s), (0.50 * s, 1.09 * s), (0.11 * s, 0.89 * s)),
+            ((0.11 * s, 0.89 * s), (-0.09 * s, 0.50 * s), (0.11 * s, 0.11 * s)),
+        ]
+        pts = []
+        steps = 16
+        for p0, p1, p2 in edges:
+            for i in range(steps):
+                t = i / steps
+                omt = 1.0 - t
+                px = omt * omt * p0[0] + 2.0 * omt * t * p1[0] + t * t * p2[0]
+                py = omt * omt * p0[1] + 2.0 * omt * t * p1[1] + t * t * p2[1]
+                pts.append((px, py))
+        draw.polygon(pts, fill=self.img.paint_color)
         self.img_module = self.img_module.resize((box_size, box_size), Image.Resampling.LANCZOS)
 
     def drawrect(self, box, is_active: bool):
@@ -723,12 +629,13 @@ class QuadDotsModuleDrawer(StyledPilQRModuleDrawer):
             self.img.color_mask.back_color,
         )
         draw = ImageDraw.Draw(self.img_module)
-        pad = fake_size // 10
-        r = (fake_size // 2) - pad
-        draw.ellipse([pad, pad, pad + r * 2, pad + r * 2], fill=self.img.paint_color)
-        draw.ellipse([fake_size // 2 + pad, pad, fake_size // 2 + pad + r * 2, pad + r * 2], fill=self.img.paint_color)
-        draw.ellipse([pad, fake_size // 2 + pad, pad + r * 2, fake_size // 2 + pad + r * 2], fill=self.img.paint_color)
-        draw.ellipse([fake_size // 2 + pad, fake_size // 2 + pad, fake_size // 2 + pad + r * 2, fake_size // 2 + pad + r * 2], fill=self.img.paint_color)
+        s = float(fake_size)
+        r = 0.23 * s
+        for cx in (0.28 * s, 0.72 * s):
+            for cy in (0.28 * s, 0.72 * s):
+                draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=self.img.paint_color)
+        core_r = 0.14 * s
+        draw.ellipse([0.5 * s - core_r, 0.5 * s - core_r, 0.5 * s + core_r, 0.5 * s + core_r], fill=self.img.paint_color)
         self.img_module = self.img_module.resize((box_size, box_size), Image.Resampling.LANCZOS)
 
     def drawrect(self, box, is_active: bool):
@@ -812,24 +719,43 @@ class LotusPetalModuleDrawer(StyledPilQRModuleDrawer):
             self.img._img.paste(self.img_module, (box[0][0], box[0][1]))
 
 class NetworkNodesModuleDrawer(StyledPilQRModuleDrawer):
+    needs_neighbors = True
+
     def initialize(self, *args, **kwargs):
         super().initialize(*args, **kwargs)
-        box_size = self.img.box_size
-        fake_size = box_size * ANTIALIASING_FACTOR
-        self.img_module = Image.new(self.img.mode, (fake_size, fake_size), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(self.img_module)
-        node_size = int(fake_size * 0.5)
-        margin = (fake_size - node_size) // 2
-        mid = fake_size // 2
-        line_w = max(1, fake_size // 10)
-        draw.rectangle([mid, mid - line_w, fake_size, mid + line_w], fill=self.img.paint_color)
-        draw.rectangle([mid - line_w, mid, mid + line_w, fake_size], fill=self.img.paint_color)
-        draw.ellipse([margin, margin, fake_size - margin, fake_size - margin], fill=self.img.paint_color)
-        self.img_module = self.img_module.resize((box_size, box_size), Image.Resampling.LANCZOS)
+        self.box_size = self.img.box_size
+        self.fake_size = self.box_size * ANTIALIASING_FACTOR
+        self.images = {}
+        for n in (False, True):
+            for e in (False, True):
+                for s in (False, True):
+                    for w in (False, True):
+                        self.images[(n, e, s, w)] = self._create_module(n, e, s, w)
 
-    def drawrect(self, box, is_active: bool):
-        if is_active:
-            self.img._img.paste(self.img_module, (box[0][0], box[0][1]))
+    def _create_module(self, n, e, s, w):
+        sz = float(self.fake_size)
+        base = Image.new(self.img.mode, (self.fake_size, self.fake_size), self.img.color_mask.back_color)
+        draw = ImageDraw.Draw(base)
+        fg = self.img.paint_color
+        mid = sz * 0.5
+        arm_half = sz * 0.14
+        if n:
+            draw.rectangle([mid - arm_half, 0, mid + arm_half, mid], fill=fg)
+        if s:
+            draw.rectangle([mid - arm_half, mid, mid + arm_half, sz], fill=fg)
+        if e:
+            draw.rectangle([mid, mid - arm_half, sz, mid + arm_half], fill=fg)
+        if w:
+            draw.rectangle([0, mid - arm_half, mid, mid + arm_half], fill=fg)
+        node_r = sz * 0.39
+        draw.ellipse([mid - node_r, mid - node_r, mid + node_r, mid + node_r], fill=fg)
+        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
+
+    def drawrect(self, box, is_active: "ActiveWithNeighbors"):
+        if not is_active:
+            return
+        img = self.images[(bool(is_active.N), bool(is_active.E), bool(is_active.S), bool(is_active.W))]
+        self.img._img.paste(img, (box[0][0], box[0][1]))
 
 class SleekDashModuleDrawer(StyledPilQRModuleDrawer):
     def initialize(self, *args, **kwargs):
@@ -1239,207 +1165,3 @@ class BlockBridgeModuleDrawer(StyledPilQRModuleDrawer):
         if not is_active: return
         img = self.images[(bool(is_active.N), bool(is_active.E), bool(is_active.S), bool(is_active.W))]
         self.img._img.paste(img, (box[0][0], box[0][1]))
-
-
-def _parity_from_box(box, box_size: int) -> int:
-    col = box[0][0] // max(1, box_size)
-    row = box[0][1] // max(1, box_size)
-    return (col + row) & 1
-
-
-class LoveGiftsModuleDrawer(StyledPilQRModuleDrawer):
-    """Alternating mini hearts and wrapped gift boxes per module parity."""
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        self.box_size = self.img.box_size
-        self.fake_size = self.box_size * ANTIALIASING_FACTOR
-        self.variants = [self._render_heart(), self._render_gift()]
-
-    def _render_heart(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        pts = []
-        for i in range(40):
-            t = 2.0 * math.pi * (i / 40.0)
-            hx = 16.0 * (math.sin(t) ** 3)
-            hy = -(13.0 * math.cos(t) - 5.0 * math.cos(2 * t) - 2.0 * math.cos(3 * t) - math.cos(4 * t))
-            px = S * 0.5 + (hx / 18.0) * (S * 0.46)
-            py = S * 0.54 + (hy / 18.0) * (S * 0.44)
-            pts.append((px, py))
-        draw.polygon(pts, fill=self.img.paint_color)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def _render_gift(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        fg = self.img.paint_color
-        bg = self.img.color_mask.back_color
-        # Crisp gift box body
-        draw.rounded_rectangle([S * 0.14, S * 0.30, S * 0.86, S * 0.90], radius=max(1, S // 12), fill=fg)
-        # Lid slightly proud on sides
-        draw.rounded_rectangle([S * 0.10, S * 0.24, S * 0.90, S * 0.42], radius=max(1, S // 14), fill=fg)
-        # Twin bow loops on top
-        draw.ellipse([S * 0.24, S * 0.08, S * 0.48, S * 0.26], fill=fg)
-        draw.ellipse([S * 0.52, S * 0.08, S * 0.76, S * 0.26], fill=fg)
-        # Clean thin negative ribbon cross
-        rib = max(1, int(round(S * 0.09)))
-        draw.rectangle([S * 0.50 - rib * 0.5, S * 0.24, S * 0.50 + rib * 0.5, S * 0.90], fill=bg)
-        draw.rectangle([S * 0.10, S * 0.40, S * 0.90, S * 0.40 + rib], fill=bg)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if not is_active:
-            return
-        idx = _parity_from_box(box, self.box_size)
-        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
-
-
-class MusicNotesModuleDrawer(StyledPilQRModuleDrawer):
-    """Alternating crisp single and beamed dual music note glyph modules."""
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        self.box_size = self.img.box_size
-        self.fake_size = self.box_size * ANTIALIASING_FACTOR
-        self.variants = [self._render_single(), self._render_beamed()]
-
-    def _render_single(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        fg = self.img.paint_color
-        draw.ellipse([S * 0.16, S * 0.50, S * 0.64, S * 0.88], fill=fg)
-        draw.rectangle([S * 0.46, S * 0.12, S * 0.64, S * 0.70], fill=fg)
-        draw.polygon([(S * 0.48, S * 0.12), (S * 0.88, S * 0.26), (S * 0.88, S * 0.42), (S * 0.48, S * 0.28)], fill=fg)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def _render_beamed(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        fg = self.img.paint_color
-        # Left & right noteheads
-        draw.ellipse([S * 0.08, S * 0.54, S * 0.46, S * 0.88], fill=fg)
-        draw.ellipse([S * 0.54, S * 0.46, S * 0.92, S * 0.80], fill=fg)
-        # Stems
-        draw.rectangle([S * 0.30, S * 0.16, S * 0.46, S * 0.72], fill=fg)
-        draw.rectangle([S * 0.76, S * 0.10, S * 0.92, S * 0.64], fill=fg)
-        # Top slanted beam
-        draw.polygon([(S * 0.30, S * 0.14), (S * 0.92, S * 0.08), (S * 0.92, S * 0.26), (S * 0.30, S * 0.32)], fill=fg)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if not is_active:
-            return
-        idx = _parity_from_box(box, self.box_size)
-        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
-
-
-class BinaryBitsModuleDrawer(StyledPilQRModuleDrawer):
-    """High-contrast geometric 0 and 1 digital matrix modules."""
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        self.box_size = self.img.box_size
-        self.fake_size = self.box_size * ANTIALIASING_FACTOR
-        self.variants = [self._render_zero(), self._render_one()]
-
-    def _render_zero(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        draw.rounded_rectangle([S * 0.10, S * 0.08, S * 0.90, S * 0.92], radius=max(1, int(S * 0.32)), fill=self.img.paint_color)
-        draw.rounded_rectangle([S * 0.36, S * 0.30, S * 0.64, S * 0.70], radius=max(1, int(S * 0.12)), fill=self.img.color_mask.back_color)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def _render_one(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        fg = self.img.paint_color
-        draw.rectangle([S * 0.36, S * 0.08, S * 0.66, S * 0.92], fill=fg)
-        draw.polygon([(S * 0.18, S * 0.28), (S * 0.50, S * 0.08), (S * 0.50, S * 0.28)], fill=fg)
-        draw.rectangle([S * 0.18, S * 0.72, S * 0.82, S * 0.92], fill=fg)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if not is_active:
-            return
-        col = box[0][0] // max(1, self.box_size)
-        row = box[0][1] // max(1, self.box_size)
-        idx = ((col * 3 + row * 5) & 1)
-        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
-
-
-class CryptoGlyphsModuleDrawer(StyledPilQRModuleDrawer):
-    """Faceted blockchain diamond and hex hash node modules."""
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        self.box_size = self.img.box_size
-        self.fake_size = self.box_size * ANTIALIASING_FACTOR
-        self.variants = [self._render_diamond_node(), self._render_hex_node()]
-
-    def _render_diamond_node(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        pts = [(S * 0.50, S * 0.04), (S * 0.94, S * 0.38), (S * 0.50, S * 0.96), (S * 0.06, S * 0.38)]
-        draw.polygon(pts, fill=self.img.paint_color)
-        draw.line([(S * 0.14, S * 0.38), (S * 0.86, S * 0.38)], fill=self.img.color_mask.back_color, width=max(1, int(S * 0.06)))
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def _render_hex_node(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        cx, cy = S * 0.5, S * 0.5
-        r = S * 0.46
-        pts = [(cx + r * math.cos(i * math.pi / 3 - math.pi / 2), cy + r * math.sin(i * math.pi / 3 - math.pi / 2)) for i in range(6)]
-        draw.polygon(pts, fill=self.img.paint_color)
-        inner_r = S * 0.14
-        draw.rectangle([cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r], fill=self.img.color_mask.back_color)
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if not is_active:
-            return
-        idx = _parity_from_box(box, self.box_size)
-        self.img._img.paste(self.variants[idx], (box[0][0], box[0][1]))
-
-
-class Isometric3DModuleDrawer(StyledPilQRModuleDrawer):
-    """Extruded 3D isometric cube modules with sharp bevel ridge and shaded right facet."""
-    def initialize(self, *args, **kwargs):
-        super().initialize(*args, **kwargs)
-        self.box_size = self.img.box_size
-        self.fake_size = self.box_size * ANTIALIASING_FACTOR
-        self.img_module = self._render_cube()
-
-    def _render_cube(self):
-        S = self.fake_size
-        base = Image.new(self.img.mode, (S, S), self.img.color_mask.back_color)
-        draw = ImageDraw.Draw(base)
-        fg = self.img.paint_color
-        bg = self.img.color_mask.back_color
-        # Bold isometric cube silhouette preserving strong footprint
-        top_pt = (S * 0.50, S * 0.03)
-        tr_pt = (S * 0.94, S * 0.27)
-        br_pt = (S * 0.94, S * 0.74)
-        bot_pt = (S * 0.50, S * 0.97)
-        bl_pt = (S * 0.06, S * 0.74)
-        tl_pt = (S * 0.06, S * 0.27)
-        center = (S * 0.50, S * 0.49)
-        draw.polygon([top_pt, tr_pt, br_pt, bot_pt, bl_pt, tl_pt], fill=fg)
-        # Subtle micro-bevel ridge along upper/front edges
-        seam_w = max(1, int(round(S * 0.065)))
-        draw.line([tl_pt, center, tr_pt], fill=bg, width=seam_w)
-        draw.line([center, bot_pt], fill=bg, width=seam_w)
-        # Architectural facet hatch ticks inside right shaded face
-        for t in (0.36, 0.56, 0.76):
-            y_off = S * (0.30 + t * 0.36)
-            draw.line([(S * 0.62, y_off), (S * 0.86, y_off - S * 0.09)], fill=bg, width=max(1, int(S * 0.045)))
-        return base.resize((self.box_size, self.box_size), Image.Resampling.LANCZOS)
-
-    def drawrect(self, box, is_active: bool):
-        if is_active:
-            self.img._img.paste(self.img_module, (box[0][0], box[0][1]))
