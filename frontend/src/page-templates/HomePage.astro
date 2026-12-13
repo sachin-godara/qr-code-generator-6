@@ -49,193 +49,216 @@ const faqs = (seo.faqs || []).map((faq: { q: string; a: string }) => ({
 
 const showcaseTemplates = [
   {
-    name: 'Dark Minimal WiFi',
-    image: '/previews/templates/dark_minimal_wifi.png?v=8',
-    category: t(locale, 'studio.templateCategories.wifi'),
+    name: 'Vinyl Soundtrack',
+    image: '/previews/templates/vinyl_soundtrack.png?v=8',
+    category: t(locale, 'studio.templateCategories.social'),
+    spanClass: 'md:col-span-7',
+    plinthBg: '#F5F4F1',
+    plinthHeight: 'h-[280px] sm:h-[330px]',
+    isDark: false,
+    filterTags: 'all frames social',
+  },
+  {
+    name: 'Apparel Tag Morph',
+    image: '/previews/templates/apparel_tag_morph.png?v=8',
+    category: t(locale, 'studio.templateCategories.retail'),
+    spanClass: 'md:col-span-5',
+    plinthBg: '#F3F4F7',
+    plinthHeight: 'h-[280px] sm:h-[330px]',
+    isDark: false,
+    filterTags: 'all frames',
   },
   {
     name: 'Instagram Sunset Card',
     image: '/previews/templates/instagram_sunset_card.png?v=8',
     category: t(locale, 'studio.templateCategories.social'),
+    spanClass: 'md:col-span-6 lg:col-span-3',
+    plinthBg: '#F7F4F5',
+    plinthHeight: 'h-[250px] sm:h-[280px]',
+    isDark: false,
+    filterTags: 'all social',
   },
   {
-    name: 'Spotify Soundwave',
-    image: '/previews/templates/spotify_soundwave.png?v=8',
+    name: 'X Dark Minimal',
+    image: '/previews/templates/x_dark_minimal.png?v=8',
     category: t(locale, 'studio.templateCategories.social'),
+    spanClass: 'md:col-span-6 lg:col-span-3',
+    plinthBg: '#F5F5F4',
+    plinthHeight: 'h-[250px] sm:h-[280px]',
+    isDark: false,
+    filterTags: 'all minimal social',
   },
   {
-    name: 'Gold Foil Luxury',
-    image: '/previews/templates/gold_foil_luxury.png?v=8',
-    category: t(locale, 'studio.templateCategories.premium'),
+    name: 'TikTok Pulse',
+    image: '/previews/templates/tiktok_pulse.png?v=8',
+    category: t(locale, 'studio.templateCategories.social'),
+    spanClass: 'md:col-span-6 lg:col-span-3',
+    plinthBg: '#F5F4F1',
+    plinthHeight: 'h-[250px] sm:h-[280px]',
+    isDark: false,
+    filterTags: 'all social',
   },
   {
-    name: 'Coffee Mug Frame',
-    image: '/previews/templates/coffee_mug_frame.png?v=8',
-    category: t(locale, 'studio.templateCategories.restaurant'),
-  },
-  {
-    name: 'Blue Circle Sprinkles',
-    image: '/previews/templates/blue_circle_sprinkles.png?v=8',
-    category: t(locale, 'studio.templateCategories.marketing'),
+    name: 'Dark Minimal WiFi',
+    image: '/previews/templates/dark_minimal_wifi.png?v=8',
+    category: t(locale, 'studio.templateCategories.wifi'),
+    spanClass: 'md:col-span-6 lg:col-span-3',
+    plinthBg: '#111114',
+    plinthHeight: 'h-[250px] sm:h-[280px]',
+    isDark: true,
+    filterTags: 'all minimal',
   },
 ];
 
-const formatCards: Array<{
-  id: string;
-  type: string;
-  icon: AstroIconName;
-  url: string;
+const formatGroups: Array<{
   title: string;
-  desc: string;
+  items: Array<{
+    id: string;
+    icon: AstroIconName;
+    url: string;
+    title: string;
+    desc: string;
+  }>;
 }> = [
   {
-    id: 'url',
-    type: 'URL',
-    icon: 'link-2',
-    url: getLocalizedUrl(locale, '/url-qr-code-generator'),
-    title: t(locale, 'landing.formats.items.urlTitle'),
-    desc: t(locale, 'landing.formats.items.urlDesc'),
+    title: t(locale, 'landing.formatGroups.webSocial'),
+    items: [
+      {
+        id: 'url',
+        icon: 'link-2',
+        url: getLocalizedUrl(locale, '/url-qr-code-generator'),
+        title: t(locale, 'landing.formats.items.urlTitle'),
+        desc: t(locale, 'landing.formats.items.urlDesc'),
+      },
+      {
+        id: 'wifi',
+        icon: 'wifi',
+        url: getLocalizedUrl(locale, '/wifi-qr-code'),
+        title: t(locale, 'landing.formats.items.wifiTitle'),
+        desc: t(locale, 'landing.formats.items.wifiDesc'),
+      },
+      {
+        id: 'text',
+        icon: 'align-left',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.textTitle'),
+        desc: t(locale, 'landing.formats.items.textDesc'),
+      },
+      {
+        id: 'appstore',
+        icon: 'layout-grid',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.appstoreTitle'),
+        desc: t(locale, 'landing.formats.items.appstoreDesc'),
+      },
+    ],
   },
   {
-    id: 'wifi',
-    type: 'WiFi',
-    icon: 'wifi',
-    url: getLocalizedUrl(locale, '/wifi-qr-code'),
-    title: t(locale, 'landing.formats.items.wifiTitle'),
-    desc: t(locale, 'landing.formats.items.wifiDesc'),
+    title: t(locale, 'landing.formatGroups.businessContact'),
+    items: [
+      {
+        id: 'vcard',
+        icon: 'contact',
+        url: getLocalizedUrl(locale, '/vcard-qr-code'),
+        title: t(locale, 'landing.formats.items.vcardTitle'),
+        desc: t(locale, 'landing.formats.items.vcardDesc'),
+      },
+      {
+        id: 'email',
+        icon: 'mail',
+        url: getLocalizedUrl(locale, '/email-qr-code'),
+        title: t(locale, 'landing.formats.items.emailTitle'),
+        desc: t(locale, 'landing.formats.items.emailDesc'),
+      },
+      {
+        id: 'sms',
+        icon: 'message-square',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.smsTitle'),
+        desc: t(locale, 'landing.formats.items.smsDesc'),
+      },
+      {
+        id: 'phone',
+        icon: 'phone',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.phoneTitle'),
+        desc: t(locale, 'landing.formats.items.phoneDesc'),
+      },
+    ],
   },
   {
-    id: 'vcard',
-    type: 'vCard',
-    icon: 'contact',
-    url: getLocalizedUrl(locale, '/vcard-qr-code'),
-    title: t(locale, 'landing.formats.items.vcardTitle'),
-    desc: t(locale, 'landing.formats.items.vcardDesc'),
-  },
-  {
-    id: 'email',
-    type: 'Email',
-    icon: 'mail',
-    url: getLocalizedUrl(locale, '/email-qr-code'),
-    title: t(locale, 'landing.formats.items.emailTitle'),
-    desc: t(locale, 'landing.formats.items.emailDesc'),
-  },
-  {
-    id: 'sms',
-    type: 'SMS',
-    icon: 'message-square',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.smsTitle'),
-    desc: t(locale, 'landing.formats.items.smsDesc'),
-  },
-  {
-    id: 'phone',
-    type: 'Phone',
-    icon: 'phone',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.phoneTitle'),
-    desc: t(locale, 'landing.formats.items.phoneDesc'),
-  },
-  {
-    id: 'event',
-    type: 'Event',
-    icon: 'calendar',
-    url: getLocalizedUrl(locale, '/event-qr-code'),
-    title: t(locale, 'landing.formats.items.eventTitle'),
-    desc: t(locale, 'landing.formats.items.eventDesc'),
-  },
-  {
-    id: 'text',
-    type: 'Text',
-    icon: 'align-left',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.textTitle'),
-    desc: t(locale, 'landing.formats.items.textDesc'),
-  },
-  {
-    id: 'location',
-    type: 'Maps',
-    icon: 'map-pin',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.locationTitle'),
-    desc: t(locale, 'landing.formats.items.locationDesc'),
-  },
-  {
-    id: 'crypto',
-    type: 'Crypto',
-    icon: 'bitcoin',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.cryptoTitle'),
-    desc: t(locale, 'landing.formats.items.cryptoDesc'),
-  },
-  {
-    id: 'paypal',
-    type: 'PayPal',
-    icon: 'credit-card',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.paypalTitle'),
-    desc: t(locale, 'landing.formats.items.paypalDesc'),
-  },
-  {
-    id: 'appstore',
-    type: 'App',
-    icon: 'layout-grid',
-    url: getLocalizedUrl(locale, '/#generator'),
-    title: t(locale, 'landing.formats.items.appstoreTitle'),
-    desc: t(locale, 'landing.formats.items.appstoreDesc'),
+    title: t(locale, 'landing.formatGroups.paymentsLocation'),
+    items: [
+      {
+        id: 'event',
+        icon: 'calendar',
+        url: getLocalizedUrl(locale, '/event-qr-code'),
+        title: t(locale, 'landing.formats.items.eventTitle'),
+        desc: t(locale, 'landing.formats.items.eventDesc'),
+      },
+      {
+        id: 'location',
+        icon: 'map-pin',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.locationTitle'),
+        desc: t(locale, 'landing.formats.items.locationDesc'),
+      },
+      {
+        id: 'crypto',
+        icon: 'bitcoin',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.cryptoTitle'),
+        desc: t(locale, 'landing.formats.items.cryptoDesc'),
+      },
+      {
+        id: 'paypal',
+        icon: 'credit-card',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.paypalTitle'),
+        desc: t(locale, 'landing.formats.items.paypalDesc'),
+      },
+    ],
   },
 ];
 
 const capabilityCards: Array<{
-  icon: AstroIconName;
+  kind: 'dots' | 'logo' | 'frames' | 'export';
   title: string;
   desc: string;
   href?: string;
   studioTab?: string;
-  comingSoon: boolean;
 }> = [
   {
-    icon: 'swatch-book',
+    kind: 'dots',
     title: t(locale, 'landing.features.card1Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card1Desc', STUDIO_METRICS),
     studioTab: 'Design',
-    comingSoon: false,
   },
   {
-    icon: 'image',
+    kind: 'logo',
     title: t(locale, 'landing.features.card2Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card2Desc', STUDIO_METRICS),
     href: getLocalizedUrl(locale, '/qr-code-with-logo'),
-    comingSoon: false,
   },
   {
-    icon: 'download',
-    title: t(locale, 'landing.features.card3Title', STUDIO_METRICS),
-    desc: t(locale, 'landing.features.card3Desc', STUDIO_METRICS),
-    href: getLocalizedUrl(locale, '/free-qr-code-generator'),
-    comingSoon: false,
-  },
-  {
-    icon: 'frame',
+    kind: 'frames',
     title: t(locale, 'landing.features.card4Title', STUDIO_METRICS),
     desc: t(locale, 'landing.features.card4Desc', STUDIO_METRICS),
     studioTab: 'Frames',
-    comingSoon: false,
   },
   {
-    icon: 'layout-template',
-    title: t(locale, 'landing.features.card5Title', STUDIO_METRICS),
-    desc: t(locale, 'landing.features.card5Desc', STUDIO_METRICS),
-    studioTab: 'Templates',
-    comingSoon: false,
-  },
-  {
-    icon: 'file-spreadsheet',
-    title: t(locale, 'landing.features.card6Title', STUDIO_METRICS),
-    desc: t(locale, 'landing.features.card6Desc', STUDIO_METRICS),
-    comingSoon: true,
+    kind: 'export',
+    title: t(locale, 'landing.features.card3Title', STUDIO_METRICS),
+    desc: t(locale, 'landing.features.card3Desc', STUDIO_METRICS),
+    href: getLocalizedUrl(locale, '/free-qr-code-generator'),
   },
 ];
+
+const batchCard = {
+  title: t(locale, 'landing.features.card6Title', STUDIO_METRICS),
+  desc: t(locale, 'landing.features.card6Desc', STUDIO_METRICS),
+  badge: t(locale, 'studio.download.soon'),
+};
 ---
 <BaseLayout
   locale={locale}
@@ -274,339 +297,756 @@ const capabilityCards: Array<{
       <QRGeneratorEn client:load pathname={Astro.url.pathname} />
     )}
 
-  <!-- 1. TECHNICAL SPEC STRIP & TRUST GUARANTEES -->
-  <section class="border-b border-outline-variant bg-surface-container-lowest py-6 sm:py-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      {recentPosts.length > 0 && (
-        <div class="mb-5 pb-4 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-            <span class="font-mono font-semibold uppercase tracking-wider text-on-surface-variant shrink-0">
-              {t(locale, 'blog.updatedGuidesBadge')}:
-            </span>
-            {recentPosts.slice(0, 3).map((post, idx) => (
-              <>
-                {idx > 0 && <span class="text-outline" aria-hidden="true">·</span>}
-                <a
-                  href={getLocalizedUrl(locale, `/blog/${post.id}`)}
-                  class="font-medium text-on-surface hover:text-accent hover:underline truncate max-w-[260px]"
-                >
-                  {post.data.title}
-                </a>
-              </>
-            ))}
+  <!-- 1. ARCHITECTURAL METRIC & TRUST STRIP -->
+  <div class="bg-surface-container-lowest border-b border-outline-variant">
+    <div class="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <section aria-label={t(locale, 'landing.features.badge')} class="border-b border-outline-variant py-6">
+        <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+          <!-- Left: 4 Understated Metrics separated by vertical hairlines -->
+          <div class="grid grid-cols-2 gap-y-4 sm:flex sm:flex-nowrap sm:items-center">
+            <div class="pr-4 sm:pr-5 shrink-0">
+              <div class="text-[18px] font-semibold leading-tight tracking-[-0.02em] text-on-surface tabular-nums font-mono whitespace-nowrap">{STUDIO_METRICS.dotCount}</div>
+              <div class="mt-0.5 text-[12.5px] text-on-surface-variant whitespace-nowrap">{t(locale, 'landing.stats.dotStyles')}</div>
+            </div>
+            <div aria-hidden="true" class="hidden h-6 w-px bg-outline-variant sm:block shrink-0"></div>
+            <div class="sm:px-5 shrink-0">
+              <div class="text-[18px] font-semibold leading-tight tracking-[-0.02em] text-on-surface tabular-nums font-mono whitespace-nowrap">{STUDIO_METRICS.textStyleCount}</div>
+              <div class="mt-0.5 text-[12.5px] text-on-surface-variant whitespace-nowrap">{t(locale, 'landing.stats.frames')}</div>
+            </div>
+            <div aria-hidden="true" class="hidden h-6 w-px bg-outline-variant sm:block shrink-0"></div>
+            <div class="pr-4 sm:px-5 shrink-0">
+              <div class="text-[18px] font-semibold leading-tight tracking-[-0.02em] text-on-surface tabular-nums font-mono whitespace-nowrap">{STUDIO_METRICS.templateCount}</div>
+              <div class="mt-0.5 text-[12.5px] text-on-surface-variant whitespace-nowrap">{t(locale, 'landing.stats.presets')}</div>
+            </div>
+            <div aria-hidden="true" class="hidden h-6 w-px bg-outline-variant sm:block shrink-0"></div>
+            <div class="sm:pl-5 shrink-0">
+              <div class="text-[18px] font-semibold leading-tight tracking-[-0.02em] text-on-surface tabular-nums font-mono whitespace-nowrap">8K · SVG</div>
+              <div class="mt-0.5 text-[12.5px] text-on-surface-variant whitespace-nowrap">{t(locale, 'landing.stats.printSpec')}</div>
+            </div>
           </div>
-          <a href={getLocalizedUrl(locale, '/blog')} class="font-semibold text-accent hover:underline shrink-0">
-            {t(locale, 'blog.viewAll')}
-          </a>
-        </div>
-      )}
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
-          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.dotCount}</span>
-          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.dotStyles')}</span>
-        </div>
-        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
-          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.textStyleCount}</span>
-          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.frames')}</span>
-        </div>
-        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
-          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">{STUDIO_METRICS.templateCount}</span>
-          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.presets')}</span>
-        </div>
-        <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80">
-          <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight font-mono block">8K / SVG</span>
-          <span class="text-xs sm:text-sm font-medium text-on-surface-variant mt-0.5 block">{t(locale, 'landing.stats.printSpec')}</span>
-        </div>
-      </div>
 
-      <!-- Unified Monochrome Trust Row -->
-      <div class="mt-5 pt-5 border-t border-outline-variant/70 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <AstroIcon name="check-circle-2" class="w-4 h-4 text-accent shrink-0" />
-          <span>{t(locale, 'landing.trust.trusted')}</span>
+          <!-- Right: 4 Quiet Inline Trust Guarantees -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-on-surface-variant xl:justify-end">
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <AstroIcon name="check-circle-2" class="w-3.5 h-3.5 text-on-surface/75 shrink-0" />
+              <span>{t(locale, 'landing.trust.trusted')}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <AstroIcon name="badge-check" class="w-3.5 h-3.5 text-on-surface/75 shrink-0" />
+              <span>{t(locale, 'landing.trust.iso')}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <AstroIcon name="lock" class="w-3.5 h-3.5 text-on-surface/75 shrink-0" />
+              <span>{t(locale, 'landing.trust.private')}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <AstroIcon name="award" class="w-3.5 h-3.5 text-on-surface/75 shrink-0" />
+              <span>{t(locale, 'landing.trust.commercial')}</span>
+            </span>
+          </div>
         </div>
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <AstroIcon name="badge-check" class="w-4 h-4 text-on-surface shrink-0" />
-          <span>{t(locale, 'landing.trust.iso')}</span>
-        </div>
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <AstroIcon name="lock" class="w-4 h-4 text-on-surface shrink-0" />
-          <span>{t(locale, 'landing.trust.private')}</span>
-        </div>
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-on-surface-variant">
-          <AstroIcon name="award" class="w-4 h-4 text-on-surface shrink-0" />
-          <span>{t(locale, 'landing.trust.commercial')}</span>
-        </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
+      <!-- 2. CURATED PRESET LOOKBOOK (12-Column Asymmetric Gallery) -->
+      <section id="showcase" aria-labelledby="lookbook-heading" class="py-14 sm:py-20">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div class="max-w-xl">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
+              {t(locale, 'landing.showcase.kicker')}
+            </span>
+            <h2 id="lookbook-heading" class="text-[28px] sm:text-[36px] font-bold leading-[1.12] tracking-[-0.03em] text-on-surface">
+              {t(locale, 'landing.showcase.title', STUDIO_METRICS)}
+            </h2>
+            <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
+              {t(locale, 'landing.showcase.sub')}
+            </p>
+          </div>
 
-    <!-- 2. INTERACTIVE REAL-QR TEMPLATE SHOWCASE -->
-    <section id="showcase" class="below-fold-section space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="space-y-1.5 max-w-2xl">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-            {t(locale, 'landing.showcase.kicker')}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            {t(locale, 'landing.showcase.title', STUDIO_METRICS)}
-          </h2>
-          <p class="text-sm text-on-surface-variant leading-relaxed">
-            {t(locale, 'landing.showcase.sub')}
-          </p>
-        </div>
-        <button
-          type="button"
-          data-open-studio-tab="Templates"
-          class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover transition-colors shrink-0 cursor-pointer self-start sm:self-auto"
-        >
-          <span>{t(locale, 'landing.showcase.browseAll', STUDIO_METRICS)}</span>
-          <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        {showcaseTemplates.map((tpl) => {
-          const localizedName = t(locale, `studio.templateNames.${tpl.name}`, undefined, tpl.name);
-          return (
+          <div class="flex flex-wrap items-center gap-5">
+            <div role="tablist" aria-label={t(locale, 'landing.showcase.kicker')} class="flex items-center gap-5" id="preset-filter-tabs">
+              <button type="button" role="tab" aria-selected="true" data-preset-filter="all" class="filter-tab text-[14px] font-semibold text-on-surface cursor-pointer">
+                {t(locale, 'landing.showcase.filters.all')}
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-preset-filter="frames" class="filter-tab text-[14px] font-medium text-on-surface-variant hover:text-on-surface cursor-pointer">
+                {t(locale, 'landing.showcase.filters.frames')}
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-preset-filter="social" class="filter-tab text-[14px] font-medium text-on-surface-variant hover:text-on-surface cursor-pointer">
+                {t(locale, 'landing.showcase.filters.social')}
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-preset-filter="minimal" class="filter-tab text-[14px] font-medium text-on-surface-variant hover:text-on-surface cursor-pointer">
+                {t(locale, 'landing.showcase.filters.minimal')}
+              </button>
+            </div>
+            <span aria-hidden="true" class="hidden h-4 w-px bg-outline-variant sm:inline-block"></span>
             <button
               type="button"
-              data-template-name={tpl.name}
-              class="group text-left bg-surface-container-lowest border border-outline-variant hover:border-accent/60 rounded-2xl p-3 transition-all hover:-translate-y-0.5 hover:shadow-sm flex flex-col justify-between gap-2.5 cursor-pointer"
+              data-open-studio-tab="Templates"
+              class="group inline-flex items-center gap-1 pb-1.5 text-[14px] font-medium text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
             >
-              <div class="aspect-square w-full rounded-xl bg-surface-container-low p-2.5 flex items-center justify-center overflow-hidden">
-                <img
-                  src={tpl.image}
-                  alt={localizedName}
-                  loading="lazy"
-                  width={180}
-                  height={180}
-                  class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
-                />
-              </div>
-              <div class="space-y-0.5 min-w-0">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant block truncate">
-                  {tpl.category}
-                </span>
-                <div class="text-xs font-bold text-on-surface group-hover:text-accent transition-colors truncate">
-                  {localizedName}
-                </div>
-                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-accent pt-0.5">
-                  <span>{t(locale, 'landing.showcase.applyCta')}</span>
-                  <AstroIcon name="arrow-right" class="w-3 h-3 group-hover:translate-x-0.5 transition-transform shrink-0" />
-                </span>
-              </div>
+              <span>{t(locale, 'landing.showcase.browseAll', STUDIO_METRICS)}</span>
+              <span aria-hidden="true" class="glide-arrow">→</span>
             </button>
-          );
-        })}
-      </div>
-    </section>
-
-    <!-- 3. SUPPORTED FORMATS DIRECTORY (true 4-column desktop grid) -->
-    <section id="formats" class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
-      <div class="max-w-2xl space-y-1.5">
-        <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-          {t(locale, 'landing.formats.badge')}
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-          {t(locale, 'landing.formats.title')}
-        </h2>
-        <p class="text-sm text-on-surface-variant leading-relaxed">
-          {t(locale, 'landing.formats.sub')}
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {formatCards.map((card) => (
-          <a
-            href={card.url}
-            data-select-qr-type={card.id}
-            class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all duration-150 group flex items-start gap-3 cursor-pointer"
-          >
-            <div class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors shrink-0 mt-0.5">
-              <AstroIcon name={card.icon} class="w-[18px] h-[18px] shrink-0" />
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-on-surface group-hover:text-accent transition-colors truncate">
-                  {card.title}
-                </h3>
-                <AstroIcon name="arrow-right" class="w-3.5 h-3.5 text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all shrink-0" />
-              </div>
-              <p class="text-xs text-on-surface-variant leading-snug mt-0.5 line-clamp-2">
-                {card.desc}
-              </p>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <!-- 4. CORE CAPABILITIES (true 3-column grid, unified icons, zero rainbow boxes) -->
-    <section id="features" class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
-      <div class="max-w-2xl space-y-1.5">
-        <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-          {t(locale, 'landing.features.badge')}
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-          {t(locale, 'landing.featuresHeading')}
-        </h2>
-        <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-          {t(locale, 'landing.featuresSub')}
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        {capabilityCards.map((card) => {
-          const isInteractive = Boolean(card.href || card.studioTab);
-          const Tag = card.href ? 'a' : card.studioTab ? 'button' : 'div';
-          const interactiveProps = card.href
-            ? { href: card.href }
-            : card.studioTab
-              ? {
-                  type: 'button' as const,
-                  'data-open-studio-tab': card.studioTab,
-                }
-              : {};
-          return (
-            <Tag
-              {...interactiveProps}
-              class={`p-5 sm:p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3 group transition-all text-left w-full ${isInteractive ? 'hover:border-accent/60 hover:shadow-xs block cursor-pointer' : ''}`}
-            >
-              <div class="flex items-center justify-between gap-2">
-                <div class={`w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center transition-colors ${isInteractive ? 'group-hover:text-accent' : ''}`}>
-                  <AstroIcon name={card.icon} class="w-[18px] h-[18px] shrink-0" />
-                </div>
-                {card.comingSoon && (
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant">
-                    {t(locale, 'studio.download.soon')}
-                  </span>
-                )}
-                {isInteractive && (
-                  <AstroIcon name="arrow-up-right" class="w-4 h-4 text-on-surface-variant group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
-                )}
-              </div>
-              <h3 class={`text-base font-bold text-on-surface transition-colors ${isInteractive ? 'group-hover:text-accent' : ''}`}>
-                {card.title}
-              </h3>
-              <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                {card.desc}
-              </p>
-            </Tag>
-          );
-        })}
-      </div>
-    </section>
-
-    <!-- 5. 5-STEP WORKFLOW STRIP -->
-    <section id="how-to-guide" class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
-      <div class="max-w-2xl space-y-1.5">
-        <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-          {t(locale, 'landing.tutorial.badge')}
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-          {howTo.name}
-        </h2>
-        <p class="text-sm text-on-surface-variant leading-relaxed">
-          {howTo.description}
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3.5">
-        {howTo.steps.map((step, i) => (
-          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2.5 flex flex-col">
-            <div class="flex items-center justify-between">
-              <span class="font-mono text-xs font-bold text-on-surface bg-surface-container border border-outline-variant px-2 py-0.5 rounded-md">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-            </div>
-            <h3 class="font-bold text-on-surface text-sm">{step.name}</h3>
-            <p class="text-xs text-on-surface-variant leading-relaxed">{step.text}</p>
           </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- 6. SPLIT-COLUMN FAQ -->
-    <section id="faq" class="below-fold-section pt-4 border-t border-outline-variant/70">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-            {t(locale, 'landing.faq.badge')}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            {t(locale, 'landing.faqHeading')}
-          </h2>
-          <p class="text-sm text-on-surface-variant leading-relaxed">
-            {t(locale, 'landing.faq.sub')}
-          </p>
-          <a
-            href={getLocalizedUrl(locale, '/how-to-use')}
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline pt-1"
-          >
-            <span>{t(locale, 'landing.faq.guideLink')}</span>
-            <AstroIcon name="arrow-right" class="w-3.5 h-3.5 shrink-0" />
-          </a>
         </div>
 
-        <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden">
-          {faqs.map((faq) => (
-            <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
-              <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
-                <span>{faq.q}</span>
-                <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0" />
-              </summary>
-              <p class="text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">
-                {faq.a}
-              </p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. LATEST FROM THE BLOG -->
-    {recentPosts.length > 0 && (
-      <section class="below-fold-section space-y-6 pt-4 border-t border-outline-variant/70">
-        <div class="flex items-center justify-between gap-4">
-          <h2 class="text-2xl font-extrabold text-on-surface tracking-tight">{t(locale, 'blog.latestFromBlog')}</h2>
-          <a href={getLocalizedUrl(locale, '/blog')} class="text-sm font-semibold text-accent hover:text-accent-hover flex items-center gap-1 shrink-0">
-            {t(locale, 'blog.viewAllGuides')} <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
-          </a>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-          {recentPosts.map((post) => {
-            const catLabel = t(locale, `blog.categories.${post.data.category}`) || post.data.category;
+        <div id="lookbook-grid" class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-12">
+          {showcaseTemplates.map((tpl) => {
+            const localizedName = t(locale, `studio.templateNames.${tpl.name}`, undefined, tpl.name);
             return (
-              <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 hover:shadow-xs transition-all space-y-2.5 block group">
-                <span class="text-[10px] font-mono font-semibold text-on-surface-variant uppercase tracking-wider block">
-                  {catLabel}
-                </span>
-                <h3 class="font-bold text-on-surface group-hover:text-accent transition-colors text-base leading-snug line-clamp-2">{post.data.title}</h3>
-                <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-2">{post.data.description}</p>
-              </a>
+              <button
+                type="button"
+                data-template-name={tpl.name}
+                data-categories={tpl.filterTags}
+                data-default-span={tpl.spanClass}
+                class={`preset-item group text-left cursor-pointer focus:outline-none ${tpl.spanClass}`}
+              >
+                <div
+                  class={`${tpl.isDark ? 'studio-plinth-dark' : 'studio-plinth'} ${tpl.plinthHeight} flex w-full items-center justify-center overflow-hidden rounded-2xl p-6 sm:p-8`}
+                  style={`background-color: ${tpl.plinthBg};`}
+                >
+                  <div class="plinth-artwork flex h-full w-full items-center justify-center">
+                    <img
+                      src={tpl.image}
+                      alt={localizedName}
+                      loading="lazy"
+                      width={260}
+                      height={260}
+                      class="w-full h-full max-w-[235px] max-h-[235px] object-contain drop-shadow-sm"
+                    />
+                  </div>
+                </div>
+                <div class="flex items-start justify-between gap-3 pt-3.5">
+                  <div class="min-w-0">
+                    <span class="block text-[15px] font-semibold tracking-[-0.015em] text-on-surface group-hover:text-accent transition-colors truncate">
+                      {localizedName}
+                    </span>
+                    <span class="block text-[12.5px] text-on-surface-variant mt-0.5">{tpl.category}</span>
+                  </div>
+                  <span class="shrink-0 text-[12.5px] font-medium text-on-surface-variant transition-colors duration-200 group-hover:text-on-surface pt-0.5">
+                    {t(locale, 'landing.showcase.applyCta')} <span class="glide-arrow" aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </button>
             );
           })}
         </div>
       </section>
-    )}
 
+      <!-- 3. QUIET EDITORIAL GUIDES ROW -->
+      {recentPosts.length > 0 && (
+        <section aria-labelledby="guides-heading" class="border-t border-outline-variant py-12 sm:py-14">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 id="guides-heading" class="text-[14px] font-semibold tracking-[-0.01em] text-on-surface">
+              {t(locale, 'landing.guidesRow.heading')}
+            </h2>
+            <a href={getLocalizedUrl(locale, '/blog')} class="group inline-flex items-center gap-1 text-[13px] font-medium text-on-surface-variant transition-colors hover:text-on-surface shrink-0">
+              <span>{t(locale, 'landing.guidesRow.viewAll')}</span>
+              <span aria-hidden="true" class="glide-arrow">→</span>
+            </a>
+          </div>
+          <div class="mt-7 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+            {recentPosts.slice(0, 3).map((post) => (
+              <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="guide-link group block">
+                <div class="guide-line h-px w-full bg-outline-variant"></div>
+                <div class="mt-4 flex items-start justify-between gap-3">
+                  <h3 class="text-[15px] font-semibold leading-snug tracking-[-0.015em] text-on-surface">
+                    {post.data.title}
+                  </h3>
+                  <span aria-hidden="true" class="glide-arrow mt-0.5 shrink-0 text-[14px] text-on-surface-variant transition-colors group-hover:text-on-surface">→</span>
+                </div>
+                <p class="mt-1.5 text-[13.5px] leading-relaxed text-on-surface-variant line-clamp-2">
+                  {post.data.description}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- 4. SUPPORTED FORMATS DIRECTORY (Categorized 3-Column List) -->
+      <section id="formats" aria-labelledby="formats-heading" class="below-fold-section border-t border-outline-variant py-16 sm:py-20">
+        <header class="mb-10 max-w-xl">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
+            {t(locale, 'landing.formats.badge')}
+          </span>
+          <h2 id="formats-heading" class="text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-on-surface">
+            {t(locale, 'landing.formats.title')}
+          </h2>
+          <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
+            {t(locale, 'landing.formats.sub')}
+          </p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
+          {formatGroups.map((group) => (
+            <div>
+              <h3 class="text-[11px] font-semibold uppercase tracking-[0.06em] text-on-surface-variant pb-3 border-b border-outline-variant">
+                {group.title}
+              </h3>
+              <ul class="divide-y divide-outline-variant/70">
+                {group.items.map((card) => (
+                  <li>
+                    <a
+                      href={card.url}
+                      data-select-qr-type={card.id}
+                      class="group flex items-center gap-3.5 py-3.5 transition-colors cursor-pointer"
+                    >
+                      <span class="w-8 h-8 rounded-lg bg-[#F5F4F1] flex items-center justify-center shrink-0 text-on-surface group-hover:bg-[#EAEAE6] transition-colors" aria-hidden="true">
+                        <AstroIcon name={card.icon} class="w-4 h-4 shrink-0" />
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-[14px] font-semibold text-on-surface">{card.title}</span>
+                        <span class="block text-[13px] text-on-surface-variant truncate">{card.desc}</span>
+                      </span>
+                      <span class="text-[14px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-on-surface transition-all" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 5. CORE CAPABILITIES (2x2 Visual Specimen Bento + Batch Strip) -->
+      <section id="features" aria-labelledby="capabilities-heading" class="below-fold-section border-t border-outline-variant py-16 sm:py-20">
+        <header class="mb-10 max-w-xl">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
+            {t(locale, 'landing.features.badge')}
+          </span>
+          <h2 id="capabilities-heading" class="text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-on-surface">
+            {t(locale, 'landing.featuresHeading')}
+          </h2>
+          <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
+            {t(locale, 'landing.featuresSub')}
+          </p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-8">
+          {capabilityCards.map((card) => {
+            const Tag = card.href ? 'a' : 'button';
+            const interactiveProps = card.href
+              ? { href: card.href }
+              : { type: 'button' as const, 'data-open-studio-tab': card.studioTab };
+            return (
+              <Tag
+                {...interactiveProps}
+                class="group flex flex-col text-left cursor-pointer focus:outline-none"
+              >
+                <div class="studio-plinth h-[232px] w-full bg-[#F5F4F1] rounded-2xl flex items-center justify-center overflow-hidden p-5">
+                  {card.kind === 'dots' && (
+                    <div class="plinth-artwork flex items-center justify-center gap-2 sm:gap-3">
+                      <div class="flex flex-col items-center gap-2">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                          <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
+                            <rect x="2" y="2" width="10" height="10" fill="#111113" />
+                            <rect x="14" y="2" width="10" height="10" fill="#111113" />
+                            <rect x="36" y="2" width="10" height="10" fill="#111113" />
+                            <rect x="2" y="14" width="10" height="10" fill="#111113" />
+                            <rect x="25" y="14" width="10" height="10" fill="#111113" />
+                            <rect x="14" y="25" width="10" height="10" fill="#111113" />
+                            <rect x="25" y="25" width="10" height="10" fill="#111113" />
+                            <rect x="36" y="25" width="10" height="10" fill="#111113" />
+                            <rect x="2" y="36" width="10" height="10" fill="#111113" />
+                            <rect x="25" y="36" width="10" height="10" fill="#111113" />
+                          </svg>
+                        </div>
+                        <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.square')}</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-2">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                          <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
+                            <circle cx="7" cy="7" r="4.8" fill="#111113" />
+                            <circle cx="19" cy="7" r="4.8" fill="#111113" />
+                            <circle cx="41" cy="7" r="4.8" fill="#111113" />
+                            <circle cx="7" cy="19" r="4.8" fill="#111113" />
+                            <circle cx="30" cy="19" r="4.8" fill="#111113" />
+                            <circle cx="19" cy="30" r="4.8" fill="#111113" />
+                            <circle cx="30" cy="30" r="4.8" fill="#111113" />
+                            <circle cx="41" cy="30" r="4.8" fill="#111113" />
+                            <circle cx="7" cy="41" r="4.8" fill="#111113" />
+                            <circle cx="30" cy="41" r="4.8" fill="#111113" />
+                          </svg>
+                        </div>
+                        <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.dots')}</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-2">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                          <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
+                            <rect x="2" y="2" width="10" height="22" rx="5" fill="#111113" />
+                            <rect x="14" y="2" width="10" height="10" rx="4" fill="#111113" />
+                            <rect x="36" y="2" width="10" height="22" rx="5" fill="#111113" />
+                            <rect x="25" y="14" width="10" height="22" rx="5" fill="#111113" />
+                            <rect x="14" y="25" width="10" height="21" rx="5" fill="#111113" />
+                            <rect x="2" y="36" width="10" height="10" rx="4" fill="#111113" />
+                            <rect x="36" y="36" width="10" height="10" rx="4" fill="#111113" />
+                          </svg>
+                        </div>
+                        <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.rounded')}</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-2">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                          <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M7 2h12a5 5 0 0 1 0 10H12v7a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z" fill="#111113" />
+                            <circle cx="41" cy="7" r="5" fill="#111113" />
+                            <path d="M30 14a5 5 0 0 1 5 5v6h6a5 5 0 0 1 0 10h-6v6a5 5 0 0 1-10 0v-6h-6a5 5 0 0 1 0-10h6v-6a5 5 0 0 1 5-5z" fill="#111113" />
+                            <circle cx="7" cy="41" r="5" fill="#111113" />
+                          </svg>
+                        </div>
+                        <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.fluid')}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {card.kind === 'logo' && (
+                    <div class="plinth-artwork w-[156px] h-[156px] bg-white border border-outline-variant rounded-2xl p-3.5 flex items-center justify-center">
+                      <svg class="w-full h-full" viewBox="0 0 132 132" aria-hidden="true">
+                        <rect x="2" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="50" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="74" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="2" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="38" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="62" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="86" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="14" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="50" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="74" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="26" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="38" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="38" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="38" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="50" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="50" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="50" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="50" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="62" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="62" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="62" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="62" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="74" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="74" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="74" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="74" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="86" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="86" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="86" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="50" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="74" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="98" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="110" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="110" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="38" y="110" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="62" y="110" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="86" y="110" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="110" y="110" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="2" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="14" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="26" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="50" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="74" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="98" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="122" y="122" width="8" height="8" rx="2" fill="#111113" />
+                        <rect x="38.5" y="38.5" width="55" height="55" rx="10" fill="none" stroke="#D4D4D8" stroke-width="1.25" stroke-dasharray="3 3" />
+                        <rect x="49" y="49" width="34" height="34" rx="8" fill="#111113" />
+                        <rect x="57" y="57" width="7.5" height="7.5" rx="1.5" fill="#FFFFFF" />
+                        <rect x="67.5" y="57" width="7.5" height="7.5" rx="1.5" fill="#FFFFFF" />
+                        <rect x="57" y="67.5" width="7.5" height="7.5" rx="1.5" fill="#FFFFFF" />
+                        <circle cx="71.25" cy="71.25" r="3.6" fill="#FFFFFF" />
+                      </svg>
+                    </div>
+                  )}
+
+                  {card.kind === 'frames' && (
+                    <div class="plinth-artwork flex items-center justify-center gap-5 sm:gap-6">
+                      <div class="w-[116px] bg-white border border-outline-variant rounded-2xl p-2.5 flex flex-col items-center gap-2">
+                        <svg class="w-[90px] h-[90px]" viewBox="0 0 60 60" aria-hidden="true">
+                          <rect x="3" y="3" width="16" height="16" rx="3" fill="none" stroke="#111113" stroke-width="3.2" />
+                          <rect x="8" y="8" width="6" height="6" rx="1" fill="#111113" />
+                          <rect x="41" y="3" width="16" height="16" rx="3" fill="none" stroke="#111113" stroke-width="3.2" />
+                          <rect x="46" y="8" width="6" height="6" rx="1" fill="#111113" />
+                          <rect x="3" y="41" width="16" height="16" rx="3" fill="none" stroke="#111113" stroke-width="3.2" />
+                          <rect x="8" y="46" width="6" height="6" rx="1" fill="#111113" />
+                          <rect x="26" y="4" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="26" y="14" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="4" y="26" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="16" y="26" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="26" y="26" width="8" height="8" rx="2" fill="#111113" />
+                          <rect x="40" y="26" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="50" y="26" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="26" y="40" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="38" y="40" width="6" height="6" rx="1.5" fill="#111113" />
+                          <rect x="48" y="48" width="8" height="8" rx="2" fill="#111113" />
+                          <rect x="26" y="50" width="6" height="6" rx="1.5" fill="#111113" />
+                        </svg>
+                        <span class="w-full bg-on-surface text-white rounded-full py-1 text-center text-[9px] font-semibold tracking-[0.1em]">
+                          {t(locale, 'landing.specimens.scanMe')}
+                        </span>
+                      </div>
+                      <div class="w-[116px] bg-white border-[1.5px] border-on-surface rounded-xl overflow-hidden flex flex-col items-center">
+                        <span class="w-full bg-on-surface text-white py-1 text-center text-[9px] font-semibold tracking-[0.12em]">
+                          {t(locale, 'landing.specimens.menu')}
+                        </span>
+                        <div class="p-2.5 flex items-center justify-center">
+                          <svg class="w-[90px] h-[90px]" viewBox="0 0 60 60" aria-hidden="true">
+                            <rect x="3" y="3" width="16" height="16" rx="4" fill="none" stroke="#111113" stroke-width="3.2" />
+                            <circle cx="11" cy="11" r="3.2" fill="#111113" />
+                            <rect x="41" y="3" width="16" height="16" rx="4" fill="none" stroke="#111113" stroke-width="3.2" />
+                            <circle cx="49" cy="11" r="3.2" fill="#111113" />
+                            <rect x="3" y="41" width="16" height="16" rx="4" fill="none" stroke="#111113" stroke-width="3.2" />
+                            <circle cx="11" cy="49" r="3.2" fill="#111113" />
+                            <circle cx="29" cy="7" r="3" fill="#111113" />
+                            <circle cx="29" cy="17" r="3" fill="#111113" />
+                            <circle cx="7" cy="29" r="3" fill="#111113" />
+                            <circle cx="19" cy="29" r="3" fill="#111113" />
+                            <circle cx="30" cy="30" r="4" fill="#111113" />
+                            <circle cx="43" cy="29" r="3" fill="#111113" />
+                            <circle cx="53" cy="29" r="3" fill="#111113" />
+                            <circle cx="29" cy="43" r="3" fill="#111113" />
+                            <circle cx="41" cy="43" r="3" fill="#111113" />
+                            <circle cx="52" cy="52" r="3.5" fill="#111113" />
+                            <circle cx="29" cy="53" r="3" fill="#111113" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {card.kind === 'export' && (
+                    <div class="plinth-artwork flex items-center justify-center gap-5 sm:gap-6 w-full max-w-[400px]">
+                      <div class="w-[126px] h-[126px] sm:w-[136px] sm:h-[136px] bg-white border border-outline-variant rounded-2xl p-3 shrink-0 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 120 120" aria-hidden="true">
+                          <line x1="20" y1="20" x2="100" y2="20" stroke="#E4E4E7" stroke-width="0.75" />
+                          <line x1="20" y1="100" x2="100" y2="100" stroke="#E4E4E7" stroke-width="0.75" />
+                          <line x1="20" y1="20" x2="20" y2="100" stroke="#E4E4E7" stroke-width="0.75" />
+                          <line x1="100" y1="20" x2="100" y2="100" stroke="#E4E4E7" stroke-width="0.75" />
+                          <rect x="24" y="24" width="72" height="72" rx="14" fill="none" stroke="#111113" stroke-width="10" />
+                          <rect x="44" y="44" width="32" height="32" rx="6" fill="#111113" />
+                          <line x1="19" y1="38" x2="19" y2="19" stroke="#A1A1AA" stroke-width="1" />
+                          <line x1="38" y1="19" x2="19" y2="19" stroke="#A1A1AA" stroke-width="1" />
+                          <line x1="101" y1="82" x2="101" y2="101" stroke="#A1A1AA" stroke-width="1" />
+                          <line x1="82" y1="101" x2="101" y2="101" stroke="#A1A1AA" stroke-width="1" />
+                          <rect x="16" y="35" width="6" height="6" fill="#FFFFFF" stroke="#111113" stroke-width="1.25" />
+                          <rect x="35" y="16" width="6" height="6" fill="#FFFFFF" stroke="#111113" stroke-width="1.25" />
+                          <circle cx="19" cy="19" r="2.2" fill="#111113" />
+                          <rect x="98" y="79" width="6" height="6" fill="#FFFFFF" stroke="#111113" stroke-width="1.25" />
+                          <rect x="79" y="98" width="6" height="6" fill="#FFFFFF" stroke="#111113" stroke-width="1.25" />
+                          <circle cx="101" cy="101" r="2.2" fill="#111113" />
+                        </svg>
+                      </div>
+                      <div class="flex flex-col gap-2.5 flex-1 min-w-0">
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-2 text-[12.5px] text-on-surface-variant whitespace-nowrap truncate">
+                          <strong class="text-on-surface font-semibold font-mono">SVG</strong> · {t(locale, 'landing.specimens.svgLabel')}
+                        </div>
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-2 text-[12.5px] text-on-surface-variant whitespace-nowrap truncate">
+                          <strong class="text-on-surface font-semibold font-mono">PDF</strong> · {t(locale, 'landing.specimens.pdfLabel')}
+                        </div>
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-2 text-[12.5px] text-on-surface-variant whitespace-nowrap truncate">
+                          <strong class="text-on-surface font-semibold font-mono">PNG</strong> · {t(locale, 'landing.specimens.pngLabel', STUDIO_METRICS)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div class="pt-4 flex items-start justify-between gap-3">
+                  <div>
+                    <h3 class="text-[16px] font-semibold tracking-[-0.015em] text-on-surface group-hover:text-accent transition-colors">
+                      {card.title}
+                    </h3>
+                    <p class="mt-1 text-[14px] leading-relaxed text-on-surface-variant max-w-[480px]">
+                      {card.desc}
+                    </p>
+                  </div>
+                  <AstroIcon name="arrow-up-right" class="w-4 h-4 mt-1 text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:text-on-surface transition-all shrink-0" />
+                </div>
+              </Tag>
+            );
+          })}
+        </div>
+
+        <!-- Slim Batch CSV Export Bar -->
+        <div class="mt-9 py-4 border-y border-outline-variant flex items-center justify-between gap-4 flex-wrap">
+          <div class="flex items-center gap-3 flex-wrap min-w-0">
+            <AstroIcon name="file-spreadsheet" class="w-4 h-4 text-on-surface-variant shrink-0" />
+            <span class="text-[14px] font-semibold text-on-surface">{batchCard.title}</span>
+            <span class="text-[14px] text-on-surface-variant">{batchCard.desc}</span>
+          </div>
+          <span class="text-[12px] font-medium bg-[#F5F4F1] text-on-surface-variant px-2.5 py-1 rounded-full shrink-0 border border-outline-variant/60">
+            {batchCard.badge}
+          </span>
+        </div>
+      </section>
+
+      <!-- 6. TOP-RULED 5-STEP WORKFLOW -->
+      <section id="how-to-guide" aria-labelledby="how-it-works-heading" class="below-fold-section border-t border-outline-variant py-16 sm:py-20">
+        <header class="mb-10 max-w-xl">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
+            {t(locale, 'landing.tutorial.badge')}
+          </span>
+          <h2 id="how-it-works-heading" class="text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-on-surface">
+            {howTo.name}
+          </h2>
+          <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
+            {howTo.description}
+          </p>
+        </header>
+
+        <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-7 border-t border-outline-variant">
+          {howTo.steps.map((step, i) => (
+            <li class="relative pt-5">
+              <span class="absolute top-[-1px] left-0 w-5 h-[2px] bg-on-surface" aria-hidden="true"></span>
+              <span class="block text-[12px] font-medium font-mono text-on-surface-variant tabular-nums mb-2.5">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3 class="text-[15px] font-semibold tracking-[-0.015em] text-on-surface mb-1.5">{step.name}</h3>
+              <p class="text-[13.5px] leading-relaxed text-on-surface-variant">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <!-- 7. SPLIT-COLUMN FAQ & 8. LATEST BLOG (Warm Paper Surface Band) -->
+  <div class="bg-surface">
+    <div class="mx-auto max-w-[1200px] px-5 sm:px-8">
+
+      <!-- 7. SPLIT-COLUMN FAQ (Native <details> for FAQPage DOM parity) -->
+      <section id="faq" aria-labelledby="faq-heading" class="below-fold-section py-16 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block">
+              {t(locale, 'landing.faq.badge')}
+            </span>
+            <h2 id="faq-heading" class="text-[28px] font-bold text-on-surface tracking-[-0.025em] leading-tight">
+              {t(locale, 'landing.faqHeading')}
+            </h2>
+            <p class="text-[14px] text-on-surface-variant leading-relaxed">
+              {t(locale, 'landing.faq.sub')}
+            </p>
+            <a
+              href={getLocalizedUrl(locale, '/how-to-use')}
+              class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-on-surface hover:underline pt-2"
+            >
+              <span>{t(locale, 'landing.faq.guideLink')}</span>
+              <AstroIcon name="arrow-right" class="w-3.5 h-3.5 shrink-0" />
+            </a>
+          </div>
+
+          <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant/80 overflow-hidden">
+            {faqs.map((faq) => (
+              <details class="group px-6 py-4 open:bg-surface-container-low/40 transition-colors">
+                <summary class="flex justify-between items-center font-semibold text-[14px] sm:text-[15px] text-on-surface cursor-pointer list-none gap-4">
+                  <span>{faq.q}</span>
+                  <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant group-open:rotate-180 group-open:text-on-surface transition-transform shrink-0" />
+                </summary>
+                <p class="text-[13.5px] text-on-surface-variant mt-3 leading-relaxed">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. LATEST FROM THE BLOG -->
+      {recentPosts.length > 0 && (
+        <section aria-labelledby="blog-heading" class="below-fold-section py-16 sm:py-20 border-t border-outline-variant">
+          <div class="flex items-baseline justify-between gap-4 mb-10">
+            <h2 id="blog-heading" class="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-on-surface">
+              {t(locale, 'blog.latestFromBlog')}
+            </h2>
+            <a href={getLocalizedUrl(locale, '/blog')} class="group inline-flex items-center gap-1 text-[13px] font-medium text-on-surface-variant transition-colors hover:text-on-surface shrink-0">
+              <span>{t(locale, 'blog.viewAllGuides')}</span>
+              <span aria-hidden="true" class="glide-arrow">→</span>
+            </a>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {recentPosts.map((post) => {
+              const catLabel = t(locale, `blog.categories.${post.data.category}`) || post.data.category;
+              return (
+                <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="group bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 transition-all duration-200 hover:border-outline hover:-translate-y-0.5 flex flex-col justify-between">
+                  <div>
+                    <p class="font-mono text-[10px] font-semibold tracking-[0.08em] text-on-surface-variant uppercase mb-2.5">
+                      {catLabel}
+                    </p>
+                    <h3 class="text-[15.5px] font-semibold tracking-[-0.015em] text-on-surface leading-snug line-clamp-2">
+                      {post.data.title}
+                    </h3>
+                    <p class="text-[13.5px] text-on-surface-variant mt-2.5 leading-relaxed line-clamp-2">
+                      {post.data.description}
+                    </p>
+                  </div>
+                  <div class="mt-5 pt-3.5 border-t border-outline-variant/70 flex items-center justify-between text-[12.5px] font-medium text-on-surface-variant group-hover:text-on-surface transition-colors">
+                    <span>{t(locale, 'blog.readArticle')}</span>
+                    <span aria-hidden="true" class="glide-arrow">→</span>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+    </div>
   </div>
   </main>
 
   <Footer locale={locale} />
 </BaseLayout>
 
+<style>
+  .studio-plinth {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .studio-plinth-dark {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .studio-plinth {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -24px rgba(0, 0, 0, 0.14);
+  }
+
+  .group:hover .studio-plinth-dark {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 22px 44px -20px rgba(0, 0, 0, 0.45);
+  }
+
+  .plinth-artwork {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .plinth-artwork {
+    transform: scale(1.025);
+  }
+
+  .glide-arrow {
+    display: inline-block;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .glide-arrow {
+    transform: translateX(3px);
+  }
+
+  .filter-tab {
+    position: relative;
+    padding-bottom: 6px;
+    transition: color 180ms ease;
+  }
+
+  .filter-tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background-color: var(--color-on-surface, #18181b);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .filter-tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .guide-line {
+    transition: background-color 220ms ease;
+  }
+
+  .guide-link:hover .guide-line {
+    background-color: var(--color-on-surface, #18181b);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-plinth,
+    .studio-plinth-dark,
+    .plinth-artwork,
+    .glide-arrow,
+    .filter-tab::after {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
   function setupHomeLandingActions() {
     if ((window as { __homeLandingActionsBound?: boolean }).__homeLandingActionsBound) return;
     (window as { __homeLandingActionsBound?: boolean }).__homeLandingActionsBound = true;
 
+    const filterPresets = (filter: string) => {
+      const tabs = document.querySelectorAll<HTMLButtonElement>('#preset-filter-tabs [data-preset-filter]');
+      const items = document.querySelectorAll<HTMLElement>('#lookbook-grid .preset-item');
+      if (!tabs.length || !items.length) return;
+
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.presetFilter === filter;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.classList.toggle('font-semibold', isActive);
+        tab.classList.toggle('text-on-surface', isActive);
+        tab.classList.toggle('font-medium', !isActive);
+        tab.classList.toggle('text-on-surface-variant', !isActive);
+      });
+
+      const visibleItems: HTMLElement[] = [];
+      items.forEach((item) => {
+        const tags = (item.dataset.categories || '').split(/\s+/);
+        const matches = filter === 'all' || tags.includes(filter);
+        item.classList.toggle('hidden', !matches);
+        if (matches) visibleItems.push(item);
+      });
+
+      items.forEach((item) => {
+        const defaultSpans = (item.dataset.defaultSpan || '').split(/\s+/).filter(Boolean);
+        item.classList.remove('md:col-span-7', 'md:col-span-5', 'md:col-span-6', 'lg:col-span-3', 'lg:col-span-4');
+        if (filter === 'all') {
+          defaultSpans.forEach((cls) => item.classList.add(cls));
+        } else if (visibleItems.length <= 2) {
+          item.classList.add('md:col-span-6');
+        } else if (visibleItems.length === 3) {
+          item.classList.add('md:col-span-6', 'lg:col-span-4');
+        } else {
+          item.classList.add('md:col-span-6', 'lg:col-span-3');
+        }
+      });
+    };
+
     document.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
       if (!target) return;
+
+      const filterBtn = target.closest<HTMLButtonElement>('#preset-filter-tabs [data-preset-filter]');
+      if (filterBtn) {
+        const filter = filterBtn.dataset.presetFilter || 'all';
+        filterPresets(filter);
+        return;
+      }
 
       const tabTrigger = target.closest<HTMLElement>('[data-open-studio-tab]');
       if (tabTrigger) {

@@ -48,6 +48,10 @@ export function ScannerCameraView({ engine }: { engine: QRScannerEngine }) {
     handleDeepScanCameraFrame,
     isDeepScanning,
     stopCamera,
+    scanResult,
+    uploadedImagePreview,
+    loadSampleQR,
+    resetScanner,
   } = engine;
 
   return (
@@ -56,8 +60,9 @@ export function ScannerCameraView({ engine }: { engine: QRScannerEngine }) {
                 id="panel-camera"
                 aria-labelledby="tab-camera"
                 hidden={activeTab !== 'camera'}
+                className={activeTab === 'camera' ? 'flex flex-1 flex-col' : 'hidden'}
               >
-                <div className="relative bg-primary text-on-primary rounded-lg overflow-hidden">
+                <div className="relative flex flex-1 min-h-[340px] flex-col justify-center bg-primary text-on-primary rounded-lg overflow-hidden">
                   <div className={isScanning ? 'w-full max-w-[420px] mx-auto aspect-square relative bg-zinc-950' : 'sr-only'}>
                     <div id={readerElementId} className="w-full h-full" />
 
@@ -336,9 +341,54 @@ export function ScannerCameraView({ engine }: { engine: QRScannerEngine }) {
                             </button>
                           </div>
                         </div>
+                      ) : scanResult ? (
+                        <div className="max-w-sm flex flex-col items-center">
+                          {uploadedImagePreview && uploadedImagePreview !== 'pdf-preview' ? (
+                            <div className="mb-4 h-36 w-36 rounded-lg overflow-hidden border border-white/20 bg-zinc-900">
+                              <img
+                                src={uploadedImagePreview}
+                                alt={t('scanner.aria.uploadedPreview')}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <Camera size={26} strokeWidth={1.6} className="text-white mb-3" aria-hidden="true" />
+                          )}
+                          <p className="text-[15px] font-semibold text-white mb-1">
+                            {t('scanner.toasts.qrDecodedSuccess')}
+                          </p>
+                          <p className="text-[13px] text-zinc-400 mb-5">
+                            {t('scanner.cameraScanDesc')}
+                          </p>
+
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                resetScanner();
+                                setCameraRequested(true);
+                                startCamera(selectedCameraId || undefined);
+                              }}
+                              className="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                            >
+                              <RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" />
+                              <span>{t('scanner.scanAgainCamera')}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleTabChange('file')}
+                              className="inline-flex items-center gap-2 px-4 py-2 border border-white/25 text-zinc-200 rounded-md text-[13px] font-medium hover:bg-white/10 cursor-pointer"
+                            >
+                              <span>{t('scanner.uploadFile')}</span>
+                            </button>
+                          </div>
+                        </div>
                       ) : (
                         <div className="max-w-sm flex flex-col items-center">
-                          <Camera size={26} strokeWidth={1.6} className="text-white mb-3" aria-hidden="true" />
+                          <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white mb-3.5">
+                            <Camera size={22} strokeWidth={1.6} aria-hidden="true" />
+                          </div>
                           <p className="text-[15px] font-semibold text-white mb-1">
                             {t('scanner.liveCameraScanner')}
                           </p>
@@ -361,10 +411,10 @@ export function ScannerCameraView({ engine }: { engine: QRScannerEngine }) {
 
                             <button
                               type="button"
-                              onClick={() => handleTabChange('file')}
+                              onClick={() => loadSampleQR('url')}
                               className="inline-flex items-center gap-2 px-4 py-2 border border-white/25 text-zinc-200 rounded-md text-[13px] font-medium hover:bg-white/10 cursor-pointer"
                             >
-                              <span>{t('scanner.uploadFile')}</span>
+                              <span>{t('scanner.trySampleInstead')}</span>
                             </button>
                           </div>
                         </div>

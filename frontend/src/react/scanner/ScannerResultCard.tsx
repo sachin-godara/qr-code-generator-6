@@ -58,6 +58,8 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
     handleShareResult,
     getStudioUrl,
     resetScanner,
+    decodeDurationMs,
+    decodeSource,
   } = engine;
 
   if (!scanResult || !parsedData) return null;
@@ -177,6 +179,17 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                   {parsedData.type === 'barcode' && parsedData.barcode?.format && (
                     <span className="font-mono text-[11px] px-2 py-0.5 rounded-sm bg-surface-bright border border-outline-variant text-on-surface-variant">
                       {parsedData.barcode.format}
+                    </span>
+                  )}
+
+                  {decodeSource && (
+                    <span className="font-mono text-[11px] text-on-surface-variant">
+                      {decodeDurationMs ? `${decodeDurationMs}ms · ` : ''}
+                      {decodeSource === 'server'
+                        ? t('scanner.serverTelemetry')
+                        : decodeSource === 'sample'
+                          ? t('scanner.sampleTelemetry')
+                          : t('scanner.localTelemetry')}
                     </span>
                   )}
                 </div>

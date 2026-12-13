@@ -1,43 +1,313 @@
 /* ============================================================
-   HOW TO USE PAGE — Crisp Monochrome Editorial Styles
+   HOW TO USE PAGE — Swiss Editorial Interactive Guide Styles
+   Scoped under .htu-guide to preserve studio/blog tokens in global.css
    ============================================================ */
 
-.htu-table th {
-  background: var(--color-surface-container-low);
-  padding: 0.75rem 1.25rem;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  text-align: left;
-  color: var(--color-on-surface);
-  border-bottom: 1px solid var(--color-outline-variant);
+html:has(.htu-guide) {
+  scroll-padding-top: 116px;
 }
 
-.htu-table td {
-  padding: 0.875rem 1.25rem;
-  font-size: 0.875rem;
-  border-bottom: 1px solid var(--color-outline-variant);
-  vertical-align: top;
-  color: var(--color-on-surface-variant);
+@media (min-width: 1024px) {
+  html:has(.htu-guide) {
+    scroll-padding-top: 80px;
+  }
 }
 
-.htu-table tr:last-child td {
-  border-bottom: none;
+.htu-guide {
+  --htu-ink: #09090b;
+  --htu-secondary: #52525b;
+  --htu-muted: #71717a;
+  --htu-hairline: #e4e4e7;
+  --htu-mat: #f7f7f7;
+  --htu-closing: #f9f9f8;
+  --htu-pass: #16a34a;
+  --htu-risk: #d97706;
+  --htu-fail: #dc2626;
+  --ease-swiss: cubic-bezier(0.2, 0, 0, 1);
+
+  background-color: #ffffff;
+  color: var(--htu-ink);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: rgba(9, 9, 11, 0.06);
 }
 
-.htu-table tr:hover td {
-  background: var(--color-surface-bright);
+.htu-guide a,
+.htu-guide button,
+.htu-guide summary,
+.htu-guide label,
+.htu-guide input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+.htu-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.htu-text-ink {
+  color: var(--htu-ink);
+}
+
+.htu-text-secondary {
+  color: var(--htu-secondary);
+}
+
+.htu-text-muted {
+  color: var(--htu-muted);
+}
+
+.htu-border-hairline {
+  border-color: var(--htu-hairline);
+}
+
+.htu-bg-mat {
+  background-color: var(--htu-mat);
+}
+
+.htu-bg-closing {
+  background-color: var(--htu-closing);
+}
+
+.htu-bg-ink {
+  background-color: var(--htu-ink);
+}
+
+.htu-bg-pass {
+  background-color: var(--htu-pass);
+}
+
+.htu-bg-risk {
+  background-color: var(--htu-risk);
+}
+
+.htu-bg-fail {
+  background-color: var(--htu-fail);
+}
+
+.htu-text-fail {
+  color: var(--htu-fail);
 }
 
 .htu-kbd {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  background: var(--color-surface-container-low);
-  border: 1px solid var(--color-outline-variant);
-  border-radius: 0.375rem;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0.15rem 0.45rem;
+  background: #ffffff;
+  border: 1px solid var(--htu-hairline);
+  border-radius: 0.25rem;
   font-family: var(--font-code-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-on-surface);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--htu-ink);
+}
+
+/* Hide scrollbar on horizontal mobile strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle right-edge fade hint for horizontally scrollable mobile strips */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+}
+
+@media (min-width: 640px) {
+  .scroll-fade-x-sm-none {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* Sidebar TOC active state */
+.toc-link {
+  position: relative;
+  transition: color 180ms var(--ease-swiss);
+}
+
+.toc-link::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: transparent;
+  transition: background-color 180ms var(--ease-swiss);
+}
+
+.toc-link.is-active {
+  color: var(--htu-ink);
+  font-weight: 500;
+}
+
+.toc-link.is-active::before {
+  background-color: var(--htu-ink);
+}
+
+/* Anatomy SVG smooth group transitions */
+.anat-group {
+  transition: opacity 200ms var(--ease-swiss);
+  cursor: pointer;
+}
+
+.anatomy-row {
+  position: relative;
+  transition: background-color 180ms var(--ease-swiss), color 180ms var(--ease-swiss);
+}
+
+.anatomy-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: transparent;
+  transition: background-color 180ms var(--ease-swiss);
+}
+
+.anatomy-row.is-active {
+  background-color: #fafafa;
+}
+
+.anatomy-row.is-active::before {
+  background-color: var(--htu-ink);
+}
+
+/* Scannability underline tabs */
+.scan-tab {
+  position: relative;
+  transition: color 180ms var(--ease-swiss);
+}
+
+.scan-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: transparent;
+  transition: background-color 180ms var(--ease-swiss);
+}
+
+.scan-tab[aria-selected="true"] {
+  color: var(--htu-ink);
+}
+
+.scan-tab[aria-selected="true"]::after {
+  background-color: var(--htu-ink);
+}
+
+/* Scenario radio rows */
+.scenario-row {
+  transition: border-color 180ms var(--ease-swiss), background-color 180ms var(--ease-swiss);
+}
+
+/* Export format filter row dimming (zero height shift) */
+.format-row {
+  transition: opacity 200ms var(--ease-swiss), background-color 200ms var(--ease-swiss);
+}
+
+.format-row.is-dimmed {
+  opacity: 0.28;
+}
+
+/* Raster vs Vector 1x / 8x smooth scale & crossfade */
+.edge-layer {
+  transition: opacity 220ms var(--ease-swiss), transform 220ms var(--ease-swiss);
+}
+
+/* Native details/summary FAQ accordion */
+.htu-guide details > summary {
+  list-style: none;
+}
+
+.htu-guide details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.htu-guide details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-chevron {
+  transition: transform 200ms var(--ease-swiss);
+}
+
+/* Subtle section permalink copy button */
+.section-anchor {
+  opacity: 0;
+  transition: opacity 160ms var(--ease-swiss), color 160ms var(--ease-swiss);
+}
+
+.group\/heading:hover .section-anchor,
+.section-anchor:focus-visible,
+.section-anchor.is-copied {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .section-anchor {
+    opacity: 0.55;
+  }
+}
+
+/* Subtle checklist checked state */
+.flight-item.is-checked .flight-text {
+  color: var(--htu-muted);
+  text-decoration: line-through;
+  text-decoration-color: #d4d4d8;
+}
+
+/* Reading progress hairline directly under Header.astro (h-14 = 56px) */
+.htu-reading-progress {
+  position: fixed;
+  top: calc(3.5rem + env(safe-area-inset-top));
+  left: 0;
+  z-index: 45;
+  height: 1.5px;
+  width: 0;
+  background-color: var(--htu-ink);
+  transition: width 75ms linear;
+  pointer-events: none;
+}
+
+/* Clean print-reference stylesheet */
+@media print {
+  nav[aria-label="Primary"],
+  .skip-link,
+  .htu-reading-progress,
+  aside,
+  footer,
+  #mobile-jump-bar,
+  .htu-mobile-jump-nav,
+  .no-print,
+  .section-anchor {
+    display: none !important;
+  }
+
+  body,
+  .htu-guide {
+    background: #ffffff !important;
+    color: #09090b !important;
+    padding: 0 !important;
+  }
+
+  .htu-guide main {
+    max-width: 100% !important;
+  }
+
+  .htu-guide section {
+    break-inside: avoid-page;
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
+  }
 }

@@ -1634,7 +1634,36 @@
     "resumeFrame": "Resume live frame",
     "pageLabel": "Page {page}",
     "jsonPretty": "Formatted",
-    "jsonRaw": "Raw"
+    "jsonRaw": "Raw",
+    "resultTab": "Decoded Result",
+    "readyTitle": "Ready to decode",
+    "readyDesc": "Drop a file, press Ctrl+V, or pick a sample on the left to inspect its payload and check link safety.",
+    "readyBullet1": "Auto-parses URL, Wi-Fi, vCard, UPI & OTP",
+    "readyBullet2": "Checks redirects & unsafe schemes",
+    "readyBullet3": "Client-side WebAssembly decoding",
+    "pasteKeyLabel": "Ctrl",
+    "pasteToPaste": "to paste",
+    "replaceFile": "Replace file",
+    "clearFile": "Clear",
+    "decodedLocallyTag": "Decoded locally",
+    "decodedServerTag": "Decoded via server",
+    "sampleEan13": "EAN-13",
+    "trySampleInstead": "Try a sample instead",
+    "scanAgainCamera": "Scan again",
+    "backToScanner": "Back to scanner",
+    "storedLocally": "Stored locally in browser",
+    "eyebrowSpecs": "Specifications",
+    "eyebrowGuide": "Mobile Guide",
+    "eyebrowSupport": "Support",
+    "specsSubtitle": "Standards-compliant decoding for 2D matrix codes, retail linear barcodes, and document uploads.",
+    "linkGenDesc": "Design custom dots, logos, and print-ready SVG/PDF",
+    "linkScanGuideDesc": "Inspect destinations before opening unknown links",
+    "linkSecurityGuideDesc": "Recognize spoofed domains and fake payment codes",
+    "heroTrustShort": "Local-first · WebAssembly · Private",
+    "localTelemetry": "Local",
+    "serverTelemetry": "Server",
+    "sampleTelemetry": "Sample",
+    "cameraCapturedLabel": "Camera frame"
   },
   "landing": {
     "heroTitle": "Free Custom QR Code Generator with Logo",
@@ -1774,7 +1803,33 @@
       "title": "Start from {templateCount} tested QR styles",
       "sub": "Click any render below to load its dots, colors, and frame directly into the studio.",
       "applyCta": "Load style",
-      "browseAll": "Browse all {templateCount} presets"
+      "browseAll": "Browse all {templateCount} presets",
+      "filters": {
+        "all": "All",
+        "frames": "Frames",
+        "social": "Social",
+        "minimal": "Minimal"
+      }
+    },
+    "guidesRow": {
+      "heading": "Guides & print best practices",
+      "viewAll": "View all guides"
+    },
+    "formatGroups": {
+      "webSocial": "Web & Social",
+      "businessContact": "Business & Contact",
+      "paymentsLocation": "Payments & Location"
+    },
+    "specimens": {
+      "square": "Square",
+      "dots": "Dots",
+      "rounded": "Rounded",
+      "fluid": "Fluid",
+      "scanMe": "SCAN ME",
+      "menu": "MENU",
+      "svgLabel": "Pure Vector",
+      "pdfLabel": "300 DPI Print",
+      "pngLabel": "Up to {maxPngPx}px"
     }
   },
   "howToUse": {

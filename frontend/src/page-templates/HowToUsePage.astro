@@ -4,9 +4,9 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import { type Locale } from '../i18n/config';
 import { getLocalizedUrl, t } from '../i18n/utils';
-import { howToUseContent } from '../data/howToUseContent';
+import { howToUseContent, type RichSegment } from '../data/howToUseContent';
+import { computePrintMetrics, type HowToUseClientPayload } from '../scripts/howToUseGuide';
 import releaseDates from '../seo/releaseDates.json';
-import AstroIcon from '../components/ui/AstroIcon.astro';
 import '../styles/how-to-use.css';
 
 interface Props {
@@ -16,26 +16,91 @@ interface Props {
 const { locale } = Astro.props;
 const content = howToUseContent[locale] || howToUseContent.en;
 
+const studioUrl = getLocalizedUrl(locale, '/');
+const scannerUrl = getLocalizedUrl(locale, '/qr-code-scanner');
+const guideUrl = getLocalizedUrl(locale, '/how-to-use');
+
 const breadcrumbs = [
-  { name: t(locale, 'nav.generator'), url: getLocalizedUrl(locale, '/') },
-  { name: t(locale, 'nav.guide'), url: getLocalizedUrl(locale, '/how-to-use') },
+  { name: t(locale, 'nav.generator'), url: studioUrl },
+  { name: t(locale, 'nav.guide'), url: guideUrl },
 ];
 
 const howTo = {
-  name: content.stepsHeading,
+  name: content.workflow.schemaName,
   description: content.desc,
-  steps: content.steps.map((s) => ({ name: s.title, text: s.description })),
+  steps: content.workflow.steps.map((s) => ({ name: s.title, text: s.schemaText })),
 };
 
-function splitBoldSegments(input: string): Array<{ text: string; bold: boolean }> {
-  return input
-    .split(/(\*\*.*?\*\*)/g)
-    .filter(Boolean)
-    .map((part) =>
-      part.startsWith('**') && part.endsWith('**')
-        ? { text: part.slice(2, -2), bold: true }
-        : { text: part, bold: false }
-    );
+const faqs = content.faq.items.map((item) => ({ q: item.q, a: item.a }));
+
+const clientPayload: HowToUseClientPayload = {
+  copiedLabel: content.copiedLabel,
+  anatomy: {
+    quietZoneTickLabel: content.anatomy.quietZoneTickLabel,
+    showAllLabel: content.anatomy.showAllLabel,
+    allRegionsTitle: content.anatomy.allRegionsTitle,
+    allRegionsSpec: content.anatomy.allRegionsSpec,
+    allRegionsDesc: content.anatomy.allRegionsDesc,
+    allRegionsMatReadout: content.anatomy.allRegionsMatReadout,
+    items: content.anatomy.items,
+  },
+  scannability: {
+    tabs: content.scannability.tabs,
+  },
+  printSizing: {
+    densityShortLabel: content.printSizing.densityShortLabel,
+    densityDenseLabel: content.printSizing.densityDenseLabel,
+    unitCmLabel: content.printSizing.unitCmLabel,
+    unitInLabel: content.printSizing.unitInLabel,
+    unitMetersSuffix: content.printSizing.unitMetersSuffix,
+    unitFeetSuffix: content.printSizing.unitFeetSuffix,
+    decimalSeparator: content.printSizing.decimalSeparator,
+    copySpecLabel: content.printSizing.copySpecLabel,
+    ruleNoteDefault: content.printSizing.ruleNoteDefault,
+    ruleNoteDense: content.printSizing.ruleNoteDense,
+    vectorOnlyLabel: content.printSizing.vectorOnlyLabel,
+    vectorOnlyCopyLabel: content.printSizing.vectorOnlyCopyLabel,
+    quietZoneCopyToken: content.printSizing.quietZoneCopyToken,
+    minPrefix: content.printSizing.minPrefix,
+    scanDistanceCopySuffix: content.printSizing.scanDistanceCopySuffix,
+    mediums: content.printSizing.mediums,
+  },
+  formats: {
+    edgeCheck: {
+      svgCaption8x: content.formats.edgeCheck.svgCaption8x,
+      pngCaption8x: content.formats.edgeCheck.pngCaption8x,
+      caption1x: content.formats.edgeCheck.caption1x,
+    },
+  },
+  troubleshoot: {
+    symptoms: content.troubleshoot.symptoms,
+    checkedCountSuffix: content.troubleshoot.checkedCountSuffix,
+    readyForPressLabel: content.troubleshoot.readyForPressLabel,
+  },
+};
+
+const serializedPayload = JSON.stringify(clientPayload).replace(/</g, '\\u003c');
+
+const initialAnatomy = content.anatomy.items[0];
+const initialScanTab = content.scannability.tabs[0];
+const initialScanScenario = initialScanTab.scenarios[0];
+const sectionMap = Object.fromEntries(content.sections.map((s) => [s.id, s]));
+
+const printMatrixRows = content.printSizing.mediums.map((m) => {
+  const shortCm = computePrintMetrics(m, 'short', 'cm', clientPayload.printSizing);
+  const denseCm = computePrintMetrics(m, 'dense', 'cm', clientPayload.printSizing);
+  return {
+    medium: m.label,
+    distance: shortCm.distStr,
+    shortMin: shortCm.sizeStr,
+    denseMin: denseCm.sizeStr,
+    minPng: shortCm.pngStr,
+    exportFmt: m.exportFmt,
+  };
+});
+
+function hasJump(seg: RichSegment): boolean {
+  return Boolean(seg.jumpTab);
 }
 ---
 <BaseLayout
@@ -45,345 +110,1111 @@ function splitBoldSegments(input: string): Array<{ text: string; bold: boolean }
   keywords={content.keywords}
   breadcrumbs={breadcrumbs}
   howTo={howTo}
-  faqs={content.faqs}
+  faqs={faqs}
   lastModified={releaseDates.toolsLastmod}
   skipTarget="#top"
 >
   <Header locale={locale} />
 
-  <main id="top" tabindex="-1" class="bg-surface">
-    <!-- 1. EDITORIAL HERO -->
-    <section class="border-b border-outline-variant bg-surface-container-lowest py-14 sm:py-20">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant">
-          <AstroIcon name="book-open" class="w-3.5 h-3.5 text-accent shrink-0" />
-          <span>{content.heroBadge}</span>
-        </span>
+  <div id="htu-guide-root" class="htu-guide selection:bg-zinc-950 selection:text-white">
+    <!-- Whisper-thin 1.5px reading progress hairline under sticky Header -->
+    <div id="reading-progress" aria-hidden="true" class="htu-reading-progress"></div>
 
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-on-surface tracking-tight leading-tight text-balance">
-          {content.heroHeading}
-        </h1>
-
-        <p class="text-sm sm:text-base text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
-          {content.heroDesc}
-        </p>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+    <!-- Mobile / Tablet Sticky Horizontal Jump-Bar -->
+    <nav
+      aria-label={content.mobileTocAriaLabel}
+      class="htu-mobile-jump-nav sticky top-14 z-30 border-b htu-border-hairline bg-white/95 backdrop-blur-md lg:hidden"
+    >
+      <div
+        id="mobile-jump-bar"
+        class="no-scrollbar scroll-fade-x mx-auto flex max-w-[1160px] items-center gap-1.5 overflow-x-auto px-4 py-2 pr-8 sm:px-6"
+      >
+        {content.sections.map((sec) => (
           <a
-            href={getLocalizedUrl(locale, '/')}
-            id="hero-start-creating-btn"
-            class="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors"
+            href={`#${sec.id}`}
+            data-mobile-toc={sec.id}
+            class="mobile-toc-link inline-flex min-h-[34px] shrink-0 items-center rounded-md px-2.5 font-mono text-[11.5px] htu-text-secondary transition hover:text-zinc-950"
           >
-            <AstroIcon name="qr-code" class="w-[18px] h-[18px] shrink-0" />
-            <span>{content.startBtn}</span>
+            {sec.num} {sec.navLabel}
           </a>
-          <a
-            href="#steps"
-            id="hero-see-how-btn"
-            class="inline-flex items-center gap-2 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors"
-          >
-            <span>{content.seeHowBtn}</span>
-            <AstroIcon name="arrow-down" class="w-[18px] h-[18px] shrink-0" />
-          </a>
-        </div>
-
-        <div class="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
-          {content.stats.map((stat) => (
-            <div class="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/80 text-left">
-              <span class="text-xl sm:text-2xl font-extrabold text-on-surface font-mono tracking-tight block">{stat.value}</span>
-              <span class="text-xs font-medium text-on-surface-variant mt-0.5 block">{stat.label}</span>
-            </div>
-          ))}
-        </div>
+        ))}
       </div>
-    </section>
+    </nav>
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
-      <!-- 2. 5-STEP WORKFLOW -->
-      <section id="steps" class="space-y-6">
-        <div class="max-w-2xl space-y-1.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-            {content.stepsBadge}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            {content.stepsHeading}
-          </h2>
-        </div>
+    <!-- TWO-COLUMN DOCUMENTATION LAYOUT (max-width 1160px) -->
+    <div id="top" tabindex="-1" class="mx-auto max-w-[1160px] px-4 sm:px-6">
+      <div class="flex flex-col gap-10 py-8 sm:py-10 lg:flex-row lg:items-start lg:gap-14 lg:py-12">
 
-        <div class="space-y-4" id="steps-list">
-          {content.steps.map((step, i) => (
-            <article
-              id={`step-card-${i + 1}`}
-              class="p-5 sm:p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant surface-ring-vercel"
-            >
-              <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
-                <div class="flex items-center gap-3 shrink-0">
-                  <span class="font-mono text-xs font-bold text-on-primary bg-primary px-2.5 py-1 rounded-md">
-                    {step.number}
-                  </span>
-                  <div class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface">
-                    <AstroIcon name={step.icon} class="w-[18px] h-[18px] shrink-0" />
-                  </div>
-                </div>
+        <!-- LEFT STICKY SIDEBAR (210px) -->
+        <aside class="hidden w-[210px] shrink-0 lg:sticky lg:top-[84px] lg:block">
+          <p class="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] htu-text-muted">
+            {content.onThisPageLabel}
+          </p>
 
-                <div class="flex-1 min-w-0 space-y-3">
-                  <h3 class="text-lg font-bold text-on-surface">{step.title}</h3>
-                  <p class="text-sm text-on-surface-variant leading-relaxed">{step.description}</p>
-
-                  <div class="flex flex-wrap gap-1.5">
-                    {step.tags.map((tag) => (
-                      <span class="px-2.5 py-0.5 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant text-xs font-medium">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div class="flex items-start gap-2 rounded-xl bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-xs text-on-surface-variant">
-                    <AstroIcon name="lightbulb" class="w-4 h-4 text-on-surface shrink-0 mt-0.5" />
-                    <span>{step.hint}</span>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <!-- 3. STUDIO CAPABILITIES GRID (Unified Monochrome) -->
-      <section class="space-y-6 pt-4 border-t border-outline-variant/70">
-        <div class="max-w-2xl space-y-1.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-            {content.featuresBadge}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            {content.featuresHeading}
-          </h2>
-          <p class="text-sm text-on-surface-variant leading-relaxed">{content.featuresSub}</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="features-grid">
-          {content.features.map((feat, i) => (
-            <div
-              id={`feature-card-${i + 1}`}
-              class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2.5"
-            >
-              <div class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center">
-                <AstroIcon name={feat.icon} class="w-[18px] h-[18px] shrink-0" />
-              </div>
-              <h3 class="font-bold text-on-surface text-sm">{feat.title}</h3>
-              <p class="text-xs text-on-surface-variant leading-relaxed">{feat.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- 4. BEST PRACTICES & MISTAKES -->
-      <section class="space-y-6 pt-4 border-t border-outline-variant/70">
-        <div class="max-w-2xl space-y-1.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-            {content.tipsBadge}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            {content.tipsHeading}
-          </h2>
-          <p class="text-sm text-on-surface-variant leading-relaxed">{content.tipsSub}</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="p-5 sm:p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4">
-            <div class="flex items-center gap-2.5">
-              <AstroIcon name="check-circle-2" class="w-[18px] h-[18px] text-emerald-700 shrink-0" />
-              <h3 class="text-base font-bold text-on-surface">{content.dosTitle}</h3>
-            </div>
-            <ul class="space-y-2.5">
-              {content.doTips.map((tip, i) => (
-                <li id={`do-tip-${i + 1}`} class="flex items-start gap-2.5 text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                  <AstroIcon name="check" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" strokeWidth={2} />
-                  <span>
-                    {splitBoldSegments(tip).map((seg) =>
-                      seg.bold ? <strong class="font-semibold text-on-surface">{seg.text}</strong> : seg.text
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div class="p-5 sm:p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4">
-            <div class="flex items-center gap-2.5">
-              <AstroIcon name="x-circle" class="w-[18px] h-[18px] text-error shrink-0" />
-              <h3 class="text-base font-bold text-on-surface">{content.dontsTitle}</h3>
-            </div>
-            <ul class="space-y-2.5">
-              {content.dontTips.map((tip, i) => (
-                <li id={`dont-tip-${i + 1}`} class="flex items-start gap-2.5 text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                  <AstroIcon name="x" class="w-4 h-4 text-error shrink-0 mt-0.5" strokeWidth={2} />
-                  <span>
-                    {splitBoldSegments(tip).map((seg) =>
-                      seg.bold ? <strong class="font-semibold text-on-surface">{seg.text}</strong> : seg.text
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. EXPORT FORMAT COMPARISON -->
-      <section class="space-y-6 pt-4 border-t border-outline-variant/70">
-        <div class="max-w-2xl space-y-1.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-            {content.exportBadge}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-            {content.exportHeading}
-          </h2>
-          <p class="text-sm text-on-surface-variant leading-relaxed">{content.exportSub}</p>
-        </div>
-
-        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden">
-          <div class="block sm:hidden divide-y divide-outline-variant">
-            {content.exportsList.map((exp) => (
-              <div class="p-5 space-y-2" id={`export-card-${exp.format.toLowerCase()}`}>
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface">
-                    <AstroIcon name={exp.icon} class="w-[18px] h-[18px] shrink-0" />
-                  </div>
-                  <div>
-                    <div class="font-bold text-sm text-on-surface">{exp.format}</div>
-                    <div class="text-xs font-mono text-on-surface-variant">{exp.resolution}</div>
-                  </div>
-                </div>
-                <p class="text-xs text-on-surface-variant"><strong class="text-on-surface">{content.exportTableCols.bestFor}:</strong> {exp.useCase}</p>
-                <p class="text-xs text-on-surface-variant"><strong class="text-on-surface">{content.exportTableCols.pros}:</strong> {exp.pros}</p>
-                <p class="text-xs text-on-surface-variant"><strong class="text-on-surface">{content.exportTableCols.limit}:</strong> {exp.notFor}</p>
-              </div>
+          <nav aria-label={content.tocAriaLabel} class="mt-3.5 flex flex-col border-l htu-border-hairline">
+            {content.sections.map((sec, idx) => (
+              <a
+                href={`#${sec.id}`}
+                data-toc={sec.id}
+                class={`toc-link flex items-center gap-2.5 py-2 pl-4 text-[13px] htu-text-secondary hover:text-zinc-950 ${idx === 0 ? 'is-active' : ''}`}
+              >
+                <span class="font-mono text-[11px] htu-text-muted">{sec.num}</span>
+                <span>{sec.navLabel}</span>
+              </a>
             ))}
-          </div>
+          </nav>
 
-          <div class="hidden sm:block overflow-x-auto">
-            <table class="htu-table w-full">
-              <thead>
-                <tr>
-                  <th>{content.exportTableCols.format}</th>
-                  <th>{content.exportTableCols.res}</th>
-                  <th>{content.exportTableCols.bestFor}</th>
-                  <th>{content.exportTableCols.pros}</th>
-                  <th>{content.exportTableCols.limit}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {content.exportsList.map((exp) => (
-                  <tr id={`export-row-${exp.format.toLowerCase()}`}>
-                    <td>
-                      <div class="flex items-center gap-2">
-                        <AstroIcon name={exp.icon} class="w-[18px] h-[18px] text-on-surface-variant shrink-0" />
-                        <span class="font-bold text-on-surface">{exp.format}</span>
-                      </div>
-                    </td>
-                    <td><span class="font-mono text-xs bg-surface-container-low border border-outline-variant px-2 py-0.5 rounded">{exp.resolution}</span></td>
-                    <td>{exp.useCase}</td>
-                    <td>{exp.pros}</td>
-                    <td>{exp.notFor}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div class="mt-7 border-t htu-border-hairline pt-5">
+            <a
+              href={studioUrl}
+              class="inline-flex items-center gap-1 text-[13px] font-medium htu-text-ink transition-colors hover:text-zinc-600"
+            >
+              <span>{content.openStudioCta}</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
-        </div>
-      </section>
+        </aside>
 
-      <!-- 6. KEYBOARD SHORTCUTS -->
-      <section class="pt-4 border-t border-outline-variant/70">
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 sm:p-8 space-y-6">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface shrink-0">
-              <AstroIcon name="keyboard" class="w-[18px] h-[18px] shrink-0" />
+        <!-- RIGHT FOCUSED READING COLUMN (max-width 820px) -->
+        <main class="min-w-0 flex-1 max-w-[820px]">
+
+          <!-- COMPACT EDITORIAL HEADER -->
+          <header class="border-b htu-border-hairline pb-7 sm:pb-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] htu-text-muted">
+                {content.heroBadge}
+              </p>
+              <a
+                href={studioUrl}
+                id="hero-start-creating-btn"
+                class="no-print inline-flex min-h-[34px] items-center gap-1.5 rounded-full border htu-border-hairline bg-white px-3 py-1 text-[12.5px] font-medium htu-text-ink transition hover:border-zinc-400 hover:bg-zinc-50"
+              >
+                <span>{content.openStudioCta}</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
-            <div>
-              <h2 class="text-lg sm:text-xl font-bold text-on-surface">{content.shortcutsTitle}</h2>
-              <p class="text-xs sm:text-sm text-on-surface-variant">{content.shortcutsSub}</p>
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {content.shortcuts.map((shortcut, i) => (
-              <div id={`shortcut-${i + 1}`} class="flex items-center justify-between gap-4 p-3.5 bg-surface-container-low rounded-xl border border-outline-variant/80">
-                <span class="text-xs sm:text-sm text-on-surface-variant">{shortcut.desc}</span>
-                <div class="flex items-center gap-1 shrink-0">
-                  {shortcut.keys.map((k) => (
-                    <kbd class="htu-kbd">{k}</kbd>
+            <h1 class="mt-2.5 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] htu-text-ink sm:mt-3 sm:text-[36px]">
+              {content.heroHeading}
+            </h1>
+            <p class="mt-3 max-w-2xl text-[14.5px] leading-relaxed htu-text-secondary sm:text-[15.5px]">
+              {content.heroDesc}
+            </p>
+            <p class="mt-4 font-mono text-[11.5px] htu-text-muted sm:mt-5 sm:text-[12px]">
+              {content.metaLine}
+            </p>
+
+            <!-- Golden Numbers Quick-Reference Spec Strip -->
+            <div
+              aria-label={content.goldenSpecsLabel}
+              class="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t htu-border-hairline pt-4 sm:mt-6 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-zinc-200 sm:pt-5"
+            >
+              {content.goldenSpecs.map((spec, idx) =>
+                spec.hrefAnchor ? (
+                  <a
+                    href={spec.hrefAnchor}
+                    class={`group flex min-h-[44px] flex-col justify-center py-1 text-left transition-colors ${idx % 2 === 1 ? 'border-l htu-border-hairline pl-4 sm:border-l-0' : ''} sm:pl-4`}
+                  >
+                    <div class="font-mono text-[15px] font-medium htu-text-ink htu-tabular group-hover:underline group-hover:decoration-zinc-300 group-hover:underline-offset-4">
+                      {spec.value}
+                    </div>
+                    <div class="mt-0.5 text-[12px] htu-text-muted transition-colors group-hover:text-zinc-950">
+                      {spec.label}
+                    </div>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    data-jump-scan={spec.jumpTab}
+                    data-jump-idx={String(spec.jumpIdx ?? 0)}
+                    class={`group min-h-[44px] py-1 text-left transition-colors ${idx === 0 ? 'sm:pr-4' : 'sm:px-4'} ${idx % 2 === 1 ? 'border-l htu-border-hairline pl-4 sm:border-l-0' : ''}`}
+                  >
+                    <div class="font-mono text-[15px] font-medium htu-text-ink htu-tabular group-hover:underline group-hover:decoration-zinc-300 group-hover:underline-offset-4">
+                      {spec.value}
+                    </div>
+                    <div class="mt-0.5 text-[12px] htu-text-muted transition-colors group-hover:text-zinc-950">
+                      {spec.label}
+                    </div>
+                  </button>
+                )
+              )}
+            </div>
+          </header>
+
+          <!-- =================================================================
+               01 / QR CODE ANATOMY (#anatomy)
+          ================================================================== -->
+          <section id="anatomy" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.anatomy.num}</span>
+              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                {sectionMap.anatomy.heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="anatomy"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.anatomy.heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
+            </div>
+            <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
+              {content.anatomy.intro}
+            </p>
+
+            <!-- Unified Hairline-Bordered 2-Column Stage -->
+            <div class="mt-5 grid grid-cols-1 overflow-hidden rounded-lg border htu-border-hairline bg-white sm:mt-6 md:grid-cols-12">
+              <!-- Left: #F7F7F7 Studio Mat + Single-Line Technical Readout -->
+              <div class="flex flex-col items-center justify-between border-b htu-border-hairline htu-bg-mat p-4 sm:p-5 md:col-span-5 md:border-b-0 md:border-r">
+                <div class="my-auto w-full max-w-[236px] overflow-hidden rounded-[6px] bg-white ring-1 ring-zinc-200 sm:max-w-[264px]">
+                  <svg
+                    id="anatomy-svg"
+                    viewBox="0 0 330 330"
+                    class="block h-auto w-full"
+                    role="img"
+                    aria-label={content.anatomy.svgAriaLabel}
+                  ></svg>
+                </div>
+
+                <div class="mt-4 flex w-full max-w-[236px] items-center justify-between gap-2 border-t htu-border-hairline pt-3 font-mono text-[11px] sm:max-w-[264px]">
+                  <span class="shrink-0 uppercase tracking-[0.04em] htu-text-muted">{content.anatomy.regionLabel}</span>
+                  <span id="anatomy-mat-readout" class="truncate font-medium htu-text-ink">
+                    {initialAnatomy.title} · {initialAnatomy.spec}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Right: Calm 6-Item Hairline List + Fixed-Height Caption Block -->
+              <div class="flex flex-col justify-between p-4 sm:p-5 md:col-span-7">
+                <div
+                  id="anatomy-list"
+                  role="group"
+                  aria-label={content.anatomy.listAriaLabel}
+                  class="divide-y divide-zinc-200 border-y htu-border-hairline"
+                >
+                  {content.anatomy.items.map((item, idx) => (
+                    <button
+                      type="button"
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      data-anat-row={item.id}
+                      data-anat-idx={String(idx)}
+                      class={`anatomy-row flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-950 ${idx === 0 ? 'is-active' : ''}`}
+                    >
+                      <span class="text-[13.5px] font-medium htu-text-ink">{item.title}</span>
+                      <span class="shrink-0 font-mono text-[11px] htu-text-muted">{item.spec}</span>
+                    </button>
                   ))}
                 </div>
+
+                <div class="mt-4 min-h-[88px] border-l-2 border-zinc-950 py-0.5 pl-3.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span id="anatomy-cap-title" class="text-[13px] font-semibold htu-text-ink">
+                        {initialAnatomy.title}
+                      </span>
+                      <span id="anatomy-cap-spec" class="font-mono text-[11px] htu-text-muted">
+                        {initialAnatomy.spec}
+                      </span>
+                    </div>
+                    <button
+                      id="anatomy-reset-btn"
+                      type="button"
+                      class="no-print min-h-[32px] font-mono text-[11px] htu-text-muted underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950"
+                    >
+                      {content.anatomy.showAllLabel}
+                    </button>
+                  </div>
+                  <p id="anatomy-cap-desc" class="mt-1.5 text-[13px] leading-relaxed htu-text-secondary">
+                    {initialAnatomy.desc}
+                  </p>
+                </div>
               </div>
-            ))}
-          </div>
+            </div>
+          </section>
 
-          <p class="text-xs text-on-surface-variant">{content.shortcutsNote}</p>
-        </div>
-      </section>
+          <!-- =================================================================
+               02 / STUDIO WORKFLOW (#workflow)
+          ================================================================== -->
+          <section id="workflow" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.workflow.num}</span>
+              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                {sectionMap.workflow.heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="workflow"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.workflow.heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
+            </div>
+            <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
+              {content.workflow.intro}
+            </p>
 
-      <!-- 7. SPLIT-COLUMN FAQ (Matches HomePage & ScannerPage) -->
-      <section class="pt-4 border-t border-outline-variant/70">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
-              {content.faqBadge}
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-              {content.faqHeading}
-            </h2>
-            <p class="text-sm text-on-surface-variant leading-relaxed">{content.faqSub}</p>
-          </div>
+            <ol class="mt-6 divide-y divide-zinc-200 border-t htu-border-hairline sm:mt-7">
+              {content.workflow.steps.map((step) => (
+                <li class="grid grid-cols-1 gap-2.5 py-5 sm:py-6 md:grid-cols-[248px_1fr] md:gap-6">
+                  <div>
+                    <div class="flex items-baseline gap-2.5">
+                      <span class="font-mono text-[12px] htu-text-muted">{step.number}</span>
+                      <h3 class="text-[15px] font-semibold tracking-[-0.015em] htu-text-ink">{step.title}</h3>
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-1.5 pl-6">
+                      {step.tags.map((tag) => (
+                        <span class="rounded border htu-border-hairline px-2 py-0.5 font-mono text-[10.5px] htu-text-muted">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="pl-6 md:pl-0">
+                    <p class="text-[14px] leading-relaxed htu-text-secondary">
+                      {step.body.map((seg) =>
+                        seg.strong ? (
+                          <strong class="font-medium htu-text-ink">{seg.text}</strong>
+                        ) : seg.em ? (
+                          <em>{seg.text}</em>
+                        ) : seg.mono ? (
+                          <span class="font-mono text-[12px] htu-text-ink">{seg.text}</span>
+                        ) : (
+                          seg.text
+                        )
+                      )}
+                    </p>
+                    <p class="mt-2.5 text-[13px] leading-relaxed htu-text-muted">
+                      <span class="font-mono text-[11.5px] font-medium htu-text-ink">{step.notePrefix} </span>
+                      {step.note.map((seg) =>
+                        hasJump(seg) ? (
+                          <button
+                            type="button"
+                            data-jump-scan={seg.jumpTab}
+                            data-jump-idx={String(seg.jumpIdx ?? 0)}
+                            class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950"
+                          >
+                            {seg.text}
+                          </button>
+                        ) : seg.mono ? (
+                          <span class="font-mono text-[12px] htu-text-ink">{seg.text}</span>
+                        ) : (
+                          seg.text
+                        )
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
 
-          <div id="faq-list" class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden">
-            {content.faqs.map((faq) => (
-              <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
-                <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
-                  <span>{faq.q}</span>
-                  <AstroIcon name="chevron-down" class="w-4 h-4 text-on-surface-variant group-open:rotate-180 group-open:text-accent transition-transform shrink-0" />
-                </summary>
-                <p class="text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">
-                  {faq.a}
+            <!-- Compact Collapsible Studio Capabilities & Shortcuts Appendix (Preserves SEO & Metrics Parity) -->
+            <details class="mt-2 rounded-lg border htu-border-hairline htu-bg-closing">
+              <summary class="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left">
+                <div class="min-w-0">
+                  <div class="text-[13.5px] font-medium htu-text-ink">{content.workflow.capabilitiesTitle}</div>
+                  <div class="mt-0.5 truncate font-mono text-[11px] htu-text-muted">{content.workflow.capabilitiesSub}</div>
+                </div>
+                <svg
+                  class="faq-chevron h-4 w-4 shrink-0 htu-text-muted"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 7.5l5 5 5-5" />
+                </svg>
+              </summary>
+              <div class="border-t htu-border-hairline bg-white px-4 py-4 space-y-4">
+                <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {content.workflow.capabilitiesItems.map((cap) => (
+                    <div class="rounded-md border htu-border-hairline p-3">
+                      <dt class="text-[12.5px] font-semibold htu-text-ink">{cap.label}</dt>
+                      <dd class="mt-1 text-[12px] leading-relaxed htu-text-secondary">{cap.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div class="border-t htu-border-hairline pt-3">
+                  <p class="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] htu-text-muted">
+                    {content.workflow.shortcutsTitle}
+                  </p>
+                  <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {content.workflow.shortcuts.map((sc) => (
+                      <div class="flex items-center justify-between gap-3 rounded-md border htu-border-hairline htu-bg-mat px-3 py-2">
+                        <span class="text-[12px] htu-text-secondary">{sc.desc}</span>
+                        <span class="flex shrink-0 items-center gap-1">
+                          {sc.keys.map((k) => (
+                            <kbd class="htu-kbd">{k}</kbd>
+                          ))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] htu-text-muted">
+              <span class="font-mono text-[11px] uppercase tracking-[0.04em] htu-text-ink">{content.workflow.relatedPrefix}</span>
+              {content.workflow.relatedLinks.map((lnk, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a href={getLocalizedUrl(locale, lnk.path)} class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950">
+                    {lnk.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+
+          <!-- =================================================================
+               03 / SCANNABILITY RULES (#scannability)
+          ================================================================== -->
+          <section id="scannability" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.scannability.num}</span>
+              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                {sectionMap.scannability.heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="scannability"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.scannability.heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
+            </div>
+            <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
+              {content.scannability.intro}
+            </p>
+
+            <!-- Single-Row Horizontally Scrollable Material-Style Underline Tab Bar -->
+            <div
+              role="tablist"
+              aria-label={content.scannability.tabsAriaLabel}
+              id="scan-tabs"
+              class="no-scrollbar scroll-fade-x scroll-fade-x-sm-none mt-5 flex flex-nowrap items-center gap-5 overflow-x-auto border-b htu-border-hairline pr-6 sm:mt-6 sm:gap-6 sm:pr-0"
+            >
+              {content.scannability.tabs.map((tab, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`scan-tab-${tab.key}`}
+                  aria-controls={`scan-panel-${tab.key}`}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-scan-tab={tab.key}
+                  class={`scan-tab shrink-0 whitespace-nowrap py-2.5 text-[13.5px] font-medium hover:text-zinc-950 ${idx === 0 ? 'htu-text-ink' : 'htu-text-secondary'}`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <!-- Hairline-Bordered 2-Column Stage -->
+            <div
+              id="scannability-stage"
+              class="mt-5 grid grid-cols-1 overflow-hidden rounded-lg border htu-border-hairline bg-white transition-colors duration-300 md:grid-cols-12"
+            >
+              <div class="flex min-h-[280px] flex-col items-center justify-center border-b htu-border-hairline htu-bg-mat p-5 sm:min-h-[304px] sm:p-6 md:col-span-5 md:border-b-0 md:border-r">
+                <div id="scan-trim-frame" class="rounded-[6px] bg-white p-2 ring-1 ring-zinc-200 transition-colors duration-200">
+                  <svg
+                    id="scan-qr-svg"
+                    viewBox="0 0 264 264"
+                    class="block h-[196px] w-[196px] rounded-[2px] sm:h-[208px] sm:w-[208px]"
+                    role="img"
+                    aria-label={content.scannability.svgAriaLabel}
+                  ></svg>
+                </div>
+
+                <div class="mt-4 flex w-full max-w-[216px] items-center justify-between gap-2 border-t htu-border-hairline pt-3 font-mono text-[11px] sm:max-w-[228px]">
+                  <span id="scan-readout-label" class="shrink-0 uppercase tracking-[0.04em] htu-text-muted">
+                    {initialScanScenario.readoutLabel}
+                  </span>
+                  <span id="scan-readout-val" class="truncate font-medium htu-text-ink htu-tabular">
+                    {initialScanScenario.readoutVal}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 md:col-span-7">
+                {content.scannability.tabs.map((tab, tabIdx) => {
+                  const firstSc = tab.scenarios[0];
+                  return (
+                    <div
+                      role="tabpanel"
+                      id={`scan-panel-${tab.key}`}
+                      aria-labelledby={`scan-tab-${tab.key}`}
+                      data-scan-panel={tab.key}
+                      hidden={tabIdx !== 0}
+                      class="flex h-full flex-col justify-between"
+                    >
+                      <div
+                        role="radiogroup"
+                        aria-label={`${tab.label} — ${content.scannability.scenariosAriaLabel}`}
+                        class="divide-y divide-zinc-200 border-y htu-border-hairline"
+                      >
+                        {tab.scenarios.map((sc, idx) => (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={idx === 0 ? 'true' : 'false'}
+                            tabindex={idx === 0 ? '0' : '-1'}
+                            data-panel-tab={tab.key}
+                            data-sc-idx={String(idx)}
+                            class={`scenario-row relative flex min-h-[48px] w-full items-start justify-between gap-3 px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-950 ${idx === 0 ? 'bg-[#FAFAFA]' : 'bg-white hover:bg-[#FAFAFA]/70'}`}
+                          >
+                            <span
+                              data-sc-bar
+                              class={`absolute bottom-0 left-0 top-0 w-[2px] htu-bg-ink ${idx === 0 ? '' : 'hidden'}`}
+                              aria-hidden="true"
+                            ></span>
+                            <div class="flex min-w-0 items-start gap-2.5">
+                              <span class={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${sc.status === 'pass' ? 'htu-bg-pass' : sc.status === 'risk' ? 'htu-bg-risk' : 'htu-bg-fail'}`}></span>
+                              <div class="min-w-0">
+                                <div class="text-[13.5px] font-medium htu-text-ink">{sc.title}</div>
+                                <p class="mt-0.5 text-[12px] leading-relaxed htu-text-secondary">{sc.desc}</p>
+                              </div>
+                            </div>
+                            <span class="mt-0.5 shrink-0 font-mono text-[11px] htu-text-muted htu-tabular">{sc.meta}</span>
+                          </button>
+                        ))}
+                      </div>
+
+                      <div data-verdict-row class="mt-4 flex min-h-[48px] items-start gap-2.5 border-t htu-border-hairline pt-3.5 sm:mt-5 sm:pt-4">
+                        <span
+                          data-verdict-dot
+                          class={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${firstSc.status === 'pass' ? 'htu-bg-pass' : firstSc.status === 'risk' ? 'htu-bg-risk' : 'htu-bg-fail'}`}
+                        ></span>
+                        <p class="text-[13px] leading-relaxed htu-text-secondary">
+                          <strong data-verdict-label class="font-semibold htu-text-ink">{firstSc.verdictLabel}</strong>
+                          <span data-verdict-text> {firstSc.verdictText}</span>
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] htu-text-muted">
+              <span class="font-mono text-[11px] uppercase tracking-[0.04em] htu-text-ink">{content.scannability.relatedPrefix}</span>
+              {content.scannability.relatedLinks.map((lnk, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a href={getLocalizedUrl(locale, lnk.path)} class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950">
+                    {lnk.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+
+          <!-- =================================================================
+               04 / PRINT SIZING (#print-sizing)
+          ================================================================== -->
+          <section id="print-sizing" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap['print-sizing'].num}</span>
+              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                {sectionMap['print-sizing'].heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="print-sizing"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap['print-sizing'].heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
+            </div>
+            <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
+              {content.printSizing.intro}
+            </p>
+
+            <!-- Top Bar: 5 Medium Buttons + Payload Density & Unit Toggles -->
+            <div class="mt-5 flex flex-col gap-3 sm:mt-6">
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={content.printSizing.mediumsAriaLabel} id="print-mediums">
+                {content.printSizing.mediums.map((m, idx) => (
+                  <button
+                    type="button"
+                    data-medium={m.key}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    class={`medium-btn min-h-[36px] rounded-md border px-3 py-1.5 text-[12.5px] font-medium transition ${idx === 0 ? 'border-zinc-950 htu-bg-ink text-white' : 'htu-border-hairline bg-white htu-text-secondary hover:border-zinc-400 hover:text-zinc-950'}`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+                <div class="inline-flex items-center rounded-md border htu-border-hairline bg-white p-0.5 text-[11.5px]" role="group" aria-label={content.printSizing.densityAriaLabel}>
+                  <button type="button" id="density-short" aria-pressed="true" class="min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition">
+                    {content.printSizing.densityShortLabel}
+                  </button>
+                  <button type="button" id="density-dense" aria-pressed="false" class="min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950">
+                    {content.printSizing.densityDenseLabel}
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <div class="inline-flex items-center rounded-md border htu-border-hairline bg-white p-0.5 font-mono text-[11.5px]" role="group" aria-label={content.printSizing.unitAriaLabel}>
+                    <button type="button" id="unit-cm" aria-pressed="true" class="min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition">
+                      {content.printSizing.unitCmLabel}
+                    </button>
+                    <button type="button" id="unit-in" aria-pressed="false" class="min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950">
+                      {content.printSizing.unitInLabel}
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="copy-print-spec"
+                    class="no-print inline-flex min-h-[36px] items-center gap-1 rounded-md border htu-border-hairline bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium htu-text-secondary transition hover:border-zinc-400 hover:text-zinc-950"
+                  >
+                    <span>{content.printSizing.copySpecLabel}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2-Column Hairline Layout -->
+            <div class="mt-4 grid grid-cols-1 overflow-hidden rounded-lg border htu-border-hairline bg-white sm:mt-5 md:grid-cols-12">
+              <div class="flex min-h-[244px] flex-col items-center justify-between border-b htu-border-hairline htu-bg-mat p-5 sm:min-h-[268px] sm:p-6 md:col-span-6 md:border-b-0 md:border-r">
+                <svg
+                  id="print-diagram-svg"
+                  viewBox="0 0 280 180"
+                  class="h-[164px] w-full max-w-[280px] sm:h-[172px]"
+                  role="img"
+                  aria-label={content.printSizing.diagramAriaLabel}
+                ></svg>
+                <span id="print-rule-note" class="mt-2 font-mono text-[11px] htu-text-muted">
+                  {content.printSizing.ruleNoteDefault}
+                </span>
+              </div>
+
+              <dl class="flex flex-col justify-center divide-y divide-zinc-200 px-4 py-1.5 sm:px-5 md:col-span-6">
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="text-[13px] htu-text-secondary">{content.printSizing.specLabels.size}</dt>
+                  <dd id="spec-size" class="text-right font-mono text-[13px] font-medium htu-text-ink htu-tabular sm:text-[13.5px]">{printMatrixRows[0].shortMin}</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="text-[13px] htu-text-secondary">{content.printSizing.specLabels.dist}</dt>
+                  <dd id="spec-dist" class="text-right font-mono text-[13px] font-medium htu-text-ink htu-tabular sm:text-[13.5px]">{printMatrixRows[0].distance}</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="text-[13px] htu-text-secondary">{content.printSizing.specLabels.png}</dt>
+                  <dd id="spec-png" class="text-right font-mono text-[12px] font-medium htu-text-ink htu-tabular sm:text-[12.5px]">{printMatrixRows[0].minPng}</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="text-[13px] htu-text-secondary">{content.printSizing.specLabels.export}</dt>
+                  <dd id="spec-export" class="text-right font-mono text-[12px] font-medium htu-text-ink sm:text-[12.5px]">
+                    {content.printSizing.mediums[0].exportFmt}
+                  </dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="text-[13px] htu-text-secondary">{content.printSizing.specLabels.ec}</dt>
+                  <dd id="spec-ec" class="text-right font-mono text-[12px] font-medium htu-text-ink sm:text-[12.5px]">
+                    {content.printSizing.mediums[0].ec}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <p class="mt-3 text-[12.5px] leading-relaxed htu-text-muted">
+              {content.printSizing.footnote}
+            </p>
+
+            <!-- Collapsible Full 5-Medium Print Sizing Reference Matrix (Semantic Raw-DOM Table) -->
+            <details class="mt-4 rounded-lg border htu-border-hairline htu-bg-closing">
+              <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 px-4 py-2.5 text-left">
+                <span class="text-[13px] font-medium htu-text-ink">{content.printSizing.matrixTitle}</span>
+                <svg
+                  class="faq-chevron h-4 w-4 shrink-0 htu-text-muted"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 7.5l5 5 5-5" />
+                </svg>
+              </summary>
+              <div class="overflow-x-auto border-t htu-border-hairline bg-white px-4 py-2">
+                <table class="w-full min-w-[580px] border-collapse text-left text-[12.5px]">
+                  <thead>
+                    <tr class="border-b htu-border-hairline">
+                      <th scope="col" class="py-2.5 pr-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.printSizing.matrixCols.medium}</th>
+                      <th scope="col" class="py-2.5 px-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.printSizing.matrixCols.distance}</th>
+                      <th scope="col" class="py-2.5 px-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.printSizing.matrixCols.shortMin}</th>
+                      <th scope="col" class="py-2.5 px-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.printSizing.matrixCols.denseMin}</th>
+                      <th scope="col" class="py-2.5 px-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.printSizing.matrixCols.minPng}</th>
+                      <th scope="col" class="py-2.5 pl-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.printSizing.matrixCols.exportFmt}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-zinc-200">
+                    {printMatrixRows.map((row) => (
+                      <tr>
+                        <td class="py-2.5 pr-3 font-medium htu-text-ink">{row.medium}</td>
+                        <td class="py-2.5 px-2.5 font-mono text-[12px] htu-text-secondary htu-tabular">{row.distance}</td>
+                        <td class="py-2.5 px-2.5 font-mono text-[12px] htu-text-ink htu-tabular">{row.shortMin}</td>
+                        <td class="py-2.5 px-2.5 font-mono text-[12px] htu-text-ink htu-tabular">{row.denseMin}</td>
+                        <td class="py-2.5 px-2.5 font-mono text-[12px] htu-text-secondary htu-tabular">{row.minPng}</td>
+                        <td class="py-2.5 pl-2.5 font-mono text-[12px] htu-text-secondary">{row.exportFmt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] htu-text-muted">
+              <span class="font-mono text-[11px] uppercase tracking-[0.04em] htu-text-ink">{content.printSizing.relatedPrefix}</span>
+              {content.printSizing.relatedLinks.map((lnk, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a href={getLocalizedUrl(locale, lnk.path)} class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950">
+                    {lnk.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+
+          <!-- =================================================================
+               05 / EXPORT FORMATS (#formats)
+          ================================================================== -->
+          <section id="formats" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+                <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.formats.num}</span>
+                <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                  {sectionMap.formats.heading}
+                </h2>
+                <button
+                  type="button"
+                  data-copy-anchor="formats"
+                  aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.formats.heading}`}
+                  class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+                >
+                  #
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1" role="group" aria-label={content.formats.filterAriaLabel} id="format-filters">
+                {content.formats.filters.map((f, idx) => (
+                  <button
+                    type="button"
+                    data-fmt-filter={f.key}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    class={`fmt-filter-btn min-h-[34px] rounded-md px-2.5 py-1 text-[12px] font-medium transition ${idx === 0 ? 'htu-bg-ink text-white' : 'htu-text-secondary hover:text-zinc-950'}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
+              {content.formats.introSegments.map((seg) =>
+                seg.strong ? (
+                  <strong class="font-medium htu-text-ink">{seg.text}</strong>
+                ) : seg.em ? (
+                  <em>{seg.text}</em>
+                ) : (
+                  seg.text
+                )
+              )}
+            </p>
+
+            <!-- Mobile Native Hairline Stacked Ledger -->
+            <div class="mt-5 divide-y divide-zinc-200 border-y htu-border-hairline md:hidden">
+              {content.formats.rows.map((row) => (
+                <div data-tags={row.tags.join(' ')} class="format-row py-3.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[14px] font-semibold htu-text-ink">{row.format}</span>
+                    <span class="font-mono text-[12px] htu-text-ink">{row.resolution}</span>
+                  </div>
+                  <p class="mt-1 text-[13px] leading-relaxed htu-text-secondary">{row.bestFor}</p>
+                  <p class="mt-1 text-[12px] htu-text-muted">
+                    <span class="font-mono text-[11px] htu-text-ink">{content.formats.watchOutPrefix} </span>
+                    {row.watchOut}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <!-- Desktop Clean Borderless 4-Row Spec Table -->
+            <div class="mt-6 hidden overflow-x-auto md:block">
+              <table class="w-full min-w-[600px] border-collapse text-left">
+                <thead>
+                  <tr class="border-y htu-border-hairline">
+                    <th scope="col" class="py-3 pr-4 text-[11.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.formats.columns.format}</th>
+                    <th scope="col" class="py-3 px-3 text-[11.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.formats.columns.resolution}</th>
+                    <th scope="col" class="py-3 px-3 text-[11.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.formats.columns.bestFor}</th>
+                    <th scope="col" class="py-3 pl-3 text-[11.5px] font-medium uppercase tracking-[0.06em] htu-text-muted">{content.formats.columns.watchOut}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-200 text-[13.5px]">
+                  {content.formats.rows.map((row, idx) => (
+                    <tr data-tags={row.tags.join(' ')} class={`format-row ${idx === content.formats.rows.length - 1 ? 'border-b htu-border-hairline' : ''}`}>
+                      <td class="py-3.5 pr-4 font-semibold htu-text-ink">{row.format}</td>
+                      <td class="whitespace-nowrap py-3.5 px-3 font-mono text-[12.5px] htu-text-ink">{row.resolution}</td>
+                      <td class="py-3.5 px-3 htu-text-secondary">{row.bestFor}</td>
+                      <td class="py-3.5 pl-3 htu-text-muted">{row.watchOut}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Raster vs. Vector Edge Check (1x | 8x toggle) -->
+            <div id="edge-check-card" class="mt-7 scroll-mt-[116px] overflow-hidden rounded-lg border htu-border-hairline bg-white transition-colors duration-300 sm:mt-8 lg:scroll-mt-20">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b htu-border-hairline px-4 py-3">
+                <div>
+                  <h3 class="text-[13.5px] font-semibold htu-text-ink">{content.formats.edgeCheck.title}</h3>
+                  <p class="text-[12px] htu-text-muted">{content.formats.edgeCheck.subtitle}</p>
+                </div>
+
+                <div class="inline-flex rounded-md border htu-border-hairline htu-bg-mat p-0.5 font-mono text-[11.5px]" role="group" aria-label={content.formats.edgeCheck.zoomAriaLabel}>
+                  <button type="button" id="zoom-1x" aria-pressed="false" class="min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950">
+                    {content.formats.edgeCheck.zoom1xLabel}
+                  </button>
+                  <button type="button" id="zoom-8x" aria-pressed="true" class="min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition">
+                    {content.formats.edgeCheck.zoom8xLabel}
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 divide-y divide-zinc-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                <div class="flex flex-col items-center justify-between htu-bg-mat p-5 sm:p-6">
+                  <div class="relative flex h-[148px] w-full items-center justify-center overflow-hidden rounded border htu-border-hairline bg-white sm:h-[156px]">
+                    <svg id="svg-edge-1x" viewBox="0 0 120 120" class="edge-layer absolute h-12 w-12 opacity-0 scale-95" aria-hidden="true">
+                      <rect x="16" y="16" width="88" height="88" rx="18" fill="none" stroke="#09090B" stroke-width="14" />
+                      <rect x="42" y="42" width="36" height="36" rx="8" fill="#09090B" />
+                    </svg>
+                    <svg id="svg-edge-8x" viewBox="0 0 140 140" class="edge-layer h-[126px] w-[126px] opacity-100 scale-100 sm:h-[132px] sm:w-[132px]" role="img" aria-label={content.formats.edgeCheck.svgAriaLabel}>
+                      <rect x="20" y="20" width="100" height="100" rx="20" fill="none" stroke="#09090B" stroke-width="16" />
+                      <rect x="48" y="48" width="44" height="44" rx="9" fill="#09090B" />
+                    </svg>
+                  </div>
+                  <div class="mt-3 flex w-full items-center justify-between font-mono text-[11px]">
+                    <span class="font-medium htu-text-ink">{content.formats.edgeCheck.svgTitle}</span>
+                    <span id="svg-edge-caption" class="htu-text-muted">{content.formats.edgeCheck.svgCaption8x}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-between htu-bg-mat p-5 sm:p-6">
+                  <div class="relative flex h-[148px] w-full items-center justify-center overflow-hidden rounded border htu-border-hairline bg-white sm:h-[156px]">
+                    <svg id="png-edge-1x" viewBox="0 0 120 120" class="edge-layer absolute h-12 w-12 opacity-0 scale-95" aria-hidden="true">
+                      <rect x="16" y="16" width="88" height="88" rx="18" fill="none" stroke="#09090B" stroke-width="14" />
+                      <rect x="42" y="42" width="36" height="36" rx="8" fill="#09090B" />
+                    </svg>
+                    <svg id="png-edge-8x" viewBox="0 0 140 140" class="edge-layer h-[126px] w-[126px] opacity-100 scale-100 sm:h-[132px] sm:w-[132px]" role="img" aria-label={content.formats.edgeCheck.pngAriaLabel}>
+                      <defs>
+                        <pattern id="rasterGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+                          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#E4E4E7" stroke-width="0.6" />
+                        </pattern>
+                      </defs>
+                      <rect width="140" height="140" fill="url(#rasterGrid)" />
+                      <g fill="#09090B">
+                        <rect x="30" y="10" width="80" height="20" />
+                        <rect x="20" y="20" width="100" height="10" />
+                        <rect x="10" y="30" width="20" height="80" />
+                        <rect x="110" y="30" width="20" height="80" />
+                        <rect x="20" y="110" width="100" height="10" />
+                        <rect x="30" y="110" width="80" height="20" />
+                        <rect x="60" y="50" width="20" height="40" />
+                        <rect x="50" y="60" width="40" height="20" />
+                      </g>
+                      <g fill="#A1A1AA">
+                        <rect x="20" y="10" width="10" height="10" />
+                        <rect x="110" y="10" width="10" height="10" />
+                        <rect x="10" y="20" width="10" height="10" />
+                        <rect x="120" y="20" width="10" height="10" />
+                        <rect x="10" y="110" width="10" height="10" />
+                        <rect x="120" y="110" width="10" height="10" />
+                        <rect x="20" y="120" width="10" height="10" />
+                        <rect x="110" y="120" width="10" height="10" />
+                        <rect x="50" y="50" width="10" height="10" />
+                        <rect x="80" y="50" width="10" height="10" />
+                        <rect x="50" y="80" width="10" height="10" />
+                        <rect x="80" y="80" width="10" height="10" />
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="mt-3 flex w-full items-center justify-between font-mono text-[11px]">
+                    <span class="font-medium htu-text-ink">{content.formats.edgeCheck.pngTitle}</span>
+                    <span id="png-edge-caption" class="htu-text-muted">{content.formats.edgeCheck.pngCaption8x}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] htu-text-muted">
+              <span class="font-mono text-[11px] uppercase tracking-[0.04em] htu-text-ink">{content.formats.relatedPrefix}</span>
+              {content.formats.relatedLinks.map((lnk, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a href={getLocalizedUrl(locale, lnk.path)} class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950">
+                    {lnk.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+
+          <!-- =================================================================
+               06 / TROUBLESHOOT & PRE-PRINT CHECK (#troubleshoot)
+          ================================================================== -->
+          <section id="troubleshoot" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.troubleshoot.num}</span>
+              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                {sectionMap.troubleshoot.heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="troubleshoot"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.troubleshoot.heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
+            </div>
+            <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
+              {content.troubleshoot.intro}
+            </p>
+
+            <!-- Part A: 1-Click Diagnostic Triage -->
+            <div class="mt-6 sm:mt-7">
+              <p class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] htu-text-muted">
+                {content.troubleshoot.symptomHeading}
+              </p>
+
+              <div class="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-1.5" role="tablist" aria-label={content.troubleshoot.symptomAriaLabel} id="triage-tabs">
+                {content.troubleshoot.symptoms.map((sym, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`triage-tab-${sym.key}`}
+                    aria-controls={`triage-panel-${sym.key}`}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    tabindex={idx === 0 ? '0' : '-1'}
+                    data-symptom={sym.key}
+                    class={`triage-btn min-h-[40px] rounded-md border px-3 py-2 text-center text-[12.5px] font-medium transition sm:min-h-[36px] sm:py-1.5 ${idx === 0 ? 'border-zinc-950 htu-bg-ink text-white' : 'htu-border-hairline bg-white htu-text-secondary hover:border-zinc-400 hover:text-zinc-950'}`}
+                  >
+                    {sym.label}
+                  </button>
+                ))}
+              </div>
+
+              <div class="mt-3.5 rounded-lg border htu-border-hairline htu-bg-mat p-4 sm:p-5">
+                {content.troubleshoot.symptoms.map((sym, idx) => (
+                  <div
+                    role="tabpanel"
+                    id={`triage-panel-${sym.key}`}
+                    aria-labelledby={`triage-tab-${sym.key}`}
+                    data-triage-panel={sym.key}
+                    hidden={idx !== 0}
+                    class="grid min-h-[104px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5"
+                  >
+                    <div>
+                      <div class="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] htu-text-muted">
+                        {content.troubleshoot.likelyCausesLabel}
+                      </div>
+                      <ul class="mt-2 space-y-1.5 text-[13px] leading-relaxed htu-text-secondary">
+                        {sym.causes.map((c) => (
+                          <li class="flex items-start gap-2">
+                            <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full htu-bg-ink"></span>
+                            <span>{c}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="flex flex-col justify-between border-t htu-border-hairline pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                      <div>
+                        <div class="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] htu-text-muted">
+                          {content.troubleshoot.recommendedFixLabel}
+                        </div>
+                        <p class="mt-2 text-[13px] leading-relaxed htu-text-ink">
+                          {sym.fix}
+                        </p>
+                      </div>
+                      <div class="no-print mt-3">
+                        <button
+                          type="button"
+                          data-triage-proof
+                          data-jump-type={sym.jumpType}
+                          data-scan-tab={sym.scanTab || ''}
+                          data-scan-idx={String(sym.scanIdx ?? 0)}
+                          class="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11.5px] font-medium htu-text-ink underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-950"
+                        >
+                          <span>{sym.proofLabel}</span>
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <!-- Part B: Interactive 5-Point Pre-Print Flight Check -->
+            <div class="mt-8 sm:mt-9">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] htu-text-muted">
+                  {content.troubleshoot.flightHeading}
                 </p>
-              </details>
-            ))}
+                <div class="flex items-center gap-3">
+                  <span id="flight-status" class="inline-flex items-center gap-1.5 font-mono text-[11.5px] htu-text-muted htu-tabular">
+                    <span id="flight-dot" class="h-1.5 w-1.5 rounded-full bg-zinc-200"></span>
+                    <span id="flight-count">0 / {content.troubleshoot.flightItems.length} {content.troubleshoot.checkedCountSuffix}</span>
+                  </span>
+                  <button
+                    type="button"
+                    id="flight-reset"
+                    class="no-print invisible min-h-[32px] font-mono text-[11px] htu-text-muted underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950"
+                  >
+                    {content.troubleshoot.resetLabel}
+                  </button>
+                </div>
+              </div>
+
+              <div id="flight-checklist" class="mt-3 divide-y divide-zinc-200 border-y htu-border-hairline">
+                {content.troubleshoot.flightItems.map((item) => (
+                  <label class="flight-item flex min-h-[48px] cursor-pointer items-start gap-3.5 py-3.5 transition-colors hover:bg-[#FAFAFA]">
+                    <input type="checkbox" class="flight-cb mt-0.5 h-[18px] w-[18px] shrink-0 rounded border-zinc-300 accent-zinc-950" />
+                    <span class="flight-text text-[13.5px] leading-relaxed htu-text-ink">
+                      {item.lead} <span class="htu-text-secondary">{item.detail}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <p class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] htu-text-muted">
+              <span class="font-mono text-[11px] uppercase tracking-[0.04em] htu-text-ink">{content.troubleshoot.relatedPrefix}</span>
+              {content.troubleshoot.relatedLinks.map((lnk, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a href={getLocalizedUrl(locale, lnk.path)} class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950">
+                    {lnk.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+
+          <!-- =================================================================
+               07 / TECHNICAL FAQ (#faq)
+          ================================================================== -->
+          <section id="faq" class="scroll-mt-[116px] py-10 sm:py-14 lg:scroll-mt-20">
+            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
+              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.faq.num}</span>
+              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+                {sectionMap.faq.heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="faq"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.faq.heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
+            </div>
+
+            <div class="mt-5 divide-y divide-zinc-200 border-y htu-border-hairline sm:mt-6">
+              {content.faq.items.map((faq) => (
+                <details class="group">
+                  <summary class="flex min-h-[52px] cursor-pointer items-center justify-between gap-4 py-3.5 text-[14px] font-medium htu-text-ink sm:text-[14.5px]">
+                    <span>{faq.q}</span>
+                    <svg
+                      class="faq-chevron h-4 w-4 shrink-0 htu-text-muted"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 7.5l5 5 5-5" />
+                    </svg>
+                  </summary>
+                  <div class="pb-4 pr-2 text-[13.5px] leading-relaxed htu-text-secondary sm:pr-8">
+                    {faq.richA.map((seg) =>
+                      hasJump(seg) ? (
+                        <button
+                          type="button"
+                          data-jump-scan={seg.jumpTab}
+                          data-jump-idx={String(seg.jumpIdx ?? 0)}
+                          class={`underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950 ${seg.strong ? 'font-semibold htu-text-ink' : 'font-medium htu-text-ink'}`}
+                        >
+                          {seg.text}
+                        </button>
+                      ) : seg.strong ? (
+                        <strong class="font-semibold htu-text-ink">{seg.text}</strong>
+                      ) : seg.mono ? (
+                        <span class="font-mono text-[12px] htu-text-ink">{seg.text}</span>
+                      ) : (
+                        seg.text
+                      )
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+
+            <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] htu-text-muted">
+              <span class="font-mono text-[11px] uppercase tracking-[0.04em] htu-text-ink">{content.faq.relatedPrefix}</span>
+              {content.faq.relatedLinks.map((lnk, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a href={getLocalizedUrl(locale, lnk.path)} class="underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-950 hover:decoration-zinc-950">
+                    {lnk.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          </section>
+
+          <!-- QUIET CLOSING ROW (#F9F9F8) -->
+          <div class="no-print mt-2 flex flex-col items-start justify-between gap-4 rounded-lg border htu-border-hairline htu-bg-closing p-5 sm:flex-row sm:items-center sm:p-6">
+            <div>
+              <p class="text-[16px] font-semibold tracking-[-0.015em] htu-text-ink">{content.closing.heading}</p>
+              <p class="mt-1 text-[13.5px] leading-relaxed htu-text-secondary">
+                {content.closing.desc}
+              </p>
+            </div>
+            <div class="flex w-full flex-col gap-2.5 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center">
+              <a
+                href={scannerUrl}
+                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border htu-border-hairline bg-white px-4 py-2.5 text-[13px] font-medium htu-text-ink transition hover:border-zinc-400 hover:bg-zinc-50 sm:w-auto"
+              >
+                <span>{content.closing.scannerBtn}</span>
+              </a>
+              <a
+                href={studioUrl}
+                id="cta-footer-start-btn"
+                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg htu-bg-ink px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-zinc-800 sm:w-auto"
+              >
+                <span>{content.closing.studioBtn}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <!-- 8. MONOCHROME CTA BLOCK -->
-      <section class="rounded-2xl bg-primary text-on-primary p-8 sm:p-10 border border-primary flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-xl">
-          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
-            {content.ctaBadge}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{content.ctaHeading}</h2>
-          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">{content.ctaDesc}</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <a
-            href={getLocalizedUrl(locale, '/')}
-            id="cta-footer-start-btn"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-900 font-semibold text-sm hover:bg-zinc-100 transition-colors"
-          >
-            <AstroIcon name="qr-code" class="w-[18px] h-[18px] shrink-0" />
-            <span>{content.ctaStartBtn}</span>
-          </a>
-          <a
-            href="#top"
-            id="cta-footer-guide-btn"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 text-zinc-200 hover:text-white hover:border-zinc-500 text-sm font-medium transition-colors"
-          >
-            <span>{content.ctaReadAgain}</span>
-            <AstroIcon name="arrow-up" class="w-4 h-4 shrink-0" />
-          </a>
-        </div>
-      </section>
+        </main>
+      </div>
     </div>
-  </main>
+
+    <!-- Localized Interactive Data Island -->
+    <script type="application/json" id="htu-guide-data" is:inline set:html={serializedPayload} />
+  </div>
 
   <Footer locale={locale} />
+
+  <script>
+    import '../scripts/howToUseGuide';
+  </script>
 </BaseLayout>

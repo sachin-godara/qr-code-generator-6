@@ -1634,7 +1634,36 @@
     "resumeFrame": "Live-Bild fortsetzen",
     "pageLabel": "Seite {page}",
     "jsonPretty": "Formatiert",
-    "jsonRaw": "Rohdaten"
+    "jsonRaw": "Rohdaten",
+    "resultTab": "Decodiertes Ergebnis",
+    "readyTitle": "Bereit zum Decodieren",
+    "readyDesc": "Datei ablegen, Strg+V drücken oder links ein Beispiel wählen, um Inhalt und Link-Sicherheit zu prüfen.",
+    "readyBullet1": "Erkennt URL, WLAN, vCard, Zahlungen & 2FA",
+    "readyBullet2": "Prüft Weiterleitungen & unsichere Schemata",
+    "readyBullet3": "Lokale WebAssembly-Decodierung im Browser",
+    "pasteKeyLabel": "Strg",
+    "pasteToPaste": "zum Einfügen",
+    "replaceFile": "Datei ersetzen",
+    "clearFile": "Leeren",
+    "decodedLocallyTag": "Lokal decodiert",
+    "decodedServerTag": "Über Server decodiert",
+    "sampleEan13": "EAN-13",
+    "trySampleInstead": "Beispiel testen",
+    "scanAgainCamera": "Erneut scannen",
+    "backToScanner": "Zurück zum Scanner",
+    "storedLocally": "Lokal im Browser gespeichert",
+    "eyebrowSpecs": "Spezifikationen",
+    "eyebrowGuide": "Mobil-Anleitung",
+    "eyebrowSupport": "Hilfe",
+    "specsSubtitle": "Standardkonforme Decodierung für 2D-Matrixcodes, Einzelhandels-Barcodes und Dokument-Uploads.",
+    "linkGenDesc": "Gestalte individuelle Module, Logos und druckfertiges SVG/PDF",
+    "linkScanGuideDesc": "Ziele prüfen, bevor unbekannte Links geöffnet werden",
+    "linkSecurityGuideDesc": "Gefälschte Domains und manipulierte Zahlungscodes erkennen",
+    "heroTrustShort": "Lokal zuerst · WebAssembly · Privat",
+    "localTelemetry": "Lokal",
+    "serverTelemetry": "Server",
+    "sampleTelemetry": "Beispiel",
+    "cameraCapturedLabel": "Kamerabild"
   },
   "landing": {
     "heroTitle": "Kostenloser QR-Code Generator mit Logo",
@@ -1774,7 +1803,33 @@
       "title": "Mit {templateCount} geprüften QR-Stilen starten",
       "sub": "Klicken Sie auf eine Vorschau, um Punktmuster, Farben und Rahmen direkt im Studio zu laden.",
       "applyCta": "Stil laden",
-      "browseAll": "Alle {templateCount} Vorlagen ansehen"
+      "browseAll": "Alle {templateCount} Vorlagen ansehen",
+      "filters": {
+        "all": "Alle",
+        "frames": "Rahmen",
+        "social": "Social",
+        "minimal": "Minimal"
+      }
+    },
+    "guidesRow": {
+      "heading": "Ratgeber & Druck-Best-Practices",
+      "viewAll": "Alle Ratgeber ansehen"
+    },
+    "formatGroups": {
+      "webSocial": "Web & Social",
+      "businessContact": "Business & Kontakt",
+      "paymentsLocation": "Zahlungen & Standort"
+    },
+    "specimens": {
+      "square": "Quadrat",
+      "dots": "Punkte",
+      "rounded": "Abgerundet",
+      "fluid": "Fließend",
+      "scanMe": "SCANNEN",
+      "menu": "MENÜ",
+      "svgLabel": "Reiner Vektor",
+      "pdfLabel": "300 DPI Druck",
+      "pngLabel": "Bis zu {maxPngPx}px"
     }
   },
   "howToUse": {

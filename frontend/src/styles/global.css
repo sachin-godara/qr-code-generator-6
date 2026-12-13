@@ -325,6 +325,12 @@ dialog.lightbox-dialog::backdrop {
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
 }
 
+/* Subtle 16px drafting dot-grid for the QR Scanner dropzone & preview frame */
+.scanner-dot-grid {
+  background-image: radial-gradient(circle, var(--color-outline-variant) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
 /* Interactive surface ring for clickable option cards and buttons */
 .surface-ring-interactive {
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 0 0 1px var(--color-outline-variant);

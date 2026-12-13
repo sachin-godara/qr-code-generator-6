@@ -140,8 +140,8 @@ describe('QRScannerApp UI & Localization', () => {
     render(<QRScannerApp locale="en" />);
     fireEvent.click(screen.getByRole('button', { name: 'Website' }));
 
-    const historyToggle = screen.getByRole('button', { name: /History/i });
-    fireEvent.click(historyToggle);
+    const historyTab = screen.getByRole('tab', { name: /History/i });
+    fireEvent.click(historyTab);
     expect(screen.getByText(/Recent Decodes/i)).toBeInTheDocument();
     expect(screen.getByText('https://generatecustomqr.com/how-to-use', { selector: 'p' })).toBeInTheDocument();
 
@@ -295,7 +295,7 @@ describe('QRScannerApp UI & Localization', () => {
     const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     render(<QRScannerApp locale="en" />);
 
-    fireEvent.click(screen.getByRole('button', { name: /History/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /History/i }));
     const searchInput = screen.getByPlaceholderText('Filter history...');
     fireEvent.change(searchInput, { target: { value: 'beta' } });
 
@@ -355,5 +355,49 @@ describe('QRScannerApp UI & Localization', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Dateien Durchsuchen' })).toBeInTheDocument();
     });
+  });
+
+  it('renders Ready to decode standby state initially and keeps preview side-by-side on decode', () => {
+    render(<QRScannerApp locale="en" />);
+    expect(screen.getByRole('heading', { name: 'Ready to decode' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Website' }));
+
+    expect(screen.getByRole('button', { name: 'Replace file' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    expect(screen.getByText('sample-website.svg')).toBeInTheDocument();
+    expect(screen.getByText('Open Website Link')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByRole('button', { name: 'Browse Files' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ready to decode' })).toBeInTheDocument();
+  });
+
+  it('decodes EAN-13 sample into structured barcode result with preview', () => {
+    render(<QRScannerApp locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'EAN-13' }));
+
+    expect(screen.getByText('sample-ean13.svg')).toBeInTheDocument();
+    expect(screen.getByText('4006381333931')).toBeInTheDocument();
+    expect(screen.getByText('Search Product')).toBeInTheDocument();
+  });
+
+  it('restoring a history item switches inspector back to Decoded Result tab', () => {
+    localStorage.setItem(
+      'genqr_scan_history_v1',
+      JSON.stringify([
+        { id: '1', raw: 'https://restored.example/item', type: 'url', title: 'restored.example', timestamp: 1700000004000 }
+      ])
+    );
+
+    render(<QRScannerApp locale="en" />);
+    const historyTab = screen.getByRole('tab', { name: /History/i });
+    fireEvent.click(historyTab);
+    expect(historyTab).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByTitle('Click to view decoded result'));
+    const resultTab = screen.getByRole('tab', { name: /Decoded Result/i });
+    expect(resultTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Open Website Link')).toBeInTheDocument();
   });
 });

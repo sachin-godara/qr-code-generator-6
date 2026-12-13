@@ -1634,7 +1634,36 @@
     "resumeFrame": "Retomar câmera ao vivo",
     "pageLabel": "Pág. {page}",
     "jsonPretty": "Formatado",
-    "jsonRaw": "Bruto"
+    "jsonRaw": "Bruto",
+    "resultTab": "Resultado Decodificado",
+    "readyTitle": "Pronto para decodificar",
+    "readyDesc": "Solte um arquivo, pressione Ctrl+V ou escolha um exemplo à esquerda para inspecionar o conteúdo e segurança.",
+    "readyBullet1": "Analisa URL, Wi-Fi, vCard, Pix e 2FA",
+    "readyBullet2": "Verifica redirecionamentos e esquemas inseguros",
+    "readyBullet3": "Decodificação local via WebAssembly",
+    "pasteKeyLabel": "Ctrl",
+    "pasteToPaste": "para colar",
+    "replaceFile": "Trocar arquivo",
+    "clearFile": "Limpar",
+    "decodedLocallyTag": "Decodificado localmente",
+    "decodedServerTag": "Decodificado no servidor",
+    "sampleEan13": "EAN-13",
+    "trySampleInstead": "Testar um exemplo",
+    "scanAgainCamera": "Escanear novamente",
+    "backToScanner": "Voltar ao leitor",
+    "storedLocally": "Armazenado localmente no navegador",
+    "eyebrowSpecs": "Especificações",
+    "eyebrowGuide": "Guia Mobile",
+    "eyebrowSupport": "Suporte",
+    "specsSubtitle": "Decodificação em conformidade com padrões para códigos 2D, códigos de barras lineares e documentos.",
+    "linkGenDesc": "Crie pontos personalizados, logotipos e SVG/PDF para impressão",
+    "linkScanGuideDesc": "Inspecione destinos antes de abrir links desconhecidos",
+    "linkSecurityGuideDesc": "Identifique domínios falsos e códigos de pagamento adulterados",
+    "heroTrustShort": "Local primeiro · WebAssembly · Privado",
+    "localTelemetry": "Local",
+    "serverTelemetry": "Servidor",
+    "sampleTelemetry": "Exemplo",
+    "cameraCapturedLabel": "Quadro da câmera"
   },
   "landing": {
     "heroTitle": "Gerador de QR Code Grátis com Logo",
@@ -1774,7 +1803,33 @@
       "title": "Comece com {templateCount} estilos testados",
       "sub": "Clique em qualquer prévia abaixo para carregar pontos, cores e moldura diretamente no estúdio.",
       "applyCta": "Carregar estilo",
-      "browseAll": "Ver todos os {templateCount} estilos"
+      "browseAll": "Ver todos os {templateCount} estilos",
+      "filters": {
+        "all": "Todos",
+        "frames": "Molduras",
+        "social": "Social",
+        "minimal": "Minimalista"
+      }
+    },
+    "guidesRow": {
+      "heading": "Guias e boas práticas de impressão",
+      "viewAll": "Ver todos os guias"
+    },
+    "formatGroups": {
+      "webSocial": "Web e Social",
+      "businessContact": "Negócios e Contato",
+      "paymentsLocation": "Pagamentos e Local"
+    },
+    "specimens": {
+      "square": "Quadrado",
+      "dots": "Pontos",
+      "rounded": "Arredondado",
+      "fluid": "Fluido",
+      "scanMe": "ESCANEIE",
+      "menu": "MENU",
+      "svgLabel": "Vetor Puro",
+      "pdfLabel": "Impressão 300 DPI",
+      "pngLabel": "Até {maxPngPx}px"
     }
   },
   "howToUse": {

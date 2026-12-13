@@ -1634,7 +1634,36 @@
     "resumeFrame": "Canlı yayına devam et",
     "pageLabel": "Sayfa {page}",
     "jsonPretty": "Biçimli",
-    "jsonRaw": "Ham"
+    "jsonRaw": "Ham",
+    "resultTab": "Çözümlenen Sonuç",
+    "readyTitle": "Çözümlemeye hazır",
+    "readyDesc": "İçeriği incelemek ve bağlantı güvenliğini kontrol etmek için dosya bırakın, Ctrl+V yapın veya soldan örnek seçin.",
+    "readyBullet1": "URL, Wi-Fi, vCard, ödeme ve 2FA ayrıştırır",
+    "readyBullet2": "Yönlendirmeleri ve güvensiz şemaları denetler",
+    "readyBullet3": "Tarayıcı içi yerel WebAssembly çözümleme",
+    "pasteKeyLabel": "Ctrl",
+    "pasteToPaste": "ile yapıştır",
+    "replaceFile": "Dosyayı değiştir",
+    "clearFile": "Temizle",
+    "decodedLocallyTag": "Yerel olarak çözümlendi",
+    "decodedServerTag": "Sunucu ile çözümlendi",
+    "sampleEan13": "EAN-13",
+    "trySampleInstead": "Örnek dene",
+    "scanAgainCamera": "Tekrar tara",
+    "backToScanner": "Tarayıcıya dön",
+    "storedLocally": "Tarayıcıda yerel olarak saklanır",
+    "eyebrowSpecs": "Teknik Özellikler",
+    "eyebrowGuide": "Mobil Rehber",
+    "eyebrowSupport": "Destek",
+    "specsSubtitle": "2B matris kodlar, perakende çizgili barkodlar ve belge yüklemeleri için standartlara uygun çözümleme.",
+    "linkGenDesc": "Özel noktalar, logolar ve baskıya hazır SVG/PDF tasarlayın",
+    "linkScanGuideDesc": "Bilinmeyen bağlantıları açmadan önce hedef adresleri inceleyin",
+    "linkSecurityGuideDesc": "Sahte alan adlarını ve sahte ödeme kodlarını tespit edin",
+    "heroTrustShort": "Yerel öncelikli · WebAssembly · Gizli",
+    "localTelemetry": "Yerel",
+    "serverTelemetry": "Sunucu",
+    "sampleTelemetry": "Örnek",
+    "cameraCapturedLabel": "Kamera karesi"
   },
   "landing": {
     "heroTitle": "Logolu Ücretsiz Özel QR Kod Oluşturucu",
@@ -1774,7 +1803,33 @@
       "title": "{templateCount} test edilmiş QR stiliyle başlayın",
       "sub": "Noktalarını, renklerini ve çerçevesini doğrudan stüdyoya yüklemek için bir önizlemeye tıklayın.",
       "applyCta": "Stili yükle",
-      "browseAll": "Tüm {templateCount} şablona göz at"
+      "browseAll": "Tüm {templateCount} şablona göz at",
+      "filters": {
+        "all": "Tümü",
+        "frames": "Çerçeveler",
+        "social": "Sosyal",
+        "minimal": "Minimal"
+      }
+    },
+    "guidesRow": {
+      "heading": "Rehberler ve baskı ipuçları",
+      "viewAll": "Tüm rehberleri gör"
+    },
+    "formatGroups": {
+      "webSocial": "Web ve Sosyal",
+      "businessContact": "İş ve İletişim",
+      "paymentsLocation": "Ödeme ve Konum"
+    },
+    "specimens": {
+      "square": "Kare",
+      "dots": "Nokta",
+      "rounded": "Yuvarlak",
+      "fluid": "Akışkan",
+      "scanMe": "TARA",
+      "menu": "MENÜ",
+      "svgLabel": "Saf Vektör",
+      "pdfLabel": "300 DPI Baskı",
+      "pngLabel": "{maxPngPx}px'e kadar"
     }
   },
   "howToUse": {

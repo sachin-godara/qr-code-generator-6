@@ -23,7 +23,7 @@ const className = Astro.props.class || '';
     class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-on-surface bg-surface-container-high/60 hover:bg-surface-container-highest border border-outline-variant/50 hover:border-primary/40 transition-all shadow-xs touch-press focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
     aria-expanded="false"
     aria-controls="language-dropdown-menu"
-    aria-label="Change language"
+    aria-label={t(currentLocale, 'nav.language')}
   >
     {currentLocale === 'en' && (
       <svg class="w-4 h-4 rounded-full overflow-hidden shadow-2xs shrink-0 border border-black/10" viewBox="0 0 640 480" aria-hidden="true">

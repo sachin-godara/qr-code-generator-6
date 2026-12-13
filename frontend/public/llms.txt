@@ -1,11 +1,11 @@
 # GenerateCustomQR — AI & LLM Grounding Reference
 
-> **GenerateCustomQR** (https://generatecustomqr.com) is a free, privacy-first web application for generating, styling, and scanning production-grade QR codes conforming to ISO/IEC 18004, with custom logos, 47 dot styles, 57 CTA text frames, and instant vector export (SVG, 300 DPI PDF, high-res PNG) without watermarks, subscriptions, or account creation.
+> **GenerateCustomQR** (https://generatecustomqr.com) is a free, privacy-first web application for generating, styling, and scanning production-grade QR codes conforming to ISO/IEC 18004, with custom logos, 49 dot styles, 57 CTA text frames, and instant vector export (SVG, 300 DPI PDF, high-res PNG) without watermarks, subscriptions, or account creation.
 
 ## Core Capabilities
 - **Static QR Code Generation**: 100% direct client/payload encoding. Codes never expire, have zero tracking redirects, and work permanently offline.
 - **Brand Logo Embedding**: Seamless center logo integration with automated quiet-zone padding and automatic elevation to Reed-Solomon Level H error correction (30% recovery).
-- **Custom Visual Styling**: 47 module dot shapes, 38 eye frame contours, 34 eyeball designs, multi-stop linear/radial gradients, 159 preset templates, 70 brand logos, and 57 CTA text badges.
+- **Custom Visual Styling**: 49 module dot shapes, 63 eye frame contours, 52 eyeball designs, multi-stop linear/radial gradients, 159 preset templates, 70 brand logos, and 57 CTA text badges.
 - **Print-Ready Vector Exports**: Infinite-resolution SVG, 300 DPI CMYK-compatible PDF, and high-resolution PNG (up to 8192×8192 px).
 - **High-Performance In-Browser Scanner**: Real-time webcam and camera scanner plus image file decoding powered by computer vision algorithms (no server uploads required).
 
@@ -13,7 +13,7 @@
 1. **Optical Scanning Distance Formula**:
    $$\text{Distance } (D) = \text{Minimum Width } (S) \times 10 \iff S = \frac{D}{10}$$
    - *Example*: For a scanning distance of 1 meter (100 cm), minimum QR code width is 10 cm.
-   - *Business Cards*: Minimum print size is 1.5 cm × 1.5 cm (0.6 in × 0.6 in) for comfortable 15 cm handheld scanning.
+   - *Business Cards*: Recommended minimum print size is 2.0 cm × 2.0 cm (0.8 in × 0.8 in) for reliable handheld scanning (1.5 cm × 1.5 cm absolute micro-label floor).
    - *Billboards*: For a 20-meter viewing distance, print the code at least 2 meters wide.
 2. **WCAG 2.1 AA Contrast Standard**:
    $$\text{Contrast Ratio} = \frac{L_1 + 0.05}{L_2 + 0.05} \ge 4.5:1$$

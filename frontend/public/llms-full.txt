@@ -22,7 +22,7 @@ $$D = S \times 10 \iff S = \frac{D}{10}$$
 
 | Scanning Context | Typical Distance ($D$) | Minimum Code Size ($S$) | Recommended Print Size |
 | :--- | :--- | :--- | :--- |
-| **Business Card** | 15 cm – 20 cm | 1.5 cm × 1.5 cm (0.6 in) | 2.0 cm × 2.0 cm (0.8 in) |
+| **Business Card** | 15 cm – 20 cm | 1.5 cm × 1.5 cm (micro floor) | 2.0 cm × 2.0 cm (0.8 in) |
 | **Restaurant Table / Menu** | 30 cm – 40 cm | 3.0 cm × 3.0 cm (1.2 in) | 4.0 cm × 4.0 cm (1.6 in) |
 | **Flyer / Magazine Ad** | 50 cm – 70 cm | 5.0 cm × 5.0 cm (2.0 in) | 6.5 cm × 6.5 cm (2.5 in) |
 | **Storefront Poster** | 1.5 m – 2.0 m | 15 cm × 15 cm (6.0 in) | 20 cm × 20 cm (8.0 in) |

@@ -161,6 +161,12 @@ if (!noindex) {
   if (authenticModified) {
     webpageNode.dateModified = authenticModified;
   }
+  if (howTo && !article) {
+    webpageNode.speakable = {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'main section h2', 'main section > div + p'],
+    };
+  }
   graphEntities.push(webpageNode);
 
   if (isApp) {
@@ -333,6 +339,14 @@ if (!noindex) {
     });
   }
 
+  const HOWTO_TOOL_NAME: Record<Locale, string> = {
+    en: 'GenerateCustomQR (web browser)',
+    es: 'GenerateCustomQR (navegador web)',
+    pt: 'GenerateCustomQR (navegador web)',
+    de: 'GenerateCustomQR (Webbrowser)',
+    tr: 'GenerateCustomQR (web tarayıcısı)',
+  };
+
   if (howTo) {
     graphEntities.push({
       '@type': 'HowTo',
@@ -342,7 +356,7 @@ if (!noindex) {
       totalTime: 'PT2M',
       tool: {
         '@type': 'HowToTool',
-        name: 'GenerateCustomQR (web browser)',
+        name: HOWTO_TOOL_NAME[currentLocale] || HOWTO_TOOL_NAME.en,
       },
       step: howTo.steps.map((step, index) => ({
         '@type': 'HowToStep',

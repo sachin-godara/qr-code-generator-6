@@ -1634,7 +1634,36 @@
     "resumeFrame": "Reanudar vista en vivo",
     "pageLabel": "Pág. {page}",
     "jsonPretty": "Formateado",
-    "jsonRaw": "Sin formato"
+    "jsonRaw": "Sin formato",
+    "resultTab": "Resultado Decodificado",
+    "readyTitle": "Listo para decodificar",
+    "readyDesc": "Suelta un archivo, pulsa Ctrl+V o elige un ejemplo a la izquierda para inspeccionar su contenido y seguridad.",
+    "readyBullet1": "Analiza URL, Wi-Fi, vCard, pagos y 2FA",
+    "readyBullet2": "Verifica redirecciones y esquemas inseguros",
+    "readyBullet3": "Decodificación local por WebAssembly",
+    "pasteKeyLabel": "Ctrl",
+    "pasteToPaste": "para pegar",
+    "replaceFile": "Cambiar archivo",
+    "clearFile": "Limpiar",
+    "decodedLocallyTag": "Decodificado localmente",
+    "decodedServerTag": "Decodificado en servidor",
+    "sampleEan13": "EAN-13",
+    "trySampleInstead": "Probar un ejemplo",
+    "scanAgainCamera": "Escanear de nuevo",
+    "backToScanner": "Volver al escáner",
+    "storedLocally": "Guardado localmente en tu navegador",
+    "eyebrowSpecs": "Especificaciones",
+    "eyebrowGuide": "Guía Móvil",
+    "eyebrowSupport": "Soporte",
+    "specsSubtitle": "Decodificación conforme a estándares para códigos 2D, códigos de barras lineales y documentos.",
+    "linkGenDesc": "Diseña puntos personalizados, logos y SVG/PDF listos para imprenta",
+    "linkScanGuideDesc": "Inspecciona destinos antes de abrir enlaces desconocidos",
+    "linkSecurityGuideDesc": "Reconoce dominios falsificados y códigos de pago fraudulentos",
+    "heroTrustShort": "Local primero · WebAssembly · Privado",
+    "localTelemetry": "Local",
+    "serverTelemetry": "Servidor",
+    "sampleTelemetry": "Ejemplo",
+    "cameraCapturedLabel": "Captura de cámara"
   },
   "landing": {
     "heroTitle": "Generador de Códigos QR Gratis con Logo",
@@ -1774,7 +1803,33 @@
       "title": "Comienza con {templateCount} estilos probados",
       "sub": "Haz clic en cualquier vista previa para cargar sus puntos, colores y marco directamente en el estudio.",
       "applyCta": "Cargar estilo",
-      "browseAll": "Ver los {templateCount} estilos"
+      "browseAll": "Ver los {templateCount} estilos",
+      "filters": {
+        "all": "Todos",
+        "frames": "Marcos",
+        "social": "Social",
+        "minimal": "Minimalista"
+      }
+    },
+    "guidesRow": {
+      "heading": "Guías y buenas prácticas de impresión",
+      "viewAll": "Ver todas las guías"
+    },
+    "formatGroups": {
+      "webSocial": "Web y Redes",
+      "businessContact": "Negocios y Contacto",
+      "paymentsLocation": "Pagos y Ubicación"
+    },
+    "specimens": {
+      "square": "Cuadrado",
+      "dots": "Puntos",
+      "rounded": "Redondeado",
+      "fluid": "Fluido",
+      "scanMe": "ESCANÉAME",
+      "menu": "MENÚ",
+      "svgLabel": "Vector Puro",
+      "pdfLabel": "Impresión 300 DPI",
+      "pngLabel": "Hasta {maxPngPx}px"
     }
   },
   "howToUse": {

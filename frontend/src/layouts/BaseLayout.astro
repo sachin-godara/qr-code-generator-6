@@ -44,6 +44,14 @@ interface Props {
 
 const currentLocale = (Astro.props.locale || getLocaleFromUrl(Astro.url)) as Locale;
 const currentLocaleInfo = localeConfig[currentLocale] || localeConfig.en;
+const SKIP_TO_CONTENT: Record<Locale, string> = {
+  en: 'Skip to main content',
+  es: 'Saltar al contenido principal',
+  pt: 'Ir para o conteúdo principal',
+  de: 'Zum Hauptinhalt springen',
+  tr: 'Ana içeriğe atla',
+};
+const skipLabel = SKIP_TO_CONTENT[currentLocale] || SKIP_TO_CONTENT.en;
 
 const {
   title = 'GenerateCustomQR — Free Custom QR Code Generator',
@@ -164,7 +172,7 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
 
   </head>
   <body>
-    <a href={skipTarget} class="skip-link">Skip to main content</a>
+    <a href={skipTarget} class="skip-link">{skipLabel}</a>
     <slot />
     <!-- Google Analytics (Deferred to end of body for CRP performance & bfcache restore tracking) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-SW78MHH9B2"></script>

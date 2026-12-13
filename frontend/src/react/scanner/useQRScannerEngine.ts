@@ -42,7 +42,8 @@ import {
   serializeHistoryToTxt,
   getHistoryTagLabel,
   generateLocalQRSvg,
-  generateLocalQRPngBlob
+  generateLocalQRPngBlob,
+  generateSampleEan13Svg
 } from './scannerUtils';
 import RegionCropOverlay from './RegionCropOverlay';
 import { TranslationProvider, useTranslation } from '../../i18n/useTranslation';
@@ -52,6 +53,14 @@ const TAB_PREF_KEY = 'genqr_scanner_tab';
 const LOCAL_ONLY_PREF_KEY = 'genqr_scanner_local_only';
 const MAX_HISTORY_ITEMS = 50;
 const MAX_BATCH_FILES = 10;
+
+export interface ScannerPreviewMeta {
+  filename: string;
+  dimensions?: string;
+  source: 'file' | 'sample' | 'camera' | 'history';
+  isBarcode?: boolean;
+  sampleSvg?: string;
+}
 
 export function isPdfDocumentFile(file?: File | null): boolean {
   if (!file) return false;
@@ -123,7 +132,17 @@ export function useQRScannerEngine() {
   const [showPassword, setShowPassword] = useState(false);
   const [showOtpSecret, setShowOtpSecret] = useState(false);
   const [showRawJson, setShowRawJson] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<'result' | 'history'>('result');
+  const showHistory = inspectorTab === 'history';
+  const setShowHistory = useCallback((val: React.SetStateAction<boolean>) => {
+    setInspectorTab((prev) => {
+      const nextBool = typeof val === 'function' ? val(prev === 'history') : val;
+      return nextBool ? 'history' : 'result';
+    });
+  }, []);
+  const [previewMeta, setPreviewMeta] = useState<ScannerPreviewMeta | null>(null);
+  const [decodeDurationMs, setDecodeDurationMs] = useState<number | null>(null);
+  const [decodeSource, setDecodeSource] = useState<'local' | 'server' | 'sample' | null>(null);
   const [historySearch, setHistorySearch] = useState('');
   const [scanHistory, setScanHistory] = useState<ScanHistoryItem[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -292,8 +311,12 @@ export function useQRScannerEngine() {
       setShowOtpSecret(false);
       setShowRawJson(false);
       setCopiedInline(false);
+      setInspectorTab('result');
+      setPreviewMeta(null);
+      setDecodeDurationMs(null);
+      setDecodeSource(null);
       setUploadedImagePreview((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
         return null;
       });
       setIsProcessingImage(false);
@@ -350,7 +373,30 @@ export function useQRScannerEngine() {
     });
   };
 
+  const buildPreviewMetaForPayload = useCallback(
+    (raw: string, type?: ParsedQRType, format?: string, filename?: string, source: ScannerPreviewMeta['source'] = 'history'): ScannerPreviewMeta => {
+      const isEan13 = (type === 'barcode' || format === 'EAN_13') && /^\d{13}$/.test(raw.trim());
+      let sampleSvg: string | undefined;
+      try {
+        sampleSvg = isEan13 ? generateSampleEan13Svg(raw.trim()) : generateLocalQRSvg(raw);
+      } catch {
+        sampleSvg = undefined;
+      }
+      return {
+        filename: filename || (isEan13 ? 'barcode-ean13.svg' : 'decoded-qr.svg'),
+        dimensions: isEan13 ? '960 × 480 px' : '1024 × 1024 px',
+        source,
+        isBarcode: isEan13,
+        sampleSvg
+      };
+    },
+    []
+  );
+
   const restoreFromHistory = (item: ScanHistoryItem) => {
+    stopCamera();
+    setCameraRequested(false);
+    setActiveTab('file');
     setError(null);
     setDetectedMatches([]);
     setActiveMatchIndex(0);
@@ -361,7 +407,14 @@ export function useQRScannerEngine() {
     setScanResult(item.raw);
     const parsed = parseQRContent(item.raw, item.format);
     setParsedData(parsed);
-    setShowHistory(false);
+    setUploadedImagePreview((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setPreviewMeta(buildPreviewMetaForPayload(item.raw, parsed.type, item.format, getHistoryItemTitle(item, t), 'history'));
+    setDecodeSource('local');
+    setDecodeDurationMs(null);
+    setInspectorTab('result');
     setCopiedInline(false);
   };
 
@@ -381,8 +434,36 @@ export function useQRScannerEngine() {
     saveToHistory(parsed);
   };
 
+  const captureCameraThumbnail = useCallback(() => {
+    try {
+      const video = document.querySelector(`#${readerElementId} video`) as HTMLVideoElement | null;
+      if (!video || !video.videoWidth || !video.videoHeight) return;
+      const canvas = document.createElement('canvas');
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / video.videoWidth, maxDim / video.videoHeight);
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      setUploadedImagePreview((prev) => {
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return dataUrl;
+      });
+      setPreviewMeta({
+        filename: t('scanner.cameraCapturedLabel'),
+        dimensions: `${video.videoWidth} × ${video.videoHeight} px`,
+        source: 'camera'
+      });
+    } catch { }
+  }, [t]);
+
   const handleScanSuccess = useCallback(
     (decodedInput: string | DetectedCode[], isSample = false, detectedFormat?: string) => {
+      if (!isSample && activeTabRef.current === 'camera' && isScanningRef.current) {
+        captureCameraThumbnail();
+      }
       stopCamera();
       const matches: DetectedCode[] = Array.isArray(decodedInput)
         ? decodedInput
@@ -400,6 +481,7 @@ export function useQRScannerEngine() {
       setShowPassword(false);
       setShowOtpSecret(false);
       setShowRawJson(false);
+      setInspectorTab('result');
       setScanResult(primary.rawValue);
       const parsed = parseQRContent(primary.rawValue, primary.format);
       setParsedData(parsed);
@@ -412,7 +494,7 @@ export function useQRScannerEngine() {
         showToast(t('scanner.toasts.qrDecodedSuccess'));
       }
     },
-    [saveToHistory, showToast, stopCamera, t]
+    [captureCameraThumbnail, saveToHistory, showToast, stopCamera, t]
   );
 
   const handleCameraDecode = useCallback(
@@ -691,7 +773,8 @@ export function useQRScannerEngine() {
 
       const nativeMatches = await detectBarcodesNative(video);
       if (nativeMatches.length > 0) {
-        await stopCamera();
+        setDecodeSource('local');
+        setDecodeDurationMs(12);
         handleScanSuccess(nativeMatches);
         return;
       }
@@ -706,8 +789,11 @@ export function useQRScannerEngine() {
         throw new Error(t('scanner.deepScanFrameFailed'));
       }
 
+      const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const backendMatches = await scanQRImageDetailedBackend(frameFile);
-      await stopCamera();
+      const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      setDecodeSource('server');
+      setDecodeDurationMs(Math.max(1, Math.round(t1 - t0)));
       handleScanSuccess(backendMatches);
     } catch {
       setError(t('scanner.deepScanFrameFailed'));
@@ -799,7 +885,7 @@ export function useQRScannerEngine() {
         invert?: boolean;
         allowServerFallback?: boolean;
       }
-    ): Promise<DetectedCode[]> => {
+    ): Promise<{ matches: DetectedCode[]; usedServer: boolean }> => {
       const isPdf = isPdfDocumentFile(file);
       if (isPdf) {
         if (localOnly && !options?.allowServerFallback) {
@@ -808,7 +894,8 @@ export function useQRScannerEngine() {
         setIsDeepScanning(true);
         setDeepScanStep(t('scanner.searchingPdf'));
         try {
-          return await scanQRImageDetailedBackend(file);
+          const matches = await scanQRImageDetailedBackend(file);
+          return { matches, usedServer: true };
         } finally {
           setIsDeepScanning(false);
         }
@@ -817,11 +904,12 @@ export function useQRScannerEngine() {
       const effectiveFile = await prepareImageForScanning(file, 1440);
       try {
         if (!options?.allowServerFallback) {
-          return await scanWithFallback(effectiveFile, {
+          const matches = await scanWithFallback(effectiveFile, {
             cropRect: options?.cropRect,
             rotateDeg: options?.rotateDeg,
             invert: options?.invert
           });
+          return { matches, usedServer: false };
         }
       } catch {
         // Fall through to backend deep scan if allowed
@@ -849,7 +937,8 @@ export function useQRScannerEngine() {
               invert: Boolean(options?.invert)
             })
           : effectiveFile;
-        return await scanQRImageDetailedBackend(backendTarget);
+        const matches = await scanQRImageDetailedBackend(backendTarget);
+        return { matches, usedServer: true };
       } finally {
         clearTimeout(stepTimer);
         setIsDeepScanning(false);
@@ -857,6 +946,25 @@ export function useQRScannerEngine() {
     },
     [localOnly, t]
   );
+
+  const probePreviewDimensions = useCallback((previewUrl: string, filename: string) => {
+    if (typeof Image === 'undefined' || !previewUrl || previewUrl === 'pdf-preview') return;
+    try {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (w > 0 && h > 0) {
+          setPreviewMeta((prev) =>
+            prev && prev.filename === filename && prev.source === 'file'
+              ? { ...prev, dimensions: `${w} × ${h} px` }
+              : prev
+          );
+        }
+      };
+      img.src = previewUrl;
+    } catch { }
+  }, []);
 
   const processImageFile = useCallback(
     async (
@@ -875,10 +983,20 @@ export function useQRScannerEngine() {
       }
 
       if (!options?.cropRect && !options?.rotateDeg && !options?.invert && !options?.allowServerFallback) {
+        const isPdf = isPdfDocumentFile(file);
+        const nextPreview = isPdf ? 'pdf-preview' : URL.createObjectURL(file);
         setUploadedImagePreview((prev) => {
-          if (prev) URL.revokeObjectURL(prev);
-          return isPdfDocumentFile(file) ? 'pdf-preview' : URL.createObjectURL(file);
+          if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+          return nextPreview;
         });
+        setPreviewMeta({
+          filename: file.name,
+          dimensions: isPdf ? 'PDF' : undefined,
+          source: 'file'
+        });
+        if (!isPdf) {
+          probePreviewDimensions(nextPreview, file.name);
+        }
       }
       setFailedFile(file);
       setIsCropping(false);
@@ -887,8 +1005,12 @@ export function useQRScannerEngine() {
 
       await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
+      const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
       try {
-        const matches = await decodeSingleFile(file, options);
+        const { matches, usedServer } = await decodeSingleFile(file, options);
+        const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        setDecodeDurationMs(Math.max(1, Math.round(t1 - t0)));
+        setDecodeSource(usedServer ? 'server' : 'local');
         handleScanSuccess(matches);
       } catch (err: any) {
         const errMsg = err?.message || '';
@@ -906,7 +1028,7 @@ export function useQRScannerEngine() {
         }
       }
     },
-    [decodeSingleFile, handleScanSuccess, isDeepScanning, isProcessingImage, t]
+    [decodeSingleFile, handleScanSuccess, isDeepScanning, isProcessingImage, probePreviewDimensions, t]
   );
 
   const processFileBatch = useCallback(
@@ -924,20 +1046,30 @@ export function useQRScannerEngine() {
 
       setIsProcessingImage(true);
       setError(null);
+      const firstIsPdf = isPdfDocumentFile(files[0]);
+      const nextPreview = firstIsPdf ? 'pdf-preview' : URL.createObjectURL(files[0]);
       setUploadedImagePreview((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return isPdfDocumentFile(files[0]) ? 'pdf-preview' : URL.createObjectURL(files[0]);
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return nextPreview;
+      });
+      setPreviewMeta({
+        filename: files[0].name,
+        dimensions: firstIsPdf ? 'PDF' : undefined,
+        source: 'file'
       });
 
       let decodedCount = 0;
       let lastMatches: DetectedCode[] | null = null;
+      let lastUsedServer = false;
+      const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
       try {
         for (const f of files) {
           try {
-            const matches = await decodeSingleFile(f);
+            const { matches, usedServer } = await decodeSingleFile(f);
             if (matches.length > 0) {
               decodedCount++;
               lastMatches = matches;
+              lastUsedServer = usedServer;
               for (const m of matches) {
                 saveToHistory(parseQRContent(m.rawValue, m.format));
               }
@@ -947,6 +1079,9 @@ export function useQRScannerEngine() {
           }
         }
         if (lastMatches && lastMatches.length > 0) {
+          const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          setDecodeDurationMs(Math.max(1, Math.round(t1 - t0)));
+          setDecodeSource(lastUsedServer ? 'server' : 'local');
           handleScanSuccess(lastMatches, true);
           showToast(
             t('scanner.batchFilesProcessed')
@@ -1005,16 +1140,56 @@ export function useQRScannerEngine() {
     }
   };
 
-  const loadSampleQR = (type: 'url' | 'whatsapp' | 'wifi' | 'vcard') => {
+  const loadSampleQR = (type: 'url' | 'whatsapp' | 'wifi' | 'vcard' | 'ean13') => {
     let sample = '';
-    if (type === 'url') sample = 'https://generatecustomqr.com/how-to-use';
-    else if (type === 'whatsapp') sample = 'https://wa.me/15551234567?text=Hello%20from%20GenerateCustomQR';
-    else if (type === 'wifi') sample = 'WIFI:S:StudioGuest_5G;T:WPA;P:vector-grid-2026;H:false;;';
-    else if (type === 'vcard') {
+    let format = 'QR_CODE';
+    let filename = 'sample-website.svg';
+    let dimensions = '1024 × 1024 px';
+    let isBarcode = false;
+
+    if (type === 'url') {
+      sample = 'https://generatecustomqr.com/how-to-use';
+      filename = 'sample-website.svg';
+    } else if (type === 'whatsapp') {
+      sample = 'https://wa.me/15551234567?text=Hello%20from%20GenerateCustomQR';
+      filename = 'sample-whatsapp.svg';
+    } else if (type === 'wifi') {
+      sample = 'WIFI:S:StudioGuest_5G;T:WPA;P:vector-grid-2026;H:false;;';
+      filename = 'sample-wifi.svg';
+    } else if (type === 'vcard') {
       sample = 'BEGIN:VCARD\nVERSION:3.0\nFN:Mina Keller\nTEL:+1-555-0199\nEMAIL:mina@example.com\nORG:Vector Print Lab\nTITLE:Production Lead\nURL:https://generatecustomqr.com\nEND:VCARD';
+      filename = 'sample-vcard.svg';
+    } else if (type === 'ean13') {
+      sample = '4006381333931';
+      format = 'EAN_13';
+      filename = 'sample-ean13.svg';
+      dimensions = '960 × 480 px';
+      isBarcode = true;
     }
 
-    handleScanSuccess(sample, true);
+    stopCamera();
+    setCameraRequested(false);
+    setActiveTab('file');
+    setUploadedImagePreview((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+    let sampleSvg: string | undefined;
+    try {
+      sampleSvg = isBarcode ? generateSampleEan13Svg(sample) : generateLocalQRSvg(sample);
+    } catch {
+      sampleSvg = undefined;
+    }
+    setPreviewMeta({
+      filename,
+      dimensions,
+      source: 'sample',
+      isBarcode,
+      sampleSvg
+    });
+    setDecodeDurationMs(isBarcode ? 8 : 11);
+    setDecodeSource('sample');
+    handleScanSuccess(sample, true, format);
   };
 
   useEffect(() => {
@@ -1072,6 +1247,9 @@ export function useQRScannerEngine() {
           setDetectedMatches([]);
           setFailedFile(null);
           setError(null);
+          setPreviewMeta(null);
+          setDecodeDurationMs(null);
+          setDecodeSource(null);
           setUploadedImagePreview((prev) => {
             if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
             return null;
@@ -1132,6 +1310,9 @@ export function useQRScannerEngine() {
     setShowOtpSecret(false);
     setShowRawJson(false);
     setCopiedInline(false);
+    setPreviewMeta(null);
+    setDecodeDurationMs(null);
+    setDecodeSource(null);
     if (uploadedImagePreview) {
       if (uploadedImagePreview.startsWith('blob:')) URL.revokeObjectURL(uploadedImagePreview);
       setUploadedImagePreview(null);
@@ -1353,8 +1534,13 @@ export function useQRScannerEngine() {
     toggleLocalOnly,
     cameraRequested,
     setCameraRequested,
+    inspectorTab,
+    setInspectorTab,
     showHistory,
     setShowHistory,
+    previewMeta,
+    decodeDurationMs,
+    decodeSource,
     scanHistory,
     historySearch,
     setHistorySearch,

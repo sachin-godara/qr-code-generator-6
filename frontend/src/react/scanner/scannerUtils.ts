@@ -1472,6 +1472,54 @@ export function generateLocalQRSvg(data: string, quietZone = 4): string {
   ].join('');
 }
 
+const EAN13_L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+const EAN13_G = ['0100111', '0110011', '0011011', '0100001', '0011101', '0111001', '0000101', '0010001', '0001001', '0010111'];
+const EAN13_R = ['1110010', '1100110', '1101100', '1000010', '1011100', '1001110', '1010000', '1000100', '1001000', '1110100'];
+const EAN13_PARITY = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+
+/**
+ * Generates a valid, scannable EAN-13 linear barcode SVG locally for sample & history previews.
+ */
+export function generateSampleEan13Svg(code = '4006381333931'): string {
+  const digits = code.replace(/\D/g, '').padStart(13, '0').slice(0, 13);
+  const first = Number(digits[0]);
+  const parity = EAN13_PARITY[first] || 'LLLLLL';
+
+  let bits = '101'; // Left guard
+  for (let i = 1; i <= 6; i++) {
+    const d = Number(digits[i]);
+    bits += parity[i - 1] === 'G' ? EAN13_G[d] : EAN13_L[d];
+  }
+  bits += '01010'; // Center guard
+  for (let i = 7; i <= 12; i++) {
+    bits += EAN13_R[Number(digits[i])];
+  }
+  bits += '101'; // Right guard
+
+  const quiet = 10;
+  const barW = 2;
+  const totalW = (bits.length + quiet * 2) * barW;
+  const height = 108;
+  const rects: string[] = [];
+
+  for (let i = 0; i < bits.length; i++) {
+    if (bits[i] !== '1') continue;
+    const isGuard = i < 3 || (i >= 45 && i < 50) || i >= 92;
+    const barH = isGuard ? 76 : 68;
+    const x = (quiet + i) * barW;
+    rects.push(`<rect x="${x}" y="12" width="${barW}" height="${barH}" fill="#18181b"/>`);
+  }
+
+  const label = `${digits[0]} ${digits.slice(1, 7)} ${digits.slice(7, 13)}`;
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${height}" shape-rendering="crispEdges">`,
+    `<rect width="${totalW}" height="${height}" fill="#ffffff"/>`,
+    ...rects,
+    `<text x="${totalW / 2}" y="99" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="500" fill="#18181b">${label}</text>`,
+    `</svg>`
+  ].join('');
+}
+
 /**
  * Renders a crisp monochrome PNG QR code locally on an HTML canvas (zero server round-trip).
  */
