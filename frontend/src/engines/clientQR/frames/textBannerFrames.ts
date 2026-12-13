@@ -1582,12 +1582,13 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW - sc(10), textSize, fontName) : textSize;
     const labelH = text ? fontSize + Math.round(pad * 1.5) : 0;
     const bt = Math.max(sc(4), borderThickness > 0 ? Math.round(borderThickness * 0.65) : sc(6));
-    const puffPad = Math.max(sc(34), Math.round(pad * 1.9));
-    const trailH = sc(48);
     const bodyW = qrW + pad * 2;
     const bodyH = qrH + pad * 1.5 + (text ? labelH + sc(10) : 0);
+    const maxPuffR = Math.max(sc(46), bodyW * 0.25, bodyH * 0.23);
+    const puffPad = Math.ceil(maxPuffR + bt + sc(14));
+    const botTrailPad = Math.max(puffPad, sc(76));
     const newW = bodyW + puffPad * 2;
-    const newH = bodyH + puffPad * 2 + trailH;
+    const newH = puffPad + bodyH + botTrailPad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1603,16 +1604,18 @@ export function applyBannerTextFrame(params: TextFrameParams): AnyCanvas | null 
 
     // Fluffy cloud puff coordinates wrapping smoothly around the inner card
     const puffs: Array<[number, number, number]> = [
-      [cx, cloudTop - sc(4), Math.max(sc(44), bodyW * 0.25)],
-      [cloudLeft + bodyW * 0.22, cloudTop + sc(6), Math.max(sc(36), bodyW * 0.2)],
-      [cloudRight - bodyW * 0.22, cloudTop + sc(6), Math.max(sc(36), bodyW * 0.2)],
-      [cloudLeft - sc(4), cloudTop + bodyH * 0.26, Math.max(sc(34), bodyH * 0.19)],
-      [cloudRight + sc(4), cloudTop + bodyH * 0.26, Math.max(sc(34), bodyH * 0.19)],
-      [cloudLeft - sc(6), cloudTop + bodyH * 0.64, Math.max(sc(36), bodyH * 0.2)],
-      [cloudRight + sc(6), cloudTop + bodyH * 0.64, Math.max(sc(36), bodyH * 0.2)],
-      [cloudLeft + bodyW * 0.22, cloudBot - sc(4), Math.max(sc(34), bodyW * 0.19)],
-      [cloudRight - bodyW * 0.22, cloudBot - sc(4), Math.max(sc(34), bodyW * 0.19)],
-      [cx, cloudBot + sc(2), Math.max(sc(38), bodyW * 0.22)],
+      [cx, cloudTop - sc(4), Math.max(sc(46), bodyW * 0.25)],
+      [cloudLeft + bodyW * 0.20, cloudTop + sc(4), Math.max(sc(40), bodyW * 0.22)],
+      [cloudRight - bodyW * 0.20, cloudTop + sc(4), Math.max(sc(40), bodyW * 0.22)],
+      [cloudLeft - sc(4), cloudTop + bodyH * 0.22, Math.max(sc(38), bodyH * 0.22)],
+      [cloudRight + sc(4), cloudTop + bodyH * 0.22, Math.max(sc(38), bodyH * 0.22)],
+      [cloudLeft - sc(8), cloudTop + bodyH * 0.48, Math.max(sc(40), bodyH * 0.23)],
+      [cloudRight + sc(8), cloudTop + bodyH * 0.48, Math.max(sc(40), bodyH * 0.23)],
+      [cloudLeft - sc(4), cloudTop + bodyH * 0.74, Math.max(sc(38), bodyH * 0.22)],
+      [cloudRight + sc(4), cloudTop + bodyH * 0.74, Math.max(sc(38), bodyH * 0.22)],
+      [cloudLeft + bodyW * 0.22, cloudBot - sc(4), Math.max(sc(38), bodyW * 0.21)],
+      [cloudRight - bodyW * 0.22, cloudBot - sc(4), Math.max(sc(38), bodyW * 0.21)],
+      [cx, cloudBot + sc(2), Math.max(sc(42), bodyW * 0.23)],
     ];
 
     // Pass 1: Outer colored cloud silhouette

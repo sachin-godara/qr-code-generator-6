@@ -10,14 +10,20 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
   } = params;
 
   // 25. coffee_cup
+  // 25. coffee_cup
   if (textStyle === 'coffee_cup') {
-    const cupW = sc(90);
-    const newW = qrW + pad * 4 + cupW;
-    const maxBagW = qrW + pad * 2;
+    const steamH = sc(24);
+    const lidH = sc(22);
+    const topW = qrW + pad * 5.0;
+    const botTap = sc(34);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, maxBagW - sc(20), textSize, fontName) : textSize;
-    const bagH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + bagH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, topW - botTap * 2 - sc(16), textSize, fontName) : textSize;
+    const sleeveH = text ? fontSize + Math.round(pad * 1.45) : Math.max(sc(22), pad);
+    const newW = topW + pad * 2;
+    const cupTopY = pad + steamH + lidH;
+    const cupBodyH = qrH + pad * 2.2 + sleeveH + sc(16);
+    const cupBotY = cupTopY + cupBodyH;
+    const newH = cupBotY + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -25,130 +31,114 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const bagX1 = pad + cupW;
-    const bagY1 = pad + sc(20);
-    const bagX2 = newW - pad;
-    const bagY2 = newH - pad;
+    const cx = Math.floor(newW / 2);
+    const cupLX1 = pad;
+    const cupRX1 = newW - pad;
+    const cupLX2 = pad + botTap;
+    const cupRX2 = newW - pad - botTap;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.5)) : sc(4);
 
-    // 1. Main Bag body
-    if (borderThickness > 0) {
-      ctx.fillStyle = frameColor;
+    // Rising aromatic steam wisps above sipper lid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+    ctx.lineWidth = Math.max(2, sc(2.6));
+    ctx.lineCap = 'round';
+    for (const dx of [-sc(16), sc(16)]) {
+      const sx = cx + dx;
       ctx.beginPath();
-      ctx.roundRect(bagX1, bagY1, bagX2 - bagX1, bagY2 - bagY1, cornerRadius);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(
-        bagX1 + borderThickness,
-        bagY1 + borderThickness,
-        bagX2 - bagX1 - borderThickness * 2,
-        bagY2 - bagY1 - borderThickness * 2,
-        Math.max(0, cornerRadius - borderThickness)
-      );
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(bagX1, bagY1, bagX2 - bagX1, bagY2 - bagY1, cornerRadius);
-      ctx.fill();
+      ctx.moveTo(sx, pad + steamH - sc(4));
+      ctx.bezierCurveTo(sx - sc(8), pad + steamH * 0.55, sx + sc(8), pad + steamH * 0.3, sx, pad);
+      ctx.stroke();
     }
 
-    // Top paper bag fold
-    const foldY = bagY1 + sc(15);
+    // Tapered insulated porcelain/paper cup body (warm cream kraft tint)
+    ctx.fillStyle = '#faf5ed';
+    ctx.beginPath();
+    ctx.moveTo(cupLX1 + sc(6), cupTopY);
+    ctx.lineTo(cupRX1 - sc(6), cupTopY);
+    ctx.lineTo(cupRX2, cupBotY);
+    ctx.lineTo(cupLX2, cupBotY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Clipped sleeve band in frameColor across lower cup body
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cupLX1 + sc(6), cupTopY);
+    ctx.lineTo(cupRX1 - sc(6), cupTopY);
+    ctx.lineTo(cupRX2, cupBotY);
+    ctx.lineTo(cupLX2, cupBotY);
+    ctx.closePath();
+    ctx.clip();
+
+    const slY1 = cupTopY + pad + qrH + pad * 0.9;
     ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.moveTo(bagX1 + borderThickness, bagY1 + borderThickness);
-    ctx.lineTo(bagX2 - borderThickness, bagY1 + borderThickness);
-    ctx.lineTo(bagX2 - sc(15) - borderThickness, foldY);
-    ctx.lineTo(bagX1 + sc(15) + borderThickness, foldY);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillRect(0, slY1, newW, sleeveH);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.fillRect(0, slY1, newW, Math.max(1.5, sc(2)));
+    ctx.fillRect(0, slY1 + sleeveH - Math.max(1.5, sc(2)), newW, Math.max(1.5, sc(2)));
+    ctx.restore();
 
-    // Paste QR Code on the bag
-    ctx.drawImage(baseCanvas, bagX1 + pad, bagY1 + pad + sc(10));
-
-    // 2. Takeaway paper cup on the left matching Python
-    const cxC = pad + Math.floor(cupW / 2) - sc(10);
-    const cyC = Math.floor(newH / 2) + sc(10);
-    const cupY1 = cyC - sc(50);
-    const cupY2 = cyC + sc(60);
-    const cupTx = sc(30);
-    const cupBx = sc(20);
-
-    // Cup body (white fill)
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(cxC - cupTx, cupY1);
-    ctx.lineTo(cxC + cupTx, cupY1);
-    ctx.lineTo(cxC + cupBx, cupY2);
-    ctx.lineTo(cxC - cupBx, cupY2);
-    ctx.closePath();
-    ctx.fill();
-
-    // Cup sleeve (frame color)
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.moveTo(cxC - sc(26), cyC - sc(20));
-    ctx.lineTo(cxC + sc(26), cyC - sc(20));
-    ctx.lineTo(cxC + sc(23), cyC + sc(20));
-    ctx.lineTo(cxC - sc(23), cyC + sc(20));
-    ctx.closePath();
-    ctx.fill();
-
-    // Cup outline
+    // Crisp cup silhouette outline
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(1, sc(6));
+    ctx.lineWidth = bt;
     ctx.beginPath();
-    ctx.moveTo(cxC - cupTx, cupY1);
-    ctx.lineTo(cxC + cupTx, cupY1);
-    ctx.lineTo(cxC + cupBx, cupY2);
-    ctx.lineTo(cxC - cupBx, cupY2);
+    ctx.moveTo(cupLX1 + sc(6), cupTopY);
+    ctx.lineTo(cupRX1 - sc(6), cupTopY);
+    ctx.lineTo(cupRX2, cupBotY);
+    ctx.lineTo(cupLX2, cupBotY);
     ctx.closePath();
     ctx.stroke();
 
-    // Cup lid
-    ctx.fillStyle = frameColor;
+    // Stepped takeaway sipper lid (crown + overhanging brim)
+    const crownW = topW * 0.84;
+    ctx.fillStyle = shadeHex(frameColor, -14);
     ctx.beginPath();
-    ctx.roundRect(cxC - cupTx - sc(4), cupY1 - sc(10), (cupTx + sc(4)) * 2, sc(10), sc(4));
+    ctx.roundRect(cx - crownW / 2, cupTopY - lidH, crownW, lidH - sc(4), [sc(8), sc(8), 0, 0]);
+    ctx.fill();
+    // Sipper notch pill on lid top-right
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.beginPath();
+    ctx.roundRect(cx + crownW * 0.16, cupTopY - lidH + sc(3), sc(14), sc(4), sc(2));
     ctx.fill();
 
-    // Cup sip tab
-    ctx.fillRect(cxC - sc(6), cupY1 - sc(15), sc(12), sc(5));
+    // Overhanging lid lip
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(cupLX1 - sc(4), cupTopY - sc(9), topW + sc(8), sc(11), sc(5));
+    ctx.fill();
 
-    // 3. Label text at the bottom of the bag
+    // Crisp white QR mount inside upper cup body
+    const matPad = sc(5);
+    const qrX = Math.floor((newW - qrW) / 2);
+    const qrY = cupTopY + Math.round(pad * 0.95);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(6));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
     if (text) {
-      const lblY1 = bagY2 - bagH;
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(
-        bagX1 + borderThickness,
-        lblY1 - Math.floor(borderThickness / 2),
-        bagX2 - bagX1 - borderThickness * 2,
-        bagH - Math.floor(borderThickness / 2),
-        Math.max(0, cornerRadius - borderThickness)
-      );
-      ctx.fill();
-
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, (bagX1 + bagX2) / 2, lblY1 + bagH / 2);
+      ctx.fillText(text, cx, slY1 + sleeveH / 2);
     }
-
     return out;
   }
 
   // 26. coffee_mug
+  // 26. coffee_mug
   if (textStyle === 'coffee_mug') {
-    const handleW = sc(60);
-    const newW = qrW + pad * 4 + handleW;
-    const maxLabelW = qrW + pad * 2;
+    const handleW = sc(54);
+    const steamH = sc(24);
+    const mugW = qrW + pad * 2.6;
+    const newW = pad + mugW + handleW + pad;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, mugW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.45) : sc(14);
+    const mugH = qrH + pad * 2.2 + labelH + sc(10);
+    const newH = pad + steamH + mugH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -156,75 +146,99 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const mugX1 = pad;
-    const mugY1 = pad;
-    const mugX2 = newW - pad - handleW;
-    const mugY2 = newH - pad;
+    const mugX = pad;
+    const mugY = pad + steamH;
+    const mugCx = mugX + mugW / 2;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.55)) : sc(4);
 
-    // Handle
-    const hx1 = mugX2 - sc(10);
-    const hx2 = newW - pad;
-    const hy1 = pad + sc(80);
-    const hy2 = mugY2 - sc(80);
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(hx1, hy1, hx2 - hx1, hy2 - hy1, sc(25));
-    ctx.fill();
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.roundRect(hx1, hy1 + sc(18), hx2 - hx1 - sc(18), hy2 - hy1 - sc(36), sc(15));
-    ctx.fill();
-    ctx.restore();
-
-    // Mug body
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(mugX1, mugY1, mugX2 - mugX1, mugY2 - mugY1, cornerRadius);
-    ctx.fill();
-
-    if (borderThickness > 0) {
-      ctx.strokeStyle = frameColor;
-      ctx.lineWidth = borderThickness;
+    // 2 smooth ceramic steam wisps
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+    ctx.lineWidth = Math.max(2, sc(2.6));
+    ctx.lineCap = 'round';
+    for (const dx of [-sc(18), sc(18)]) {
+      const sx = mugCx + dx;
       ctx.beginPath();
-      ctx.roundRect(
-        mugX1 + borderThickness / 2,
-        mugY1 + borderThickness / 2,
-        mugX2 - mugX1 - borderThickness,
-        mugY2 - mugY1 - borderThickness,
-        cornerRadius
-      );
+      ctx.moveTo(sx, mugY - sc(5));
+      ctx.bezierCurveTo(sx - sc(8), mugY - sc(14), sx + sc(8), mugY - sc(20), sx, pad);
       ctx.stroke();
     }
 
-    const qrX = mugX1 + Math.floor((mugX2 - mugX1 - qrW) / 2);
-    const qrY = mugY1 + Math.floor((mugY2 - mugY1 - labelH - qrH) / 2) + sc(10);
-    ctx.drawImage(baseCanvas, qrX, qrY);
-
-    const lblY1 = mugY2 - labelH;
-    ctx.fillStyle = frameColor;
+    // Smooth curved ceramic C-handle docked cleanly on the right
+    const hTopY = mugY + mugH * 0.24;
+    const hBotY = mugY + mugH * 0.70;
+    const hMidY = (hTopY + hBotY) / 2;
+    const hTipX = mugX + mugW + handleW - sc(8);
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(sc(10), sc(14));
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.roundRect(mugX1 + borderThickness, lblY1, mugX2 - mugX1 - borderThickness * 2, labelH, sc(10));
+    ctx.moveTo(mugX + mugW - sc(4), hTopY);
+    ctx.bezierCurveTo(hTipX, hTopY - sc(6), hTipX, hBotY + sc(6), mugX + mugW - sc(4), hBotY);
+    ctx.stroke();
+
+    ctx.strokeStyle = mixHex('#ffffff', frameColor, 0.35);
+    ctx.lineWidth = Math.max(sc(3), sc(5));
+    ctx.beginPath();
+    ctx.moveTo(mugX + mugW + sc(2), hTopY + sc(2));
+    ctx.bezierCurveTo(hTipX - sc(5), hMidY - sc(16), hTipX - sc(5), hMidY + sc(16), mugX + mugW + sc(2), hBotY - sc(2));
+    ctx.stroke();
+
+    // Ceramic mug body (flat rim top, deep rounded ceramic base)
+    const botR = Math.min(sc(34), Math.round(mugW * 0.16));
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(mugX, mugY, mugW, mugH, [sc(6), sc(6), botR, botR]);
     ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, (mugX1 + mugX2) / 2, lblY1 + labelH / 2);
+    // Rim lip tint + bottom ceramic banner band clipped to mug silhouette
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(mugX, mugY, mugW, mugH, [sc(6), sc(6), botR, botR]);
+    ctx.clip();
+
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.14);
+    ctx.fillRect(mugX, mugY, mugW, sc(12));
+
+    if (text) {
+      const lblY = mugY + mugH - labelH;
+      ctx.fillStyle = frameColor;
+      ctx.fillRect(mugX, lblY, mugW, labelH);
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, mugCx, lblY + labelH / 2 - sc(1));
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
+    ctx.beginPath();
+    ctx.roundRect(mugX + bt / 2, mugY + bt / 2, mugW - bt, mugH - bt, [sc(6), sc(6), botR, botR]);
+    ctx.stroke();
+
+    const qrX = Math.floor(mugCx - qrW / 2);
+    const qrY = mugY + sc(14) + Math.floor((mugH - sc(14) - (text ? labelH : bt) - qrH) / 2);
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
     return out;
   }
 
   // 27. drink_cup
   if (textStyle === 'drink_cup') {
-    const strawH = Math.floor(qrH * 0.18);
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4.5;
+    const strawH = sc(38);
+    const domeH = sc(44);
+    const topW = qrW + pad * 4.4;
+    const botTap = sc(24);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + strawH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, topW - botTap - sc(24), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.45) : Math.max(sc(16), pad);
+    const newW = topW + pad * 2;
+    const rimY = pad + strawH + domeH;
+    const bodyH = qrH + pad * 2.2 + labelH + sc(14);
+    const botY = rimY + bodyH;
+    const newH = botY + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -232,89 +246,116 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Straw
-    const sx = Math.floor(newW / 2);
+    const cx = Math.floor(newW / 2);
+    const lx1 = pad;
+    const rx1 = newW - pad;
+    const lx2 = pad + botTap;
+    const rx2 = newW - pad - botTap;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.5)) : sc(4);
+
+    // Angled candy-striped drinking straw rising from top dome
+    const stBotX = cx + sc(8);
+    const stBotY = rimY - domeH + sc(12);
+    const stTopX = cx + sc(38);
+    const stTopY = pad + sc(4);
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(2, sc(16));
+    ctx.lineWidth = Math.max(sc(8), sc(11));
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(stBotX, stBotY); ctx.lineTo(stTopX, stTopY); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = Math.max(sc(3), sc(5));
+    ctx.setLineDash([sc(7), sc(7)]);
+    ctx.beginPath(); ctx.moveTo(stBotX, stBotY); ctx.lineTo(stTopX, stTopY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Clear dome lid
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.14);
     ctx.beginPath();
-    ctx.moveTo(sx, strawH + pad);
-    ctx.lineTo(sx, pad * 2);
-    ctx.lineTo(sx - sc(30), pad);
+    ctx.ellipse(cx, rimY, topW * 0.44, domeH, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
     ctx.stroke();
 
-    // Cup body
-    const yTop = strawH + pad * 2;
-    const yBottom = newH - pad;
-    const ptTL: [number, number] = [pad, yTop];
-    const ptTR: [number, number] = [newW - pad, yTop];
-    const ptBR: [number, number] = [newW - pad * 2, yBottom];
-    const ptBL: [number, number] = [pad * 2, yBottom];
-
+    // Cup tapered body
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.moveTo(...ptTL); ctx.lineTo(...ptTR); ctx.lineTo(...ptBR); ctx.lineTo(...ptBL);
+    ctx.moveTo(lx1 + sc(6), rimY);
+    ctx.lineTo(rx1 - sc(6), rimY);
+    ctx.lineTo(rx2, botY);
+    ctx.lineTo(lx2, botY);
     ctx.closePath();
     ctx.fill();
 
-    // Liquid fill (semi-transparent)
-    const yLiquid = yTop + Math.floor((yBottom - yTop) * 0.25);
-    const liqLX = pad + Math.floor((ptBL[0] - ptTL[0]) * 0.25);
-    const liqRX = newW - pad - Math.floor((ptTR[0] - ptBR[0]) * 0.25);
-    ctx.fillStyle = hexToRgbaStr(frameColor, 0.35);
+    // Translucent iced beverage fill & sleeve clipped to cup
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(liqLX, yLiquid); ctx.lineTo(liqRX, yLiquid); ctx.lineTo(...ptBR); ctx.lineTo(...ptBL);
+    ctx.moveTo(lx1 + sc(6), rimY);
+    ctx.lineTo(rx1 - sc(6), rimY);
+    ctx.lineTo(rx2, botY);
+    ctx.lineTo(lx2, botY);
     ctx.closePath();
-    ctx.fill();
+    ctx.clip();
+
+    const liqY = rimY + bodyH * 0.30;
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.24);
+    ctx.fillRect(0, liqY, newW, botY - liqY);
+
+    if (text) {
+      const lblY = botY - labelH - sc(6);
+      ctx.fillStyle = frameColor;
+      ctx.fillRect(0, lblY, newW, labelH + sc(6));
+
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, lblY + labelH / 2);
+    }
+    ctx.restore();
 
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = borderThickness > 0 ? borderThickness : Math.max(1, sc(8));
+    ctx.lineWidth = bt;
     ctx.beginPath();
-    ctx.moveTo(...ptTL); ctx.lineTo(...ptTR); ctx.lineTo(...ptBR); ctx.lineTo(...ptBL);
+    ctx.moveTo(lx1 + sc(6), rimY);
+    ctx.lineTo(rx1 - sc(6), rimY);
+    ctx.lineTo(rx2, botY);
+    ctx.lineTo(lx2, botY);
     ctx.closePath();
     ctx.stroke();
 
-    // Rim of cup
+    // Wide overhanging snap lid rim
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(pad - sc(10), yTop - sc(5), newW - (pad - sc(10)) * 2, sc(15), sc(6));
+    ctx.roundRect(lx1 - sc(4), rimY - sc(5), topW + sc(8), sc(11), sc(5));
     ctx.fill();
 
+    const matPad = sc(6);
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = yTop + Math.floor((yBottom - yTop - labelH - qrH) / 2);
-
-    const cardP = sc(10);
+    const qrY = rimY + Math.round(pad * 0.9);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(qrX - cardP, qrY - cardP, qrW + cardP * 2, qrH + cardP * 2, sc(12));
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(8));
     ctx.fill();
-
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const lblW = Math.max(ctx.measureText(text).width + pad * 2, newW - pad * 4.5);
-    const lblX1 = Math.floor((newW - lblW) / 2);
-    const lblY1 = yBottom - labelH;
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(lblX1, lblY1, lblW, labelH, sc(10));
-    ctx.fill();
-
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
     return out;
   }
 
   // 28. food_dome
   if (textStyle === 'food_dome') {
-    const domeH = Math.floor(qrH * 0.15);
-    const newW = qrW + pad * 4;
-    const maxDomeW = newW - pad * 4;
+    const newW = qrW + pad * 5.6;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, maxDomeW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const newH = qrH + pad * 4 + domeH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad - sc(12), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.35) : 0;
+    const knobH = sc(24);
+    const domeRx = (newW - pad * 2.4) / 2;
+    const domeRy = Math.max(qrH + sc(56), domeRx * 0.92);
+    const platterY = pad + knobH + domeRy;
+    const platterH = sc(16);
+    const newH = platterY + platterH + (text ? sc(10) + labelH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -322,84 +363,76 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const yPlatter = newH - pad - labelH - sc(15);
-    const domeY1 = pad + domeH;
-    const domeY2 = yPlatter;
-    const domeRx = (newW - pad * 2) / 2;
-    const domeRy = (domeY2 + sc(20) - domeY1) / 2;
-    const domeCy = (domeY1 + domeY2 + sc(20)) / 2;
+    const cx = Math.floor(newW / 2);
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.55)) : sc(4);
 
-    // Semi-transparent dome fill matching PIL alpha 60
-    ctx.fillStyle = hexToRgbaStr(frameColor, 60 / 255);
+    // Top round cloche handle knob
+    ctx.fillStyle = frameColor;
+    ctx.beginPath(); ctx.arc(cx, pad + sc(12), sc(11), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.beginPath(); ctx.arc(cx - sc(3), pad + sc(9), sc(3.5), 0, Math.PI * 2); ctx.fill();
+
+    // Tall semicircular silver/tinted cloche dome enveloping QR cleanly
+    ctx.fillStyle = mixHex('#f8fafc', frameColor, 0.22);
     ctx.beginPath();
-    ctx.ellipse(newW / 2, domeCy, domeRx, domeRy, 0, Math.PI, 0);
+    ctx.ellipse(cx, platterY, domeRx, domeRy, 0, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
 
-    // Dome arc outline
-    const bt = borderThickness > 0 ? borderThickness : Math.max(1, sc(6));
+    // Glossy left dome specular highlight curve
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = Math.max(sc(4), sc(7));
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.ellipse(cx, platterY, domeRx * 0.84, domeRy * 0.84, 0, Math.PI * 1.12, Math.PI * 1.42);
+    ctx.stroke();
+
+    // Dome perimeter outline
     ctx.strokeStyle = frameColor;
     ctx.lineWidth = bt;
     ctx.beginPath();
-    ctx.ellipse(newW / 2, domeCy, domeRx, domeRy, 0, Math.PI, 0);
+    ctx.ellipse(cx, platterY, domeRx, domeRy, 0, Math.PI, 0);
+    ctx.closePath();
     ctx.stroke();
 
-    // Knob on top of dome
-    const knobR = sc(14);
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.arc(newW / 2, domeY1 + sc(4), knobR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Platter base
-    ctx.beginPath();
-    ctx.roundRect(pad - sc(15), yPlatter, newW - (pad - sc(15)) * 2, sc(16), sc(8));
-    ctx.fill();
-
-    // QR Backing Card
+    // Crisp white QR mount centered well below dome peak
+    const matPad = sc(6);
     const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = domeY1 + Math.floor((yPlatter - domeY1 - qrH) / 2) + sc(10);
-    const cardP = sc(10);
-    const cx1 = qrX - cardP;
-    const cy1 = qrY - cardP;
-    const cw = qrW + cardP * 2;
-    const ch = qrH + cardP * 2;
-
-    if (borderThickness > 0) {
-      const btHalf = Math.max(2, Math.floor(borderThickness / 2));
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(cx1, cy1, cw, ch, sc(12));
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(cx1 + btHalf, cy1 + btHalf, cw - btHalf * 2, ch - btHalf * 2, Math.max(0, sc(12) - btHalf));
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(cx1, cy1, cw, ch, sc(12));
-      ctx.fill();
-    }
-
+    const qrY = platterY - qrH - sc(16);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(8));
+    ctx.fill();
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.4);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.stroke();
     ctx.drawImage(baseCanvas, qrX, qrY);
 
+    // Overhanging banquet serving tray
+    const trayX = Math.floor(pad * 0.6);
+    const trayW = newW - pad * 1.2;
+    ctx.fillStyle = shadeHex(frameColor, -18);
+    ctx.beginPath();
+    ctx.roundRect(trayX, platterY, trayW, platterH, platterH / 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.fillRect(trayX + sc(14), platterY + sc(3), trayW - sc(28), Math.max(2, sc(3)));
+
     if (text) {
-      const lblY1 = yPlatter + sc(25);
-      const lblY2 = newH - pad;
+      const banW = Math.min(trayW - sc(16), qrW + pad * 2);
+      const banX = Math.floor(cx - banW / 2);
+      const banY = platterY + platterH + sc(10);
       ctx.fillStyle = frameColor;
       ctx.beginPath();
-      ctx.roundRect(pad + sc(10), lblY1, newW - (pad + sc(10)) * 2, lblY2 - lblY1, sc(10));
+      ctx.roundRect(banX, banY, banW, labelH, Math.min(sc(10), labelH / 2));
       ctx.fill();
 
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, (lblY1 + lblY2) / 2);
+      ctx.fillText(text, cx, banY + labelH / 2);
     }
-
     return out;
   }
 
@@ -499,16 +532,17 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 30. wine_glass
   if (textStyle === 'wine_glass') {
+    const bowlW = qrW + pad * 4.2;
+    const newW = bowlW + pad * 2;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
-    const lblH = text ? fontSize + pad : pad;
-    const bowlW = qrW + pad * 4;
-    const bowlH = qrH + pad * 2 + lblH;
-    const stemW = pad;
-    const stemH = pad * 4;
-    const baseW = Math.floor(bowlW / 2);
-    const newW = bowlW;
-    const newH = bowlH + stemH + pad;
+    const fontSize = text ? fitFontSize(dummyCtx, text, bowlW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.3) : 0;
+    const bowlTopY = pad;
+    const bowlH = qrH + pad * 2.8;
+    const bowlBotY = bowlTopY + bowlH;
+    const stemH = Math.max(sc(42), Math.round(pad * 2.2));
+    const footH = Math.max(sc(14), sc(16));
+    const newH = bowlBotY + stemH + footH + (text ? sc(8) + labelH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -516,60 +550,96 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Wine inside the bowl (top half of ellipse from y=bowlH up to y=0 matching PIL chord)
+    const cx = Math.floor(newW / 2);
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.45)) : sc(4);
+    const halfW = bowlW / 2;
+
+    const traceBowl = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW * 0.86, bowlTopY);
+      ctx.lineTo(cx + halfW * 0.86, bowlTopY);
+      ctx.bezierCurveTo(cx + halfW * 1.04, bowlTopY + bowlH * 0.62, cx + halfW * 0.65, bowlBotY, cx + sc(5), bowlBotY);
+      ctx.lineTo(cx - sc(5), bowlBotY);
+      ctx.bezierCurveTo(cx - halfW * 0.65, bowlBotY, cx - halfW * 1.04, bowlTopY + bowlH * 0.62, cx - halfW * 0.86, bowlTopY);
+      ctx.closePath();
+    };
+
+    // Crystal glass interior + wine wave in bottom section
+    ctx.fillStyle = '#ffffff';
+    traceBowl();
+    ctx.fill();
+
+    ctx.save();
+    traceBowl();
+    ctx.clip();
+    const waveY = bowlTopY + bowlH * 0.56;
+    ctx.fillStyle = hexToRgbaStr(frameColor, 0.24);
+    ctx.beginPath();
+    ctx.moveTo(0, waveY);
+    ctx.quadraticCurveTo(cx - halfW * 0.4, waveY - sc(10), cx, waveY);
+    ctx.quadraticCurveTo(cx + halfW * 0.4, waveY + sc(10), newW, waveY);
+    ctx.lineTo(newW, bowlBotY + sc(10));
+    ctx.lineTo(0, bowlBotY + sc(10));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = bt;
+    traceBowl();
+    ctx.stroke();
+
+    // Tall crystal stem & wide flared foot base
+    const stemW = Math.max(sc(8), sc(10));
+    const footY = bowlBotY + stemH;
     ctx.fillStyle = frameColor;
+    ctx.fillRect(cx - stemW / 2, bowlBotY - sc(2), stemW, stemH + sc(4));
+
+    const footW = Math.round(bowlW * 0.58);
     ctx.beginPath();
-    ctx.ellipse(newW / 2, bowlH, newW / 2, bowlH, 0, Math.PI, 0);
-    ctx.closePath();
+    ctx.ellipse(cx, footY + footH / 2, footW / 2, footH / 2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Stem
-    ctx.fillRect(Math.floor((newW - stemW) / 2), bowlH - pad, stemW, stemH + pad);
-
-    // Base
-    const bx1 = Math.floor((newW - baseW) / 2);
-    const bx2 = bx1 + baseW;
-    const by1 = bowlH + stemH;
-    const by2 = by1 + pad;
-    ctx.beginPath();
-    ctx.moveTo(bx1, by2);
-    ctx.lineTo(bx2, by2);
-    ctx.lineTo(Math.floor(newW / 2) + Math.floor(stemW / 2), by1);
-    ctx.lineTo(Math.floor(newW / 2) - Math.floor(stemW / 2), by1);
-    ctx.closePath();
-    ctx.fill();
-
-    // White QR base
+    // Crisp white QR mount safely centered inside upper crystal bowl
+    const matPad = sc(5);
+    const qrX = Math.floor(cx - qrW / 2);
+    const qrY = bowlTopY + Math.round(pad * 0.85);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(pad, pad + lblH, newW - pad * 2, bowlH - pad * 2 - lblH, cornerRadius);
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(6));
     ctx.fill();
-
-    ctx.drawImage(baseCanvas, pad * 2, pad + lblH + Math.floor(pad / 2));
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
     if (text) {
+      const banW = Math.min(newW - pad * 2, Math.max(qrW + pad, footW + pad));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = footY + footH + sc(6);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, labelH, Math.min(sc(10), labelH / 2));
+      ctx.fill();
+
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, pad + lblH / 2);
+      ctx.fillText(text, cx, banY + labelH / 2);
     }
-
     return out;
   }
 
   // 31. burger_shape
   if (textStyle === 'burger_shape') {
+    const newW = qrW + pad * 5.2;
+    const bunW = newW - pad * 2;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
-    const lblH = text ? fontSize + pad : pad;
-    const bunTopH = lblH + pad * 2;
-    const bunBottomH = pad * 3;
-    const pattyH = pad;
-    const lettuceH = Math.floor(pad / 2);
-    const newW = qrW + pad * 4;
-    const qrAreaH = qrH + pad * 2;
-    const newH = bunTopH + lettuceH + pattyH + qrAreaH + bunBottomH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, bunW - sc(24), textSize, fontName) : textSize;
+    const bunTopH = sc(56);
+    const letH = sc(16);
+    const qrWrapH = qrH + pad * 1.1;
+    const pattyH = sc(20);
+    const bunBotH = text ? Math.max(sc(42), fontSize + Math.round(pad * 1.4)) : sc(34);
+    const newH = pad + bunTopH + letH + qrWrapH + pattyH + bunBotH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -577,66 +647,107 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Top Bun (top half of ellipse of height bunTopH matching PIL chord)
+    const cx = Math.floor(newW / 2);
+    const bunX = pad;
+    const bunTopY = pad + bunTopH;
+
+    // Domed brioche top bun + sesame seeds
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.ellipse(newW / 2, bunTopH, newW / 2, bunTopH, 0, Math.PI, 0);
+    ctx.ellipse(cx, bunTopY, bunW / 2, bunTopH, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    for (const [dx, dy, ang] of [[-sc(46), -sc(18), 0.3], [-sc(14), -sc(36), -0.2], [sc(18), -sc(32), 0.25], [sc(48), -sc(18), -0.35], [0, -sc(16), 0]]) {
+      ctx.beginPath();
+      ctx.ellipse(cx + dx, bunTopY + dy, sc(5.5), sc(2.8), ang, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Wavy fresh lettuce strip + melted cheddar peeking on shoulders
+    const letY = bunTopY;
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(bunX - sc(6), letY + letH * 0.45);
+    const waves = 6;
+    const segW = (bunW + sc(12)) / waves;
+    for (let i = 0; i < waves; i++) {
+      const wx = bunX - sc(6) + (i + 0.5) * segW;
+      const nx = bunX - sc(6) + (i + 1) * segW;
+      ctx.quadraticCurveTo(wx, letY + letH * 1.45, nx, letY + letH * 0.45);
+    }
+    ctx.lineTo(bunX + bunW + sc(6), letY);
+    ctx.lineTo(bunX - sc(6), letY);
     ctx.closePath();
     ctx.fill();
 
-    // Lettuce (green shade matching PIL: r-40, g+40, b-40)
-    const ly = bunTopH;
-    const [fcR, fcG, fcB] = hexToRgb(frameColor);
-    const letR = Math.max(0, fcR - 40);
-    const letG = Math.min(255, fcG + 40);
-    const letB = Math.max(0, fcB - 40);
-    ctx.fillStyle = `rgb(${letR}, ${letG}, ${letB})`;
-    ctx.fillRect(Math.floor(pad / 2), ly, newW - pad, lettuceH);
-
-    // Patty (shade matching PIL: r-80, g-80, b-80)
-    const py = ly + lettuceH;
-    const patR = Math.max(0, fcR - 80);
-    const patG = Math.max(0, fcG - 80);
-    const patB = Math.max(0, fcB - 80);
-    ctx.fillStyle = `rgb(${patR}, ${patG}, ${patB})`;
+    // Recessed mid-burger patty backdrop behind QR mat
+    const wrapY = letY + sc(10);
+    ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.roundRect(pad, py, newW - pad * 2, pattyH, Math.floor(pattyH / 2));
+    ctx.moveTo(bunX + sc(6), wrapY);
+    ctx.lineTo(bunX + sc(32), wrapY);
+    ctx.lineTo(bunX + sc(16), wrapY + sc(22));
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(bunX + bunW - sc(6), wrapY);
+    ctx.lineTo(bunX + bunW - sc(32), wrapY);
+    ctx.lineTo(bunX + bunW - sc(16), wrapY + sc(22));
+    ctx.closePath();
     ctx.fill();
 
-    // White QR area
-    const qy = py + pattyH;
+    // Crisp white QR wrapper narrower than patty/bun so burger shoulders clearly bracket it
+    const wrapW = qrW + sc(20);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(pad * 2, qy, newW - pad * 4, qrAreaH);
+    ctx.beginPath();
+    ctx.roundRect(cx - wrapW / 2, wrapY, wrapW, qrWrapH, sc(10));
+    ctx.fill();
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.35);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.stroke();
 
-    ctx.drawImage(baseCanvas, pad * 2, qy + pad);
+    ctx.drawImage(baseCanvas, Math.floor(cx - qrW / 2), wrapY + Math.floor((qrWrapH - qrH) / 2));
 
-    // Bottom bun
-    const by = qy + qrAreaH;
+    // Charbroiled patty layer below QR
+    const patY = wrapY + qrWrapH - sc(4);
+    ctx.fillStyle = shadeHex(frameColor, -48);
+    ctx.beginPath();
+    ctx.roundRect(bunX - sc(6), patY, bunW + sc(12), pattyH, pattyH / 2);
+    ctx.fill();
+
+    // Thick toasted bottom bun holding CTA label
+    const botY = patY + pattyH - sc(2);
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(pad, by, newW - pad * 2, bunBottomH, cornerRadius);
+    ctx.roundRect(bunX, botY, bunW, bunBotH, [sc(6), sc(6), sc(22), sc(22)]);
     ctx.fill();
 
     if (text) {
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, bunTopH - lblH / 2 - Math.floor(pad / 4));
+      ctx.fillText(text, cx, botY + bunBotH / 2);
     }
-
     return out;
   }
 
   // 32. plate_fork_knife
   if (textStyle === 'plate_fork_knife') {
+    const diag = Math.hypot(qrW, qrH);
+    const clearance = Math.max(sc(10), Math.round(pad * 0.5));
+    const rWell = Math.ceil(diag / 2 + clearance);
+    const rimW = Math.max(sc(16), Math.round(pad * 0.9));
+    const rPlate = rWell + rimW;
+    const plateD = rPlate * 2;
+    const utW = Math.max(sc(34), Math.round(pad * 1.9));
+    const utGap = sc(10);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, qrW * 1.5, textSize, fontName);
-    const lblH = fontSize + pad * 2;
-    const plateD = Math.max(qrW + pad * 4, qrH + pad * 4);
-    const utensilW = pad * 2;
-    const newW = plateD + utensilW * 2 + pad * 2;
-    const newH = plateD + lblH + pad;
+    const fontSize = text ? fitFontSize(dummyCtx, text, plateD - sc(16), textSize, fontName) : textSize;
+    const lblH = text ? fontSize + Math.round(pad * 1.35) : 0;
+    const newW = pad + utW + utGap + plateD + utGap + utW + pad;
+    const newH = pad + plateD + (text ? sc(12) + lblH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -644,58 +755,89 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Top banner
-    ctx.font = getCanvasFont(fontName, fontSize);
-    const tw = ctx.measureText(text).width;
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(Math.floor((newW - tw) / 2) - pad, 0, tw + pad * 2, lblH, cornerRadius);
-    ctx.fill();
+    const pcx = Math.floor(newW / 2);
+    const pcy = pad + rPlate;
 
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblH / 2);
-
-    // Plate
-    const px1 = utensilW + pad;
-    const py1 = lblH + pad;
-    const pcx = px1 + plateD / 2;
-    const pcy = py1 + plateD / 2;
-    ctx.fillStyle = frameColor;
-    ctx.beginPath(); ctx.arc(pcx, pcy, plateD / 2, 0, Math.PI * 2); ctx.fill();
+    // Plate drop shadow + outer porcelain rim + accent inner ring + crisp white QR well
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+    ctx.beginPath(); ctx.arc(pcx, pcy + sc(4), rPlate, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(pcx, pcy, plateD / 2 - pad, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(pcx, pcy, rPlate, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(3.5));
+    ctx.stroke();
 
-    ctx.drawImage(baseCanvas, px1 + (plateD - qrW) / 2, py1 + (plateD - qrH) / 2);
+    ctx.strokeStyle = hexToRgbaStr(frameColor, 0.35);
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.beginPath(); ctx.arc(pcx, pcy, rWell + Math.round(rimW * 0.45), 0, Math.PI * 2); ctx.stroke();
 
-    // Fork (left)
-    const fx = Math.floor(pad / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(pcx, pcy, rWell, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(baseCanvas, Math.floor(pcx - qrW / 2), Math.floor(pcy - qrH / 2));
+
+    // Sculpted 4-tine fork on the left
+    const fCx = pad + utW / 2;
+    const utTop = pcy - rPlate * 0.72;
+    const utBot = pcy + rPlate * 0.72;
+    const tineBot = utTop + sc(42);
     ctx.fillStyle = frameColor;
-    ctx.fillRect(fx + Math.floor(utensilW / 2) - Math.max(1, sc(2)), py1 + utensilW, Math.max(1, sc(4)), plateD - utensilW * 2);
-    ctx.fillRect(fx, py1, utensilW, utensilW);
-
-    // Knife (right)
-    const kx = px1 + plateD + Math.floor(pad / 2);
-    ctx.fillRect(kx + Math.floor(utensilW / 2) - Math.max(1, sc(2)), py1 + utensilW, Math.max(1, sc(4)), plateD - utensilW * 2);
     ctx.beginPath();
-    ctx.moveTo(kx + Math.floor(utensilW / 2), py1);
-    ctx.lineTo(kx + utensilW, py1 + utensilW);
-    ctx.lineTo(kx + Math.floor(utensilW / 2), py1 + utensilW);
+    ctx.roundRect(fCx - sc(4), tineBot - sc(4), sc(8), utBot - tineBot + sc(4), sc(4));
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(fCx - sc(11), tineBot - sc(10), sc(22), sc(12), sc(5));
+    ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(3.2));
+    ctx.lineCap = 'round';
+    for (const dx of [-sc(9), -sc(3), sc(3), sc(9)]) {
+      ctx.beginPath(); ctx.moveTo(fCx + dx, utTop); ctx.lineTo(fCx + dx, tineBot - sc(4)); ctx.stroke();
+    }
+
+    // Sculpted dinner knife on the right
+    const kCx = newW - pad - utW / 2;
+    const bladeMid = pcy + sc(10);
+    ctx.fillStyle = frameColor;
+    ctx.beginPath();
+    ctx.roundRect(kCx - sc(4.5), bladeMid - sc(6), sc(9), utBot - bladeMid + sc(6), sc(4.5));
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(kCx - sc(4), bladeMid);
+    ctx.lineTo(kCx + sc(5), bladeMid);
+    ctx.lineTo(kCx + sc(5), utTop + sc(16));
+    ctx.quadraticCurveTo(kCx + sc(5), utTop, kCx - sc(4), utTop + sc(6));
     ctx.closePath();
     ctx.fill();
 
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.2, plateD * 0.78));
+      const banX = Math.floor(pcx - banW / 2);
+      const banY = pcy + rPlate + sc(12);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, lblH, lblH / 2);
+      ctx.fill();
+
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, pcx, banY + lblH / 2);
+    }
     return out;
   }
 
   // 33. coffee_bean
   if (textStyle === 'coffee_bean') {
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
-    const lblH = fontSize + pad * 2;
-    const newW = Math.floor((qrW + pad * 4) * 1.2);
-    const newH = Math.floor((qrH + lblH + pad * 6) * 1.2);
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
+    const lblH = text ? fontSize + Math.round(pad * 1.45) : 0;
+    const beanW = Math.round(qrW + pad * 5.2);
+    const beanH = Math.round(qrH + pad * 5.8 + lblH);
+    const newW = beanW + pad * 2;
+    const newH = beanH + pad * 2;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -703,41 +845,71 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Bean oval
+    const cx = newW / 2;
+    const cy = newH / 2;
+    const rx = beanW / 2;
+    const ry = beanH / 2;
+
+    // Outer toasted coffee bean + inner roast rim
+    ctx.fillStyle = shadeHex(frameColor, -24);
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = frameColor;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx - sc(8), ry - sc(8), 0, 0, Math.PI * 2); ctx.fill();
+
+    // Signature S-curve center bean crease (cleanly behind opaque QR & opaque pill!)
+    ctx.strokeStyle = shadeHex(frameColor, -55);
+    ctx.lineWidth = Math.max(sc(8), sc(11));
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(newW / 2, newH / 2, newW / 2, newH / 2, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(cx - sc(8), cy - ry + sc(16));
+    ctx.bezierCurveTo(cx + sc(26), cy - ry * 0.35, cx - sc(26), cy + ry * 0.35, cx + sc(8), cy + ry - sc(16));
+    ctx.stroke();
 
-    // Crease
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-    ctx.fillRect(Math.floor((newW - pad) / 2), 0, pad, newH);
-
-    // White QR base
-    const qx1 = Math.floor((newW - qrW) / 2) - pad;
-    const qy1 = Math.floor((newH - qrH - lblH) / 2) - pad;
+    // Crisp opaque white QR plate
+    const matPad = sc(10);
+    const qrX = Math.floor(cx - qrW / 2);
+    const qrY = Math.floor(cy - (qrH + (text ? lblH + sc(10) : 0)) / 2);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(qx1, qy1, qrW + pad * 2, qrH + pad * 2, cornerRadius);
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(12));
     ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
-    ctx.drawImage(baseCanvas, qx1 + pad, qy1 + pad);
+    // Opaque CTA pill badge over crease below QR (never sliced by crease!)
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(beanW - pad * 2, Math.max(tw + pad * 2.2, qrW + sc(12)));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = qrY + qrH + matPad + sc(10);
+      ctx.fillStyle = shadeHex(frameColor, -18);
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, lblH, lblH / 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, sc(2));
+      ctx.stroke();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, qy1 + qrH + pad * 2 + lblH / 2);
+      ctx.fillStyle = ensureReadableInkHex(textColor, shadeHex(frameColor, -18));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + lblH / 2);
+    }
     return out;
   }
 
   // 34. sushi_roll
   if (textStyle === 'sushi_roll') {
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, qrW, textSize, fontName);
-    const lblH = fontSize + pad * 2;
-    const newW = qrW + pad * 6;
-    const newH = qrH + pad * 6 + lblH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad, textSize, fontName) : textSize;
+    const lblH = text ? fontSize + Math.round(pad * 1.45) : 0;
+    const noriThick = sc(14);
+    const ricePad = sc(18);
+    const bodyW = qrW + (noriThick + ricePad) * 2;
+    const bodyH = qrH + (noriThick + ricePad) * 2;
+    const topChopH = sc(24);
+    const newW = bodyW + pad * 2;
+    const newH = pad + topChopH + bodyH + (text ? sc(14) + lblH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -745,140 +917,197 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Nori seaweed
-    const noriR = Math.max(cornerRadius, sc(40));
-    ctx.fillStyle = '#141e14';
+    const cx = Math.floor(newW / 2);
+    const bx = pad;
+    const by = pad + topChopH;
+    const noriR = Math.max(sc(28), cornerRadius * 2);
+
+    // Pair of tapered wooden chopsticks resting above maki roll
+    ctx.fillStyle = '#92400e';
     ctx.beginPath();
-    ctx.roundRect(0, 0, newW, newH - lblH, noriR);
+    ctx.moveTo(bx + sc(16), pad + sc(5));
+    ctx.lineTo(bx + bodyW - sc(8), pad);
+    ctx.lineTo(bx + bodyW - sc(8), pad + sc(6));
+    ctx.lineTo(bx + sc(16), pad + sc(8));
+    ctx.closePath();
     ctx.fill();
 
-    // Rice
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath();
+    ctx.moveTo(bx + sc(16), pad + sc(13));
+    ctx.lineTo(bx + bodyW - sc(8), pad + sc(10));
+    ctx.lineTo(bx + bodyW - sc(8), pad + sc(16));
+    ctx.lineTo(bx + sc(16), pad + sc(16));
+    ctx.closePath();
+    ctx.fill();
+
+    // Dark roasted nori outer wrap
+    ctx.fillStyle = '#18241b';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bodyW, bodyH, noriR);
+    ctx.fill();
+
+    // Textured white sushi rice bed + richer corner garnish bars
+    const riceR = Math.max(sc(14), noriR - noriThick);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(pad, pad, newW - pad * 2, newH - lblH - pad * 2, noriR - pad);
+    ctx.roundRect(bx + noriThick, by + noriThick, bodyW - noriThick * 2, bodyH - noriThick * 2, riceR);
     ctx.fill();
 
-    // Filling accents
-    const accentS = Math.floor(pad * 1.5);
-    ctx.fillStyle = '#ff7f50'; // Salmon
-    ctx.fillRect(pad * 2, pad * 2, accentS, accentS);
-    ctx.fillStyle = '#adff2f'; // Avocado
-    ctx.fillRect(newW - pad * 2 - accentS, pad * 2, accentS, accentS);
+    const stripW = sc(8);
+    const stripH = sc(44);
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.roundRect(bx + noriThick + sc(5), by + bodyH / 2 - stripH / 2, stripW, stripH, stripW / 2); ctx.fill();
+    ctx.fillStyle = '#84cc16';
+    ctx.beginPath(); ctx.roundRect(bx + bodyW - noriThick - sc(5) - stripW, by + bodyH / 2 - stripH / 2, stripW, stripH, stripW / 2); ctx.fill();
 
-    const qx = Math.floor((newW - qrW) / 2);
-    const qy = Math.floor((newH - lblH - qrH) / 2);
-    ctx.drawImage(baseCanvas, qx, qy);
+    ctx.drawImage(baseCanvas, bx + noriThick + ricePad, by + noriThick + ricePad);
 
-    // Soy sauce tag below
-    const tw = ctx.measureText(text).width;
-    const tagX1 = Math.floor((newW - tw - pad * 2) / 2);
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(tagX1, newH - lblH - pad, tw + pad * 2, lblH + pad, sc(8));
-    ctx.fill();
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(bodyW, Math.max(tw + pad * 2.2, qrW + pad));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = by + bodyH + sc(14);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, lblH, sc(10));
+      ctx.fill();
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, newH - lblH / 2);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + lblH / 2);
+    }
     return out;
   }
 
   // 35. beer_mug
   if (textStyle === 'beer_mug') {
-    const foamH = sc(60);
-    const mugW = qrW + pad * 4;
-    const mugH = qrH + pad * 2;
+    const foamH = sc(54);
+    const mugW = qrW + pad * 3.2;
+    const handleW = sc(52);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, mugW - sc(20), textSize, fontName) : textSize;
-    const labelH = text ? fontSize + pad * 2 : pad * 2;
-    const fullW = mugW + sc(100);
-    const fullH = foamH + mugH + labelH + sc(20);
+    const fontSize = text ? fitFontSize(dummyCtx, text, mugW - sc(16), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.45) : sc(14);
+    const mugH = qrH + pad * 2 + labelH + sc(16);
+    const newW = pad + mugW + handleW + pad;
+    const newH = pad + foamH + mugH + pad;
 
     const out = createCanvas(10, 10);
-    out.width = fullW;
-    out.height = fullH;
+    out.width = newW;
+    out.height = newH;
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const mugX = sc(20);
-    const mugY = foamH;
+    const mugX = pad;
+    const mugY = pad + foamH;
+    const bt = borderThickness > 0 ? Math.max(2, Math.round(borderThickness * 0.55)) : sc(4);
 
-    // Handle (right side) matching PIL width of 80 (handleX - 20 to handleX + 60)
-    const handleW = sc(60);
-    const handleH = mugH - sc(40);
-    const handleX = mugX + mugW;
-    const handleY = mugY + sc(30);
+    // Thick sculpted glass beer C-handle on right
+    const hTopY = mugY + mugH * 0.20;
+    const hBotY = mugY + mugH * 0.72;
+    const hTipX = mugX + mugW + handleW - sc(6);
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(2, sc(12));
+    ctx.lineWidth = Math.max(sc(12), sc(16));
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.roundRect(handleX - sc(20), handleY, handleW + sc(20), handleH, sc(20));
+    ctx.moveTo(mugX + mugW - sc(4), hTopY);
+    ctx.bezierCurveTo(hTipX, hTopY - sc(4), hTipX, hBotY + sc(4), mugX + mugW - sc(4), hBotY);
     ctx.stroke();
 
-    // Mug body
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(mugX, mugY, mugW, mugH);
-    ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(1, sc(8));
-    ctx.strokeRect(mugX, mugY, mugW, mugH);
-
-    // Base/Text Area
-    const baseY1 = mugY + mugH;
-    ctx.fillStyle = frameColor;
+    ctx.strokeStyle = mixHex('#ffffff', frameColor, 0.3);
+    ctx.lineWidth = Math.max(sc(4), sc(6));
     ctx.beginPath();
-    ctx.roundRect(mugX, baseY1, mugW, labelH, sc(10));
-    ctx.fill();
-    ctx.fillRect(mugX, baseY1, mugW, sc(10));
+    ctx.moveTo(mugX + mugW + sc(2), hTopY + sc(3));
+    ctx.bezierCurveTo(hTipX - sc(6), (hTopY + hBotY) / 2 - sc(18), hTipX - sc(6), (hTopY + hBotY) / 2 + sc(18), mugX + mugW + sc(2), hBotY - sc(3));
+    ctx.stroke();
 
-    ctx.drawImage(baseCanvas, mugX + pad * 2, mugY + pad);
+    // Beer mug glass body + subtle amber glass side fluting + bottom label band
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.roundRect(mugX, mugY, mugW, mugH, [sc(6), sc(6), sc(16), sc(16)]);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(mugX, mugY, mugW, mugH, [sc(6), sc(6), sc(16), sc(16)]);
+    ctx.clip();
+
+    // Golden amber vertical flute accents at far edges
+    const fluteW = Math.max(sc(8), Math.round(pad * 0.45));
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(mugX + sc(6), mugY, fluteW, mugH);
+    ctx.fillRect(mugX + mugW - sc(6) - fluteW, mugY, fluteW, mugH);
 
     if (text) {
+      const lblY = mugY + mugH - labelH;
+      ctx.fillStyle = frameColor;
+      ctx.fillRect(mugX, lblY, mugW, labelH);
+
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, mugX + mugW / 2, baseY1 + labelH / 2);
+      ctx.fillText(text, mugX + mugW / 2, lblY + labelH / 2);
     }
+    ctx.restore();
 
-    // Frothy foam on top
-    const foamCircles: [number, number, number][] = [
-      [mugX - sc(10), mugY - sc(20), sc(50)],
-      [mugX + sc(20), mugY - sc(40), sc(70)],
-      [mugX + sc(70), mugY - sc(50), sc(90)],
-      [mugX + sc(130), mugY - sc(40), sc(80)],
-      [mugX + mugW - sc(50), mugY - sc(30), sc(60)],
-      [mugX - sc(20), mugY + sc(10), sc(40)],
-      [mugX + mugW - sc(20), mugY + sc(10), sc(30)],
-    ];
-    ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = Math.max(1, sc(6));
-    for (const [fx, fy, fsize] of foamCircles) {
-      ctx.beginPath();
-      ctx.arc(fx + fsize / 2, fy + fsize / 2, fsize / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-    // Clean inner overlap (reduced by 6px matching PIL ellipse inset)
-    for (const [fx, fy, fsize] of foamCircles) {
-      ctx.beginPath();
-      ctx.arc(fx + fsize / 2, fy + fsize / 2, Math.max(1, fsize / 2 - sc(6)), 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.lineWidth = bt;
+    ctx.beginPath();
+    ctx.roundRect(mugX + bt / 2, mugY + bt / 2, mugW - bt, mugH - bt, [sc(6), sc(6), sc(16), sc(16)]);
+    ctx.stroke();
 
+    // Clean white QR plate centered in amber pint glass
+    const matPad = sc(6);
+    const qrX = Math.floor(mugX + (mugW - qrW) / 2);
+    const qrY = mugY + sc(18);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(6));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
+
+    // Seamless cohesive two-pass frothy beer foam crown (genuinely overlapping puffs + rim fill)
+    const rMain = Math.max(sc(26), Math.round(mugW * 0.165));
+    const puffs: Array<[number, number, number]> = [
+      [mugX + mugW * 0.10, mugY - sc(2), rMain * 0.78],
+      [mugX + mugW * 0.30, mugY - sc(14), rMain * 0.96],
+      [mugX + mugW * 0.52, mugY - sc(20), rMain * 1.08],
+      [mugX + mugW * 0.74, mugY - sc(12), rMain * 0.94],
+      [mugX + mugW * 0.90, mugY - sc(2), rMain * 0.76],
+      [mugX + mugW * 0.14, mugY + sc(10), sc(11)],
+      [mugX + mugW * 0.84, mugY + sc(14), sc(13)],
+    ];
+    ctx.fillStyle = frameColor;
+    for (const [fx, fy, fr] of puffs) {
+      ctx.beginPath(); ctx.arc(fx, fy, fr + bt, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(mugX + bt, mugY - sc(4), mugW - bt * 2, sc(12));
+    for (const [fx, fy, fr] of puffs) {
+      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.fill();
+    }
     return out;
   }
 
   // 36. ice_cream_cone
   if (textStyle === 'ice_cream_cone') {
+    const diag = Math.hypot(qrW, qrH);
+    const clearance = Math.max(sc(10), Math.round(pad * 0.55));
+    const rInner = Math.ceil(diag / 2 + clearance);
+    const ringW = Math.max(sc(10), Math.round(borderThickness * 0.9));
+    const rOuter = rInner + ringW;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
-    const lblH = text ? fontSize + pad * 2 : pad * 2;
-    const scoopD = Math.max(qrW, qrH) + pad * 4;
-    const coneH = qrH * 1.5;
-    const newW = scoopD;
-    const newH = scoopD + Math.floor(coneH);
+    const fontSize = text ? fitFontSize(dummyCtx, text, rOuter * 1.4, textSize, fontName) : textSize;
+    const lblH = text ? fontSize + Math.round(pad * 1.3) : 0;
+    const coneH = Math.round(rOuter * 1.25);
+    const newW = (rOuter + pad) * 2;
+    const cx = Math.floor(newW / 2);
+    const cy = pad + rOuter;
+    const coneTopY = cy + rOuter - sc(10);
+    const newH = coneTopY + coneH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -886,58 +1115,81 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Cone (Tan triangle matching PIL cy1 = scoop_d - padding * 2)
-    const cy1 = scoopD - pad * 2;
-    ctx.fillStyle = '#d2b48c';
+    // Golden crispy waffle cone with lattice lines clipped inside cone triangle
+    const coneHalf = rOuter * 0.72;
+    const coneBotY = newH - pad;
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(pad, cy1);
-    ctx.lineTo(newW - pad, cy1);
-    ctx.lineTo(newW / 2, newH);
+    ctx.moveTo(cx - coneHalf, coneTopY);
+    ctx.lineTo(cx + coneHalf, coneTopY);
+    ctx.lineTo(cx, coneBotY);
     ctx.closePath();
+    ctx.fillStyle = '#f59e0b';
     ctx.fill();
+    ctx.clip();
 
-    // Scoop (Circle)
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = Math.max(1.5, sc(2.2));
+    for (let x = cx - coneHalf * 2; x <= cx + coneHalf * 2; x += sc(20)) {
+      ctx.beginPath(); ctx.moveTo(x, coneTopY - sc(10)); ctx.lineTo(x + coneH, coneBotY + sc(10)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, coneTopY - sc(10)); ctx.lineTo(x - coneH, coneBotY + sc(10)); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Large unclipped ice cream scoop dome + scalloped dollop skirt
     ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.arc(newW / 2, scoopD / 2, scoopD / 2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(newW / 2, scoopD / 2, scoopD / 2 - pad, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.drawImage(baseCanvas, (newW - qrW) / 2, (scoopD - qrH) / 2);
-
-    // Banner across intersection
-    if (text) {
-      const banY1 = scoopD - Math.floor(lblH / 2);
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(0, banY1, newW, lblH, sc(8));
-      ctx.fill();
-
-      ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, banY1 + lblH / 2);
+    const dollops = 5;
+    const dolSpan = coneHalf * 1.9;
+    const dolR = Math.max(sc(14), dolSpan / (dollops * 1.8));
+    for (let i = 0; i < dollops; i++) {
+      const dx = cx - dolSpan / 2 + dolSpan * (i / (dollops - 1));
+      ctx.beginPath(); ctx.arc(dx, coneTopY - sc(2), dolR, 0, Math.PI * 2); ctx.fill();
     }
 
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(baseCanvas, Math.floor(cx - qrW / 2), Math.floor(cy - qrH / 2));
+
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.2, Math.round(rOuter * 1.15)));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = coneTopY - Math.round(lblH * 0.45);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath();
+      ctx.roundRect(banX, banY, banW, lblH, lblH / 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, sc(2.2));
+      ctx.stroke();
+
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + lblH / 2);
+    }
     return out;
   }
 
   // 37. tea_pot
   if (textStyle === 'tea_pot') {
+    const diag = Math.hypot(qrW, qrH);
+    const rInner = Math.ceil(diag / 2 + Math.max(sc(10), Math.round(pad * 0.55)));
+    const ringW = Math.max(sc(12), Math.round(borderThickness * 1.1));
+    const rOuter = rInner + ringW;
+    const handleW = Math.max(sc(58), pad * 2.8);
+    const spoutW = Math.max(sc(62), pad * 3.0);
+    const lidH = sc(32);
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
-    const lblH = text ? fontSize + pad * 2 : pad * 2;
-    const potW = qrW + pad * 4;
-    const potH = qrH + pad * 4;
-    const spoutW = pad * 3;
-    const handleW = pad * 3;
-    const newW = potW + spoutW + handleW;
-    const newH = potH + pad * 2 + (text ? lblH : 0);
+    const fontSize = text ? fitFontSize(dummyCtx, text, rOuter * 1.5, textSize, fontName) : textSize;
+    const lblH = text ? fontSize + Math.round(pad * 1.35) : 0;
+    const newW = pad + handleW + rOuter * 2 + spoutW + pad;
+    const cx = pad + handleW + rOuter;
+    const cy = pad + lidH + rOuter;
+    const newH = cy + rOuter + (text ? sc(10) + lblH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -945,69 +1197,77 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Handle (left) matching PIL ellipse [(0, pot_h // 3), (handle_w * 2, pot_h)]
+    // Curved C-handle on left (inset safely from canvas edge)
     ctx.strokeStyle = frameColor;
-    ctx.lineWidth = pad;
+    ctx.lineWidth = Math.max(sc(11), sc(14));
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(handleW, (Math.floor(potH / 3) + potH) / 2, handleW, (potH - Math.floor(potH / 3)) / 2, 0, 0, Math.PI * 2);
+    ctx.moveTo(cx - rOuter * 0.78, cy - rOuter * 0.45);
+    ctx.bezierCurveTo(pad + sc(16), cy - rOuter * 0.58, pad + sc(16), cy + rOuter * 0.58, cx - rOuter * 0.78, cy + rOuter * 0.45);
     ctx.stroke();
 
-    // Spout (right)
+    // S-curved pouring spout on right
+    const spTipX = newW - pad - sc(6);
+    const spTipY = cy - rOuter * 0.52;
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.moveTo(handleW + potW - pad, Math.floor(potH / 2));
-    ctx.lineTo(newW, Math.floor(potH / 3));
-    ctx.lineTo(newW - pad, Math.floor(potH / 3) + pad);
-    ctx.lineTo(handleW + potW - pad, Math.floor(potH / 2) + pad * 2);
+    ctx.moveTo(cx + rOuter * 0.72, cy + rOuter * 0.30);
+    ctx.bezierCurveTo(cx + rOuter + sc(26), cy + rOuter * 0.16, spTipX - sc(10), spTipY + sc(28), spTipX, spTipY);
+    ctx.lineTo(spTipX - sc(14), spTipY - sc(5));
+    ctx.bezierCurveTo(spTipX - sc(24), spTipY + sc(18), cx + rOuter + sc(12), cy - rOuter * 0.16, cx + rOuter * 0.74, cy - rOuter * 0.24);
     ctx.closePath();
     ctx.fill();
 
-    // Pot Body
-    ctx.beginPath();
-    ctx.ellipse(handleW + potW / 2, pad * 2 + potH / 2, potW / 2, potH / 2, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Domed kettle lid + finial knob at top
+    const lidRx = Math.round(rOuter * 0.56);
+    ctx.fillStyle = shadeHex(frameColor, -18);
+    ctx.beginPath(); ctx.ellipse(cx, cy - rOuter + sc(6), lidRx, sc(18), 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = frameColor;
+    ctx.beginPath(); ctx.arc(cx, cy - rOuter - sc(14), sc(8), 0, Math.PI * 2); ctx.fill();
 
+    // Unclipped plump circular teapot belly
+    ctx.fillStyle = frameColor;
+    ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = mixHex('#ffffff', frameColor, 0.22);
+    ctx.beginPath(); ctx.arc(cx, cy, rInner + sc(3), 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(handleW + potW / 2, pad * 2 + potH / 2, potW / 2 - pad, potH / 2 - pad, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.fill();
 
-    // Lid (top half of ellipse matching PIL chord [(handle_w + pot_w // 4, 0), (handle_w + pot_w - pot_w // 4, pad * 4)])
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.ellipse(handleW + potW / 2, pad * 2, potW / 4, pad * 2, 0, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.drawImage(baseCanvas, handleW + pad * 2, pad * 4);
+    ctx.drawImage(baseCanvas, Math.floor(cx - qrW / 2), Math.floor(cy - qrH / 2));
 
     if (text) {
-      const by1 = potH + pad;
-      ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(handleW + pad, by1, potW - pad * 2, lblH, sc(10));
-      ctx.fill();
-
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.2, Math.round(rOuter * 1.25)));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = cy + rOuter - Math.round(lblH * 0.35);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath(); ctx.roundRect(banX, banY, banW, lblH, lblH / 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, sc(2.2));
+      ctx.stroke();
+
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, handleW + potW / 2, by1 + lblH / 2);
+      ctx.fillText(text, cx, banY + lblH / 2);
     }
-
     return out;
   }
 
   // 38. hot_soup_bowl
   if (textStyle === 'hot_soup_bowl') {
+    const bowlW = qrW + pad * 6.8;
+    const newW = bowlW + pad * 2;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = text ? fitFontSize(dummyCtx, text, qrW, textSize, fontName) : textSize;
-    const lblH = text ? fontSize + pad * 2 : pad * 2;
-    const bowlW = qrW + pad * 6;
-    const bowlH = qrH + pad * 4;
-    const steamH = pad * 3;
-    const newW = bowlW;
-    const newH = bowlH + steamH + lblH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad - sc(12), textSize, fontName) : textSize;
+    const lblH = text ? fontSize + Math.round(pad * 1.35) : 0;
+    const steamH = sc(34);
+    const rimY = pad + steamH;
+    const bowlRx = bowlW / 2;
+    const bowlRy = Math.max(qrH + sc(66), bowlRx * 0.9);
+    const footH = sc(14);
+    const newH = rimY + bowlRy + footH + (text ? sc(10) + lblH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1015,51 +1275,70 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    // Steam lines
-    ctx.strokeStyle = 'rgba(200, 200, 200, 0.8)';
-    ctx.lineWidth = Math.max(2, Math.floor(pad / 2));
-    for (let i = -1; i <= 1; i++) {
-      const sx = newW / 2 + i * pad * 2;
+    const cx = Math.floor(newW / 2);
+
+    // Pair of wooden chopsticks extending cleanly above right rim
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = Math.max(2, sc(3.5));
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - sc(26), rimY - sc(14)); ctx.lineTo(newW - pad, rimY - sc(24)); ctx.stroke();
+    ctx.strokeStyle = '#b45309';
+    ctx.beginPath(); ctx.moveTo(cx - sc(22), rimY - sc(6)); ctx.lineTo(newW - pad, rimY - sc(12)); ctx.stroke();
+
+    // 3 curly aromatic steam plumes above rim
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+    ctx.lineWidth = Math.max(2, sc(2.6));
+    for (const dx of [-sc(38), 0, sc(38)]) {
+      const sx = cx + dx;
       ctx.beginPath();
-      ctx.moveTo(sx, 0);
-      ctx.lineTo(sx + pad, Math.floor(steamH / 2));
-      ctx.lineTo(sx, steamH);
+      ctx.moveTo(sx, rimY - sc(4));
+      ctx.bezierCurveTo(sx - sc(9), rimY - steamH * 0.45, sx + sc(9), rimY - steamH * 0.7, sx, pad);
       ctx.stroke();
     }
 
-    // Outer Bowl (bottom half of ellipse matching PIL chord)
-    const bowlCy = steamH + pad;
-    const bowlRx = bowlW / 2;
-    const bowlRy = bowlH - pad;
+    // Bowl pedestal foot base + rounded U-shaped bowl body
+    ctx.fillStyle = shadeHex(frameColor, -26);
+    ctx.beginPath();
+    ctx.roundRect(cx - bowlRx * 0.42, rimY + bowlRy - sc(6), bowlRx * 0.84, footH + sc(6), sc(5));
+    ctx.fill();
+
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.ellipse(newW / 2, bowlCy, bowlRx, bowlRy, 0, 0, Math.PI);
+    ctx.ellipse(cx, rimY, bowlRx, bowlRy, 0, 0, Math.PI);
     ctx.closePath();
     ctx.fill();
 
-    // Inner Bowl (white)
+    // Ornamental band near bowl rim + white rim lip + crisp white QR mat inside bowl
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.ellipse(newW / 2, bowlCy, bowlRx - pad, bowlRy - pad, 0, 0, Math.PI);
-    ctx.closePath();
+    ctx.roundRect(cx - bowlRx, rimY - sc(4), bowlW, sc(8), sc(4));
     ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(1.5, sc(2.5));
+    ctx.stroke();
 
-    ctx.drawImage(baseCanvas, (newW - qrW) / 2, steamH + pad * 2);
+    const matPad = sc(6);
+    const qrX = Math.floor(cx - qrW / 2);
+    const qrY = rimY + sc(14);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(8));
+    ctx.fill();
+    ctx.drawImage(baseCanvas, qrX, qrY);
 
     if (text) {
-      const by1 = steamH + bowlH - pad * 2;
+      const banW = Math.min(newW - pad * 2, Math.max(qrW + pad, bowlRx * 1.15));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = rimY + bowlRy + footH + sc(6);
       ctx.fillStyle = frameColor;
-      ctx.beginPath();
-      ctx.roundRect(pad * 2, by1, newW - pad * 4, lblH, sc(10));
-      ctx.fill();
+      ctx.beginPath(); ctx.roundRect(banX, banY, banW, lblH, lblH / 2); ctx.fill();
 
       ctx.font = getCanvasFont(fontName, fontSize);
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, newW / 2, by1 + lblH / 2);
+      ctx.fillText(text, cx, banY + lblH / 2);
     }
-
     return out;
   }
 
@@ -1489,7 +1768,7 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const deckH = sc(30);
     const deckLip = sc(6);
     const deckFlare = sc(18);
-    const sidePad = Math.max(pad * 2, deckFlare + pad);
+    const sidePad = pad + deckFlare + sc(14);
     const newW = qrW + sidePad * 2;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
     const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad * 2 - sc(16), textSize, fontName) : textSize;
@@ -1589,13 +1868,15 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 43. chef_hat
   if (textStyle === 'chef_hat') {
-    const puffH = sc(70);
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
+    const newW = qrW + pad * 4.8;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + puffH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad - sc(12), textSize, fontName) : textSize;
+    const bandH = text ? Math.max(sc(42), fontSize + Math.round(pad * 1.45)) : Math.max(sc(28), pad * 1.4);
+    const bt = Math.max(sc(4), borderThickness > 0 ? Math.round(borderThickness * 0.6) : sc(5));
+    const puffPad = sc(56);
+    const cx = Math.floor(newW / 2);
+    const crownBot = pad + puffPad + qrH + pad * 1.6;
+    const newH = crownBot + bandH + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1603,50 +1884,58 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const cardX1 = pad;
-    const cardY1 = pad + puffH;
-    const cardX2 = newW - pad;
-    const cardY2 = newH - pad;
-    const cyPuff = pad + sc(40);
-    const bt = borderThickness > 0 ? borderThickness : Math.max(1, sc(6));
+    const cuffW = qrW + pad * 2.2;
+    const cuffX = Math.floor(cx - cuffW / 2);
+    const crownCY = pad + sc(56);
+    const lobes: Array<[number, number, number]> = [
+      [cx - cuffW * 0.50, crownCY + sc(14), sc(40)],
+      [cx + cuffW * 0.50, crownCY + sc(14), sc(40)],
+      [cx - cuffW * 0.26, crownCY - sc(6), sc(44)],
+      [cx + cuffW * 0.26, crownCY - sc(6), sc(44)],
+      [cx, crownCY - sc(14), sc(50)],
+    ];
 
-    // 1. Chef hat outer puffs
+    // Two-pass billowing toque silhouette (colored outline first, clean merged white interior second)
     ctx.fillStyle = frameColor;
-    ctx.beginPath(); ctx.ellipse(pad + sc(65), cyPuff + sc(15), sc(40), sc(40), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(newW - pad - sc(65), cyPuff + sc(15), sc(40), sc(40), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(newW / 2, pad + sc(45), sc(50), sc(45), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(cardX1, cardY1, cardX2 - cardX1, cardY2 - cardY1, cornerRadius); ctx.fill();
+    for (const [lx, ly, lr] of lobes) {
+      ctx.beginPath(); ctx.arc(lx, ly, lr + bt, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillRect(cuffX - bt, crownCY + sc(10), cuffW + bt * 2, crownBot - (crownCY + sc(10)));
 
-    // 2. Inner white areas
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.ellipse(pad + sc(65), cyPuff + sc(15), Math.max(1, sc(40) - bt), Math.max(1, sc(40) - bt), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(newW - pad - sc(65), cyPuff + sc(15), Math.max(1, sc(40) - bt), Math.max(1, sc(40) - bt), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(newW / 2, pad + sc(45), Math.max(1, sc(50) - bt), Math.max(1, sc(45) - bt), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(
-      cardX1 + bt,
-      cardY1 + bt,
-      cardX2 - cardX1 - bt * 2,
-      cardY2 - cardY1 - bt * 2,
-      Math.max(0, cornerRadius - bt)
-    );
-    ctx.fill();
+    for (const [lx, ly, lr] of lobes) {
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillRect(cuffX, crownCY + sc(10), cuffW, crownBot - (crownCY + sc(10)));
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = cardY1 + Math.floor((cardY2 - cardY1 - labelH - qrH) / 2) + sc(10);
+    // Subtle vertical pleat crease accents in upper crown
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = Math.max(1.5, sc(2));
+    ctx.lineCap = 'round';
+    for (const px of [cx - sc(38), cx, cx + sc(38)]) {
+      ctx.beginPath(); ctx.moveTo(px, crownCY - sc(14)); ctx.lineTo(px * 0.99 + cx * 0.01, crownCY + sc(12)); ctx.stroke();
+    }
+
+    // Crisp QR inside toque body
+    const qrX = Math.floor(cx - qrW / 2);
+    const qrY = crownCY + sc(18);
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    const lblY1 = cardY2 - labelH;
+    // Solid pleated chef headband cuff across bottom
     ctx.fillStyle = frameColor;
     ctx.beginPath();
-    ctx.roundRect(cardX1 + bt, lblY1 - Math.floor(bt / 2), cardX2 - cardX1 - bt * 2, labelH, Math.max(0, cornerRadius - bt));
+    ctx.roundRect(cuffX - bt, crownBot, cuffW + bt * 2, bandH, [sc(4), sc(4), sc(10), sc(10)]);
     ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.fillRect(cuffX, crownBot + sc(4), cuffW, Math.max(1.5, sc(2)));
 
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, crownBot + bandH / 2 + sc(1));
+    }
     return out;
   }
 
@@ -1939,13 +2228,19 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
 
   // 47. pizza_slice
   if (textStyle === 'pizza_slice') {
-    const crustH = sc(45);
-    const newW = qrW + pad * 4;
-    const maxLabelW = newW - pad * 4;
     const dummyCtx = (createCanvas(10, 10).getContext('2d') as any)!;
-    const fontSize = fitFontSize(dummyCtx, text, maxLabelW - sc(20), textSize, fontName);
-    const labelH = fontSize + pad * 2;
-    const newH = qrH + pad * 4 + crustH + labelH;
+    const fontSize = text ? fitFontSize(dummyCtx, text, qrW + pad - sc(12), textSize, fontName) : textSize;
+    const labelH = text ? fontSize + Math.round(pad * 1.35) : 0;
+    const matPad = sc(6);
+    const newW = Math.round(qrW * 2.25) + pad * 2;
+    const sliceHalfW = (newW - pad * 2) / 2;
+    const qrNeedHalf = qrW / 2 + matPad + sc(16);
+    const crustTopY = pad + sc(14);
+    const yCrustBase = crustTopY + sc(26);
+    const qrY = yCrustBase + Math.round(pad * 0.55);
+    const minTipH = Math.ceil(((qrY - yCrustBase + qrH + matPad) * sliceHalfW) / Math.max(12, sliceHalfW - qrNeedHalf));
+    const tipY = Math.max(qrY + qrH + sc(90), yCrustBase + minTipH);
+    const newH = tipY + (text ? sc(14) + labelH : 0) + pad;
 
     const out = createCanvas(10, 10);
     out.width = newW;
@@ -1953,49 +2248,71 @@ export function applySceneTextFrame(params: TextFrameParams): AnyCanvas | null {
     const ctx = out.getContext('2d') as any;
     if (!ctx) return baseCanvas;
 
-    const yTop = pad + crustH;
-    const yBottom = newH - pad - labelH;
-    const ptTL: [number, number] = [pad, yTop];
-    const ptTR: [number, number] = [newW - pad, yTop];
-    const ptTip: [number, number] = [Math.floor(newW / 2), yBottom];
+    const cx = Math.floor(newW / 2);
+    const pLX = pad;
+    const pRX = newW - pad;
 
-    // Cheese triangle
-    ctx.fillStyle = '#fff5e6';
+    // Baked stuffed crust golden arc along top
+    ctx.fillStyle = '#d97706';
     ctx.beginPath();
-    ctx.moveTo(...ptTL); ctx.lineTo(...ptTR); ctx.lineTo(...ptTip);
+    ctx.moveTo(pLX, yCrustBase);
+    ctx.quadraticCurveTo(cx, crustTopY - sc(18), pRX, yCrustBase);
+    ctx.lineTo(pRX - sc(14), yCrustBase + sc(12));
+    ctx.quadraticCurveTo(cx, crustTopY + sc(6), pLX + sc(14), yCrustBase + sc(12));
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = frameColor;
+    ctx.lineWidth = Math.max(2, sc(3));
+    ctx.stroke();
 
-    const qrX = Math.floor((newW - qrW) / 2);
-    const qrY = yTop + Math.floor((yBottom - yTop - qrH) / 2);
+    // Warm melted cheese triangle wedge wide enough to house QR cleanly!
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.moveTo(pLX + sc(14), yCrustBase + sc(10));
+    ctx.quadraticCurveTo(cx, crustTopY + sc(14), pRX - sc(14), yCrustBase + sc(10));
+    ctx.lineTo(cx, tipY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = Math.max(2, sc(3));
+    ctx.stroke();
+
+    // Pepperoni slices positioned strictly in upper corners & bottom triangle tip (zero QR overlap!)
+    ctx.fillStyle = '#dc2626';
+    for (const [px, py, pr] of [
+      [pLX + sc(42), yCrustBase + sc(32), sc(10)],
+      [pRX - sc(42), yCrustBase + sc(32), sc(10)],
+      [cx - sc(14), tipY - sc(42), sc(9)],
+      [cx + sc(14), tipY - sc(28), sc(8)],
+    ]) {
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fca5a5';
+      ctx.beginPath(); ctx.arc(px - pr * 0.25, py - pr * 0.25, pr * 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626';
+    }
+
+    // Crisp opaque white QR plate centered in wide upper slice
+    const qrX = Math.floor(cx - qrW / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(qrX - matPad, qrY - matPad, qrW + matPad * 2, qrH + matPad * 2, sc(8));
+    ctx.fill();
     ctx.drawImage(baseCanvas, qrX, qrY);
 
-    // Pepperoni toppings
-    ctx.fillStyle = '#e74c3c';
-    ctx.beginPath(); ctx.arc(newW / 2 - sc(15), yTop + sc(55), sc(10), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(newW / 2 + sc(20), yTop + sc(75), sc(10), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(newW / 2 - sc(5), yTop + sc(115), sc(10), 0, Math.PI * 2); ctx.fill();
+    if (text) {
+      ctx.font = getCanvasFont(fontName, fontSize);
+      const tw = ctx.measureText(text).width;
+      const banW = Math.min(newW - pad * 2, Math.max(tw + pad * 2.2, qrW + pad));
+      const banX = Math.floor(cx - banW / 2);
+      const banY = tipY + sc(10);
+      ctx.fillStyle = frameColor;
+      ctx.beginPath(); ctx.roundRect(banX, banY, banW, labelH, labelH / 2); ctx.fill();
 
-    // Crust & slice border
-    const bt = borderThickness > 0 ? borderThickness : Math.max(1, sc(8));
-    ctx.strokeStyle = frameColor;
-    ctx.lineWidth = bt + Math.max(1, sc(4));
-    ctx.beginPath(); ctx.moveTo(...ptTL); ctx.lineTo(...ptTR); ctx.stroke();
-
-    ctx.lineWidth = bt;
-    ctx.beginPath(); ctx.moveTo(...ptTR); ctx.lineTo(...ptTip); ctx.lineTo(...ptTL); ctx.stroke();
-
-    const lblY1 = yBottom + sc(15);
-    ctx.fillStyle = frameColor;
-    ctx.beginPath();
-    ctx.roundRect(pad + borderThickness, lblY1, newW - (pad + borderThickness) * 2, labelH, sc(10));
-    ctx.fill();
-
-    ctx.font = getCanvasFont(fontName, fontSize);
-    ctx.fillStyle = textColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, newW / 2, lblY1 + labelH / 2);
+      ctx.fillStyle = ensureReadableInkHex(textColor, frameColor);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, banY + labelH / 2);
+    }
     return out;
   }
 

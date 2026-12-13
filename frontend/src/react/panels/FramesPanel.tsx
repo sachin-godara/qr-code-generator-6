@@ -371,7 +371,7 @@ export function FramesPanel() {
                   })
                 }
               >
-                <img src={`/previews/frames/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} layout frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                <img src={`/previews/frames/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} layout frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
               </StylePreviewCard>
             </div>
           ))}
@@ -471,7 +471,7 @@ export function FramesPanel() {
                     })
                   }
                 >
-                  <img src={`/previews/text_styles/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} text frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                  <img src={`/previews/text_styles/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} text frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
                 </StylePreviewCard>
               </div>
             );

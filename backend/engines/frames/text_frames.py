@@ -77,6 +77,30 @@ def _draw_centered_text(draw, box, text, font_obj, fill):
     draw.text((int(round(tx)), int(round(ty))), text, font=font_obj, fill=fill)
 
 
+def _quad_pts(p0, p1, p2, steps=16):
+    pts = []
+    for s in range(steps + 1):
+        t = s / float(steps)
+        mt = 1.0 - t
+        pts.append((
+            mt * mt * p0[0] + 2.0 * mt * t * p1[0] + t * t * p2[0],
+            mt * mt * p0[1] + 2.0 * mt * t * p1[1] + t * t * p2[1],
+        ))
+    return pts
+
+
+def _cubic_pts(p0, p1, p2, p3, steps=20):
+    pts = []
+    for s in range(steps + 1):
+        t = s / float(steps)
+        mt = 1.0 - t
+        pts.append((
+            mt**3 * p0[0] + 3.0 * mt**2 * t * p1[0] + 3.0 * mt * t**2 * p2[0] + t**3 * p3[0],
+            mt**3 * p0[1] + 3.0 * mt**2 * t * p1[1] + 3.0 * mt * t**2 * p2[1] + t**3 * p3[1],
+        ))
+    return pts
+
+
 def apply_layout_frame(qr_img, layout_template="none", frame_color="#000000", padding=20, corner_radius=15, border_thickness=10, scale_factor=1.0):
     if layout_template == "none":
         return qr_img
@@ -2238,90 +2262,79 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "drink_cup":
-        straw_h = int(qr_h * 0.18)
-        new_w = qr_w + padding * 4
-        
-        # Fit font for bottom cup label
-        max_label_w = new_w - padding * 4.5
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
-        label_h = th_lbl + padding * 2 if text else padding * 2
-        
-        new_h = qr_h + padding * 4 + straw_h + label_h
-        
+        straw_h = sc(38)
+        dome_h = sc(44)
+        top_w = int(round(qr_w + padding * 4.4))
+        bot_tap = sc(22)
+        f_lbl, _, _ = get_fitted_font(text, max(20, top_w - bot_tap - sc(24)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        label_h = int(round(font_sz_approx + padding * 1.45)) if text else max(sc(16), padding)
+        new_w = top_w + padding * 2
+        rim_y = padding + straw_h + dome_h
+        body_h = int(round(qr_h + padding * 2.2 + label_h + sc(14)))
+        bot_y = rim_y + body_h
+        new_h = bot_y + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # 1. Straw
-        sx = new_w // 2
-        sy1 = straw_h + padding
-        sy2 = padding * 2
-        draw.line([(sx, sy1), (sx, sy2)], fill=bg_color, width=max(2, sc(16)))
-        draw.line([(sx, sy2), (sx - sc(30), padding)], fill=bg_color, width=max(2, sc(16)))
-        
-        # 2. Cup body tapered polygon
-        y_top = straw_h + padding * 2
-        y_bottom = new_h - padding
-        
-        pt_tl = (padding, y_top)
-        pt_tr = (new_w - padding, y_top)
-        pt_br = (new_w - padding * 2, y_bottom)
-        pt_bl = (padding * 2, y_bottom)
-        
-        # White background cup
-        draw.polygon([pt_tl, pt_tr, pt_br, pt_bl], fill=(255, 255, 255, 255))
-        
-        # 3. Liquid level
-        y_liquid = y_top + int((y_bottom - y_top) * 0.25)
-        liq_l_x = padding + int((pt_bl[0] - pt_tl[0]) * 0.25)
-        liq_r_x = new_w - padding - int((pt_tr[0] - pt_br[0]) * 0.25)
-        
-        # Draw liquid fill (semi-transparent)
-        liq_img = Image.new("RGBA", (new_w, new_h), (0,0,0,0))
-        liq_draw = ImageDraw.Draw(liq_img)
-        liq_color = bg_color + (100,)
-        liq_draw.polygon([(liq_l_x, y_liquid), (liq_r_x, y_liquid), pt_br, pt_bl], fill=liq_color)
-        
-        new_img = Image.alpha_composite(new_img, liq_img)
-        draw = ImageDraw.Draw(new_img)
-        
-        # Cup outline
-        draw.polygon([pt_tl, pt_tr, pt_br, pt_bl], outline=bg_color, width=border_thickness)
-        # Lip of the cup (rim)
-        draw.rounded_rectangle([(padding - sc(10), y_top - sc(5)), (new_w - padding + sc(10), y_top + sc(10))], radius=sc(6), fill=bg_color)
-        
-        # 4. QR card inside cup
-        qr_x = (new_w - qr_w) // 2
-        qr_y = y_top + (y_bottom - y_top - label_h - qr_h) // 2
-        
-        # White backing card for QR
-        card_p = sc(10)
-        cx1, cy1 = qr_x - card_p, qr_y - card_p
-        cx2, cy2 = qr_x + qr_w + card_p, qr_y + qr_h + card_p
-        
-        if border_thickness > 0:
-            bt_half = max(2, border_thickness // 2)
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=bg_color)
-            draw.rounded_rectangle([(cx1 + bt_half, cy1 + bt_half), (cx2 - bt_half, cy2 - bt_half)], radius=max(0, sc(12) - bt_half), fill=(255, 255, 255, 255))
-        else:
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=(255, 255, 255, 255))
-        
-        # Paste QR
-        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
-        
-        # 5. Label banner at the bottom
+
+        cx = new_w // 2
+        lx1, rx1 = padding, new_w - padding
+        lx2, rx2 = padding + bot_tap, new_w - padding - bot_tap
+        bt = max(2, int(round(border_thickness * 0.5))) if border_thickness > 0 else max(2, sc(4))
+
+        # Candy-striped drinking straw
+        st_bx, st_by = cx + sc(8), rim_y - dome_h + sc(12)
+        st_tx, st_ty = cx + sc(38), padding + sc(4)
+        draw.line([(st_bx, st_by), (st_tx, st_ty)], fill=bg_color + (255,), width=max(sc(8), sc(11)))
+        st_len = math.hypot(st_tx - st_bx, st_ty - st_by)
+        if st_len > 2:
+            d_step = max(4, sc(14))
+            d_len = max(2, sc(7))
+            d_pos = 0.0
+            while d_pos < st_len:
+                t1 = d_pos / st_len
+                t2 = min(1.0, (d_pos + d_len) / st_len)
+                draw.line([
+                    (st_bx + (st_tx - st_bx) * t1, st_by + (st_ty - st_by) * t1),
+                    (st_bx + (st_tx - st_bx) * t2, st_by + (st_ty - st_by) * t2),
+                ], fill=(255, 255, 255, 220), width=max(sc(3), sc(5)))
+                d_pos += d_step
+
+        # Clear dome lid
+        dome_rx = int(round(top_w * 0.44))
+        dome_fill = _mix_rgb((255, 255, 255), bg_color, 0.14)
+        draw.pieslice([cx - dome_rx, rim_y - dome_h, cx + dome_rx, rim_y + dome_h], start=180, end=0, fill=dome_fill + (255,))
+        draw.arc([cx - dome_rx, rim_y - dome_h, cx + dome_rx, rim_y + dome_h], start=180, end=0, fill=bg_color + (255,), width=bt)
+
+        cup_poly = [(lx1 + sc(6), rim_y), (rx1 - sc(6), rim_y), (rx2, bot_y), (lx2, bot_y)]
+        draw.polygon(cup_poly, fill=(255, 255, 255, 255))
+
+        cup_layer = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        c_draw = ImageDraw.Draw(cup_layer)
+        liq_y = int(round(rim_y + body_h * 0.30))
+        liq_col = _mix_rgb((255, 255, 255), bg_color, 0.24)
+        c_draw.rectangle([(0, liq_y), (new_w, bot_y)], fill=liq_col + (255,))
         if text:
-            lbl_w = max(tw_lbl + padding * 2, new_w - padding * 4.5)
-            lbl_x1 = (new_w - lbl_w) // 2
-            lbl_y1 = y_bottom - label_h
-            lbl_x2 = lbl_x1 + lbl_w
-            lbl_y2 = y_bottom
-            
-            draw.rounded_rectangle([(lbl_x1, lbl_y1), (lbl_x2, lbl_y2)], radius=sc(10), fill=bg_color)
-            
-            tx = (new_w - tw_lbl) // 2
-            ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            lbl_y1 = bot_y - label_h - sc(6)
+            c_draw.rectangle([(0, lbl_y1), (new_w, bot_y)], fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(c_draw, (lx2, lbl_y1, rx2, lbl_y1 + label_h), text, f_lbl, ink + (255,))
+
+        cup_mask = Image.new("L", (new_w, new_h), 0)
+        ImageDraw.Draw(cup_mask).polygon(cup_poly, fill=255)
+        new_img.paste(cup_layer, (0, 0), cup_mask)
+        draw = ImageDraw.Draw(new_img)
+
+        draw.polygon(cup_poly, outline=bg_color + (255,), width=bt)
+        draw.rounded_rectangle([(lx1 - sc(4), rim_y - sc(5)), (rx1 + sc(4), rim_y + sc(6))], radius=sc(5), fill=bg_color + (255,))
+
+        mat_pad = sc(6)
+        qr_x = (new_w - qr_w) // 2
+        qr_y = int(round(rim_y + padding * 0.9))
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(8), fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
         return new_img
 
     elif text_template == "ribbon_banner":
@@ -2399,138 +2412,118 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "coffee_cup":
-        cup_w = sc(90)
-        new_w = qr_w + padding * 4 + cup_w
-        
-        # Fit font for bottom bag label
-        max_bag_w = qr_w + padding * 2
-        f_bag, tw_bag, th_bag = get_fitted_font(text, max_bag_w - sc(20), text_size)
-        bag_h = th_bag + padding * 2 if text else padding * 2
-        
-        new_h = qr_h + padding * 4 + bag_h
-        
+        steam_h = sc(24)
+        lid_h = sc(22)
+        top_w = int(round(qr_w + padding * 5.0))
+        bot_tap = sc(34)
+        f_bag, _, _ = get_fitted_font(text, max(20, top_w - bot_tap * 2 - sc(16)), text_size)
+        font_sz_approx = getattr(f_bag, "size", text_size)
+        sleeve_h = int(round(font_sz_approx + padding * 1.45)) if text else max(sc(22), padding)
+        new_w = top_w + padding * 2
+        cup_top_y = padding + steam_h + lid_h
+        cup_body_h = int(round(qr_h + padding * 2.2 + sleeve_h + sc(16)))
+        cup_bot_y = cup_top_y + cup_body_h
+        new_h = cup_bot_y + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # 1. Main Bag body
-        bag_x1 = padding + cup_w
-        bag_y1 = padding + sc(20)
-        bag_x2 = new_w - padding
-        bag_y2 = new_h - padding
-        
-        # Bag background and border
-        if border_thickness > 0:
-            draw.rounded_rectangle([(bag_x1, bag_y1), (bag_x2, bag_y2)], radius=corner_radius, fill=bg_color)
-            draw.rounded_rectangle([(bag_x1 + border_thickness, bag_y1 + border_thickness), 
-                                    (bag_x2 - border_thickness, bag_y2 - border_thickness)], 
-                                   radius=max(0, corner_radius - border_thickness), fill=(255, 255, 255, 255))
-        else:
-            draw.rounded_rectangle([(bag_x1, bag_y1), (bag_x2, bag_y2)], radius=corner_radius, fill=(255, 255, 255, 255))
-        
-        # Bag top fold (paper bag look)
-        fold_y = bag_y1 + sc(15)
-        draw.polygon([(bag_x1 + border_thickness, bag_y1 + border_thickness), 
-                      (bag_x2 - border_thickness, bag_y1 + border_thickness), 
-                      (bag_x2 - sc(15) - border_thickness, fold_y), 
-                      (bag_x1 + sc(15) + border_thickness, fold_y)], fill=bg_color)
-            
-        # Paste QR Code on the bag
-        new_img.paste(qr_img, (bag_x1 + padding, bag_y1 + padding + sc(10)), qr_img)
-        
-        # 2. Coffee Cup on the left
-        cx_c = padding + cup_w // 2 - sc(10)
-        cy_c = new_h // 2 + sc(10)
-        
-        cup_y1 = cy_c - sc(50)
-        cup_y2 = cy_c + sc(60)
-        cup_tx = sc(30)
-        cup_bx = sc(20)
-        
-        draw.polygon([(cx_c - cup_tx, cup_y1), (cx_c + cup_tx, cup_y1), 
-                      (cx_c + cup_bx, cup_y2), (cx_c - cup_bx, cup_y2)], fill=(255, 255, 255, 255))
-                      
-        draw.polygon([(cx_c - sc(26), cy_c - sc(20)), (cx_c + sc(26), cy_c - sc(20)), 
-                      (cx_c + sc(23), cy_c + sc(20)), (cx_c - sc(23), cy_c + sc(20))], fill=bg_color)
-                      
-        draw.polygon([(cx_c - cup_tx, cup_y1), (cx_c + cup_tx, cup_y1), 
-                      (cx_c + cup_bx, cup_y2), (cx_c - cup_bx, cup_y2)], outline=bg_color, width=max(1, sc(6)))
-                      
-        draw.rounded_rectangle([(cx_c - cup_tx - sc(4), cup_y1 - sc(10)), (cx_c + cup_tx + sc(4), cup_y1)], radius=sc(4), fill=bg_color)
-        draw.rectangle([(cx_c - sc(6), cup_y1 - sc(15)), (cx_c + sc(6), cup_y1 - sc(10))], fill=bg_color)
-        
-        # 3. Label text at the bottom of the bag
+
+        cx = new_w // 2
+        lx1, rx1 = padding, new_w - padding
+        lx2, rx2 = padding + bot_tap, new_w - padding - bot_tap
+        bt = max(2, int(round(border_thickness * 0.5))) if border_thickness > 0 else max(2, sc(4))
+
+        for dx in (-sc(16), sc(16)):
+            sx = cx + dx
+            pts = _cubic_pts((sx, padding + steam_h - sc(4)), (sx - sc(8), padding + steam_h * 0.55), (sx + sc(8), padding + steam_h * 0.3), (sx, padding), 14)
+            draw.line(pts, fill=(148, 163, 184, 184), width=max(2, sc(3)), joint="curve")
+
+        cup_poly = [(lx1 + sc(6), cup_top_y), (rx1 - sc(6), cup_top_y), (rx2, cup_bot_y), (lx2, cup_bot_y)]
+        draw.polygon(cup_poly, fill=(250, 245, 237, 255))
+
+        sl_y1 = int(round(cup_top_y + padding + qr_h + padding * 0.9))
+        sl_layer = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        s_draw = ImageDraw.Draw(sl_layer)
+        s_draw.rectangle([(0, sl_y1), (new_w, sl_y1 + sleeve_h)], fill=bg_color + (255,))
+        hi_col = _mix_rgb(bg_color, (255, 255, 255), 0.22)
+        s_draw.rectangle([(0, sl_y1), (new_w, sl_y1 + max(2, sc(2)))], fill=hi_col + (255,))
+        s_draw.rectangle([(0, sl_y1 + sleeve_h - max(2, sc(2))), (new_w, sl_y1 + sleeve_h)], fill=hi_col + (255,))
+        cup_mask = Image.new("L", (new_w, new_h), 0)
+        ImageDraw.Draw(cup_mask).polygon(cup_poly, fill=255)
+        new_img.paste(sl_layer, (0, 0), cup_mask)
+        draw = ImageDraw.Draw(new_img)
+
+        draw.polygon(cup_poly, outline=bg_color + (255,), width=bt)
+
+        crown_w = int(round(top_w * 0.84))
+        draw.rounded_rectangle([(cx - crown_w // 2, cup_top_y - lid_h), (cx + crown_w // 2, cup_top_y - sc(4))], radius=sc(8), corners=(True, True, False, False), fill=_shade_rgb(bg_color, -14) + (255,))
+        sip_col = _mix_rgb(_shade_rgb(bg_color, -14), (255, 255, 255), 0.38)
+        draw.rounded_rectangle([(cx + int(round(crown_w * 0.16)), cup_top_y - lid_h + sc(3)), (cx + int(round(crown_w * 0.16)) + sc(14), cup_top_y - lid_h + sc(7))], radius=sc(2), fill=sip_col + (255,))
+        draw.rounded_rectangle([(lx1 - sc(4), cup_top_y - sc(9)), (rx1 + sc(4), cup_top_y + sc(2))], radius=sc(5), fill=bg_color + (255,))
+
+        mat_pad = sc(5)
+        qr_x = (new_w - qr_w) // 2
+        qr_y = int(round(cup_top_y + padding * 0.95))
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(6), fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
         if text:
-            lbl_y1 = bag_y2 - bag_h
-            lbl_y2 = bag_y2
-            draw.rounded_rectangle([(bag_x1 + border_thickness, lbl_y1 - border_thickness//2), 
-                                    (bag_x2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=max(0, corner_radius - border_thickness), fill=bg_color)
-            
-            tx = bag_x1 + (bag_x2 - bag_x1 - tw_bag) // 2
-            ty = lbl_y1 + (bag_h - th_bag) // 2 - th_bag // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_bag)
-            
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (lx2, sl_y1, rx2, sl_y1 + sleeve_h), text, f_bag, ink + (255,))
+
         return new_img
 
     elif text_template == "food_dome":
-        dome_h = int(qr_h * 0.15)
-        new_w = qr_w + padding * 4
-        
-        # Fit font for dome label
-        max_dome_w = new_w - padding * 4
-        f_dome, tw_dome, th_dome = get_fitted_font(text, max_dome_w - sc(20), text_size)
-        label_h = th_dome + padding * 2 if text else padding * 2
-        
-        new_h = qr_h + padding * 4 + dome_h + label_h
-        
+        new_w = int(round(qr_w + padding * 5.6))
+        f_dome, _, _ = get_fitted_font(text, max(20, qr_w + padding - sc(12)), text_size)
+        font_sz_approx = getattr(f_dome, "size", text_size)
+        label_h = int(round(font_sz_approx + padding * 1.35)) if text else 0
+        knob_h = sc(24)
+        dome_rx = (new_w - padding * 2.4) / 2.0
+        dome_ry = max(float(qr_h + sc(56)), dome_rx * 0.92)
+        platter_y = int(round(padding + knob_h + dome_ry))
+        platter_h = sc(16)
+        new_h = platter_y + platter_h + (sc(10) + label_h if text else 0) + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        y_platter = new_h - padding - label_h - sc(15)
-        dome_y1 = padding + dome_h
-        dome_y2 = y_platter
-        
-        # Fill dome transparently
-        dome_img = Image.new("RGBA", (new_w, new_h), (0,0,0,0))
-        dome_draw = ImageDraw.Draw(dome_img)
-        dome_draw.chord([(padding, dome_y1), (new_w - padding, dome_y2 + sc(20))], start=180, end=360, fill=bg_color + (60,))
-        new_img = Image.alpha_composite(new_img, dome_img)
-        draw = ImageDraw.Draw(new_img)
-        
-        draw.arc([(padding, dome_y1), (new_w - padding, dome_y2 + sc(20))], start=180, end=360, fill=bg_color, width=border_thickness)
-        
-        knob_r = sc(14)
-        draw.ellipse([(new_w//2 - knob_r, dome_y1 - knob_r + sc(4)), (new_w//2 + knob_r, dome_y1 + knob_r)], fill=bg_color)
-        
-        draw.rounded_rectangle([(padding - sc(15), y_platter), (new_w - padding + sc(15), y_platter + sc(16))], radius=sc(8), fill=bg_color)
-        
-        # QR card inside
+
+        cx = new_w // 2
+        bt = max(2, int(round(border_thickness * 0.55))) if border_thickness > 0 else max(2, sc(4))
+
+        kr = sc(11)
+        draw.ellipse([cx - kr, padding + sc(12) - kr, cx + kr, padding + sc(12) + kr], fill=bg_color + (255,))
+        draw.ellipse([cx - sc(3) - sc(3.5), padding + sc(9) - sc(3.5), cx - sc(3) + sc(3.5), padding + sc(9) + sc(3.5)], fill=_mix_rgb(bg_color, (255, 255, 255), 0.35) + (255,))
+
+        dome_fill = _mix_rgb((248, 250, 252), bg_color, 0.22)
+        draw.pieslice([cx - dome_rx, platter_y - dome_ry, cx + dome_rx, platter_y + dome_ry], start=180, end=0, fill=dome_fill + (255,))
+        draw.arc([cx - dome_rx * 0.84, platter_y - dome_ry * 0.84, cx + dome_rx * 0.84, platter_y + dome_ry * 0.84], start=202, end=256, fill=(255, 255, 255, 190), width=max(sc(4), sc(7)))
+        draw.arc([cx - dome_rx, platter_y - dome_ry, cx + dome_rx, platter_y + dome_ry], start=180, end=0, fill=bg_color + (255,), width=bt)
+        draw.line([(cx - dome_rx, platter_y), (cx + dome_rx, platter_y)], fill=bg_color + (255,), width=bt)
+
+        mat_pad = sc(6)
         qr_x = (new_w - qr_w) // 2
-        qr_y = dome_y1 + (y_platter - dome_y1 - qr_h) // 2 + sc(10)
-        
-        card_p = sc(10)
-        cx1, cy1 = qr_x - card_p, qr_y - card_p
-        cx2, cy2 = qr_x + qr_w + card_p, qr_y + qr_h + card_p
-        
-        if border_thickness > 0:
-            bt_half = max(2, border_thickness // 2)
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=bg_color)
-            draw.rounded_rectangle([(cx1 + bt_half, cy1 + bt_half), (cx2 - bt_half, cy2 - bt_half)], radius=max(0, sc(12) - bt_half), fill=(255, 255, 255, 255))
-        else:
-            draw.rounded_rectangle([(cx1, cy1), (cx2, cy2)], radius=sc(12), fill=(255, 255, 255, 255))
-            
+        qr_y = platter_y - qr_h - sc(16)
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(8), fill=(255, 255, 255, 255), outline=_mix_rgb((255, 255, 255), bg_color, 0.40) + (255,), width=max(2, sc(2)))
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
-        
-        # Text label at the bottom
+
+        tray_x1 = int(round(padding * 0.6))
+        tray_w = int(round(new_w - padding * 1.2))
+        tray_x2 = tray_x1 + tray_w
+        tray_col = _shade_rgb(bg_color, -18)
+        draw.rounded_rectangle([(tray_x1, platter_y), (tray_x2, platter_y + platter_h)], radius=max(2, platter_h // 2), fill=tray_col + (255,))
+        draw.rectangle([(tray_x1 + sc(14), platter_y + sc(3)), (tray_x2 - sc(14), platter_y + sc(3) + max(2, sc(3)))], fill=_mix_rgb(tray_col, (255, 255, 255), 0.30) + (255,))
+
         if text:
-            lbl_y1 = y_platter + sc(25)
-            lbl_y2 = new_h - padding
-            draw.rounded_rectangle([(padding + sc(10), lbl_y1), (new_w - padding - sc(10), lbl_y2)], radius=sc(10), fill=bg_color)
-            
-            tx = (new_w - tw_dome) // 2
-            ty = lbl_y1 + (label_h - th_dome) // 2 - th_dome // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_dome)
-            
+            ban_w = min(tray_w - sc(16), qr_w + padding * 2)
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = platter_y + platter_h + sc(10)
+            ban_y2 = ban_y1 + label_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=min(sc(10), label_h // 2), fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_dome, ink + (255,))
+
         return new_img
 
     elif text_template == "shopping_bag":
@@ -2927,65 +2920,73 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "coffee_mug":
-        handle_w = sc(60)
-        new_w = qr_w + padding * 4 + handle_w
-        
-        # Fit font for label
-        max_label_w = qr_w + padding * 2
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
-        label_h = th_lbl + padding * 2 if text else padding * 2
-        
-        new_h = qr_h + padding * 4 + label_h
-        
+        handle_w = sc(54)
+        steam_h = sc(24)
+        mug_w = int(round(qr_w + padding * 2.6))
+        new_w = padding + mug_w + handle_w + padding
+        f_lbl, _, _ = get_fitted_font(text, max(20, mug_w - sc(16)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        label_h = int(round(font_sz_approx + padding * 1.45)) if text else sc(14)
+        mug_h = int(round(qr_h + padding * 2.2 + label_h + sc(10)))
+        new_h = padding + steam_h + mug_h + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Mug main body card
+
         mug_x1 = padding
-        mug_y1 = padding
-        mug_x2 = new_w - padding - handle_w
-        mug_y2 = new_h - padding
-        
-        # Handle (solid outer, transparent inner)
-        hx1 = mug_x2 - sc(10)
-        hx2 = new_w - padding
-        hy1 = padding + sc(80)
-        hy2 = mug_y2 - sc(80)
-        
-        draw.rounded_rectangle([(hx1, hy1), (hx2, hy2)], radius=sc(25), fill=bg_color)
-        handle_inner_x1 = hx1
-        handle_inner_x2 = max(hx1 + 4, hx2 - border_thickness - sc(10))
-        handle_inner_y1 = hy1 + border_thickness + sc(10)
-        handle_inner_y2 = max(handle_inner_y1 + 4, hy2 - border_thickness - sc(10))
-        if handle_inner_x2 > handle_inner_x1 and handle_inner_y2 > handle_inner_y1:
-            draw.rounded_rectangle([(handle_inner_x1, handle_inner_y1), (handle_inner_x2, handle_inner_y2)], radius=max(2, sc(15) - border_thickness), fill=(255, 255, 255, 0))
-        
-        # Mug body outline and white background
-        if border_thickness > 0 and mug_x2 - border_thickness > mug_x1 + border_thickness and mug_y2 - border_thickness > mug_y1 + border_thickness:
-            draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=max(2, corner_radius), fill=bg_color)
-            draw.rounded_rectangle([(mug_x1 + border_thickness, mug_y1 + border_thickness), 
-                                    (mug_x2 - border_thickness, mug_y2 - border_thickness)], 
-                                   radius=max(2, corner_radius - border_thickness), fill=(255, 255, 255, 255))
-        else:
-            draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=max(2, corner_radius), fill=(255, 255, 255, 255))
-            
-        # Paste QR
-        qr_x = mug_x1 + (mug_x2 - mug_x1 - qr_w) // 2
-        qr_y = mug_y1 + (mug_y2 - mug_y1 - label_h - qr_h) // 2 + sc(10)
-        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
-        
-        # Label banner at bottom
+        mug_y1 = padding + steam_h
+        mug_x2 = mug_x1 + mug_w
+        mug_y2 = mug_y1 + mug_h
+        mug_cx = mug_x1 + mug_w // 2
+        bt = max(2, int(round(border_thickness * 0.55))) if border_thickness > 0 else max(2, sc(4))
+
+        for dx in (-sc(18), sc(18)):
+            sx = mug_cx + dx
+            s_pts = _cubic_pts((sx, mug_y1 - sc(5)), (sx - sc(8), mug_y1 - sc(14)), (sx + sc(8), mug_y1 - sc(20)), (sx, padding), 14)
+            draw.line(s_pts, fill=(148, 163, 184, 184), width=max(2, sc(3)), joint="curve")
+
+        h_top_y = mug_y1 + mug_h * 0.24
+        h_bot_y = mug_y1 + mug_h * 0.70
+        h_mid_y = (h_top_y + h_bot_y) / 2.0
+        h_tip_x = mug_x2 + handle_w - sc(8)
+        h_pts = _cubic_pts((mug_x2 - sc(4), h_top_y), (h_tip_x, h_top_y - sc(6)), (h_tip_x, h_bot_y + sc(6)), (mug_x2 - sc(4), h_bot_y), 20)
+        draw.line(h_pts, fill=bg_color + (255,), width=max(sc(10), sc(14)), joint="curve")
+        hi_pts = _cubic_pts((mug_x2 + sc(2), h_top_y + sc(2)), (h_tip_x - sc(5), h_mid_y - sc(16)), (h_tip_x - sc(5), h_mid_y + sc(16)), (mug_x2 + sc(2), h_bot_y - sc(2)), 20)
+        draw.line(hi_pts, fill=_mix_rgb((255, 255, 255), bg_color, 0.35) + (255,), width=max(sc(3), sc(5)), joint="curve")
+
+        bot_r = min(sc(34), int(round(mug_w * 0.16)))
+        body_pts = []
+        for cx_a, cy_a, rr, a0, a1 in [
+            (mug_x2 - sc(6), mug_y1 + sc(6), sc(6), -90, 0),
+            (mug_x2 - bot_r, mug_y2 - bot_r, bot_r, 0, 90),
+            (mug_x1 + bot_r, mug_y2 - bot_r, bot_r, 90, 180),
+            (mug_x1 + sc(6), mug_y1 + sc(6), sc(6), 180, 270),
+        ]:
+            for s in range(9):
+                ang = math.radians(a0 + (a1 - a0) * (s / 8.0))
+                body_pts.append((cx_a + rr * math.cos(ang), cy_a + rr * math.sin(ang)))
+
+        mug_layer = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        m_draw = ImageDraw.Draw(mug_layer)
+        m_draw.rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], fill=(255, 255, 255, 255))
+        m_draw.rectangle([(mug_x1, mug_y1), (mug_x2, mug_y1 + sc(12))], fill=_mix_rgb((255, 255, 255), bg_color, 0.14) + (255,))
         if text:
             lbl_y1 = mug_y2 - label_h
-            lbl_y2 = mug_y2
-            draw.rounded_rectangle([(mug_x1 + border_thickness, lbl_y1 - border_thickness//2), 
-                                    (mug_x2 - border_thickness, lbl_y2 - border_thickness)], 
-                                   radius=max(0, corner_radius - border_thickness), fill=bg_color)
-            
-            tx = mug_x1 + (mug_x2 - mug_x1 - tw_lbl) // 2
-            ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            m_draw.rectangle([(mug_x1, lbl_y1), (mug_x2, mug_y2)], fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(m_draw, (mug_x1, lbl_y1, mug_x2, mug_y2 - sc(1)), text, f_lbl, ink + (255,))
+
+        mug_mask = Image.new("L", (new_w, new_h), 0)
+        ImageDraw.Draw(mug_mask).polygon(body_pts, fill=255)
+        new_img.paste(mug_layer, (0, 0), mug_mask)
+        draw = ImageDraw.Draw(new_img)
+
+        draw.line(body_pts + [body_pts[0]], fill=bg_color + (255,), width=bt, joint="curve")
+
+        qr_x = mug_cx - qr_w // 2
+        qr_y = mug_y1 + sc(14) + (mug_h - sc(14) - (label_h if text else bt) - qr_h) // 2
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
         return new_img
 
     elif text_template == "award_badge":
@@ -3408,7 +3409,7 @@ def apply_text_frame(
         deck_h = sc(30)
         deck_lip = sc(6)
         deck_flare = sc(18)
-        side_pad = max(padding * 2, deck_flare + padding)
+        side_pad = padding + deck_flare + sc(14)
         new_w = qr_w + side_pad * 2
         f_lbl, _, _ = get_fitted_font(text, qr_w + padding * 2 - sc(16), text_size)
         font_sz_approx = getattr(f_lbl, "size", text_size)
@@ -3466,54 +3467,51 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "chef_hat":
-        puff_h = sc(70)
-        new_w = qr_w + padding * 4
-        
-        # Fit font for label
-        max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
-        label_h = th_lbl + padding * 2 if text else padding * 2
-        
-        new_h = qr_h + padding * 4 + puff_h + label_h
-        
+        new_w = int(round(qr_w + padding * 4.8))
+        f_lbl, _, _ = get_fitted_font(text, max(20, qr_w + padding - sc(12)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        band_h = max(sc(42), int(round(font_sz_approx + padding * 1.45))) if text else max(sc(28), int(round(padding * 1.4)))
+        bt = max(sc(4), int(round(border_thickness * 0.6)) if border_thickness > 0 else sc(5))
+        puff_pad = sc(56)
+        cx = new_w // 2
+        crown_bot = int(round(padding + puff_pad + qr_h + padding * 1.6))
+        new_h = crown_bot + band_h + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        card_x1 = padding
-        card_y1 = padding + puff_h
-        card_x2 = new_w - padding
-        card_y2 = new_h - padding
-        
-        cy_puff = padding + sc(40)
-        bt = border_thickness if border_thickness > 0 else max(2, sc(6))
-        
-        # 1. Draw outer silhouette of chef hat puffs and base card in orange
-        draw.ellipse([(padding + sc(25), cy_puff - sc(25)), (padding + sc(105), cy_puff + sc(55))], fill=bg_color)
-        draw.ellipse([(new_w - padding - sc(105), cy_puff - sc(25)), (new_w - padding - sc(25), cy_puff + sc(55))], fill=bg_color)
-        draw.ellipse([(new_w // 2 - sc(50), padding), (new_w // 2 + sc(50), padding + sc(90))], fill=bg_color)
-        draw.rounded_rectangle([(card_x1, card_y1), (card_x2, card_y2)], radius=corner_radius, fill=bg_color)
-        
-        # 2. Draw inner white areas to merge puffs and cuff
-        draw.ellipse([(padding + sc(25) + bt, cy_puff - sc(25) + bt), (padding + sc(105) - bt, cy_puff + sc(55) - bt)], fill=(255, 255, 255, 255))
-        draw.ellipse([(new_w - padding - sc(105) + bt, cy_puff - sc(25) + bt), (new_w - padding - sc(25) - bt, cy_puff + sc(55) - bt)], fill=(255, 255, 255, 255))
-        draw.ellipse([(new_w // 2 - sc(50) + bt, padding + bt), (new_w // 2 + sc(50) - bt, padding + sc(90) - bt)], fill=(255, 255, 255, 255))
-        draw.rounded_rectangle([(card_x1 + bt, card_y1 + bt), (card_x2 - bt, card_y2 - bt)], radius=max(0, corner_radius - bt), fill=(255, 255, 255, 255))
-        
-        # Paste QR
-        qr_x = (new_w - qr_w) // 2
-        qr_y = card_y1 + (card_y2 - card_y1 - label_h - qr_h) // 2 + sc(10)
-        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
-        # Cuff text banner at bottom
+
+        cuff_w = int(round(qr_w + padding * 2.2))
+        cuff_x1 = cx - cuff_w // 2
+        cuff_x2 = cuff_x1 + cuff_w
+        crown_cy = padding + sc(56)
+        lobes = [
+            (cx - cuff_w * 0.50, crown_cy + sc(14), sc(40)),
+            (cx + cuff_w * 0.50, crown_cy + sc(14), sc(40)),
+            (cx - cuff_w * 0.26, crown_cy - sc(6), sc(44)),
+            (cx + cuff_w * 0.26, crown_cy - sc(6), sc(44)),
+            (cx, crown_cy - sc(14), sc(50)),
+        ]
+
+        for lx, ly, lr in lobes:
+            draw.ellipse([lx - lr - bt, ly - lr - bt, lx + lr + bt, ly + lr + bt], fill=bg_color + (255,))
+        draw.rectangle([(cuff_x1 - bt, crown_cy + sc(10)), (cuff_x2 + bt, crown_bot)], fill=bg_color + (255,))
+
+        for lx, ly, lr in lobes:
+            draw.ellipse([lx - lr, ly - lr, lx + lr, ly + lr], fill=(255, 255, 255, 255))
+        draw.rectangle([(cuff_x1, crown_cy + sc(10)), (cuff_x2, crown_bot)], fill=(255, 255, 255, 255))
+
+        for px in (cx - sc(38), cx, cx + sc(38)):
+            draw.line([(px, crown_cy - sc(14)), (px, crown_cy + sc(12))], fill=(203, 213, 225, 255), width=max(2, sc(2)))
+
+        new_img.paste(qr_img, (cx - qr_w // 2, crown_cy + sc(18)), qr_img)
+
+        draw.rounded_rectangle([(cuff_x1 - bt, crown_bot), (cuff_x2 + bt, crown_bot + band_h)], radius=sc(10), corners=(False, False, True, True), fill=bg_color + (255,))
+        draw.rectangle([(cuff_x1, crown_bot + sc(4)), (cuff_x2, crown_bot + sc(4) + max(2, sc(2)))], fill=_mix_rgb(bg_color, (255, 255, 255), 0.24) + (255,))
+
         if text:
-            lbl_y1 = card_y2 - label_h
-            lbl_y2 = card_y2
-            draw.rounded_rectangle([(card_x1 + bt, lbl_y1 - bt//2), (card_x2 - bt, lbl_y2 - bt)], 
-                                   radius=max(0, corner_radius - bt), fill=bg_color)
-            
-            tx = (new_w - tw_lbl) // 2
-            ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (cuff_x1, crown_bot, cuff_x2, crown_bot + band_h), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "game_console":
@@ -3805,59 +3803,64 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "pizza_slice":
-        crust_h = sc(45)
-        new_w = qr_w + padding * 4
-        
-        # Fit font for label
-        max_label_w = new_w - padding * 4
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, max_label_w - sc(20), text_size)
-        label_h = th_lbl + padding * 2 if text else padding * 2
-        
-        new_h = qr_h + padding * 4 + crust_h + label_h
-        
+        f_lbl, tw_lbl, _ = get_fitted_font(text, max(20, qr_w + padding - sc(12)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        label_h = int(round(font_sz_approx + padding * 1.35)) if text else 0
+        mat_pad = sc(6)
+        new_w = int(round(qr_w * 2.25)) + padding * 2
+        slice_half_w = (new_w - padding * 2) / 2.0
+        qr_need_half = qr_w / 2.0 + mat_pad + sc(16)
+        crust_top_y = padding + sc(14)
+        y_crust_base = crust_top_y + sc(26)
+        qr_y = int(round(y_crust_base + padding * 0.55))
+        min_tip_h = int(math.ceil(((qr_y - y_crust_base + qr_h + mat_pad) * slice_half_w) / max(12.0, slice_half_w - qr_need_half)))
+        tip_y = max(qr_y + qr_h + sc(90), y_crust_base + min_tip_h)
+        new_h = tip_y + (sc(14) + label_h if text else 0) + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Pizza triangular slice points
-        y_top = padding + crust_h
-        y_bottom = new_h - padding - label_h
-        
-        pt_tl = (padding, y_top)
-        pt_tr = (new_w - padding, y_top)
-        pt_tip = (new_w // 2, y_bottom)
-        
-        # 1. Draw yellow cheese base polygon
-        cheese_color = (255, 245, 230, 255)  # Warm yellow-white
-        draw.polygon([pt_tl, pt_tr, pt_tip], fill=cheese_color)
-        
-        # 2. Paste QR code centered on the cheese area
-        qr_x = (new_w - qr_w) // 2
-        qr_y = y_top + (y_bottom - y_top - qr_h) // 2
+
+        cx = new_w // 2
+        p_lx, p_rx = padding, new_w - padding
+
+        # Golden baked top crust arc
+        crust_top = _quad_pts((p_lx, y_crust_base), (cx, crust_top_y - sc(18)), (p_rx, y_crust_base), 18)
+        crust_bot = _quad_pts((p_rx - sc(14), y_crust_base + sc(12)), (cx, crust_top_y + sc(6)), (p_lx + sc(14), y_crust_base + sc(12)), 18)
+        crust_poly = crust_top + crust_bot
+        draw.polygon(crust_poly, fill=(217, 119, 6, 255))
+        draw.line(crust_poly + [crust_poly[0]], fill=bg_color + (255,), width=max(2, sc(3)), joint="curve")
+
+        # Melted cheese triangle wide enough to frame QR without overlap
+        cheese_top = _quad_pts((p_lx + sc(14), y_crust_base + sc(10)), (cx, crust_top_y + sc(14)), (p_rx - sc(14), y_crust_base + sc(10)), 18)
+        cheese_poly = cheese_top + [(cx, tip_y)]
+        draw.polygon(cheese_poly, fill=(254, 243, 199, 255))
+        draw.line(cheese_poly + [cheese_poly[0]], fill=(245, 158, 11, 255), width=max(2, sc(3)), joint="curve")
+
+        # Pepperoni toppings strictly outside QR box
+        for ppx, ppy, ppr in (
+            (p_lx + sc(42), y_crust_base + sc(32), sc(10)),
+            (p_rx - sc(42), y_crust_base + sc(32), sc(10)),
+            (cx - sc(14), tip_y - sc(42), sc(9)),
+            (cx + sc(14), tip_y - sc(28), sc(8)),
+        ):
+            draw.ellipse([ppx - ppr, ppy - ppr, ppx + ppr, ppy + ppr], fill=(220, 38, 38, 255))
+            gx, gy, gr = ppx - ppr * 0.25, ppy - ppr * 0.25, ppr * 0.20
+            draw.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=(252, 165, 165, 255))
+
+        qr_x = cx - qr_w // 2
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(8), fill=(255, 255, 255, 255))
         new_img.paste(qr_img, (qr_x, qr_y), qr_img)
-        
-        # 3. Draw pepperoni toppings over cheese/QR
-        draw.ellipse([new_w // 2 - sc(25), y_top + sc(45), new_w // 2 - sc(5), y_top + sc(65)], fill="#e74c3c")
-        draw.ellipse([new_w // 2 + sc(10), y_top + sc(65), new_w // 2 + sc(30), y_top + sc(85)], fill="#e74c3c")
-        draw.ellipse([new_w // 2 - sc(15), y_top + sc(105), new_w // 2 + sc(5), y_top + sc(125)], fill="#e74c3c")
-        
-        # 4. Draw outer orange outline lines OVER the QR code corners
-        bt = border_thickness if border_thickness > 0 else max(2, sc(8))
-        draw.line([pt_tl, pt_tr], fill=bg_color, width=bt + max(1, sc(4)))  # Thicker top crust
-        draw.line([pt_tr, pt_tip], fill=bg_color, width=bt)     # Right edge
-        draw.line([pt_tip, pt_tl], fill=bg_color, width=bt)     # Left edge
-        
-        # 5. Top crust label banner
+
         if text:
-            # We place the label at the bottom of the slice
-            lbl_y1 = y_bottom + sc(15)
-            lbl_y2 = lbl_y1 + label_h
-            
-            draw.rounded_rectangle([(padding + border_thickness, lbl_y1), (new_w - padding - border_thickness, lbl_y2)], radius=sc(10), fill=bg_color)
-            
-            tx = (new_w - tw_lbl) // 2
-            ty = lbl_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(new_w - padding * 2, max(tw_lbl + int(round(padding * 2.2)), qr_w + padding))
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = tip_y + sc(10)
+            ban_y2 = ban_y1 + label_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=max(1, label_h // 2), fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "thought_cloud":
@@ -3865,12 +3868,13 @@ def apply_text_frame(
         font_sz_approx = getattr(f_lbl, "size", text_size)
         label_h = int(round(font_sz_approx + padding * 1.5)) if text else 0
         bt = max(sc(4), int(round(border_thickness * 0.65)) if border_thickness > 0 else sc(6))
-        puff_pad = max(sc(34), int(round(padding * 1.9)))
-        trail_h = sc(48)
         body_w = qr_w + padding * 2
         body_h = int(round(qr_h + padding * 1.5 + (label_h + sc(10) if text else 0)))
+        max_puff_r = max(float(sc(46)), body_w * 0.25, body_h * 0.23)
+        puff_pad = int(math.ceil(max_puff_r + bt + sc(14)))
+        bot_trail_pad = max(puff_pad, sc(76))
         new_w = body_w + puff_pad * 2
-        new_h = body_h + puff_pad * 2 + trail_h
+        new_h = puff_pad + body_h + bot_trail_pad
 
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
@@ -3881,16 +3885,18 @@ def apply_text_frame(
         cloud_left = puff_pad
 
         puffs = [
-            (cx, cloud_top - sc(4), max(sc(44), body_w * 0.25)),
-            (cloud_left + body_w * 0.22, cloud_top + sc(6), max(sc(36), body_w * 0.20)),
-            (new_w - puff_pad - body_w * 0.22, cloud_top + sc(6), max(sc(36), body_w * 0.20)),
-            (cloud_left - sc(4), cloud_top + body_h * 0.26, max(sc(34), body_h * 0.19)),
-            (new_w - puff_pad + sc(4), cloud_top + body_h * 0.26, max(sc(34), body_h * 0.19)),
-            (cloud_left - sc(6), cloud_top + body_h * 0.64, max(sc(36), body_h * 0.20)),
-            (new_w - puff_pad + sc(6), cloud_top + body_h * 0.64, max(sc(36), body_h * 0.20)),
-            (cloud_left + body_w * 0.22, cloud_bot - sc(4), max(sc(34), body_w * 0.19)),
-            (new_w - puff_pad - body_w * 0.22, cloud_bot - sc(4), max(sc(34), body_w * 0.19)),
-            (cx, cloud_bot + sc(2), max(sc(38), body_w * 0.22)),
+            (cx, cloud_top - sc(4), max(sc(46), body_w * 0.25)),
+            (cloud_left + body_w * 0.20, cloud_top + sc(4), max(sc(40), body_w * 0.22)),
+            (new_w - puff_pad - body_w * 0.20, cloud_top + sc(4), max(sc(40), body_w * 0.22)),
+            (cloud_left - sc(4), cloud_top + body_h * 0.22, max(sc(38), body_h * 0.22)),
+            (new_w - puff_pad + sc(4), cloud_top + body_h * 0.22, max(sc(38), body_h * 0.22)),
+            (cloud_left - sc(8), cloud_top + body_h * 0.48, max(sc(40), body_h * 0.23)),
+            (new_w - puff_pad + sc(8), cloud_top + body_h * 0.48, max(sc(40), body_h * 0.23)),
+            (cloud_left - sc(4), cloud_top + body_h * 0.74, max(sc(38), body_h * 0.22)),
+            (new_w - puff_pad + sc(4), cloud_top + body_h * 0.74, max(sc(38), body_h * 0.22)),
+            (cloud_left + body_w * 0.22, cloud_bot - sc(4), max(sc(38), body_w * 0.21)),
+            (new_w - puff_pad - body_w * 0.22, cloud_bot - sc(4), max(sc(38), body_w * 0.21)),
+            (cx, cloud_bot + sc(2), max(sc(42), body_w * 0.23)),
         ]
 
         # Pass 1: outer cloud silhouette
@@ -4627,340 +4633,459 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "wine_glass":
-        # Wine glass silhouette
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding if th_lbl > 0 else padding
-        
-        bowl_w = qr_w + padding * 4
-        bowl_h = qr_h + padding * 2 + lbl_h
-        stem_w = padding
-        stem_h = padding * 4
-        base_w = bowl_w // 2
-        
-        new_w = bowl_w
-        new_h = bowl_h + stem_h + padding
-        
+        bowl_w = int(round(qr_w + padding * 4.2))
+        new_w = bowl_w + padding * 2
+        f_lbl, _, _ = get_fitted_font(text, max(20, bowl_w - sc(16)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        label_h = int(round(font_sz_approx + padding * 1.3)) if text else 0
+        bowl_top_y = padding
+        bowl_h = int(round(qr_h + padding * 2.8))
+        bowl_bot_y = bowl_top_y + bowl_h
+        stem_h = max(sc(42), int(round(padding * 2.2)))
+        foot_h = max(sc(14), sc(16))
+        new_h = bowl_bot_y + stem_h + foot_h + (sc(8) + label_h if text else 0) + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Wine inside the bowl (semi-transparent)
-        wine_h = int(bowl_h * 0.6)
-        draw.chord([(0, 0), (bowl_w, bowl_h * 2)], 180, 360, fill=bg_color)
-        
-        # Stem
-        draw.rectangle([(new_w // 2 - stem_w // 2, bowl_h - padding), (new_w // 2 + stem_w // 2, bowl_h + stem_h)], fill=bg_color)
-        
-        # Base
-        draw.polygon([(new_w // 2 - base_w // 2, bowl_h + stem_h + padding), 
-                      (new_w // 2 + base_w // 2, bowl_h + stem_h + padding), 
-                      (new_w // 2 + stem_w // 2, bowl_h + stem_h), 
-                      (new_w // 2 - stem_w // 2, bowl_h + stem_h)], fill=bg_color)
-        
-        # White background for QR code
-        draw.rounded_rectangle([(padding, padding + lbl_h), (new_w - padding, bowl_h - padding)], radius=corner_radius, fill=(255, 255, 255, 255))
-        
-        # Paste QR
-        new_img.paste(qr_img, (padding * 2, padding + lbl_h + padding // 2), qr_img)
-        
+
+        cx = new_w // 2
+        bt = max(2, int(round(border_thickness * 0.45))) if border_thickness > 0 else max(2, sc(4))
+        half_w = bowl_w / 2.0
+
+        bowl_pts = [(cx - half_w * 0.86, bowl_top_y), (cx + half_w * 0.86, bowl_top_y)]
+        bowl_pts += _cubic_pts((cx + half_w * 0.86, bowl_top_y), (cx + half_w * 1.04, bowl_top_y + bowl_h * 0.62), (cx + half_w * 0.65, bowl_bot_y), (cx + sc(5), bowl_bot_y), 16)[1:]
+        bowl_pts.append((cx - sc(5), bowl_bot_y))
+        bowl_pts += _cubic_pts((cx - sc(5), bowl_bot_y), (cx - half_w * 0.65, bowl_bot_y), (cx - half_w * 1.04, bowl_top_y + bowl_h * 0.62), (cx - half_w * 0.86, bowl_top_y), 16)[1:]
+
+        draw.polygon(bowl_pts, fill=(255, 255, 255, 255))
+
+        wave_y = bowl_top_y + bowl_h * 0.56
+        w_pts = _quad_pts((0, wave_y), (cx - half_w * 0.4, wave_y - sc(10)), (cx, wave_y), 10)
+        w_pts += _quad_pts((cx, wave_y), (cx + half_w * 0.4, wave_y + sc(10)), (new_w, wave_y), 10)[1:]
+        w_pts += [(new_w, bowl_bot_y + sc(10)), (0, bowl_bot_y + sc(10))]
+        w_layer = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        ImageDraw.Draw(w_layer).polygon(w_pts, fill=_mix_rgb((255, 255, 255), bg_color, 0.24) + (255,))
+        b_mask = Image.new("L", (new_w, new_h), 0)
+        ImageDraw.Draw(b_mask).polygon(bowl_pts, fill=255)
+        new_img.paste(w_layer, (0, 0), b_mask)
+        draw = ImageDraw.Draw(new_img)
+
+        draw.line(bowl_pts + [bowl_pts[0]], fill=bg_color + (255,), width=bt, joint="curve")
+
+        stem_w = max(sc(8), sc(10))
+        foot_y = bowl_bot_y + stem_h
+        draw.rectangle([(cx - stem_w // 2, bowl_bot_y - sc(2)), (cx + stem_w // 2, foot_y + sc(2))], fill=bg_color + (255,))
+
+        foot_w = int(round(bowl_w * 0.58))
+        draw.ellipse([cx - foot_w // 2, foot_y, cx + foot_w // 2, foot_y + foot_h], fill=bg_color + (255,))
+
+        mat_pad = sc(5)
+        qr_x = cx - qr_w // 2
+        qr_y = int(round(bowl_top_y + padding * 0.85))
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(6), fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
         if text:
-            tx = (new_w - tw_lbl) // 2
-            ty = padding
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(new_w - padding * 2, max(qr_w + padding, foot_w + padding))
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = foot_y + foot_h + sc(6)
+            ban_y2 = ban_y1 + label_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=min(sc(10), label_h // 2), fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "burger_shape":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding if th_lbl > 0 else padding
-        
-        bun_top_h = lbl_h + padding * 2
-        bun_bottom_h = padding * 3
-        patty_h = padding
-        lettuce_h = padding // 2
-        
-        new_w = qr_w + padding * 4
-        qr_area_h = qr_h + padding * 2
-        new_h = bun_top_h + lettuce_h + patty_h + qr_area_h + bun_bottom_h
-        
+        new_w = int(round(qr_w + padding * 5.2))
+        bun_w = new_w - padding * 2
+        f_lbl, _, _ = get_fitted_font(text, max(20, bun_w - sc(24)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        bun_top_h = sc(56)
+        let_h = sc(16)
+        qr_wrap_h = int(round(qr_h + padding * 1.1))
+        patty_h = sc(20)
+        bun_bot_h = max(sc(42), int(round(font_sz_approx + padding * 1.4))) if text else sc(34)
+        new_h = padding + bun_top_h + let_h + qr_wrap_h + patty_h + bun_bot_h + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Top Bun (semi ellipse)
-        draw.chord([(0, 0), (new_w, bun_top_h * 2)], 180, 360, fill=bg_color)
-        
-        # Lettuce (zig zag)
-        ly = bun_top_h
-        draw.rectangle([(padding // 2, ly), (new_w - padding // 2, ly + lettuce_h)], fill=(max(0, hex_to_rgb(bg_color)[0]-40), min(255, hex_to_rgb(bg_color)[1]+40), max(0, hex_to_rgb(bg_color)[2]-40), 255))
-        
-        # Patty
-        py = ly + lettuce_h
-        draw.rounded_rectangle([(padding, py), (new_w - padding, py + patty_h)], radius=patty_h//2, fill=(max(0, hex_to_rgb(bg_color)[0]-80), max(0, hex_to_rgb(bg_color)[1]-80), max(0, hex_to_rgb(bg_color)[2]-80), 255))
-        
-        # White QR Area
-        qy = py + patty_h
-        draw.rectangle([(padding * 2, qy), (new_w - padding * 2, qy + qr_area_h)], fill=(255, 255, 255, 255))
-        new_img.paste(qr_img, (padding * 2, qy + padding), qr_img)
-        
-        # Bottom Bun
-        by = qy + qr_area_h
-        draw.rounded_rectangle([(padding, by), (new_w - padding, by + bun_bottom_h)], radius=corner_radius, fill=bg_color)
-        
+
+        cx = new_w // 2
+        bun_x1 = padding
+        bun_x2 = bun_x1 + bun_w
+        bun_top_y = padding + bun_top_h
+
+        # Domed brioche top bun + sesame seeds
+        draw.pieslice([bun_x1, bun_top_y - bun_top_h, bun_x2, bun_top_y + bun_top_h], start=180, end=0, fill=bg_color + (255,))
+        seed_col = _mix_rgb(bg_color, (255, 255, 255), 0.72) + (255,)
+        for dx, dy in ((-sc(46), -sc(18)), (-sc(14), -sc(36)), (sc(18), -sc(32)), (sc(48), -sc(18)), (0, -sc(16))):
+            sx_c, sy_c = cx + dx, bun_top_y + dy
+            draw.ellipse([sx_c - sc(5), sy_c - sc(2.8), sx_c + sc(5), sy_c + sc(2.8)], fill=seed_col)
+
+        # Wavy fresh green lettuce
+        let_pts = [(bun_x1 - sc(6), bun_top_y + let_h * 0.45)]
+        waves = 6
+        seg_w = (bun_w + sc(12)) / float(waves)
+        for i in range(waves):
+            wx = bun_x1 - sc(6) + (i + 0.5) * seg_w
+            nx = bun_x1 - sc(6) + (i + 1.0) * seg_w
+            let_pts += _quad_pts(let_pts[-1], (wx, bun_top_y + let_h * 1.45), (nx, bun_top_y + let_h * 0.45), 6)[1:]
+        let_pts += [(bun_x2 + sc(6), bun_top_y), (bun_x1 - sc(6), bun_top_y)]
+        draw.polygon(let_pts, fill=(34, 197, 94, 255))
+
+        wrap_y1 = bun_top_y + sc(10)
+        wrap_y2 = wrap_y1 + qr_wrap_h
+        draw.polygon([(bun_x1 + sc(6), wrap_y1), (bun_x1 + sc(32), wrap_y1), (bun_x1 + sc(16), wrap_y1 + sc(22))], fill=(250, 204, 21, 255))
+        draw.polygon([(bun_x2 - sc(6), wrap_y1), (bun_x2 - sc(32), wrap_y1), (bun_x2 - sc(16), wrap_y1 + sc(22))], fill=(250, 204, 21, 255))
+
+        wrap_w = qr_w + sc(20)
+        draw.rounded_rectangle([(cx - wrap_w // 2, wrap_y1), (cx + wrap_w // 2, wrap_y2)], radius=sc(10), fill=(255, 255, 255, 255), outline=_mix_rgb((255, 255, 255), bg_color, 0.35) + (255,), width=max(2, sc(2)))
+        new_img.paste(qr_img, (cx - qr_w // 2, wrap_y1 + (qr_wrap_h - qr_h) // 2), qr_img)
+
+        pat_y1 = wrap_y2 - sc(4)
+        draw.rounded_rectangle([(bun_x1 - sc(6), pat_y1), (bun_x2 + sc(6), pat_y1 + patty_h)], radius=max(2, patty_h // 2), fill=_shade_rgb(bg_color, -48) + (255,))
+
+        bot_y1 = pat_y1 + patty_h - sc(2)
+        bot_y2 = bot_y1 + bun_bot_h
+        draw.rounded_rectangle([(bun_x1, bot_y1), (bun_x2, bot_y2)], radius=sc(22), corners=(False, False, True, True), fill=bg_color + (255,))
+        draw.rounded_rectangle([(bun_x1, bot_y1), (bun_x2, bot_y1 + sc(12))], radius=sc(6), corners=(True, True, False, False), fill=bg_color + (255,))
+
         if text:
-            tx = (new_w - tw_lbl) // 2
-            ty = bun_top_h - lbl_h - padding // 2
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (bun_x1, bot_y1, bun_x2, bot_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "plate_fork_knife":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w * 1.5, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding * 2 if th_lbl > 0 else padding * 2
-        
-        plate_d = max(qr_w + padding * 4, qr_h + padding * 4)
-        utensil_w = padding * 2
-        
-        new_w = plate_d + utensil_w * 2 + padding * 2
-        new_h = plate_d + lbl_h + padding
-        
+        diag = math.hypot(qr_w, qr_h)
+        clearance = max(sc(10), int(round(padding * 0.5)))
+        r_well = int(math.ceil(diag / 2.0 + clearance))
+        rim_w = max(sc(16), int(round(padding * 0.9)))
+        r_plate = r_well + rim_w
+        plate_d = r_plate * 2
+        ut_w = max(sc(34), int(round(padding * 1.9)))
+        ut_gap = sc(10)
+        f_lbl, tw_lbl, _ = get_fitted_font(text, plate_d - sc(16), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        lbl_h = int(round(font_sz_approx + padding * 1.35)) if text else 0
+        new_w = padding + ut_w + ut_gap + plate_d + ut_gap + ut_w + padding
+        new_h = padding + plate_d + (sc(12) + lbl_h if text else 0) + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Banner at top
-        banner_y1 = 0
-        banner_y2 = lbl_h
-        draw.rounded_rectangle([(new_w // 2 - tw_lbl // 2 - padding, banner_y1), (new_w // 2 + tw_lbl // 2 + padding, banner_y2)], radius=corner_radius, fill=bg_color)
-        
-        # Plate
-        px1 = utensil_w + padding
-        py1 = lbl_h + padding
-        px2 = px1 + plate_d
-        py2 = py1 + plate_d
-        draw.ellipse([(px1, py1), (px2, py2)], fill=bg_color)
-        draw.ellipse([(px1 + padding, py1 + padding), (px2 - padding, py2 - padding)], fill=(255,255,255,255))
-        
-        # Paste QR
-        new_img.paste(qr_img, (px1 + (plate_d - qr_w) // 2, py1 + (plate_d - qr_h) // 2), qr_img)
-        
-        # Fork (left)
-        fx = padding // 2
-        fy1 = py1 + padding
-        fy2 = py2 - padding
-        draw.rectangle([(fx + utensil_w // 2 - 2, fy1 + utensil_w), (fx + utensil_w // 2 + 2, fy2)], fill=bg_color) # handle
-        draw.rectangle([(fx, fy1), (fx + utensil_w, fy1 + utensil_w)], fill=bg_color) # head
-        
-        # Knife (right)
-        kx = px2 + padding // 2
-        ky1 = py1 + padding
-        ky2 = py2 - padding
-        draw.rectangle([(kx + utensil_w // 2 - 2, ky1 + utensil_w), (kx + utensil_w // 2 + 2, ky2)], fill=bg_color) # handle
-        draw.polygon([(kx + utensil_w // 2, ky1), (kx + utensil_w, ky1 + utensil_w), (kx + utensil_w // 2, ky1 + utensil_w)], fill=bg_color) # blade
-        
+
+        pcx = new_w // 2
+        pcy = padding + r_plate
+
+        draw.ellipse([pcx - r_plate, pcy + sc(4) - r_plate, pcx + r_plate, pcy + sc(4) + r_plate], fill=(15, 23, 42, 36))
+        draw.ellipse([pcx - r_plate, pcy - r_plate, pcx + r_plate, pcy + r_plate], fill=(255, 255, 255, 255), outline=bg_color + (255,), width=max(2, sc(3)))
+        mid_r = r_well + int(round(rim_w * 0.45))
+        draw.ellipse([pcx - mid_r, pcy - mid_r, pcx + mid_r, pcy + mid_r], outline=_mix_rgb((255, 255, 255), bg_color, 0.35) + (255,), width=max(2, sc(2)))
+        draw.ellipse([pcx - r_well, pcy - r_well, pcx + r_well, pcy + r_well], fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (pcx - qr_w // 2, pcy - qr_h // 2), qr_img)
+
+        # 4-tine fork on left
+        f_cx = padding + ut_w // 2
+        ut_top = int(round(pcy - r_plate * 0.72))
+        ut_bot = int(round(pcy + r_plate * 0.72))
+        tine_bot = ut_top + sc(42)
+        draw.rounded_rectangle([(f_cx - sc(4), tine_bot - sc(4)), (f_cx + sc(4), ut_bot)], radius=sc(4), fill=bg_color + (255,))
+        draw.rounded_rectangle([(f_cx - sc(11), tine_bot - sc(10)), (f_cx + sc(11), tine_bot + sc(2))], radius=sc(5), fill=bg_color + (255,))
+        t_lw = max(2, sc(3))
+        for dx in (-sc(9), -sc(3), sc(3), sc(9)):
+            draw.line([(f_cx + dx, ut_top), (f_cx + dx, tine_bot - sc(4))], fill=bg_color + (255,), width=t_lw)
+
+        # Curved dinner knife on right
+        k_cx = new_w - padding - ut_w // 2
+        blade_mid = pcy + sc(10)
+        draw.rounded_rectangle([(k_cx - sc(4), blade_mid - sc(6)), (k_cx + sc(5), ut_bot)], radius=sc(4), fill=bg_color + (255,))
+        knife_pts = [(k_cx - sc(4), blade_mid), (k_cx + sc(5), blade_mid), (k_cx + sc(5), ut_top + sc(16))]
+        knife_pts += _quad_pts((k_cx + sc(5), ut_top + sc(16)), (k_cx + sc(5), ut_top), (k_cx - sc(4), ut_top + sc(6)), 10)[1:]
+        draw.polygon(knife_pts, fill=bg_color + (255,))
+
         if text:
-            tx = (new_w - tw_lbl) // 2
-            ty = (lbl_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(new_w - padding * 2, max(tw_lbl + int(round(padding * 2.2)), int(round(plate_d * 0.78))))
+            ban_x1 = pcx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = pcy + r_plate + sc(12)
+            ban_y2 = ban_y1 + lbl_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=max(1, lbl_h // 2), fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "coffee_bean":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding * 2 if th_lbl > 0 else padding * 2
-        
-        new_w = int((qr_w + padding * 4) * 1.2)
-        new_h = int((qr_h + lbl_h + padding * 6) * 1.2)
-        
+        f_lbl, tw_lbl, _ = get_fitted_font(text, qr_w, text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        lbl_h = int(round(font_sz_approx + padding * 1.45)) if text else 0
+        bean_w = int(round(qr_w + padding * 5.2))
+        bean_h = int(round(qr_h + padding * 5.8 + lbl_h))
+        new_w = bean_w + padding * 2
+        new_h = bean_h + padding * 2
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Large Bean Oval
-        draw.ellipse([(0, 0), (new_w, new_h)], fill=bg_color)
-        
-        # Crease
-        draw.rectangle([(new_w // 2 - padding // 2, 0), (new_w // 2 + padding // 2, new_h)], fill=(255, 255, 255, 80))
-        
-        # White QR base
-        qx1 = (new_w - qr_w) // 2 - padding
-        qy1 = (new_h - qr_h - lbl_h) // 2 - padding
-        qx2 = qx1 + qr_w + padding * 2
-        qy2 = qy1 + qr_h + padding * 2
-        draw.rounded_rectangle([(qx1, qy1), (qx2, qy2)], radius=corner_radius, fill=(255, 255, 255, 255))
-        
-        # Paste QR
-        new_img.paste(qr_img, (qx1 + padding, qy1 + padding), qr_img)
-        
+
+        cx = new_w / 2.0
+        cy = new_h / 2.0
+        rx = bean_w / 2.0
+        ry = bean_h / 2.0
+
+        draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=_shade_rgb(bg_color, -24) + (255,))
+        draw.ellipse([cx - rx + sc(8), cy - ry + sc(8), cx + rx - sc(8), cy + ry - sc(8)], fill=bg_color + (255,))
+
+        crease_pts = _cubic_pts((cx - sc(8), cy - ry + sc(16)), (cx + sc(26), cy - ry * 0.35), (cx - sc(26), cy + ry * 0.35), (cx + sc(8), cy + ry - sc(16)), 24)
+        draw.line(crease_pts, fill=_shade_rgb(bg_color, -55) + (255,), width=max(sc(8), sc(11)), joint="curve")
+
+        mat_pad = sc(10)
+        qr_x = int(cx - qr_w // 2)
+        qr_y = int(cy - (qr_h + (lbl_h + sc(10) if text else 0)) // 2)
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(12), fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
         if text:
-            tx = (new_w - tw_lbl) // 2
-            ty = qy2 + padding
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(bean_w - padding * 2, max(tw_lbl + int(round(padding * 2.2)), qr_w + sc(12)))
+            ban_x1 = int(cx - ban_w // 2)
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = qr_y + qr_h + mat_pad + sc(10)
+            ban_y2 = ban_y1 + lbl_h
+            pill_bg = _shade_rgb(bg_color, -18)
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=max(1, lbl_h // 2), fill=pill_bg + (255,), outline=(255, 255, 255, 255), width=max(2, sc(2)))
+            ink = _ensure_readable_ink(text_rgba, pill_bg)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "sushi_roll":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding * 2 if th_lbl > 0 else padding * 2
-        
-        new_w = qr_w + padding * 6
-        new_h = qr_h + padding * 6 + lbl_h
-        
+        f_lbl, tw_lbl, _ = get_fitted_font(text, qr_w + padding, text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        lbl_h = int(round(font_sz_approx + padding * 1.45)) if text else 0
+        nori_thick = sc(14)
+        rice_pad = sc(18)
+        body_w = qr_w + (nori_thick + rice_pad) * 2
+        body_h = qr_h + (nori_thick + rice_pad) * 2
+        top_chop_h = sc(24)
+        new_w = body_w + padding * 2
+        new_h = padding + top_chop_h + body_h + (sc(14) + lbl_h if text else 0) + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Nori Border (Dark seaweed)
-        nori_r = max(corner_radius, 40)
-        draw.rounded_rectangle([(0, 0), (new_w, new_h - lbl_h)], radius=nori_r, fill=(20, 30, 20, 255))
-        
-        # Rice (White area)
-        rice_x1 = padding
-        rice_y1 = padding
-        rice_x2 = max(rice_x1 + 4, new_w - padding)
-        rice_y2 = max(rice_y1 + 4, new_h - lbl_h - padding)
-        draw.rounded_rectangle([(rice_x1, rice_y1), (rice_x2, rice_y2)], radius=max(2, nori_r - padding), fill=(255, 255, 255, 255))
-        
-        # Filling Accents (Salmon/Avocado squares around QR)
-        accent_s = padding * 1.5
-        draw.rounded_rectangle([(padding * 2, padding * 2), (padding * 2 + accent_s, padding * 2 + accent_s)], radius=4, fill=(255, 127, 80, 255)) # Salmon
-        draw.rounded_rectangle([(new_w - padding * 2 - accent_s, padding * 2), (new_w - padding * 2, padding * 2 + accent_s)], radius=4, fill=(173, 255, 47, 255)) # Avocado
-        
-        # Paste QR centered in rice
-        qx = (new_w - qr_w) // 2
-        qy = (new_h - lbl_h - qr_h) // 2
-        new_img.paste(qr_img, (qx, qy), qr_img)
-        
-        # Soy Sauce / Tag below
-        tag_y1 = new_h - lbl_h - padding
-        tag_y2 = new_h
-        tag_x1 = (new_w - tw_lbl - padding * 2) // 2
-        tag_x2 = tag_x1 + tw_lbl + padding * 2
-        draw.rounded_rectangle([(tag_x1, tag_y1), (tag_x2, tag_y2)], radius=8, fill=bg_color)
-        
+
+        cx = new_w // 2
+        bx, by = padding, padding + top_chop_h
+        nori_r = max(sc(28), corner_radius * 2)
+
+        # Pair of tapered wooden chopsticks above roll
+        draw.polygon([(bx + sc(16), padding + sc(5)), (bx + body_w - sc(8), padding), (bx + body_w - sc(8), padding + sc(6)), (bx + sc(16), padding + sc(8))], fill=(146, 64, 14, 255))
+        draw.polygon([(bx + sc(16), padding + sc(13)), (bx + body_w - sc(8), padding + sc(10)), (bx + body_w - sc(8), padding + sc(16)), (bx + sc(16), padding + sc(16))], fill=(180, 83, 9, 255))
+
+        draw.rounded_rectangle([(bx, by), (bx + body_w, by + body_h)], radius=nori_r, fill=(24, 36, 27, 255))
+        rice_r = max(sc(14), nori_r - nori_thick)
+        draw.rounded_rectangle([(bx + nori_thick, by + nori_thick), (bx + body_w - nori_thick, by + body_h - nori_thick)], radius=rice_r, fill=(255, 255, 255, 255))
+
+        strip_w = sc(8)
+        strip_h = sc(44)
+        sy_top = by + body_h // 2 - strip_h // 2
+        draw.rounded_rectangle([(bx + nori_thick + sc(5), sy_top), (bx + nori_thick + sc(5) + strip_w, sy_top + strip_h)], radius=max(1, strip_w // 2), fill=(251, 113, 133, 255))
+        draw.rounded_rectangle([(bx + body_w - nori_thick - sc(5) - strip_w, sy_top), (bx + body_w - nori_thick - sc(5), sy_top + strip_h)], radius=max(1, strip_w // 2), fill=(132, 204, 22, 255))
+
+        new_img.paste(qr_img, (bx + nori_thick + rice_pad, by + nori_thick + rice_pad), qr_img)
+
         if text:
-            tx = (new_w - tw_lbl) // 2
-            ty = tag_y1 + (lbl_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(body_w, max(tw_lbl + int(round(padding * 2.2)), qr_w + padding))
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = by + body_h + sc(14)
+            ban_y2 = ban_y1 + lbl_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=sc(10), fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
 
     elif text_template == "ice_cream_cone":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding * 2 if th_lbl > 0 else padding * 2
-        
-        scoop_d = max(qr_w, qr_h) + padding * 4
-        cone_h = qr_h * 1.5
-        
-        new_w = scoop_d
-        new_h = scoop_d + int(cone_h)
-        
+        diag = math.hypot(qr_w, qr_h)
+        clearance = max(sc(10), int(round(padding * 0.55)))
+        r_inner = int(math.ceil(diag / 2.0 + clearance))
+        ring_w = max(sc(10), int(round(border_thickness * 0.9)))
+        r_outer = r_inner + ring_w
+        f_lbl, tw_lbl, _ = get_fitted_font(text, int(round(r_outer * 1.4)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        lbl_h = int(round(font_sz_approx + padding * 1.3)) if text else 0
+        cone_h = int(round(r_outer * 1.25))
+        new_w = (r_outer + padding) * 2
+        cx = new_w // 2
+        cy = padding + r_outer
+        cone_top_y = cy + r_outer - sc(10)
+        new_h = cone_top_y + cone_h + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Cone (Triangle)
-        cx1 = padding
-        cy1 = scoop_d - padding * 2
-        cx2 = new_w - padding
-        cy2 = cy1
-        cx3 = new_w // 2
-        cy3 = new_h
-        draw.polygon([(cx1, cy1), (cx2, cy2), (cx3, cy3)], fill=(210, 180, 140, 255)) # Tan cone color
-        
-        # Scoop (Circle)
-        draw.ellipse([(0, 0), (scoop_d, scoop_d)], fill=bg_color)
-        draw.ellipse([(padding, padding), (scoop_d - padding, scoop_d - padding)], fill=(255, 255, 255, 255))
-        
-        # Paste QR
-        new_img.paste(qr_img, ((new_w - qr_w) // 2, (scoop_d - qr_h) // 2), qr_img)
-        
-        # Text on banner across the intersection
+
+        cone_half = r_outer * 0.72
+        cone_bot_y = new_h - padding
+        cone_poly = [(cx - cone_half, cone_top_y), (cx + cone_half, cone_top_y), (cx, cone_bot_y)]
+
+        cone_layer = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        cl_draw = ImageDraw.Draw(cone_layer)
+        cl_draw.polygon(cone_poly, fill=(245, 158, 11, 255))
+        step_x = max(6, sc(20))
+        for x in range(int(cx - cone_half * 2), int(cx + cone_half * 2) + step_x, step_x):
+            cl_draw.line([(x, cone_top_y - sc(10)), (x + cone_h, cone_bot_y + sc(10))], fill=(180, 83, 9, 255), width=max(2, sc(2)))
+            cl_draw.line([(x, cone_top_y - sc(10)), (x - cone_h, cone_bot_y + sc(10))], fill=(180, 83, 9, 255), width=max(2, sc(2)))
+
+        cone_mask = Image.new("L", (new_w, new_h), 0)
+        ImageDraw.Draw(cone_mask).polygon(cone_poly, fill=255)
+        new_img.paste(cone_layer, (0, 0), cone_mask)
+        draw = ImageDraw.Draw(new_img)
+
+        draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], fill=bg_color + (255,))
+        dollops = 5
+        dol_span = cone_half * 1.9
+        dol_r = max(sc(14), dol_span / (dollops * 1.8))
+        for i in range(dollops):
+            dx = cx - dol_span / 2.0 + dol_span * (i / float(dollops - 1))
+            dy_d = cone_top_y - sc(2)
+            draw.ellipse([dx - dol_r, dy_d - dol_r, dx + dol_r, dy_d + dol_r], fill=bg_color + (255,))
+
+        draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (cx - qr_w // 2, cy - qr_h // 2), qr_img)
+
         if text:
-            ban_y1 = scoop_d - lbl_h // 2
+            ban_w = min(new_w - padding * 2, max(tw_lbl + int(round(padding * 2.2)), int(round(r_outer * 1.15))))
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = cone_top_y - int(round(lbl_h * 0.45))
             ban_y2 = ban_y1 + lbl_h
-            draw.rounded_rectangle([(0, ban_y1), (new_w, ban_y2)], radius=8, fill=bg_color)
-            tx = (new_w - tw_lbl) // 2
-            ty = ban_y1 + (lbl_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=max(1, lbl_h // 2), fill=bg_color + (255,), outline=(255, 255, 255, 255), width=max(2, sc(2)))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "tea_pot":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding * 2 if th_lbl > 0 else padding * 2
-        
-        pot_w = qr_w + padding * 4
-        pot_h = qr_h + padding * 4
-        spout_w = padding * 3
-        handle_w = padding * 3
-        
-        new_w = pot_w + spout_w + handle_w
-        new_h = pot_h + padding * 2 + (lbl_h if text else 0)
-        
+        diag = math.hypot(qr_w, qr_h)
+        r_inner = int(math.ceil(diag / 2.0 + max(sc(10), int(round(padding * 0.55)))))
+        ring_w = max(sc(12), int(round(border_thickness * 1.1)))
+        r_outer = r_inner + ring_w
+        handle_w = max(sc(58), int(round(padding * 2.8)))
+        spout_w = max(sc(62), int(round(padding * 3.0)))
+        lid_h = sc(32)
+        f_lbl, tw_lbl, _ = get_fitted_font(text, int(round(r_outer * 1.5)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        lbl_h = int(round(font_sz_approx + padding * 1.35)) if text else 0
+        new_w = padding + handle_w + r_outer * 2 + spout_w + padding
+        cx = padding + handle_w + r_outer
+        cy = padding + lid_h + r_outer
+        new_h = cy + r_outer + (sc(10) + lbl_h if text else 0) + padding
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Handle (left)
-        draw.ellipse([(0, pot_h // 3), (handle_w * 2, pot_h)], outline=bg_color, width=padding)
-        
-        # Spout (right)
-        draw.polygon([(handle_w + pot_w - padding, pot_h // 2), 
-                      (new_w, pot_h // 3), 
-                      (new_w - padding, pot_h // 3 + padding), 
-                      (handle_w + pot_w - padding, pot_h // 2 + padding * 2)], fill=bg_color)
-        
-        # Pot Body
-        draw.ellipse([(handle_w, padding * 2), (handle_w + pot_w, pot_h + padding * 2)], fill=bg_color)
-        draw.ellipse([(handle_w + padding, padding * 3), (handle_w + pot_w - padding, pot_h + padding)], fill=(255, 255, 255, 255))
-        
-        # Lid
-        draw.chord([(handle_w + pot_w // 4, 0), (handle_w + pot_w - pot_w // 4, padding * 4)], 180, 360, fill=bg_color)
-        
-        # Paste QR
-        new_img.paste(qr_img, (handle_w + padding * 2, padding * 4), qr_img)
-        
+
+        h_pts = _cubic_pts(
+            (cx - r_outer * 0.78, cy - r_outer * 0.45),
+            (padding + sc(16), cy - r_outer * 0.58),
+            (padding + sc(16), cy + r_outer * 0.58),
+            (cx - r_outer * 0.78, cy + r_outer * 0.45),
+            20,
+        )
+        draw.line(h_pts, fill=bg_color + (255,), width=max(sc(11), sc(14)), joint="curve")
+
+        sp_tip_x = new_w - padding - sc(6)
+        sp_tip_y = cy - r_outer * 0.52
+        sp_pts = _cubic_pts(
+            (cx + r_outer * 0.72, cy + r_outer * 0.30),
+            (cx + r_outer + sc(26), cy + r_outer * 0.16),
+            (sp_tip_x - sc(10), sp_tip_y + sc(28)),
+            (sp_tip_x, sp_tip_y),
+            16,
+        )
+        sp_pts.append((sp_tip_x - sc(14), sp_tip_y - sc(5)))
+        sp_pts += _cubic_pts(
+            (sp_tip_x - sc(14), sp_tip_y - sc(5)),
+            (sp_tip_x - sc(24), sp_tip_y + sc(18)),
+            (cx + r_outer + sc(12), cy - r_outer * 0.16),
+            (cx + r_outer * 0.74, cy - r_outer * 0.24),
+            16,
+        )[1:]
+        draw.polygon(sp_pts, fill=bg_color + (255,))
+
+        lid_rx = int(round(r_outer * 0.56))
+        draw.pieslice([cx - lid_rx, cy - r_outer + sc(6) - sc(18), cx + lid_rx, cy - r_outer + sc(6) + sc(18)], start=180, end=0, fill=_shade_rgb(bg_color, -18) + (255,))
+        draw.ellipse([cx - sc(8), cy - r_outer - sc(22), cx + sc(8), cy - r_outer - sc(6)], fill=bg_color + (255,))
+
+        draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], fill=bg_color + (255,))
+        acc_col = _mix_rgb((255, 255, 255), bg_color, 0.22)
+        draw.ellipse([cx - r_inner - sc(3), cy - r_inner - sc(3), cx + r_inner + sc(3), cy + r_inner + sc(3)], fill=acc_col + (255,))
+        draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], fill=(255, 255, 255, 255))
+
+        new_img.paste(qr_img, (cx - qr_w // 2, cy - qr_h // 2), qr_img)
+
         if text:
-            # Banner below teapot
-            by1 = pot_h + padding
-            by2 = by1 + lbl_h
-            draw.rounded_rectangle([(handle_w + padding, by1), (handle_w + pot_w - padding, by2)], radius=10, fill=bg_color)
-            tx = handle_w + (pot_w - tw_lbl) // 2
-            ty = by1 + (lbl_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(new_w - padding * 2, max(tw_lbl + int(round(padding * 2.2)), int(round(r_outer * 1.25))))
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = cy + r_outer - int(round(lbl_h * 0.35))
+            ban_y2 = ban_y1 + lbl_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=max(1, lbl_h // 2), fill=bg_color + (255,), outline=(255, 255, 255, 255), width=max(2, sc(2)))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
     elif text_template == "hot_soup_bowl":
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, qr_w, text_size) if text else (None, 0, 0)
-        lbl_h = th_lbl + padding * 2 if th_lbl > 0 else padding * 2
-        
-        bowl_w = qr_w + padding * 6
-        bowl_h = qr_h + padding * 4
-        steam_h = padding * 3
-        
-        new_w = bowl_w
-        new_h = bowl_h + steam_h + lbl_h
-        
+        bowl_w = int(round(qr_w + padding * 6.8))
+        new_w = bowl_w + padding * 2
+        f_lbl, _, _ = get_fitted_font(text, max(20, qr_w + padding - sc(12)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        lbl_h = int(round(font_sz_approx + padding * 1.35)) if text else 0
+        steam_h = sc(34)
+        rim_y = padding + steam_h
+        bowl_rx = bowl_w / 2.0
+        bowl_ry = max(float(qr_h + sc(66)), bowl_rx * 0.90)
+        foot_h = sc(14)
+        new_h = int(round(rim_y + bowl_ry + foot_h + (sc(10) + lbl_h if text else 0) + padding))
+
         new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        # Steam lines
-        for i in range(3):
-            sx = new_w // 2 + (i - 1) * padding * 2
-            draw.line([(sx, 0), (sx + padding, steam_h // 2), (sx, steam_h)], fill=(200, 200, 200, 200), width=padding//2)
-            
-        # Bowl (Chord)
-        draw.chord([(0, steam_h - bowl_h + padding * 2), (bowl_w, steam_h + bowl_h)], 0, 180, fill=bg_color)
-        draw.chord([(padding, steam_h - bowl_h + padding * 3), (bowl_w - padding, steam_h + bowl_h - padding)], 0, 180, fill=(255, 255, 255, 255))
-        
-        # Paste QR
-        new_img.paste(qr_img, ((new_w - qr_w) // 2, steam_h + padding * 2), qr_img)
-        
+
+        cx = new_w // 2
+
+        draw.line([(cx - sc(26), rim_y - sc(14)), (new_w - padding, rim_y - sc(24))], fill=(146, 64, 14, 255), width=max(2, sc(4)))
+        draw.line([(cx - sc(22), rim_y - sc(6)), (new_w - padding, rim_y - sc(12))], fill=(180, 83, 9, 255), width=max(2, sc(4)))
+
+        for dx in (-sc(38), 0, sc(38)):
+            sx = cx + dx
+            s_pts = _cubic_pts((sx, rim_y - sc(4)), (sx - sc(9), rim_y - steam_h * 0.45), (sx + sc(9), rim_y - steam_h * 0.70), (sx, padding), 14)
+            draw.line(s_pts, fill=(148, 163, 184, 184), width=max(2, sc(3)), joint="curve")
+
+        foot_rx = int(round(bowl_rx * 0.42))
+        foot_y = int(round(rim_y + bowl_ry))
+        draw.rounded_rectangle([(cx - foot_rx, foot_y - sc(6)), (cx + foot_rx, foot_y + foot_h)], radius=sc(5), fill=_shade_rgb(bg_color, -26) + (255,))
+        draw.pieslice([cx - bowl_rx, rim_y - bowl_ry, cx + bowl_rx, rim_y + bowl_ry], start=0, end=180, fill=bg_color + (255,))
+
+        draw.rounded_rectangle([(cx - bowl_rx, rim_y - sc(4)), (cx + bowl_rx, rim_y + sc(4))], radius=sc(4), fill=(255, 255, 255, 255), outline=bg_color + (255,), width=max(2, sc(2)))
+
+        mat_pad = sc(6)
+        qr_x = cx - qr_w // 2
+        qr_y = rim_y + sc(14)
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(8), fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
         if text:
-            # Banner below bowl
-            by1 = steam_h + bowl_h - padding * 2
-            by2 = by1 + lbl_h
-            draw.rounded_rectangle([(padding * 2, by1), (new_w - padding * 2, by2)], radius=10, fill=bg_color)
-            tx = (new_w - tw_lbl) // 2
-            ty = by1 + (lbl_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
+            ban_w = min(new_w - padding * 2, max(qr_w + padding, int(round(bowl_rx * 1.15))))
+            ban_x1 = cx - ban_w // 2
+            ban_x2 = ban_x1 + ban_w
+            ban_y1 = foot_y + foot_h + sc(6)
+            ban_y2 = ban_y1 + lbl_h
+            draw.rounded_rectangle([(ban_x1, ban_y1), (ban_x2, ban_y2)], radius=max(1, lbl_h // 2), fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(draw, (ban_x1, ban_y1, ban_x2, ban_y2), text, f_lbl, ink + (255,))
+
         return new_img
 
 
@@ -5271,7 +5396,6 @@ def apply_text_frame(
             
         # Draw dynamic speed lines around the border
         line_color = hex_to_rgb(frame_color)
-        import math
         # Fixed set of lines for consistency
         lines = [
             # Top-left
@@ -5314,72 +5438,78 @@ def apply_text_frame(
         return new_img
 
     elif text_template == "beer_mug":
-        foam_h = sc(60)
-        base_h = sc(50)
-        mug_w = qr_w + padding * 4
-        mug_h = qr_h + padding * 2
-        
-        # Fit font for bottom base
-        f_lbl, tw_lbl, th_lbl = get_fitted_font(text, mug_w - sc(20), text_size)
-        label_h = th_lbl + padding * 2 if text else padding * 2
-        
-        full_w = mug_w + sc(100) # room for handle
-        full_h = foam_h + mug_h + label_h + sc(20)
-        
-        new_img = Image.new("RGBA", (full_w, full_h), color=(255, 255, 255, 0))
+        foam_h = sc(54)
+        mug_w = int(round(qr_w + padding * 3.2))
+        handle_w = sc(52)
+        f_lbl, _, _ = get_fitted_font(text, max(20, mug_w - sc(16)), text_size)
+        font_sz_approx = getattr(f_lbl, "size", text_size)
+        label_h = int(round(font_sz_approx + padding * 1.45)) if text else sc(14)
+        mug_h = qr_h + padding * 2 + label_h + sc(16)
+        new_w = padding + mug_w + handle_w + padding
+        new_h = padding + foam_h + mug_h + padding
+
+        new_img = Image.new("RGBA", (new_w, new_h), color=(255, 255, 255, 0))
         draw = ImageDraw.Draw(new_img)
-        
-        mug_x = sc(20) # foam overhang left
-        mug_y = foam_h
-        
-        outline_c = hex_to_rgb(frame_color)
-        
-        # Handle (Right side)
-        handle_w = sc(60)
-        handle_h = mug_h - sc(40)
-        handle_x = mug_x + mug_w
-        handle_y = mug_y + sc(30)
-        draw.rounded_rectangle([(handle_x - sc(20), handle_y), (handle_x + handle_w, handle_y + handle_h)], radius=sc(20), outline=outline_c, width=max(1, sc(12)))
-        
-        # Mug Body
-        draw.rectangle([(mug_x, mug_y), (mug_x + mug_w, mug_y + mug_h)], fill=(255,255,255,255), outline=outline_c, width=max(1, sc(8)))
-        
-        # Base/Text Area
-        base_y1 = mug_y + mug_h
-        base_y2 = base_y1 + label_h
-        draw.rounded_rectangle([(mug_x, base_y1), (mug_x + mug_w, base_y2)], radius=sc(10), fill=outline_c)
-        draw.rectangle([(mug_x, base_y1), (mug_x + mug_w, base_y1 + sc(10))], fill=outline_c) # square top
-        
-        # Paste QR
-        qr_x = mug_x + padding * 2
-        qr_y = mug_y + padding
-        new_img.paste(qr_img, (int(qr_x), int(qr_y)), qr_img)
-        
-        # Text
+
+        mug_x1 = padding
+        mug_y1 = padding + foam_h
+        mug_x2 = mug_x1 + mug_w
+        mug_y2 = mug_y1 + mug_h
+        bt = max(2, int(round(border_thickness * 0.55))) if border_thickness > 0 else max(2, sc(4))
+
+        h_top_y = mug_y1 + mug_h * 0.20
+        h_bot_y = mug_y1 + mug_h * 0.72
+        h_mid_y = (h_top_y + h_bot_y) / 2.0
+        h_tip_x = mug_x2 + handle_w - sc(6)
+        h_pts = _cubic_pts((mug_x2 - sc(4), h_top_y), (h_tip_x, h_top_y - sc(4)), (h_tip_x, h_bot_y + sc(4)), (mug_x2 - sc(4), h_bot_y), 20)
+        draw.line(h_pts, fill=bg_color + (255,), width=max(sc(12), sc(16)), joint="curve")
+        hi_pts = _cubic_pts((mug_x2 + sc(2), h_top_y + sc(3)), (h_tip_x - sc(6), h_mid_y - sc(18)), (h_tip_x - sc(6), h_mid_y + sc(18)), (mug_x2 + sc(2), h_bot_y - sc(3)), 20)
+        draw.line(hi_pts, fill=_mix_rgb((255, 255, 255), bg_color, 0.30) + (255,), width=max(sc(4), sc(6)), joint="curve")
+
+        body_layer = Image.new("RGBA", (new_w, new_h), (0, 0, 0, 0))
+        b_draw = ImageDraw.Draw(body_layer)
+        b_draw.rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], fill=(255, 251, 235, 255))
+        flute_w = max(sc(8), int(round(padding * 0.45)))
+        b_draw.rectangle([(mug_x1 + sc(6), mug_y1), (mug_x1 + sc(6) + flute_w, mug_y2)], fill=(253, 230, 138, 255))
+        b_draw.rectangle([(mug_x2 - sc(6) - flute_w, mug_y1), (mug_x2 - sc(6), mug_y2)], fill=(253, 230, 138, 255))
+
         if text:
-            tx = mug_x + (mug_w - tw_lbl) // 2
-            ty = base_y1 + (label_h - th_lbl) // 2 - th_lbl // 4
-            draw.text((tx, ty), text, fill=hex_to_rgb(text_color), font=f_lbl)
-            
-        # Foam on top
-        foam_color = (255, 255, 255, 255)
-        foam_circles = [
-            (mug_x - sc(10), mug_y - sc(20), sc(50)),
-            (mug_x + sc(20), mug_y - sc(40), sc(70)),
-            (mug_x + sc(70), mug_y - sc(50), sc(90)),
-            (mug_x + sc(130), mug_y - sc(40), sc(80)),
-            (mug_x + mug_w - sc(50), mug_y - sc(30), sc(60)),
-            (mug_x - sc(20), mug_y + sc(10), sc(40)), # drip
-            (mug_x + mug_w - sc(20), mug_y + sc(10), sc(30)) # right drip
+            lbl_y1 = mug_y2 - label_h
+            b_draw.rectangle([(mug_x1, lbl_y1), (mug_x2, mug_y2)], fill=bg_color + (255,))
+            ink = _ensure_readable_ink(text_rgba, bg_color)
+            _draw_centered_text(b_draw, (mug_x1, lbl_y1, mug_x2, mug_y2), text, f_lbl, ink + (255,))
+
+        body_mask = Image.new("L", (new_w, new_h), 0)
+        bm_draw = ImageDraw.Draw(body_mask)
+        bm_draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=sc(16), fill=255)
+        bm_draw.rectangle([(mug_x1, mug_y1), (mug_x2, mug_y1 + sc(18))], fill=255)
+        new_img.paste(body_layer, (0, 0), body_mask)
+        draw = ImageDraw.Draw(new_img)
+
+        draw.rounded_rectangle([(mug_x1, mug_y1), (mug_x2, mug_y2)], radius=sc(16), outline=bg_color + (255,), width=bt)
+
+        mat_pad = sc(6)
+        qr_x = mug_x1 + (mug_w - qr_w) // 2
+        qr_y = mug_y1 + sc(18)
+        draw.rounded_rectangle([(qr_x - mat_pad, qr_y - mat_pad), (qr_x + qr_w + mat_pad, qr_y + qr_h + mat_pad)], radius=sc(6), fill=(255, 255, 255, 255))
+        new_img.paste(qr_img, (qr_x, qr_y), qr_img)
+
+        r_main = max(sc(26), int(round(mug_w * 0.165)))
+        puffs = [
+            (mug_x1 + mug_w * 0.10, mug_y1 - sc(2), r_main * 0.78),
+            (mug_x1 + mug_w * 0.30, mug_y1 - sc(14), r_main * 0.96),
+            (mug_x1 + mug_w * 0.52, mug_y1 - sc(20), r_main * 1.08),
+            (mug_x1 + mug_w * 0.74, mug_y1 - sc(12), r_main * 0.94),
+            (mug_x1 + mug_w * 0.90, mug_y1 - sc(2), r_main * 0.76),
+            (mug_x1 + mug_w * 0.14, mug_y1 + sc(10), sc(11)),
+            (mug_x1 + mug_w * 0.84, mug_y1 + sc(14), sc(13)),
         ]
-        foam_stroke = max(1, sc(6))
-        for fx, fy, fsize in foam_circles:
-            draw.ellipse([(fx, fy), (fx + fsize, fy + fsize)], fill=foam_color, outline=outline_c, width=foam_stroke)
-            
-        # Remove inner overlapping foam lines by drawing slightly smaller fill-only ellipses
-        for fx, fy, fsize in foam_circles:
-            draw.ellipse([(fx + foam_stroke, fy + foam_stroke), (fx + fsize - foam_stroke, fy + fsize - foam_stroke)], fill=foam_color)
-            
+        for fx, fy, fr in puffs:
+            draw.ellipse([fx - fr - bt, fy - fr - bt, fx + fr + bt, fy + fr + bt], fill=bg_color + (255,))
+        draw.rectangle([(mug_x1 + bt, mug_y1 - sc(4)), (mug_x2 - bt, mug_y1 + sc(8))], fill=(255, 255, 255, 255))
+        for fx, fy, fr in puffs:
+            draw.ellipse([fx - fr, fy - fr, fx + fr, fy + fr], fill=(255, 255, 255, 255))
+
         return new_img
 
     elif text_template == "delivery_scooter":
