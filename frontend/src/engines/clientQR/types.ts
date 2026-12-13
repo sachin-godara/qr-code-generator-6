@@ -51,6 +51,7 @@ export interface CanvasQRConfig {
 
   // Eyes styling
   linkEyes?: boolean;
+  autoAlignEyes?: boolean;
   eyeFrameStyle: string;
   eyeColor: string;
   eyeballStyle: string;

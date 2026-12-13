@@ -104,12 +104,13 @@ export function calculateScannability(settings: QRSettings): ScannabilityResult 
     "rounded",
     "octagon",
     "squircle",
-    "basketball",
-    "soccer_ball",
-    "vinyl_disc",
-    "compass_rose",
-    "target_crosshair",
-    "coffee_bean_eye",
+    "leaf",
+    "shield",
+    "shield_opposite",
+    "left_rounded",
+    "droplet_br",
+    "droplet_tr",
+    "droplet_bl",
   ];
   if (!safeEyes.includes(frameStyle)) {
     score -= 10;

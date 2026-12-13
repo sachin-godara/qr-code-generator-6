@@ -53,3 +53,49 @@ def test_layout_frames():
     qr_img = Image.new("RGBA", (200, 200), (0, 0, 0, 255))
     framed = apply_layout_frame(qr_img, layout_template="border", frame_color="#000000", padding=20)
     assert framed.size == (240, 240)
+
+def test_angled_leaf_eye_frame_and_scannability():
+    from PIL import ImageDraw
+    import numpy as np
+    import cv2
+    from pyzbar.pyzbar import decode
+    from qr_engine import generate_styled_qr
+
+    # 1. Direct draw_eye_frame rendering across all 3 corners, with and without img
+    img = Image.new("RGBA", (300, 300), (255, 255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    for idx, corner in enumerate(["tl", "tr", "bl"]):
+        draw_eye_frame(draw, 10 + idx * 90, 10, 10, "angled_leaf", (0, 0, 0), (255, 255, 255), img=img, corner=corner)
+        draw_eye_frame(draw, 10 + idx * 90, 120, 10, "angled_leaf", (15, 82, 186), (255, 255, 255), img=None, corner=corner)
+
+    # 2. Full QR generation + empirical decode across box sizes & EC levels
+    payload = "https://www.qrcode-monkey.com"
+    det = cv2.QRCodeDetector()
+    for box_size in (6, 12):
+        for ec in ("M", "H"):
+            qr_img = generate_styled_qr(
+                data=payload,
+                eye_frame_style="angled_leaf",
+                eyeball_style="square",
+                box_size=box_size,
+                error_correction=ec,
+            )
+            arr = cv2.cvtColor(np.array(qr_img.convert("RGB")), cv2.COLOR_RGB2BGR)
+            cv_val, _, _ = det.detectAndDecode(arr)
+            pz_vals = [d.data.decode() for d in decode(qr_img)]
+            assert cv_val == payload, f"cv2 failed at box_size={box_size}, ec={ec}"
+            assert payload in pz_vals, f"pyzbar failed at box_size={box_size}, ec={ec}"
+
+
+def test_auto_align_eyes_symmetry():
+    from qr_engine import _resolve_auto_aligned_eye_style, generate_styled_qr
+
+    assert _resolve_auto_aligned_eye_style("droplet_tl", "tr", True) == "droplet_tr"
+    assert _resolve_auto_aligned_eye_style("droplet_tl", "bl", True) == "droplet_bl"
+    assert _resolve_auto_aligned_eye_style("left_rounded", "tr", True) == "right_rounded"
+    assert _resolve_auto_aligned_eye_style("shield", "bl", True) == "shield_opposite"
+    assert _resolve_auto_aligned_eye_style("droplet_tl", "tr", False) == "droplet_tl"
+
+    img_auto = generate_styled_qr("https://example.com", eye_frame_style="droplet_tl", box_size=10, params={"auto_align_eyes": True})
+    img_literal = generate_styled_qr("https://example.com", eye_frame_style="droplet_tl", box_size=10, params={"auto_align_eyes": False})
+    assert img_auto.tobytes() != img_literal.tobytes()

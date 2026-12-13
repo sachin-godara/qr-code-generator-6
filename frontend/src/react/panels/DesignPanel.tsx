@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TabDesignIcon } from "../components/StudioIcons";
 import { useQRStore } from "@/store/useQRStore";
 import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
-import { DOT_STYLES, EYE_FRAME_STYLES, EYEBALL_STYLES } from "@/data/options";
+import { DOT_STYLES, EYE_FRAME_STYLES, EYEBALL_STYLES, getVisibleEyeStyles } from "@/data/options";
 import { useTranslation } from "@/i18n/useTranslation";
 
 export function DesignPanel() {
@@ -139,20 +139,31 @@ export function DesignPanel() {
       </div>
 
       <div className="space-y-2 border-t border-outline-variant/60 pt-5">
-        <div className="flex justify-between items-center mb-1">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
           <div className="section-label block">{t("studio.design.customEyes") || "Eyes Customization"}</div>
-          <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
-            <input name="link_eyes_toggle" aria-label={t("studio.a11y.linkEyesToggle")}
-              type="checkbox"
-              checked={settings.link_eyes !== false}
-              onChange={(e) => {
-                updateSettings({ link_eyes: e.target.checked });
-                if (e.target.checked) setActiveCorner("all");
-              }}
-              className="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary accent-primary cursor-pointer"
-            />
-            <span>{t("studio.design.linkEyes") || "Link Eyes"}</span>
-          </label>
+          <div className="flex items-center gap-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
+              <input name="auto_align_eyes_toggle" aria-label={t("studio.a11y.autoAlignEyesToggle")}
+                type="checkbox"
+                checked={settings.auto_align_eyes !== false}
+                onChange={(e) => updateSettings({ auto_align_eyes: e.target.checked })}
+                className="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary accent-primary cursor-pointer"
+              />
+              <span>{t("studio.design.autoAlignEyes")}</span>
+            </label>
+            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
+              <input name="link_eyes_toggle" aria-label={t("studio.a11y.linkEyesToggle")}
+                type="checkbox"
+                checked={settings.link_eyes !== false}
+                onChange={(e) => {
+                  updateSettings({ link_eyes: e.target.checked });
+                  if (e.target.checked) setActiveCorner("all");
+                }}
+                className="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary accent-primary cursor-pointer"
+              />
+              <span>{t("studio.design.linkEyes") || "Link Eyes"}</span>
+            </label>
+          </div>
         </div>
 
         {settings.link_eyes === false && (
@@ -184,7 +195,13 @@ export function DesignPanel() {
             <ChevronLeft className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
           </button>
           <div ref={eyeFrameScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
-            {EYE_FRAME_STYLES.map((style) => {
+            {getVisibleEyeStyles(
+              EYE_FRAME_STYLES,
+              settings.link_eyes !== false || activeCorner === "all"
+                ? settings.eye_frame_style
+                : (settings[`eye_frame_style_${activeCorner}` as keyof typeof settings] as string | undefined) || settings.eye_frame_style,
+              settings.auto_align_eyes !== false
+            ).map((style) => {
               const isActiveStyle = (settings.link_eyes !== false || activeCorner === "all")
                 ? settings.eye_frame_style === style
                 : (settings[`eye_frame_style_${activeCorner}` as keyof typeof settings] === style) || (!settings[`eye_frame_style_${activeCorner}` as keyof typeof settings] && settings.eye_frame_style === style);
@@ -229,7 +246,13 @@ export function DesignPanel() {
             <ChevronLeft className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
           </button>
           <div ref={eyeballScrollRef} className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
-            {EYEBALL_STYLES.map((style) => {
+            {getVisibleEyeStyles(
+              EYEBALL_STYLES,
+              settings.link_eyes !== false || activeCorner === "all"
+                ? settings.eyeball_style
+                : (settings[`eyeball_style_${activeCorner}` as keyof typeof settings] as string | undefined) || settings.eyeball_style,
+              settings.auto_align_eyes !== false
+            ).map((style) => {
               const isActiveStyle = (settings.link_eyes !== false || activeCorner === "all")
                 ? settings.eyeball_style === style
                 : (settings[`eyeball_style_${activeCorner}` as keyof typeof settings] === style) || (!settings[`eyeball_style_${activeCorner}` as keyof typeof settings] && settings.eyeball_style === style);

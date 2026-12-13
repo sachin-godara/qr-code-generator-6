@@ -19,6 +19,30 @@ export interface RenderResult {
   modulesCount: number;
 }
 
+const AUTO_ALIGN_EYE_MAP: Record<string, Record<'tl' | 'tr' | 'bl', string>> = {
+  droplet_tl: { tl: 'droplet_tl', tr: 'droplet_tr', bl: 'droplet_bl' },
+  droplet_tr: { tl: 'droplet_tr', tr: 'droplet_tl', bl: 'droplet_br' },
+  droplet_bl: { tl: 'droplet_bl', tr: 'droplet_br', bl: 'droplet_tl' },
+  droplet_br: { tl: 'droplet_br', tr: 'droplet_bl', bl: 'droplet_tr' },
+  perfect_leaf_tl: { tl: 'perfect_leaf_tl', tr: 'perfect_leaf_tr', bl: 'perfect_leaf_tr' },
+  perfect_leaf_tr: { tl: 'perfect_leaf_tr', tr: 'perfect_leaf_tl', bl: 'perfect_leaf_tl' },
+  leaf: { tl: 'leaf', tr: 'leaf_opposite', bl: 'leaf_opposite' },
+  leaf_opposite: { tl: 'leaf_opposite', tr: 'leaf', bl: 'leaf' },
+  left_rounded: { tl: 'left_rounded', tr: 'right_rounded', bl: 'left_rounded' },
+  right_rounded: { tl: 'right_rounded', tr: 'left_rounded', bl: 'right_rounded' },
+  shield: { tl: 'shield', tr: 'shield', bl: 'shield_opposite' },
+  shield_opposite: { tl: 'shield_opposite', tr: 'shield_opposite', bl: 'shield' },
+};
+
+function resolveAutoAlignedEyeStyle(
+  style: string,
+  cornerId: 'tl' | 'tr' | 'bl',
+  autoAlign: boolean
+): string {
+  if (!autoAlign) return style;
+  return AUTO_ALIGN_EYE_MAP[style]?.[cornerId] ?? style;
+}
+
 export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   const t0 = performance.now();
 
@@ -291,6 +315,7 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
   // 4. Draw Custom Eyes (TL, TR, BL)
   const isLinked = config.linkEyes !== false;
+  const autoAlignEyes = config.autoAlignEyes !== false;
 
   const defaultEyeColor = config.eyeColor || config.dotsColor || '#000000';
   const defaultEyeballColor = config.eyeballColor || defaultEyeColor;
@@ -327,18 +352,23 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
   ];
 
   for (const corner of eyeCorners) {
+    const cornerId = corner.id as 'tl' | 'tr' | 'bl';
+    const renderCorner = autoAlignEyes ? cornerId : 'tl';
+
     // Clear finder square first if background is solid
     if (!config.bgTransparent) {
       ctx.fillStyle = bgCol;
       ctx.fillRect(corner.px, corner.py, 7 * s, 7 * s);
     }
     // Draw outer frame (use solid square at 1px/module to preserve 7x7 finder integrity)
-    const frameKey = s <= 1 ? 'square' : corner.frameStyle;
+    const resolvedFrameStyle = resolveAutoAlignedEyeStyle(corner.frameStyle, cornerId, autoAlignEyes);
+    const frameKey = s <= 1 ? 'square' : resolvedFrameStyle;
     const frameDrawer = EYE_FRAME_REGISTRY[frameKey] || EYE_FRAME_REGISTRY.square;
-    frameDrawer(ctx, corner.px, corner.py, s, corner.frameColor, bgCol);
+    frameDrawer(ctx, corner.px, corner.py, s, corner.frameColor, bgCol, renderCorner);
 
     // Draw inner eyeball (located at offset 2*s, 2*s inside the 7*s frame)
-    const ballKey = corner.ballStyle === 'none' ? 'none' : (s <= 1 ? 'square' : corner.ballStyle);
+    const resolvedBallStyle = resolveAutoAlignedEyeStyle(corner.ballStyle, cornerId, autoAlignEyes);
+    const ballKey = resolvedBallStyle === 'none' ? 'none' : (s <= 1 ? 'square' : resolvedBallStyle);
     const ballDrawer = EYEBALL_REGISTRY[ballKey] || EYEBALL_REGISTRY.square;
     ballDrawer(ctx, corner.px + 2 * s, corner.py + 2 * s, s, corner.ballColor, bgCol, corner.px, corner.py);
   }

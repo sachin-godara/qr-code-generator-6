@@ -20,10 +20,6 @@ client = TestClient(app)
 
 
 MOTIF_EYES = [
-    "basketball",
-    "soccer_ball",
-    "vinyl_disc",
-    "compass_rose",
     "target_crosshair",
     "coffee_bean_eye",
 ]

@@ -96,6 +96,7 @@ export interface QRSettings {
   
   // Markers
   link_eyes: boolean;
+  auto_align_eyes?: boolean;
   eye_color: string;
   eyeball_color: string;
   eye_frame_style: string;
@@ -208,6 +209,7 @@ export const defaultSettings: QRSettings = {
   gradient_type: "Solid Color",
   dots_style: "square",
   link_eyes: true,
+  auto_align_eyes: true,
   eye_color: "#000000",
   eyeball_color: "#000000",
   eye_frame_style: "square",

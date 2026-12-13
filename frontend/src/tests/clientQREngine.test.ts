@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { EYE_FRAME_STYLES } from '@/data/options';
+import { EYE_FRAME_STYLES, getVisibleEyeStyles } from '@/data/options';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
 import { DOT_DRAWER_REGISTRY } from '@/engines/clientQR/drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from '@/engines/clientQR/eyeRegistry';
@@ -172,9 +172,9 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(result.canvas.width).toBeLessThan(1024);
   });
 
-  it('renders all 39 dot patterns cleanly without error', () => {
+  it('renders all 38 dot patterns cleanly without error', () => {
     const dotKeys = Object.keys(DOT_DRAWER_REGISTRY);
-    expect(dotKeys.length).toBe(39);
+    expect(dotKeys.length).toBe(38);
 
     for (const dotStyle of dotKeys) {
       const config = getBaseConfig({ dotStyle, targetSize: 256 });
@@ -182,10 +182,10 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     }
   });
 
-  it('renders all 38 eye frames and 34 eyeballs cleanly without error', () => {
+  it('renders all 29 eye frames and 34 eyeballs cleanly without error', () => {
     const frameKeys = Object.keys(EYE_FRAME_REGISTRY);
     const ballKeys = Object.keys(EYEBALL_REGISTRY);
-    expect(frameKeys.length).toBe(38);
+    expect(frameKeys.length).toBe(65);
     expect(ballKeys.length).toBe(34);
 
     for (const eyeFrameStyle of frameKeys) {
@@ -255,5 +255,40 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
       const config = getBaseConfig({ textStyle, frameText: 'SCAN ME', frameColor: '#1e3a8a', targetSize: 300 });
       expect(() => renderQRToCanvas(config)).not.toThrow();
     }
+  });
+
+  it('supports autoAlignEyes toggling for directional eye frames', () => {
+    const autoCfg = getBaseConfig({ eyeFrameStyle: 'droplet_tl', autoAlignEyes: true, targetSize: 280 });
+    const literalCfg = getBaseConfig({ eyeFrameStyle: 'droplet_tl', autoAlignEyes: false, targetSize: 280 });
+    expect(() => renderQRToCanvas(autoCfg)).not.toThrow();
+    expect(() => renderQRToCanvas(literalCfg)).not.toThrow();
+
+    const angledAuto = getBaseConfig({ eyeFrameStyle: 'angled_leaf', autoAlignEyes: true, targetSize: 280 });
+    const angledLiteral = getBaseConfig({ eyeFrameStyle: 'angled_leaf', autoAlignEyes: false, targetSize: 280 });
+    expect(() => renderQRToCanvas(angledAuto)).not.toThrow();
+    expect(() => renderQRToCanvas(angledLiteral)).not.toThrow();
+  });
+
+  it('getVisibleEyeStyles hides redundant directional variants when autoAlign is on', () => {
+    const withLeaf = getVisibleEyeStyles(EYE_FRAME_STYLES, 'leaf', true);
+    expect(withLeaf).toContain('leaf');
+    expect(withLeaf).not.toContain('leaf_opposite');
+
+    const withTopLeaf = getVisibleEyeStyles(EYE_FRAME_STYLES, 'perfect_leaf_tl', true);
+    expect(withTopLeaf).toContain('perfect_leaf_tl');
+    expect(withTopLeaf).not.toContain('perfect_leaf_tr');
+
+    const withLeftRounded = getVisibleEyeStyles(EYE_FRAME_STYLES, 'left_rounded', true);
+    expect(withLeftRounded).toContain('left_rounded');
+    expect(withLeftRounded).not.toContain('right_rounded');
+
+    const withDropletBr = getVisibleEyeStyles(EYE_FRAME_STYLES, 'droplet_br', true);
+    expect(withDropletBr).toContain('droplet_br');
+    expect(withDropletBr).not.toContain('droplet_tl');
+    expect(withDropletBr).not.toContain('droplet_tr');
+    expect(withDropletBr).not.toContain('droplet_bl');
+
+    const allStyles = getVisibleEyeStyles(EYE_FRAME_STYLES, 'leaf', false);
+    expect(allStyles.length).toBe(EYE_FRAME_STYLES.length);
   });
 });

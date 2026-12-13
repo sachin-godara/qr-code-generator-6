@@ -8,7 +8,6 @@ export const DOT_STYLES = [
   "octagon",
   // Intermediate
   "gapped",
-  "star",
   "heart",
   "vertical_bars",
   "horizontal_bars",
@@ -19,8 +18,6 @@ export const DOT_STYLES = [
   "bevel",
   "stepped",
   "squircle",
-  "dotted_cross",
-  "arrow",
   "gear_dot",
   "hourglass",
   "leaf_droplet",
@@ -28,19 +25,32 @@ export const DOT_STYLES = [
   "quad_dots",
   "sparkle",
   "medical_cross",
-  "lotus_petal",
   "network_nodes",
   "crossstitch",
   "pixel_art",
   "diagonal_stripe",
-  "horizontal_slash",
-  "vertical_slash",
   "triangle_mosaic",
   "swallowtail",
   "shield_connect",
   "leaf_connect",
   "circuit_bridge",
   "block_bridge",
+  "tilted_squares",
+  "ribbon_connect",
+  "calligraphic_wave",
+  "ink_nib",
+  "petal_swirl",
+  "wave_crest",
+  "gothic_arch",
+  "spear_connect",
+  "pcb_trace",
+  "aztec_step",
+  "bamboo_cane",
+  "origami_fold",
+  "liquid_mercury",
+  "deco_finial",
+  "woven_loom",
+  "swiss_bridge",
 ];
 export const EYE_FRAME_STYLES = [
   // Normal
@@ -51,7 +61,6 @@ export const EYE_FRAME_STYLES = [
   "leaf",
   "perfect_leaf_tl",
   "perfect_leaf_tr",
-  "dynamic_swept",
   "shield",
   "droplet_tl",
   "droplet_tr",
@@ -65,26 +74,52 @@ export const EYE_FRAME_STYLES = [
   "solid_square_circle_cut",
   "crystal_frame",
   "arch_frame",
-  "cross_notch_frame",
-  "pointed_top_frame",
-  "aztec_step_frame",
   "camera_lens",
   "squircle",
-  "notched_ring",
   "circuit_trace",
   "cushion_cut",
   "split_crosshairs",
   "geometric_deco",
   "superellipse_square",
-  "flower_of_life",
   "perspective_warped",
   // Themed Motif Finder Eyes
-  "basketball",
-  "soccer_ball",
-  "vinyl_disc",
-  "compass_rose",
-  "target_crosshair",
-  "coffee_bean_eye",
+  "angled_leaf",
+  "pinched_leaf",
+  "brush_seal",
+  "hud_bracket",
+  "royal_crest",
+  "cushion_bezel",
+  "cyber_notch",
+  "nouveau_frame",
+  "ribbon_bezel",
+  "kintsugi_frame",
+  "fluted_frame",
+  "star_bezel",
+  "compass_drop",
+  "dry_brush_eye",
+  "deckle_edge",
+  "keystone_tilt",
+  "liquid_pinch",
+  "carved_seal",
+  "ink_pool",
+  "atelier_miter",
+  "optical_twist",
+  "drafting_cross",
+  "didot_frame",
+  "ceramic_tile",
+  "molten_wax",
+  "speed_shear",
+  "stealth_delta",
+  "slash_leaf",
+  "sweep_hook",
+  "diamond_kite",
+  "crescent_shield",
+  "diagonal_blade",
+  "aero_wedge",
+  "tapered_shield",
+  "asym_wing",
+  "curved_talon",
+  "reverse_flare",
 ];
 export const EYEBALL_STYLES = [
   // Normal
@@ -119,13 +154,57 @@ export const EYEBALL_STYLES = [
   "heart",
   "pinched_square",
   // Themed Motif Eyeballs
-  "basketball",
   "soccer_ball",
-  "vinyl_disc",
   "compass_rose",
-  "target_crosshair",
-  "coffee_bean_eye",
+  // Studio Geometric, Organic & Pattern Eyeballs
+  "single_round",
+  "dots_3x3",
+  "scooped_ticket",
+  "postage_stamp",
+  "brush_ink",
+  "cloud_scallop",
+  "organic_fluid",
+  "perspective_skew",
+  "diagonal_cut",
+  "concave_star",
+  "mosaic_tiles",
+  // Luxury & Emblem Eyeballs
+  "emerald_cut",
+  "quatrefoil",
+  "art_deco_step",
+  "wax_seal",
+  "microchip_cut",
+  "crest_shield",
+  "swiss_plus",
+  "precision_hex",
+  "star_8",
+  "arch_dome",
+  "super_squircle",
 ];
+
+export const DIRECTIONAL_EYE_GROUPS: readonly (readonly string[])[] = [
+  ["leaf", "leaf_opposite"],
+  ["perfect_leaf_tl", "perfect_leaf_tr"],
+  ["left_rounded", "right_rounded"],
+  ["droplet_br", "droplet_tl", "droplet_tr", "droplet_bl"],
+];
+
+export function getVisibleEyeStyles(
+  styles: readonly string[],
+  activeStyle: string | undefined,
+  autoAlign: boolean
+): string[] {
+  if (!autoAlign) return [...styles];
+
+  const hidden = new Set<string>();
+  for (const group of DIRECTIONAL_EYE_GROUPS) {
+    const activeInGroup = activeStyle && group.includes(activeStyle) ? activeStyle : group[0];
+    for (const member of group) {
+      if (member !== activeInGroup) hidden.add(member);
+    }
+  }
+  return styles.filter((s) => !hidden.has(s));
+}
 export const FRAME_STYLES = [
   "none",
   "border",

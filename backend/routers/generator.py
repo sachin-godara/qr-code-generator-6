@@ -45,6 +45,7 @@ class QRRequest(BaseModel):
     
     # Eye styling
     link_eyes: bool = True
+    auto_align_eyes: bool = True
     eye_color: str = Field("#000000", max_length=50)
     eyeball_color: str = Field("#000000", max_length=50)
     eye_frame_style: str = Field("square", max_length=50)

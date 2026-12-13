@@ -53,7 +53,7 @@ describe('calculateScannability', () => {
   it('penalizes complex eye frames and eyeballs', () => {
     const result = calculateScannability({
       ...defaultSettings,
-      eye_frame_style: 'flower_of_life',
+      eye_frame_style: 'camera_lens',
       eyeball_style: 'heart',
     });
     expect(result.score).toBeLessThanOrEqual(80);

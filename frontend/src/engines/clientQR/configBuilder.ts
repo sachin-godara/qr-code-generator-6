@@ -138,6 +138,7 @@ export function buildCanvasQRConfig(
 
     // Eyes
     linkEyes: settings.link_eyes ?? true,
+    autoAlignEyes: settings.auto_align_eyes ?? true,
     eyeFrameStyle: settings.eye_frame_style || 'square',
     eyeColor,
     eyeballStyle: settings.eyeball_style || 'square',

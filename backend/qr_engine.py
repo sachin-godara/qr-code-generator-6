@@ -43,6 +43,32 @@ from engines.halftone import (
     render_halftone_qr,
 )
 
+_AUTO_ALIGN_EYE_MAP = {
+    "droplet_tl": {"tl": "droplet_tl", "tr": "droplet_tr", "bl": "droplet_bl"},
+    "droplet_tr": {"tl": "droplet_tr", "tr": "droplet_tl", "bl": "droplet_br"},
+    "droplet_bl": {"tl": "droplet_bl", "tr": "droplet_br", "bl": "droplet_tl"},
+    "droplet_br": {"tl": "droplet_br", "tr": "droplet_bl", "bl": "droplet_tr"},
+    "perfect_leaf_tl": {"tl": "perfect_leaf_tl", "tr": "perfect_leaf_tr", "bl": "perfect_leaf_tr"},
+    "perfect_leaf_tr": {"tl": "perfect_leaf_tr", "tr": "perfect_leaf_tl", "bl": "perfect_leaf_tl"},
+    "leaf": {"tl": "leaf", "tr": "leaf_opposite", "bl": "leaf_opposite"},
+    "leaf_opposite": {"tl": "leaf_opposite", "tr": "leaf", "bl": "leaf"},
+    "left_rounded": {"tl": "left_rounded", "tr": "right_rounded", "bl": "left_rounded"},
+    "right_rounded": {"tl": "right_rounded", "tr": "left_rounded", "bl": "right_rounded"},
+    "shield": {"tl": "shield", "tr": "shield", "bl": "shield_opposite"},
+    "shield_opposite": {"tl": "shield_opposite", "tr": "shield_opposite", "bl": "shield"},
+}
+
+
+def _resolve_auto_aligned_eye_style(style: str, corner: str, auto_align: bool) -> str:
+    """Mirrors directional eye styles symmetrically per corner when auto_align is enabled."""
+    if not auto_align:
+        return style
+    mapping = _AUTO_ALIGN_EYE_MAP.get(style)
+    if mapping:
+        return mapping.get(corner, style)
+    return style
+
+
 def apply_risograph_effect(img: Image.Image, bg: Tuple[int, int, int], box_size: int, bg_transparent: bool = False) -> Image.Image:
     """Renders offset translucent Cyan & Magenta CMYK print misregistration layers under solid QR modules."""
     import numpy as np
@@ -282,6 +308,7 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
 
         # Apply specific styling if eyes are not linked
         link_eyes = params.get("link_eyes", True)
+        auto_align_eyes = params.get("auto_align_eyes", True)
         
         # Reset to globals at start of each iteration
         eye_frame_style = global_eye_frame_style
@@ -304,15 +331,16 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
                 eyeball_rgb = hex_to_rgb(pos_ebcol) if str(pos_ebcol).startswith('#') else eye_rgb
 
         # Restore the aliases used further down the file
-        current_eye_frame_style = eye_frame_style
-        current_eyeball_style = eyeball_style
+        current_eye_frame_style = _resolve_auto_aligned_eye_style(eye_frame_style, corner, auto_align_eyes)
+        current_eyeball_style = _resolve_auto_aligned_eye_style(eyeball_style, corner, auto_align_eyes)
+        render_corner = corner if auto_align_eyes else "tl"
         current_eye_rgb = eye_rgb
         current_eyeball_rgb = eyeball_rgb
 
         if is_halftone and bg_transparent:
             eye_patch = Image.new("RGBA", (7 * s, 7 * s), bg + (255,))
             patch_draw = ImageDraw.Draw(eye_patch)
-            draw_eye_frame(patch_draw, 0, 0, s, current_eye_frame_style, current_eye_rgb, bg, img=eye_patch)
+            draw_eye_frame(patch_draw, 0, 0, s, current_eye_frame_style, current_eye_rgb, bg, img=eye_patch, corner=render_corner)
             draw_eyeball(patch_draw, 2 * s, 2 * s, 0, 0, s, current_eyeball_style, current_eyeball_rgb, bg, img=eye_patch)
             eye_patch = remove_qr_background(eye_patch, back_color)
             draw.rectangle([px, py, px + 7 * s - 1, py + 7 * s - 1], fill=bg + (0,))
@@ -323,7 +351,7 @@ def generate_styled_qr(data, fill_color="#000000", back_color="#ffffff", dot_sty
             draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], fill=bg + (255,))
             
             # Draw outer frame
-            draw_eye_frame(draw, px, py, s, current_eye_frame_style, current_eye_rgb, bg, img=img)
+            draw_eye_frame(draw, px, py, s, current_eye_frame_style, current_eye_rgb, bg, img=img, corner=render_corner)
 
             # Draw inner eyeball
             ebx = px + 2*s

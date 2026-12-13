@@ -30,7 +30,72 @@ def make_sharp_corner(draw, px, py, corner, s, r, color):
         draw.rectangle([px + 7*s - r, py + 7*s - s, px + 7*s - 1, py + 7*s - 1], fill=color)
         draw.rectangle([px + 7*s - s, py + 7*s - r, px + 7*s - 1, py + 7*s - 1], fill=color)
 
-def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
+def _inset_quad(pts, t):
+    """Inset a convex CW quad by perpendicular distance t on all 4 edges."""
+    import numpy as np
+    lines = []
+    n = len(pts)
+    for i in range(n):
+        p1 = np.array(pts[i], dtype=float)
+        p2 = np.array(pts[(i + 1) % n], dtype=float)
+        edge = p2 - p1
+        length = math.hypot(edge[0], edge[1])
+        normal = np.array([-edge[1], edge[0]]) / length
+        p1_in = p1 + normal * t
+        p2_in = p2 + normal * t
+        lines.append((p1_in, p2_in - p1_in))
+    res = []
+    for i in range(n):
+        p1, d1 = lines[(i - 1) % n]
+        p2, d2 = lines[i]
+        A = np.column_stack([d1, -d2])
+        u, _ = np.linalg.solve(A, p2 - p1)
+        inter = p1 + u * d1
+        res.append((float(inter[0]), float(inter[1])))
+    return res
+
+def _rounded_quad_points(pts, radii, arc_steps=16):
+    """Sample a 4-vertex polygon with exact circular tangent arcs at corners with r > 0."""
+    import numpy as np
+    out = []
+    n = len(pts)
+    for i in range(n):
+        p_prev = np.array(pts[(i - 1) % n], dtype=float)
+        p_curr = np.array(pts[i], dtype=float)
+        p_next = np.array(pts[(i + 1) % n], dtype=float)
+        r = radii[i]
+        if r <= 0.01:
+            out.append((float(p_curr[0]), float(p_curr[1])))
+            continue
+        v1 = p_prev - p_curr
+        v2 = p_next - p_curr
+        l1 = float(np.linalg.norm(v1))
+        l2 = float(np.linalg.norm(v2))
+        u1 = v1 / l1
+        u2 = v2 / l2
+        dot = float(np.clip(np.dot(u1, u2), -1.0, 1.0))
+        theta = math.acos(dot)
+        d = r / math.tan(theta / 2.0)
+        d = min(d, l1 * 0.45, l2 * 0.45)
+        actual_r = d * math.tan(theta / 2.0)
+        t1 = p_curr + u1 * d
+        t2 = p_curr + u2 * d
+        bis = u1 + u2
+        bis = bis / float(np.linalg.norm(bis))
+        center_dist = actual_r / math.sin(theta / 2.0)
+        center = p_curr + bis * center_dist
+        a1 = math.atan2(t1[1] - center[1], t1[0] - center[0])
+        a2 = math.atan2(t2[1] - center[1], t2[0] - center[0])
+        da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+        for step in range(arc_steps + 1):
+            ang = a1 + da * (step / arc_steps)
+            out.append((
+                float(center[0] + actual_r * math.cos(ang)),
+                float(center[1] + actual_r * math.sin(ang)),
+            ))
+    return out
+
+def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None, corner="tl"):
     """
     Renders outer eye frame onto draw canvas at (px, py) position with module size s.
     """
@@ -161,56 +226,6 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
                                       freq1=3, amp1=0.1*s, 
                                       freq2=15, amp2=0.03*s, seed=hash(f"{px}_{py}_inner") % 10000)
         draw.polygon(inner, fill=bg + (255,))
-    elif eye_frame_style == "dynamic_swept" and img is not None:
-        W = 7 * s * 4
-        mask = Image.new("L", (W, W), 0)
-        mdraw = ImageDraw.Draw(mask)
-        ms = W // 7
-        r_out = 3.0 * ms
-        mdraw.rounded_rectangle([0, 0, W - 1, W - 1], radius=r_out, fill=255)
-        mdraw.rectangle([0, 0, r_out, r_out], fill=255)
-        mdraw.rectangle([W - r_out, W - r_out, W - 1, W - 1], fill=255)
-        
-        r_in = 2.0 * ms
-        mdraw.rounded_rectangle([ms, ms, W - ms - 1, W - ms - 1], radius=r_in, fill=0)
-        mdraw.rectangle([ms, ms, ms + r_in, ms + r_in], fill=0)
-        mdraw.rectangle([W - ms - r_in, W - ms - r_in, W - ms - 1, W - ms - 1], fill=0)
-        
-        k = 1.0 * ms
-        pa = [(0, 0), (W, k), (W, W), (k, W)]
-        pb = [(0, 0), (W, 0), (W, W), (0, W)]
-        coeffs = find_coeffs(pa, pb)
-        warped = mask.transform((W, W), Image.PERSPECTIVE, coeffs, Image.BICUBIC)
-        warped = warped.resize((7*s, 7*s), Image.Resampling.LANCZOS)
-        
-        color_patch = Image.new("RGBA", (7*s, 7*s), eye_rgb + (255,))
-        color_patch.putalpha(warped)
-        img.paste(color_patch, (px, py), color_patch)
-    elif eye_frame_style == "dynamic_swept_opposite" and img is not None:
-        W = 7 * s * 4
-        mask = Image.new("L", (W, W), 0)
-        mdraw = ImageDraw.Draw(mask)
-        ms = W // 7
-        r_out = 3.0 * ms
-        mdraw.rounded_rectangle([0, 0, W - 1, W - 1], radius=r_out, fill=255)
-        mdraw.rectangle([W - r_out, 0, W - 1, r_out], fill=255)
-        mdraw.rectangle([0, W - r_out, r_out, W - 1], fill=255)
-        
-        r_in = 2.0 * ms
-        mdraw.rounded_rectangle([ms, ms, W - ms - 1, W - ms - 1], radius=r_in, fill=0)
-        mdraw.rectangle([W - ms - r_in, ms, W - ms - 1, ms + r_in], fill=0)
-        mdraw.rectangle([ms, W - ms - r_in, ms + r_in, W - ms - 1], fill=0)
-        
-        k = 1.0 * ms
-        pa = [(0, k), (W, 0), (W - k, W), (0, W)]
-        pb = [(0, 0), (W, 0), (W, W), (0, W)]
-        coeffs = find_coeffs(pa, pb)
-        warped = mask.transform((W, W), Image.PERSPECTIVE, coeffs, Image.BICUBIC)
-        warped = warped.resize((7*s, 7*s), Image.Resampling.LANCZOS)
-        
-        color_patch = Image.new("RGBA", (7*s, 7*s), eye_rgb + (255,))
-        color_patch.putalpha(warped)
-        img.paste(color_patch, (px, py), color_patch)
     elif eye_frame_style == "leaf":
         draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=r, outline=eye_rgb + (255,), width=s)
         make_sharp_corner(draw, px, py, "TL", s, r, eye_rgb + (255,))
@@ -287,55 +302,10 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
         draw.rectangle([x1, y1 + arch_h//2, x2, y2], outline=eye_rgb + (255,), width=s)
         draw.ellipse([x1, y1, x2, y1 + arch_h], outline=eye_rgb + (255,), width=s)
         draw.rectangle([x1+s, y1 + arch_h//2, x2-s, y2-s], fill=bg + (255,))
-    elif eye_frame_style == "cross_notch_frame":
-        draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], outline=eye_rgb + (255,), width=s)
-        notch = s // 2
-        mid = 3 * s
-        draw.rectangle([px + mid - notch, py - 1, px + mid + notch, py + s], fill=bg + (255,))
-        draw.rectangle([px + mid - notch, py + 6*s - 1, px + mid + notch, py + 7*s], fill=bg + (255,))
-        draw.rectangle([px - 1, py + mid - notch, px + s, py + mid + notch], fill=bg + (255,))
-        draw.rectangle([px + 6*s - 1, py + mid - notch, px + 7*s, py + mid + notch], fill=bg + (255,))
     elif eye_frame_style == "pill_frame":
         x1, y1, x2, y2 = px, py, px + 7*s - 1, py + 7*s - 1
         rad = (y2 - y1) // 2
         draw.rounded_rectangle([x1, y1, x2, y2], radius=rad, outline=eye_rgb + (255,), width=s)
-    elif eye_frame_style == "pointed_top_frame":
-        x1, y1, x2, y2 = px, py, px + 7*s - 1, py + 7*s - 1
-        cx = px + 3.5 * s
-        outer = [(x1, y1 + 2*s), (cx, y1), (x2, y1 + 2*s), (x2, y2), (x1, y2)]
-        draw.polygon(outer, fill=eye_rgb + (255,))
-        inner = [(x1+s, y1+2*s+s//2), (cx, y1+s), (x2-s, y1+2*s+s//2), (x2-s, y2-s), (x1+s, y2-s)]
-        draw.polygon(inner, fill=bg + (255,))
-    elif eye_frame_style == "aztec_step_frame":
-        step = s
-        x1, y1, x2, y2 = px, py, px + 7*s - 1, py + 7*s - 1
-        outer = [
-            (x1 + 2*step, y1), (x2 - 2*step, y1),
-            (x2 - 2*step, y1 + step), (x2 - step, y1 + step),
-            (x2 - step, y1 + 2*step), (x2, y1 + 2*step),
-            (x2, y2 - 2*step), (x2 - step, y2 - 2*step),
-            (x2 - step, y2 - step), (x2 - 2*step, y2 - step),
-            (x2 - 2*step, y2), (x1 + 2*step, y2),
-            (x1 + 2*step, y2 - step), (x1 + step, y2 - step),
-            (x1 + step, y2 - 2*step), (x1, y2 - 2*step),
-            (x1, y1 + 2*step), (x1 + step, y1 + 2*step),
-            (x1 + step, y1 + step), (x1 + 2*step, y1 + step)
-        ]
-        draw.polygon(outer, fill=eye_rgb + (255,))
-        inner_off = s
-        inner = [
-            (x1 + inner_off + 2*step, y1 + inner_off), (x2 - inner_off - 2*step, y1 + inner_off),
-            (x2 - inner_off - 2*step, y1 + inner_off + step), (x2 - inner_off - step, y1 + inner_off + step),
-            (x2 - inner_off - step, y1 + inner_off + 2*step), (x2 - inner_off, y1 + inner_off + 2*step),
-            (x2 - inner_off, y2 - inner_off - 2*step), (x2 - inner_off - step, y2 - inner_off - 2*step),
-            (x2 - inner_off - step, y2 - inner_off - step), (x2 - inner_off - 2*step, y2 - inner_off - step),
-            (x2 - inner_off - 2*step, y2 - inner_off), (x1 + inner_off + 2*step, y2 - inner_off),
-            (x1 + inner_off + 2*step, y2 - inner_off - step), (x1 + inner_off + step, y2 - inner_off - step),
-            (x1 + inner_off + step, y2 - inner_off - 2*step), (x1 + inner_off, y2 - inner_off - 2*step),
-            (x1 + inner_off, y1 + inner_off + 2*step), (x1 + inner_off + step, y1 + inner_off + 2*step),
-            (x1 + inner_off + step, y1 + inner_off + step), (x1 + inner_off + 2*step, y1 + inner_off + step)
-        ]
-        draw.polygon(inner, fill=bg + (255,))
     elif eye_frame_style == "tv_frame":
         x1, y1, x2, y2 = px, py, px + 7*s - 1, py + 7*s - 1
         rad_tv = int(1.5 * s)
@@ -351,14 +321,6 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
     elif eye_frame_style == "squircle":
         draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(2.5*s), fill=eye_rgb + (255,))
         draw.rounded_rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], radius=int(1.5*s), fill=bg + (255,))
-    elif eye_frame_style == "notched_ring":
-        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
-        cx, cy = px + 3.5*s, py + 3.5*s
-        draw.rectangle([cx - 0.4*s, py, cx + 0.4*s, py + 0.8*s], fill=bg + (255,))
-        draw.rectangle([cx - 0.4*s, py + 6.2*s, cx + 0.4*s, py + 7*s], fill=bg + (255,))
-        draw.rectangle([px, cy - 0.4*s, px + 0.8*s, cy + 0.4*s], fill=bg + (255,))
-        draw.rectangle([px + 6.2*s, cy - 0.4*s, px + 7*s, cy + 0.4*s], fill=bg + (255,))
     elif eye_frame_style == "circuit_trace":
         out_pts = [
             (px, py), (px + 5.5*s, py), (px + 7*s, py + 1.5*s), (px + 7*s, py + 7*s),
@@ -524,18 +486,6 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
             pts.append((x, y))
         draw.polygon(pts, fill=eye_rgb + (255,))
         draw.rectangle([px + 1.2*s, py + 1.2*s, px + 5.8*s - 1, py + 5.8*s - 1], fill=bg + (255,))
-    elif eye_frame_style == "flower_of_life":
-        cx, cy = px + 3.5*s, py + 3.5*s
-        R = 3.5*s
-        draw.ellipse([cx - R, cy - R, cx + R, cy + R], fill=eye_rgb + (255,))
-        r = R / 3
-        draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=bg + (255,), width=max(1, s//8))
-        for i in range(6):
-            rad = math.radians(i * 60)
-            x = cx + r * math.cos(rad)
-            y = cy + r * math.sin(rad)
-            draw.ellipse([x - r, y - r, x + r, y + r], outline=bg + (255,), width=max(1, s//8))
-        draw.ellipse([px + 1.2*s, py + 1.2*s, px + 5.8*s - 1, py + 5.8*s - 1], fill=bg + (255,))
     elif eye_frame_style == "fibonacci_flower":
         cx, cy = px + 3.5*s, py + 3.5*s
         R = 3.5*s
@@ -662,56 +612,6 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
             else:
                 draw.line([(curr_x, curr_y), (curr_x + t - 1, curr_y)], fill=eye_rgb + (255,), width=1)
                 draw.line([(curr_x + W - t, curr_y), (curr_x + W - 1, curr_y)], fill=eye_rgb + (255,), width=1)
-    elif eye_frame_style == "basketball":
-        cx, cy = px + 3.5 * s, py + 3.5 * s
-        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
-        # Subtle exterior seam notches without breaking continuous ring integrity
-        notch = max(1, int(round(0.13 * s)))
-        draw.line([(cx, py + 0.08*s), (cx, py + 0.45*s)], fill=bg + (255,), width=notch)
-        draw.line([(cx, py + 6.55*s), (cx, py + 6.92*s)], fill=bg + (255,), width=notch)
-        draw.line([(px + 0.08*s, cy), (px + 0.45*s, cy)], fill=bg + (255,), width=notch)
-        draw.line([(px + 6.55*s, cy), (px + 6.92*s, cy)], fill=bg + (255,), width=notch)
-    elif eye_frame_style == "soccer_ball":
-        cx, cy = px + 3.5 * s, py + 3.5 * s
-        pts_out = [
-            (cx + 3.5 * s * math.cos(i * math.pi / 5 - math.pi / 10),
-             cy + 3.5 * s * math.sin(i * math.pi / 5 - math.pi / 10))
-            for i in range(10)
-        ]
-        pts_in = [
-            (cx + 2.35 * s * math.cos(i * math.pi / 5 - math.pi / 10),
-             cy + 2.35 * s * math.sin(i * math.pi / 5 - math.pi / 10))
-            for i in range(10)
-        ]
-        draw.polygon(pts_out, fill=eye_rgb + (255,))
-        draw.polygon(pts_in, fill=bg + (255,))
-        # Partial exterior seam notches keeping continuous dark ring unbroken for 1:1:3:1:1 finder scan
-        seam_w = max(1, int(round(0.12 * s)))
-        for i in range(0, 10, 2):
-            ang = i * math.pi / 5 - math.pi / 10
-            draw.line([
-                (cx + 2.95 * s * math.cos(ang), cy + 2.95 * s * math.sin(ang)),
-                (cx + 3.42 * s * math.cos(ang), cy + 3.42 * s * math.sin(ang)),
-            ], fill=bg + (255,), width=seam_w)
-    elif eye_frame_style == "vinyl_disc":
-        draw.ellipse([px, py, px + 7*s - 1, py + 7*s - 1], fill=eye_rgb + (255,))
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
-        groove_w = max(1, int(round(0.14 * s)))
-        draw.ellipse(
-            [px + 0.42*s, py + 0.42*s, px + 6.58*s - 1, py + 6.58*s - 1],
-            outline=bg + (255,),
-            width=groove_w,
-        )
-    elif eye_frame_style == "compass_rose":
-        cx, cy = px + 3.5 * s, py + 3.5 * s
-        draw.ellipse([px + 0.15*s, py + 0.15*s, px + 6.85*s - 1, py + 6.85*s - 1], fill=eye_rgb + (255,))
-        tick_r = 0.45 * s
-        draw.polygon([(cx, py), (cx - tick_r, py + 0.8*s), (cx + tick_r, py + 0.8*s)], fill=eye_rgb + (255,))
-        draw.polygon([(cx, py + 7*s), (cx - tick_r, py + 6.2*s), (cx + tick_r, py + 6.2*s)], fill=eye_rgb + (255,))
-        draw.polygon([(px, cy), (px + 0.8*s, cy - tick_r), (px + 0.8*s, cy + tick_r)], fill=eye_rgb + (255,))
-        draw.polygon([(px + 7*s, cy), (px + 6.2*s, cy - tick_r), (px + 6.2*s, cy + tick_r)], fill=eye_rgb + (255,))
-        draw.ellipse([px + s, py + s, px + 6*s - 1, py + 6*s - 1], fill=bg + (255,))
     elif eye_frame_style == "target_crosshair":
         cx, cy = px + 3.5 * s, py + 3.5 * s
         draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(1.6 * s), outline=eye_rgb + (255,), width=max(1, int(round(s))))
@@ -726,6 +626,249 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None):
         draw.rounded_rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], radius=int(1.6 * s), fill=bg + (255,))
         rim_w = max(1, int(round(0.10 * s)))
         draw.arc([px + 0.34*s, py + 0.34*s, px + 6.66*s - 1, py + 6.66*s - 1], start=210, end=330, fill=bg + (255,), width=rim_w)
+    elif eye_frame_style == "angled_leaf":
+        W = 7.0 * s
+        k = 0.40 * s
+        r_out = 1.45 * s
+        t = 1.0 * s
+        r_in = max(0.25 * s, r_out - t)
+        outer_quad = [(0.0, 0.0), (W, k), (W, W), (k, W)]
+        inner_quad = _inset_quad(outer_quad, t)
+        radii_out = [0.0, r_out, 0.0, r_out]
+        radii_in = [0.0, r_in, 0.0, r_in]
+
+        def _xform(pts):
+            if corner == "tr":
+                return [(W - x, y) for (x, y) in pts]
+            elif corner == "bl":
+                return [(x, W - y) for (x, y) in pts]
+            return pts
+
+        oq = _xform(outer_quad)
+        iq = _xform(inner_quad)
+        op_local = _rounded_quad_points(oq, radii_out)
+        ip_local = _rounded_quad_points(iq, radii_in)
+
+        if img is not None:
+            scale = 4
+            Wi = max(1, int(round(W)))
+            mask = Image.new("L", (Wi * scale, Wi * scale), 0)
+            mdraw = ImageDraw.Draw(mask)
+            mdraw.polygon([(x * scale, y * scale) for (x, y) in op_local], fill=255)
+            mdraw.polygon([(x * scale, y * scale) for (x, y) in ip_local], fill=0)
+            mask_aa = mask.resize((Wi, Wi), Image.Resampling.LANCZOS)
+            patch = Image.new("RGBA", (Wi, Wi), eye_rgb + (255,))
+            patch.putalpha(mask_aa)
+            img.paste(patch, (int(px), int(py)), patch)
+        else:
+            draw.polygon([(px + x, py + y) for (x, y) in op_local], fill=eye_rgb + (255,))
+            draw.polygon([(px + x, py + y) for (x, y) in ip_local], fill=bg + (255,))
+    elif eye_frame_style == "pinched_leaf":
+        _draw_svg_eye_frame(
+            draw, px, py, s,
+            "M 19.5 0 L 49.6 0 C 62.1 0 70 6.4 70 18.2 C 70 26.4 64.1 30.1 69.7 70 L 20.1 70 C 7.9 70 0 62.1 0 49.9 L 0 19.5 C 0 7 7 0 19.5 0 Z M 25.1 10.1 L 45.3 10.1 C 54.2 10.1 59.9 14.8 59.9 23.1 C 59.9 29.2 55.7 35.3 59.7 59.9 L 25.2 59.9 C 15.9 59.9 10.4 54.3 10.4 45.1 L 10.4 24.9 C 10.4 15.6 15.8 10.1 25.1 10.1 Z",
+            eye_rgb, bg, img=img, corner=corner,
+        )
+    elif eye_frame_style in _SVG_EYE_FRAME_PATHS:
+        _draw_svg_eye_frame(draw, px, py, s, _SVG_EYE_FRAME_PATHS[eye_frame_style], eye_rgb, bg, img=img, corner=corner)
     else:
         # Default square
         draw.rectangle([px, py, px + 7*s - 1, py + 7*s - 1], outline=eye_rgb + (255,), width=s)
+
+
+_SVG_EYE_FRAME_PATHS = {
+    "brush_seal": "M 14 0 H 56 Q 70 0 70 14 V 54 Q 70 64 68 70 H 14 Q 0 70 0 56 V 14 Q 0 0 14 0 Z M 18 11.5 H 52 Q 62 11.5 62 20 V 53 Q 62 58.5 55 58.5 H 18 Q 8 58.5 8 50 V 20 Q 8 11.5 18 11.5 Z",
+    "hud_bracket": "M 8 0 H 22 L 26 2.5 H 44 L 48 0 H 62 L 70 8 V 22 L 67.5 26 V 44 L 70 48 V 62 L 62 70 H 48 L 44 67.5 H 26 L 22 70 H 8 L 0 62 V 48 L 2.5 44 V 26 L 0 22 V 8 Z M 14 10 H 56 L 60 14 V 56 L 56 60 H 14 L 10 56 V 14 Z",
+    "royal_crest": "M 0 0 H 54 L 70 16 Q 66 43 70 70 Q 43 66 16 70 L 0 54 Z M 10 10 H 49 L 60 21 Q 57 41 60 60 Q 41 57 21 60 L 10 49 Z",
+    "cushion_bezel": "M 18 1.5 Q 35 -0.8 52 1.5 C 63 3 67 7 68.5 18 Q 70.8 35 68.5 52 C 67 63 63 67 52 68.5 Q 35 70.8 18 68.5 C 7 67 3 63 1.5 52 Q -0.8 35 1.5 18 C 3 7 7 3 18 1.5 Z M 19 10.5 H 51 A 8.5 8.5 0 0 1 59.5 19 V 51 A 8.5 8.5 0 0 1 51 59.5 H 19 A 8.5 8.5 0 0 1 10.5 51 V 19 A 8.5 8.5 0 0 1 19 10.5 Z",
+    "cyber_notch": "M 6 0 H 46 L 52 5 H 64 L 70 11 V 64 L 64 70 H 11 L 5 64 V 52 L 0 46 V 6 Z M 12 10 H 56 L 60 14 V 56 L 56 60 H 14 L 10 56 V 12 Z",
+    "nouveau_frame": "M 12 0 Q 35 3.5 58 0 A 12 12 0 0 1 70 12 Q 66.5 35 70 58 A 12 12 0 0 1 58 70 Q 35 66.5 12 70 A 12 12 0 0 1 0 58 Q 3.5 35 0 12 A 12 12 0 0 1 12 0 Z M 17 10.5 Q 35 12.5 53 10.5 A 6.5 6.5 0 0 1 59.5 17 Q 57.5 35 59.5 53 A 6.5 6.5 0 0 1 53 59.5 Q 35 57.5 17 59.5 A 6.5 6.5 0 0 1 10.5 53 Q 12.5 35 10.5 17 A 6.5 6.5 0 0 1 17 10.5 Z",
+    "ribbon_bezel": "M 5 0 H 65 L 70 5 V 12 H 66.5 V 58 H 70 V 65 L 65 70 H 5 L 0 65 V 58 H 3.5 V 12 H 0 V 5 Z M 12.5 10 H 57.5 V 60 H 12.5 Z",
+    "kintsugi_frame": "M 0 0 H 44 L 48 3.5 H 70 V 44 L 66.5 48 V 70 H 26 L 22 66.5 H 0 V 26 L 3.5 22 Z M 10 10 H 42 L 45 12.5 H 60 V 42 L 57.5 45 V 60 H 28 L 25 57.5 H 10 V 28 L 12.5 25 Z",
+    "fluted_frame": "M 10 0 H 20 L 22 2.5 H 28 L 30 0 H 40 L 42 2.5 H 48 L 50 0 H 60 A 10 10 0 0 1 70 10 V 20 L 67.5 22 V 28 L 70 30 V 40 L 67.5 42 V 48 L 70 50 V 60 A 10 10 0 0 1 60 70 H 50 L 48 67.5 H 42 L 40 70 H 30 L 28 67.5 H 22 L 20 70 H 10 A 10 10 0 0 1 0 60 V 50 L 2.5 48 V 42 L 0 40 V 30 L 2.5 28 V 22 L 0 20 V 10 A 10 10 0 0 1 10 0 Z M 16 10 H 54 A 6 6 0 0 1 60 16 V 54 A 6 6 0 0 1 54 60 H 16 A 6 6 0 0 1 10 54 V 16 A 6 6 0 0 1 16 10 Z",
+    "star_bezel": "M 0 0 Q 35 5 70 0 Q 65 35 70 70 Q 35 65 0 70 Q 5 35 0 0 Z M 25 11 H 45 A 14 14 0 0 1 59 25 V 45 A 14 14 0 0 1 45 59 H 25 A 14 14 0 0 1 11 45 V 25 A 14 14 0 0 1 25 11 Z",
+    "compass_drop": "M 35 0 A 35 35 0 0 1 70 35 V 70 H 35 A 35 35 0 0 1 0 35 A 35 35 0 0 1 35 0 Z M 35 10 A 25 25 0 0 1 60 35 V 60 H 35 A 25 25 0 0 1 10 35 A 25 25 0 0 1 35 10 Z",
+    "dry_brush_eye": "M 0.0 0.6 L 1.2 3.5 L 0.6 4.6 L 0.6 6.9 L 1.2 7.5 L 0.6 8.1 L 1.2 9.8 L 1.2 12.1 L 0.6 12.7 L 1.2 20.8 L 0.6 22.0 L 1.2 20.8 L 1.8 21.4 L 1.2 24.9 L 2.3 25.5 L 2.3 27.2 L 1.8 27.8 L 0.6 27.2 L 1.2 28.3 L 1.2 34.1 L 1.8 34.7 L 1.2 39.9 L 0.6 40.5 L 0.6 43.4 L 1.2 44.0 L 0.6 45.7 L 1.2 45.1 L 2.3 47.4 L 0.6 50.9 L 0.6 52.6 L 1.2 52.6 L 0.6 52.1 L 1.8 50.9 L 2.3 51.5 L 2.3 53.2 L 0.6 54.4 L 0.6 57.9 L 2.9 59.0 L 0.6 60.7 L 1.8 64.8 L 0.6 65.4 L 0.6 68.3 L 1.2 68.8 L 0.0 69.4 L 0.6 70.0 L 5.2 70.0 L 8.8 68.3 L 11.1 68.3 L 12.8 67.1 L 14.0 67.1 L 14.6 67.7 L 14.0 68.3 L 15.2 68.3 L 17.5 70.0 L 26.2 69.4 L 26.8 68.8 L 30.3 69.4 L 30.9 68.8 L 34.4 68.8 L 35.6 67.7 L 37.3 68.8 L 42.0 68.8 L 42.6 68.3 L 44.9 69.4 L 50.2 68.8 L 50.8 68.3 L 53.1 68.3 L 53.7 68.8 L 58.9 68.3 L 62.4 69.4 L 63.0 68.8 L 63.6 69.4 L 69.4 68.8 L 70.0 69.4 L 69.4 68.3 L 70.0 67.1 L 69.4 64.8 L 70.0 60.7 L 67.7 59.0 L 70.0 57.9 L 70.0 54.4 L 68.2 53.2 L 68.2 52.1 L 69.4 50.9 L 70.0 52.6 L 70.0 50.3 L 68.8 48.6 L 69.4 46.9 L 68.8 45.7 L 69.4 45.1 L 70.0 45.7 L 70.0 39.9 L 69.4 39.3 L 69.4 28.9 L 70.0 27.8 L 68.2 26.6 L 68.2 25.5 L 69.4 24.9 L 68.8 20.8 L 70.0 18.5 L 70.0 15.6 L 69.4 15.0 L 70.0 14.5 L 69.4 12.1 L 70.0 4.0 L 68.8 1.2 L 63.6 0.6 L 59.5 1.7 L 57.2 1.2 L 50.8 1.7 L 46.1 0.6 L 43.2 1.7 L 42.0 1.2 L 37.9 1.2 L 35.6 2.3 L 34.4 1.2 L 29.2 1.2 L 28.6 0.6 L 26.8 1.2 L 26.2 0.6 L 17.5 0.0 L 15.8 1.7 L 14.0 1.7 L 14.6 2.3 L 14.0 2.9 L 12.8 2.9 L 10.5 1.7 L 8.8 1.7 L 8.2 0.6 Z M 10.5 7.5 L 12.8 8.7 L 12.2 9.3 L 15.8 9.3 L 16.9 7.5 L 18.1 7.5 L 19.2 8.7 L 17.5 9.3 L 19.8 9.3 L 22.2 8.1 L 23.9 8.7 L 24.5 8.1 L 25.1 9.3 L 27.4 9.3 L 28.0 9.8 L 31.5 8.7 L 42.0 8.7 L 43.2 9.8 L 42.6 8.7 L 43.2 8.1 L 45.5 8.1 L 46.1 8.7 L 46.7 8.1 L 50.2 8.1 L 51.3 9.3 L 54.2 9.3 L 54.8 9.8 L 56.0 8.7 L 56.6 9.8 L 58.9 8.7 L 60.7 8.7 L 61.8 9.8 L 62.4 11.6 L 61.8 13.9 L 62.4 19.7 L 61.8 20.2 L 61.3 26.0 L 62.4 28.3 L 61.8 28.9 L 62.4 35.3 L 61.3 39.3 L 60.7 52.6 L 62.4 55.0 L 62.4 56.1 L 63.0 55.5 L 63.6 56.1 L 63.6 57.3 L 61.3 61.3 L 58.9 61.3 L 58.3 60.7 L 56.0 61.3 L 54.8 60.2 L 54.2 60.7 L 51.3 60.7 L 49.6 61.9 L 46.7 61.9 L 46.1 61.3 L 44.3 62.5 L 42.6 61.3 L 43.2 60.7 L 42.0 61.3 L 24.5 60.7 L 25.1 61.3 L 24.5 61.9 L 23.3 61.3 L 21.6 61.9 L 19.8 60.7 L 17.5 60.7 L 17.5 61.3 L 18.1 60.7 L 19.2 61.3 L 18.1 62.5 L 16.9 62.5 L 15.8 60.7 L 12.2 60.7 L 12.8 61.3 L 10.5 62.5 L 8.2 60.2 L 7.6 56.1 L 9.9 53.2 L 9.3 38.8 L 8.2 35.3 L 8.8 33.6 L 8.8 28.9 L 8.2 28.3 L 9.3 26.6 L 9.3 24.3 L 8.8 23.7 L 9.3 23.1 L 9.3 20.8 L 8.2 19.7 L 8.8 17.4 L 8.8 13.3 L 8.2 12.1 L 8.8 9.8 Z",
+    "deckle_edge": "M 0.8 1.0 L 3.7 0.9 L 6.5 1.0 L 9.4 1.3 L 12.2 0.7 L 15.1 0.3 L 17.9 -0.2 L 20.8 0.1 L 23.6 1.0 L 26.5 0.7 L 29.3 0.9 L 32.1 1.2 L 35.0 1.1 L 37.9 1.1 L 40.7 0.5 L 43.5 0.9 L 46.4 1.6 L 49.2 1.0 L 52.1 0.7 L 54.9 0.2 L 57.8 0.2 L 60.6 0.5 L 63.5 0.2 L 66.3 0.7 L 69.0 0.8 L 68.9 3.7 L 68.9 6.5 L 69.3 9.4 L 69.0 12.2 L 68.8 15.1 L 69.4 17.9 L 69.2 20.8 L 69.1 23.6 L 69.2 26.5 L 69.5 29.3 L 70.3 32.1 L 69.7 35.0 L 69.0 37.9 L 69.0 40.7 L 68.7 43.5 L 68.8 46.4 L 68.5 49.2 L 68.8 52.1 L 69.8 54.9 L 69.4 57.8 L 69.1 60.6 L 69.1 63.5 L 69.2 66.3 L 69.2 69.4 L 66.4 69.3 L 63.5 69.4 L 60.7 69.7 L 57.8 69.1 L 55.0 68.7 L 52.1 68.2 L 49.2 68.5 L 46.4 69.4 L 43.5 69.1 L 40.7 69.3 L 37.9 69.6 L 35.0 69.5 L 32.1 69.5 L 29.3 68.9 L 26.5 69.3 L 23.6 70.0 L 20.8 69.4 L 17.9 69.1 L 15.1 68.6 L 12.2 68.6 L 9.4 68.9 L 6.5 68.6 L 3.7 69.1 L 0.6 69.2 L 0.5 66.4 L 0.5 63.5 L 0.9 60.7 L 0.6 57.8 L 0.4 55.0 L 1.0 52.1 L 0.8 49.2 L 0.7 46.4 L 0.8 43.5 L 1.1 40.7 L 1.9 37.9 L 1.3 35.0 L 0.6 32.1 L 0.6 29.3 L 0.3 26.5 L 0.4 23.6 L 0.1 20.8 L 0.4 17.9 L 1.4 15.1 L 1.0 12.2 L 0.7 9.4 L 0.7 6.5 L 0.8 3.7 Z M 10.2 10.3 L 12.7 9.7 L 15.2 9.7 L 17.6 10.1 L 20.1 10.4 L 22.6 10.3 L 25.1 10.4 L 27.6 10.5 L 30.0 10.1 L 32.5 11.1 L 35.0 10.6 L 37.5 9.8 L 40.0 9.5 L 42.4 9.8 L 44.9 9.9 L 47.4 10.1 L 49.9 10.7 L 52.4 9.9 L 54.8 10.3 L 57.3 10.6 L 59.6 10.2 L 59.7 12.7 L 59.9 15.2 L 60.1 17.6 L 60.7 20.1 L 59.6 22.6 L 59.8 25.1 L 60.1 27.6 L 60.0 30.0 L 59.5 32.5 L 59.3 35.0 L 59.3 37.5 L 59.1 40.0 L 60.3 42.4 L 60.3 44.9 L 59.9 47.4 L 59.9 49.9 L 60.2 52.4 L 60.0 54.8 L 59.9 57.3 L 59.8 59.9 L 57.3 59.3 L 54.8 59.3 L 52.4 59.7 L 49.9 60.0 L 47.4 59.9 L 44.9 60.0 L 42.4 60.1 L 40.0 59.7 L 37.5 60.7 L 35.0 60.2 L 32.5 59.4 L 30.0 59.1 L 27.6 59.4 L 25.1 59.5 L 22.6 59.7 L 20.1 60.3 L 17.6 59.5 L 15.2 59.9 L 12.7 60.2 L 10.0 59.8 L 10.1 57.3 L 10.3 54.8 L 10.5 52.4 L 11.1 49.9 L 10.0 47.4 L 10.2 44.9 L 10.5 42.4 L 10.4 40.0 L 9.9 37.5 L 9.7 35.0 L 9.7 32.5 L 9.5 30.0 L 10.7 27.6 L 10.7 25.1 L 10.3 22.6 L 10.3 20.1 L 10.6 17.6 L 10.4 15.2 L 10.3 12.7 Z",
+    "keystone_tilt": "M 0 0 L 62 3 Q 70 3.5 70 11.5 L 66 63 Q 65.5 70 58.5 70 L 8 67 Q 2 66.5 1.5 60.5 Z M 10.5 10.5 L 53.5 12.8 Q 59.5 13.2 59.5 19.2 L 56.5 54 Q 56 59.5 50.5 59.5 L 15.5 57.5 Q 11 57.2 10.7 52.5 Z",
+    "liquid_pinch": "M 20 0 H 50 C 63 0 70 7 70 20 C 70 31 65 44 70 70 C 44 65 31 70 20 70 C 7 70 0 63 0 50 V 20 C 0 7 7 0 20 0 Z M 24 10 H 46 C 55 10 60 15 60 24 C 60 33 56.5 43 60 60 C 43 56.5 33 60 24 60 C 15 60 10 55 10 46 V 24 C 10 15 15 10 24 10 Z",
+    "carved_seal": "M 1.0 0.7 L 5.9 0.7 L 10.7 1.1 L 15.6 1.2 L 20.4 0.9 L 25.3 0.6 L 30.1 0.5 L 35.0 0.7 L 39.9 1.1 L 44.7 1.2 L 49.6 1.2 L 54.4 1.1 L 59.3 1.3 L 64.1 1.6 L 68.5 1.0 L 68.2 5.9 L 68.5 10.7 L 69.3 15.6 L 70.0 20.4 L 70.2 25.3 L 70.0 30.1 L 69.8 35.0 L 69.7 39.9 L 69.7 44.7 L 69.4 49.6 L 68.9 54.4 L 68.3 59.3 L 68.3 64.1 L 69.0 68.7 L 64.1 68.7 L 59.3 69.1 L 54.4 69.2 L 49.6 68.9 L 44.7 68.6 L 39.9 68.5 L 35.0 68.7 L 30.1 69.1 L 25.3 69.2 L 20.4 69.2 L 15.6 69.1 L 10.7 69.3 L 5.9 69.6 L 0.5 69.0 L 0.2 64.1 L 0.5 59.3 L 1.3 54.4 L 2.0 49.6 L 2.2 44.7 L 2.0 39.9 L 1.8 35.0 L 1.7 30.1 L 1.7 25.3 L 1.4 20.4 L 0.9 15.6 L 0.3 10.7 L 0.3 5.9 Z M 10.5 10.8 L 14.6 10.7 L 18.7 10.3 L 22.8 10.1 L 26.8 10.0 L 30.9 9.7 L 35.0 9.6 L 39.1 10.1 L 43.2 10.8 L 47.2 11.0 L 51.3 10.7 L 55.4 10.6 L 59.4 10.5 L 59.3 14.6 L 59.3 18.7 L 59.3 22.8 L 59.0 26.8 L 58.9 30.9 L 59.3 35.0 L 60.1 39.1 L 60.4 43.2 L 60.2 47.2 L 60.0 51.3 L 59.8 55.4 L 59.5 59.6 L 55.4 59.2 L 51.3 58.9 L 47.2 59.2 L 43.2 59.6 L 39.1 59.4 L 35.0 59.0 L 30.9 59.0 L 26.8 59.2 L 22.8 59.3 L 18.7 59.3 L 14.6 59.6 L 10.2 59.5 L 9.8 55.4 L 9.8 51.3 L 10.4 47.2 L 10.6 43.2 L 10.6 39.1 L 10.8 35.0 L 11.0 30.9 L 10.8 26.8 L 10.4 22.8 L 10.6 18.7 L 10.9 14.6 Z",
+    "ink_pool": "M 7 0.5 Q 35 2.4 63 0.5 C 68.2 0.1 69.9 1.8 69.5 7 Q 67.6 35 69.5 63 C 69.9 68.2 68.2 69.9 63 69.5 Q 35 67.6 7 69.5 C 1.8 69.9 0.1 68.2 0.5 63 Q 2.4 35 0.5 7 C 0.1 1.8 1.8 0.1 7 0.5 Z M 14 10.5 Q 35 11.8 56 10.5 C 58.8 10.3 59.7 11.2 59.5 14 Q 58.2 35 59.5 56 C 59.7 58.8 58.8 59.7 56 59.5 Q 35 58.2 14 59.5 C 11.2 59.7 10.3 58.8 10.5 56 Q 11.8 35 10.5 14 C 10.3 11.2 11.2 10.3 14 10.5 Z",
+    "atelier_miter": "M 2.8 0 H 70 V 70 H 0 V 2.8 L 10.5 13.3 V 59.5 H 59.5 V 10.5 H 13.3 Z",
+    "optical_twist": "M 4 0 H 66 A 4 4 0 0 1 70 4 V 66 A 4 4 0 0 1 66 70 H 4 A 4 4 0 0 1 0 66 V 4 A 4 4 0 0 1 4 0 Z M 12.8 9.3 L 60.7 12.8 L 57.2 60.7 L 9.3 57.2 Z",
+    "drafting_cross": "M 3 0 H 12.5 V 3 H 57.5 V 0 H 67 V 3 H 70 V 12.5 H 67 V 57.5 H 70 V 67 H 67 V 70 H 57.5 V 67 H 12.5 V 70 H 3 V 67 H 0 V 57.5 H 3 V 12.5 H 0 V 3 H 3 Z M 12.5 12.5 H 57.5 V 57.5 H 12.5 Z",
+    "didot_frame": "M 0 0 H 62 A 8 8 0 0 1 70 8 V 70 H 8 A 8 8 0 0 1 0 62 Z M 7.4 12.2 H 58.6 A 4 4 0 0 1 62.6 16.2 V 57.8 H 11.4 A 4 4 0 0 1 7.4 53.8 Z",
+    "ceramic_tile": "M 11 0.8 Q 35 -0.4 49 0.8 C 61 1.6 68.8 9 69.4 21 Q 70.4 35 69.2 57 C 68.8 64.8 64.5 69 57 69.4 Q 35 70.4 18 69.4 C 7 68.8 1.2 62 0.6 52 Q -0.4 35 0.6 11 C 1 4.5 4.5 1 11 0.8 Z M 18 10.6 Q 35 9.8 45 10.6 C 53.5 11.2 59.2 16.5 59.6 25 Q 60.2 35 59.5 51 C 59.2 56.5 56.2 59.4 51 59.6 Q 35 60.2 22 59.6 C 14.5 59.2 10.8 54.5 10.4 47 Q 9.8 35 10.4 18 C 10.7 13.2 13.2 10.8 18 10.6 Z",
+    "molten_wax": "M 12 1 H 56 C 64.5 1 69 5.5 69 14 V 48 C 69 57 70.5 63.5 68 68 C 65 71.5 56 70.2 46 68.8 C 36 67.5 24 68.5 13 68.5 C 5 68.5 1 64 1 56 V 12 C 1 5.5 5.5 1 12 1 Z M 17 10.5 H 52 C 56.8 10.5 59.5 13.2 59.5 18 V 48 C 59.5 54 58.2 58.5 52 58.5 C 44 58.5 34 57.6 18 58.2 C 13.2 58.4 10.5 55.5 10.5 51 V 17 C 10.5 13.2 13.2 10.5 17 10.5 Z",
+    "speed_shear": "M 8 0 H 56 C 65 0 70 5.5 68.8 14.5 L 62 70 H 14 C 5 70 0 64.5 1.2 55.5 Z M 16.5 10 H 50.5 C 56.5 10 59.5 13.5 58.7 19.5 L 53.5 60 H 19.5 C 13.5 60 10.5 56.5 11.3 50.5 Z",
+    "stealth_delta": "M 0 0 L 54 4 L 70 20 V 70 H 20 L 4 54 Z M 10.5 10.5 L 49.5 13.5 L 59.8 23.8 V 59.8 H 23.8 L 13.5 49.5 Z",
+    "slash_leaf": "M 0 0 L 70 5 V 48 A 22 22 0 0 1 48 70 H 24 A 22 22 0 0 1 2 48 Z M 10.2 10.6 L 59.8 14.2 V 46 A 14 14 0 0 1 45.8 60 H 26 A 14 14 0 0 1 12 46 Z",
+    "sweep_hook": "M 0 0 L 54 4.5 Q 70 5.8 70 22 V 70 H 19 C 7 70 2.5 58 1.2 38 Z M 10.5 10.5 L 48.5 13.8 Q 59.8 14.8 59.8 26 V 59.8 H 23.5 C 15.2 59.8 12.2 51.5 11.2 37 Z",
+    "diamond_kite": "M 0 0 L 51 2.2 C 63 2.8 68 8 67.5 20 L 65.5 57 Q 65 66 57 65.5 L 20 67.5 C 8 68 2.8 63 2.2 51 Z M 10.5 10.5 L 46.5 12 C 54.8 12.4 58 16 57.6 24 L 56.2 51.5 Q 55.8 56.2 51.5 55.8 L 24 57.6 C 16 58 12.4 54.8 12 46.5 Z",
+    "crescent_shield": "M 18 0 H 52 C 64 0 70 7 69 19 L 64.5 70 H 16 C 5.5 70 0 64.5 0 54 V 18 C 0 7 7 0 18 0 Z M 21 10 H 49 C 56.5 10 59.8 14 59.2 21.5 L 55.5 60 H 19 C 13 60 10 57 10 51 V 21 C 10 14 14 10 21 10 Z",
+    "diagonal_blade": "M 0 0 L 49 3.8 Q 66.2 5 67.2 21.3 L 70 70 L 21.3 67.2 Q 5 66.2 3.8 49 Z M 10.5 10.5 L 44.5 13.2 Q 56.8 14 57.5 25.8 L 59.5 59.5 L 25.8 57.5 Q 14 56.8 13.2 44.5 Z",
+    "aero_wedge": "M 0 0 Q 32 0.4 55 4.2 C 65 5.8 70 11 70 21 V 70 H 21 C 11 70 5.8 65 4.2 55 Q 0.4 32 0 0 Z M 10.2 10.2 Q 34 10.6 49 13.2 C 56 14.5 59.8 18.2 59.8 25 V 59.8 H 25 C 18.2 59.8 14.5 56 13.2 49 Q 10.6 34 10.2 10.2 Z",
+    "tapered_shield": "M 10 0 H 60 Q 70 0 69.2 10 L 65.8 59 Q 65 70 54 70 H 16 Q 5 70 4.2 59 L 0.8 10 Q 0 0 10 0 Z M 16 10 H 54 Q 60 10 59.5 16 L 56.8 53 Q 56.2 60 49.5 60 H 20.5 Q 13.8 60 13.2 53 L 10.5 16 Q 10 10 16 10 Z",
+    "asym_wing": "M 0 0 L 44 2.8 C 60 3.8 70 14 70 30 V 70 H 11 Q 5.5 70 5 64.5 Z M 10.2 10.2 L 42 12.2 C 53 12.9 59.8 19.8 59.8 31 V 59.8 H 18 Q 14.2 59.8 13.8 56 Z",
+    "curved_talon": "M 0 0 Q 28 5.2 56 5.2 C 65 5.2 70 10.2 70 19.5 V 70 H 19.5 C 10.2 70 5.2 65 5.2 56 Q 5.2 28 0 0 Z M 10.8 10.8 Q 31 14.6 50.5 14.6 C 56.5 14.6 59.8 18 59.8 24 V 59.8 H 24 C 18 59.8 14.6 56.5 14.6 50.5 Q 14.6 31 10.8 10.8 Z",
+    "reverse_flare": "M 22 2.5 L 55 0.6 C 63 0.2 67 4.2 67.5 12 L 70 70 L 12 67.5 C 4.2 67 0.2 63 0.6 55 L 2.5 22 C 3.2 10 10 3.2 22 2.5 Z M 25 12.2 L 50.5 10.8 C 55.8 10.5 58 13 58.3 18 L 60 60 L 18 58.3 C 13 58 10.5 55.8 10.8 50.5 L 12.2 25 C 12.8 17 17 12.8 25 12.2 Z",
+}
+
+
+def _parse_svg_subpaths(d, steps=20):
+    """Parse absolute SVG path commands (M, L, H, V, Q, C, A, Z) into a list of point lists."""
+    import re
+    tokens = re.findall(r"[A-Za-z]|[-+]?\d*\.?\d+", d)
+    subpaths = []
+    curr_pts = []
+    cx, cy = 0.0, 0.0
+    i = 0
+    cmd = None
+
+    def _arc_to(x0, y0, rx, ry, x_rot_deg, large_arc, sweep, x1, y1):
+        if rx == 0 or ry == 0:
+            return [(x1, y1)]
+        phi = math.radians(x_rot_deg)
+        dx2 = (x0 - x1) / 2.0
+        dy2 = (y0 - y1) / 2.0
+        x1p = math.cos(phi) * dx2 + math.sin(phi) * dy2
+        y1p = -math.sin(phi) * dx2 + math.cos(phi) * dy2
+        rx, ry = abs(rx), abs(ry)
+        lam = (x1p / rx) ** 2 + (y1p / ry) ** 2
+        if lam > 1.0:
+            rx *= math.sqrt(lam)
+            ry *= math.sqrt(lam)
+        num = max(0.0, rx**2 * ry**2 - rx**2 * y1p**2 - ry**2 * x1p**2)
+        den = rx**2 * y1p**2 + ry**2 * x1p**2
+        coef = math.sqrt(num / den) if den > 1e-12 else 0.0
+        if large_arc == sweep:
+            coef = -coef
+        cxp = coef * (rx * y1p / ry)
+        cyp = coef * (-ry * x1p / rx)
+        acx = math.cos(phi) * cxp - math.sin(phi) * cyp + (x0 + x1) / 2.0
+        acy = math.sin(phi) * cxp + math.cos(phi) * cyp + (y0 + y1) / 2.0
+
+        def _vec_ang(ux, uy, vx, vy):
+            dot = ux * vx + uy * vy
+            n = math.hypot(ux, uy) * math.hypot(vx, vy)
+            ang = math.acos(max(-1.0, min(1.0, dot / n))) if n > 1e-12 else 0.0
+            return -ang if (ux * vy - uy * vx) < 0 else ang
+
+        theta1 = _vec_ang(1.0, 0.0, (x1p - cxp) / rx, (y1p - cyp) / ry)
+        dtheta = _vec_ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry)
+        if not sweep and dtheta > 0:
+            dtheta -= 2 * math.pi
+        elif sweep and dtheta < 0:
+            dtheta += 2 * math.pi
+
+        pts = []
+        for k in range(1, steps + 1):
+            t = theta1 + dtheta * (k / steps)
+            px_p = rx * math.cos(t)
+            py_p = ry * math.sin(t)
+            pts.append((
+                math.cos(phi) * px_p - math.sin(phi) * py_p + acx,
+                math.sin(phi) * px_p + math.cos(phi) * py_p + acy,
+            ))
+        return pts
+
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmd = tokens[i]
+            i += 1
+            if cmd in ("Z", "z"):
+                if curr_pts:
+                    subpaths.append(curr_pts)
+                    curr_pts = []
+                continue
+        if cmd == "M":
+            if curr_pts:
+                subpaths.append(curr_pts)
+            cx, cy = float(tokens[i]), float(tokens[i + 1])
+            curr_pts = [(cx, cy)]
+            i += 2
+            cmd = "L"
+        elif cmd == "L":
+            cx, cy = float(tokens[i]), float(tokens[i + 1])
+            curr_pts.append((cx, cy))
+            i += 2
+        elif cmd == "H":
+            cx = float(tokens[i])
+            curr_pts.append((cx, cy))
+            i += 1
+        elif cmd == "V":
+            cy = float(tokens[i])
+            curr_pts.append((cx, cy))
+            i += 1
+        elif cmd == "Q":
+            qx, qy, x1, y1 = float(tokens[i]), float(tokens[i + 1]), float(tokens[i + 2]), float(tokens[i + 3])
+            for k in range(1, steps + 1):
+                t = k / steps
+                u = 1.0 - t
+                curr_pts.append((u*u*cx + 2*u*t*qx + t*t*x1, u*u*cy + 2*u*t*qy + t*t*y1))
+            cx, cy = x1, y1
+            i += 4
+        elif cmd == "C":
+            c1x, c1y, c2x, c2y, x1, y1 = (
+                float(tokens[i]), float(tokens[i + 1]), float(tokens[i + 2]),
+                float(tokens[i + 3]), float(tokens[i + 4]), float(tokens[i + 5]),
+            )
+            for k in range(1, steps + 1):
+                t = k / steps
+                u = 1.0 - t
+                curr_pts.append((
+                    u**3 * cx + 3*u**2*t * c1x + 3*u*t**2 * c2x + t**3 * x1,
+                    u**3 * cy + 3*u**2*t * c1y + 3*u*t**2 * c2y + t**3 * y1,
+                ))
+            cx, cy = x1, y1
+            i += 6
+        elif cmd == "A":
+            rx, ry, rot, large, sweep, x1, y1 = (
+                float(tokens[i]), float(tokens[i + 1]), float(tokens[i + 2]),
+                int(float(tokens[i + 3])), int(float(tokens[i + 4])),
+                float(tokens[i + 5]), float(tokens[i + 6]),
+            )
+            curr_pts.extend(_arc_to(cx, cy, rx, ry, rot, large, sweep, x1, y1))
+            cx, cy = x1, y1
+            i += 7
+        else:
+            i += 1
+    if curr_pts:
+        subpaths.append(curr_pts)
+    return subpaths
+
+
+def _draw_svg_eye_frame(draw, px, py, s, path_d, eye_rgb, bg, img=None, corner="tl"):
+    """Render a 70x70 evenodd SVG eye frame path with 4x supersampled anti-aliasing."""
+    W = 7.0 * s
+    sc = W / 70.0
+    subpaths = _parse_svg_subpaths(path_d)
+    if not subpaths:
+        return
+
+    def _xform(pts):
+        if corner == "tr":
+            return [((70.0 - x) * sc, y * sc) for (x, y) in pts]
+        elif corner == "bl":
+            return [(x * sc, (70.0 - y) * sc) for (x, y) in pts]
+        return [(x * sc, y * sc) for (x, y) in pts]
+
+    op_local = _xform(subpaths[0])
+    ip_local = _xform(subpaths[1]) if len(subpaths) > 1 else None
+
+    if img is not None:
+        scale = 4
+        Wi = max(1, int(round(W)))
+        mask = Image.new("L", (Wi * scale, Wi * scale), 0)
+        mdraw = ImageDraw.Draw(mask)
+        mdraw.polygon([(x * scale, y * scale) for (x, y) in op_local], fill=255)
+        if ip_local is not None:
+            mdraw.polygon([(x * scale, y * scale) for (x, y) in ip_local], fill=0)
+        mask_aa = mask.resize((Wi, Wi), Image.Resampling.LANCZOS)
+        patch = Image.new("RGBA", (Wi, Wi), eye_rgb + (255,))
+        patch.putalpha(mask_aa)
+        img.paste(patch, (int(px), int(py)), patch)
+    else:
+        draw.polygon([(px + x, py + y) for (x, y) in op_local], fill=eye_rgb + (255,))
+        if ip_local is not None:
+            draw.polygon([(px + x, py + y) for (x, y) in ip_local], fill=bg + (255,))

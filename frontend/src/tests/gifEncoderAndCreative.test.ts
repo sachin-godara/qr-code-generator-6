@@ -12,7 +12,7 @@ import { calculateScannability } from '@/utils/scannability';
 import { defaultSettings } from '@/types/qr';
 
 const NEW_DOTS = ['block_bridge', 'squircle', 'bevel'] as const;
-const NEW_EYES = ['basketball', 'soccer_ball', 'vinyl_disc', 'compass_rose', 'target_crosshair', 'coffee_bean_eye'] as const;
+const NEW_EYES = ['target_crosshair', 'coffee_bean_eye'] as const;
 const NEW_TEMPLATES = [
   'Neon Synthwave GIF',
   'Spotify Pulse Visualizer',
@@ -131,7 +131,7 @@ describe('Option D (Animated GIF89a) & Creative Pack', () => {
     const cfg = buildCanvasQRConfig({
       ...defaultSettings,
       dots_style: 'block_bridge',
-      eye_frame_style: 'basketball',
+      eye_frame_style: 'rounded',
       eyeball_style: 'basketball',
       effect_risograph: true,
       animation_style: 'cyber_glitch',
@@ -145,8 +145,8 @@ describe('Option D (Animated GIF89a) & Creative Pack', () => {
     const scan = calculateScannability({
       ...defaultSettings,
       dots_style: 'rounded',
-      eye_frame_style: 'basketball',
-      eyeball_style: 'basketball',
+      eye_frame_style: 'rounded',
+      eyeball_style: 'rounded',
       animation_style: 'cyber_glitch',
     });
     expect(scan.score).toBeGreaterThanOrEqual(90);
