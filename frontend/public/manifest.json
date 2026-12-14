@@ -1,7 +1,7 @@
 {
   "name": "Generate Custom QR — Free QR Code Generator",
   "short_name": "GenerateCustomQR",
-  "description": "Create stunning custom QR codes with 47 dot styles, logos, frames, and effects. Download in PNG, SVG, or PDF — 100% free.",
+  "description": "Create stunning custom QR codes with 49 dot styles, logos, frames, and effects. Download in PNG, SVG, or PDF — 100% free.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

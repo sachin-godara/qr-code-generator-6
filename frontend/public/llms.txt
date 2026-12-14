@@ -6,8 +6,8 @@
 - **Static QR Code Generation**: 100% direct client/payload encoding. Codes never expire, have zero tracking redirects, and work permanently offline.
 - **Brand Logo Embedding**: Seamless center logo integration with automated quiet-zone padding and automatic elevation to Reed-Solomon Level H error correction (30% recovery).
 - **Custom Visual Styling**: 49 module dot shapes, 63 eye frame contours, 52 eyeball designs, multi-stop linear/radial gradients, 159 preset templates, 70 brand logos, and 57 CTA text badges.
-- **Print-Ready Vector Exports**: Infinite-resolution SVG, 300 DPI CMYK-compatible PDF, and high-resolution PNG (up to 8192×8192 px).
-- **High-Performance In-Browser Scanner**: Real-time webcam and camera scanner plus image file decoding powered by computer vision algorithms (no server uploads required).
+- **Print-Ready Vector Exports**: Infinite-resolution pure-path SVG, 300 DPI sRGB pure-vector PDF (via PyMuPDF with embedded TTF fonts), and high-resolution PNG (up to 8192×8192 px), plus hybrid local-first Batch CSV-to-ZIP generation (up to 50 items per archive).
+- **High-Performance In-Browser Scanner**: Real-time webcam, image upload, Ctrl+V screenshot, and local multi-page PDF decoding (`pdfjs-dist` worker) powered by client-side WASM/BarcodeDetector, with optional stateless recovery when Local-Only Mode is off.
 
 ## Critical Technical Formulas & Rules
 1. **Optical Scanning Distance Formula**:
@@ -26,16 +26,14 @@
    - **Level Q (Quartile)**: ~25% damage recovery. Recommended for industrial and outdoor print.
    - **Level H (High)**: ~30% damage recovery. Mandatory when embedding center logos (logo area should not exceed 20–25% of total QR surface).
 
-## Supported QR Code Types & Schema Standards
-- **URL**: `https://example.com/path` — Direct hyperlinks with no redirect intermediaries.
-- **WiFi**: `WIFI:T:WPA;S:NetworkSSID;P:Password;H:false;;` — Instant zero-typing connection for WPA/WPA2/WPA3 and open networks.
-- **vCard 3.0**: `BEGIN:VCARD\nVERSION:3.0\nN:Doe;John;;;\nFN:John Doe\nORG:Company\nTEL;TYPE=CELL:+1234567890\nEMAIL:john@example.com\nEND:VCARD` — Adds contact directly to mobile address book.
-- **Email**: `mailto:hello@example.com?subject=Inquiry&body=Hello` — Pre-filled email dispatch.
-- **SMS**: `smsto:+1234567890:Hello%20there` — Mobile SMS composer trigger.
-- **Phone**: `tel:+1234567890` — Immediate phone dialing prompt.
-- **Event (iCalendar)**: `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:Conference\nDTSTART:20261015T090000Z\nDTEND:20261015T170000Z\nLOCATION:Convention Center\nEND:VEVENT\nEND:VCALENDAR`
-- **Location**: `geo:37.7749,-122.4194` or Google Maps direct URL.
-- **Cryptocurrency**: BIP-21 URI schemes for Bitcoin (`bitcoin:address`), Ethereum, and USDT.
+## Supported QR Code Types & Schema Standards (20 Formats + Batch CSV)
+- **URL & UTM Builder**: `https://example.com/path?utm_source=flyer&utm_medium=print_qr` — Direct hyperlinks with zero redirect middlemen and built-in campaign parameter presets.
+- **WiFi**: `WIFI:T:WPA;S:NetworkSSID;P:Password;H:false;;` — Instant zero-typing connection with automatic `\;`, `\:`, `\,`, `\\` ZXing escaping.
+- **vCard 3.0 (RFC 2426)**: `BEGIN:VCARD\nVERSION:3.0\nN:Doe;John;;;\nFN:John Doe\nORG:Company\nTEL;TYPE=CELL:+1234567890\nEMAIL:john@example.com\nEND:VCARD` — Universal iOS/Android address book card.
+- **SEPA EPC GiroCode (EPC069-12 v002)**: `BCD\n002\n1\nSCT\n...` — European EUR IBAN wire transfer codes validated via ISO 13616 Mod-97 checksum and 331-byte UTF-8 ceiling.
+- **Pix Static BR Code (BCB EMVCo MPM)**: `000201...6304XXXX` — Reusable Brazilian Pix payment QR omitting Tag 01 with Mod-11 CPF/CNPJ validation and CRC-16/CCITT-FALSE checksum.
+- **GS1 Digital Link**: `https://id.gs1.org/01/{gtin14}/10/{lot}/21/{serial}?17={yymmdd}` — Sunrise 2027 packaging URI with GTIN-8/12/13/14 Mod-10 checksum.
+- **Email, SMS, WhatsApp, Phone, Location, iCal Event, UPI, Crypto (BTC/ETH/LTC/USDT), PayPal, Socials, Google Review, App Store, Play Store**: All encoded statically.
 
 ## Core Tool Directory
 - [Free QR Code Generator](https://generatecustomqr.com/free-qr-code-generator/): Main studio with all design controls.
@@ -45,7 +43,8 @@
 - [QR Code with Logo](https://generatecustomqr.com/qr-code-with-logo/): Center logo branding studio.
 - [Email QR Code Generator](https://generatecustomqr.com/email-qr-code/): Pre-formatted email generator.
 - [Event QR Code Generator](https://generatecustomqr.com/event-qr-code/): iCalendar / ICS meeting generator.
-- [Online QR Code Scanner](https://generatecustomqr.com/qr-code-scanner/): Free camera and file decoding tool.
+- [Online QR Code Scanner](https://generatecustomqr.com/qr-code-scanner/): Free camera, screenshot, and local PDF decoding tool.
+- [Developer REST API Docs](https://generatecustomqr.com/developers/): Stateless HTTP PNG, pure vector SVG/PDF, and 50-item Batch ZIP reference.
 - [Step-by-Step Tutorial](https://generatecustomqr.com/how-to-use/): Beginner to advanced creation guide.
 
 ## Knowledge Base & Engineering Guides
@@ -69,3 +68,6 @@
 - [What Is Quishing? QR Phishing Defense](https://generatecustomqr.com/blog/what-is-quishing-qr-code-phishing/): Detecting malicious QR redirects and URL inspection.
 - [QR Code vs Barcode](https://generatecustomqr.com/blog/qr-code-vs-barcode/): 1D vs 2D barcodes, capacity, and GS1 Digital Link.
 - [QR Code Trends 2026 & Beyond](https://generatecustomqr.com/blog/qr-code-trends/): GS1 Sunrise 2027 and EU digital passport standards.
+- [Self-Hosted Dynamic QR Redirects](https://generatecustomqr.com/blog/self-hosted-dynamic-qr-redirects/): Editable 302 routing and UTM attribution with zero subscription cost.
+- [SEPA EPC GiroCode & Pix BR Code](https://generatecustomqr.com/blog/sepa-epc-pix-payment-qr-codes/): IBAN Mod-97 and EMVCo CRC-16 static payment QR specs.
+- [GS1 Digital Link Packaging Guide](https://generatecustomqr.com/blog/gs1-digital-link-qr-codes-packaging/): GTIN-14 Mod-10, Lot (10), Serial (21), and Expiry (17) under Sunrise 2027.

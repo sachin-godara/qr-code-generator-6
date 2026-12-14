@@ -15,7 +15,29 @@ describe('useQRStore', () => {
   it('initializes with default settings', () => {
     const state = useQRStore.getState()
     expect(state.settings.contentData).toBe('https://example.com')
-    expect(state.settings.error_correction).toBe('H')
+    expect(state.settings.error_correction).toBe('M')
+    expect(state.settings.error_correction_manual).toBe(false)
+  })
+
+  it('auto-promotes error correction to H when a logo or halftone is added and steps back to M when removed', () => {
+    const { updateSettings } = useQRStore.getState()
+    expect(useQRStore.getState().settings.error_correction).toBe('M')
+
+    updateSettings({ preset_logo: 'WiFi' })
+    expect(useQRStore.getState().settings.error_correction).toBe('H')
+
+    updateSettings({ preset_logo: 'None' })
+    expect(useQRStore.getState().settings.error_correction).toBe('M')
+  })
+
+  it('respects manual error correction override and allows resetting back to Auto', () => {
+    const { updateSettings } = useQRStore.getState()
+    updateSettings({ error_correction: 'Q' })
+    expect(useQRStore.getState().settings.error_correction).toBe('Q')
+    expect(useQRStore.getState().settings.error_correction_manual).toBe(true)
+
+    updateSettings({ error_correction_manual: false })
+    expect(useQRStore.getState().settings.error_correction).toBe('M')
   })
 
   it('updates a specific setting and saves to history', () => {

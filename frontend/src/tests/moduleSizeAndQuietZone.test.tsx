@@ -144,7 +144,7 @@ describe('Module Size (box_size) & Quiet Zone (quiet_zone) Regressions', () => {
     render(<DownloadPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Native' }));
     expect(useDownloadStore.getState().downloadSize).toBe(0);
-    expect(screen.getByText(/Native \(555 x 555 px\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Native \(495 x 495 px\)/)).toBeInTheDocument();
   });
 
   it('configBuilder defaults boxSize to 10 matching backend default', () => {

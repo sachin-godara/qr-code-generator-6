@@ -2,7 +2,7 @@
 title: "SVG vs PNG vs PDF para Códigos QR — Guía Completa de Exportación (2026)"
 description: "Aprende cuándo exportar códigos QR en SVG, PNG o PDF. Comprende la escalabilidad vectorial, los 300 DPI de imprenta y cómo evitar impresiones borrosas."
 pubDate: 2026-08-25
-updatedDate: 2026-12-08
+updatedDate: 2026-12-14
 heroImage: "/blog/heroes/svg-vs-png-vs-pdf-qr-code-export.webp"
 heroImageAlt: "Diagrama comparativo de exportación QR en formatos vectoriales SVG, mapa de bits PNG y documento PDF de impresión a 300 DPI"
 author: "Equipo GenerateCustomQR"
@@ -100,12 +100,12 @@ El formato [PDF ISO 32000-2](https://www.iso.org/standard/75839.html) encapsula 
 
 ---
 
-## 4. Vectores Puros frente a Contenedores de Alta Fidelidad a 300 DPI
+## 4. Trazados Vectoriales Puros frente a Contenedores Híbridos de Alta Resolución
 
-El estilo visual de un código QR determina si el archivo exportado contiene trazados XML editables o gráficos incrustados a 300 DPI. Los códigos cuadrados estándar generan elementos `<path>` matemáticos puros, mientras que degradados, sombras y logotipos renderizan capas suavizadas a 300 DPI dentro de SVG y PDF según [Denso Wave](https://www.qrcode.com/en/about/standards.html).
+GenerateCustomQR exporta 49 estilos de puntos, 63 marcos de ojos, 52 pupilas, degradados, 70 iconos SVG, logos SVG propios, siluetas y 89 marcos como trazados `<path>` SVG y PDF vectoriales con tipografía TrueType incrustada, reservando contenedores ráster de alta resolución de [Denso Wave](https://www.qrcode.com/en/about/standards.html) para fotografías.
 
-- **Códigos QR Estándar (Vectores Puros `<path>`):** Al generar un código QR clásico monocromo con módulos cuadrados, la exportación SVG genera elementos XML `<path>` matemáticos puros. Estos se escalan de forma infinita a cualquier tamaño de valla publicitaria sin pixelación y permiten la edición directa de nodos en Illustrator o Figma.
-- **Códigos QR Personalizados (Contenedores a 300 DPI de Alta Fidelidad):** Al activar personalizaciones visuales avanzadas (como puntos redondeados, marcos de ojos en forma de hoja, degradados de color, sombras suaves o logotipos en el centro), el motor gráfico genera ilustraciones suavizadas a **300 DPI de alta resolución** dentro de contenedores SVG (`<image>`) y PDF. Esto garantiza que las transiciones de color y los bordes orgánicos se impriman con máxima nitidez y mantengan una lectura óptica del 100% en todos los teléfonos móviles.
+- **SVG y PDF Vectorial Puro (`<path>` + Fuentes Incrustadas):** Tanto los códigos QR clásicos como los diseños con puntos estilizados, ojos personalizados, degradados, marcos, sombras y logotipos vectoriales se exportan directamente como XML vectorial (`<path>`) independiente de la resolución y documentos PDF vectoriales puros. Puedes editar nodos Bézier y escalar a gran formato en Adobe Illustrator, InDesign, Inkscape o Figma.
+- **Contenedores Híbridos de Alta Resolución (2048px+):** Únicamente las entradas dependientes de mapa de bits —como fotografías de fondo subidas, semitono fotográfico suave, grano risográfico o logotipos PNG/JPEG/WebP— se exportan en contenedores híbridos SVG/PDF a 300 DPI de alta resolución (`2048px` a `8192px`) para conservar cada detalle en imprenta.
 
 ---
 

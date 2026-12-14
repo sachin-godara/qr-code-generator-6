@@ -20,8 +20,8 @@ client = TestClient(app)
 
 
 MOTIF_EYES = [
-    "target_crosshair",
-    "coffee_bean_eye",
+    "split_crosshairs",
+    "cushion_cut",
 ]
 
 CREATIVE_DOTS = [

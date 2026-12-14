@@ -2,7 +2,7 @@
 title: "SVG vs PNG vs PDF für QR-Codes — Der ultimative Export-Ratgeber (2026)"
 description: "Wann sollten Sie QR-Codes als SVG, PNG oder PDF exportieren? Alles über Vektorskalierung, 300-DPI-Druckstandards und gestochen scharfe Scans."
 pubDate: 2026-08-25
-updatedDate: 2026-12-08
+updatedDate: 2026-12-14
 heroImage: "/blog/heroes/svg-vs-png-vs-pdf-qr-code-export.webp"
 heroImageAlt: "Vergleichsdiagramm der QR-Code-Exportformate SVG-Vektor, PNG-Raster und PDF-Druckdatei mit scharfen 300-DPI-Modulkanten"
 author: "GenerateCustomQR Team"
@@ -100,12 +100,12 @@ Das Dokumentformat [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) be
 
 ---
 
-## 4. Reine Vektoren vs. Hochauflösende 300-DPI-Container
+## 4. Reine Vektorpfade vs. Hochauflösende Hybrid-Container
 
-Individuelles QR-Code-Design entscheidet direkt darüber, ob exportierte Produktionsdateien bearbeitbare XML-Pfade oder hochauflösende 300-DPI-Grafiken für den Qualitätsdruck enthalten. Klassische quadratische Module erzeugen reine mathematische `<path>`-Elemente, während weiche Farbverläufe, Schatten und eingebettete Markenlogos geglättete 300-DPI-Ebenen in SVG- und PDF-Containern gemäß den Vorgaben von [Denso Wave](https://www.qrcode.com/en/about/standards.html) rendern.
+GenerateCustomQR rendert individuelle Designs – einschließlich aller 49 Punktgeometrien, 63 Augenrahmen, 52 Pupillen, linearen und radialen Farbverläufe, 70 Vektor-Markenicons, hochgeladenen SVG-Logos, Silhouetten und 89 Deko- oder CTA-Rahmen – als reine mathematische SVG-`<path>`-Elemente und native Vektor-PDF-Pfade mit eingebetteten TrueType-Schriften (null eingebettete Rasterbilder) gemäß den Vorgaben von [Denso Wave](https://www.qrcode.com/en/about/standards.html).
 
-- **Klassische QR-Codes (Reine Vektoren `<path>`):** Bei der Erstellung klassischer Schwarz-Weiß- oder einfarbiger QR-Codes mit quadratischen Modulen erzeugt der SVG-Export reine mathematische XML-`<path>`-Elemente. Diese lassen sich ohne Pixelierung verlustfrei auf Plakatgröße skalieren und in Adobe Illustrator oder Figma direkt bearbeiten.
-- **Individuell Gestaltete QR-Codes (300-DPI-High-Fidelity-Container):** Wenn Sie visuelle Anpassungen wählen (wie abgerundete Punkte, geschwungene Positionsmarken, Farbverläufe, Schatten oder Logos), erzeugen Grafik-Engines kantengeglättete Grafiken in **hochauflösenden 300 DPI** innerhalb von SVG- (`<image>`) und PDF-Containern. Dadurch werden Farbverläufe und organische Formen mit maximaler Druckschärfe und 100% Scanbarkeit auf Smartphones wiedergegeben.
+- **Reine Vektoren in SVG & PDF (`<path>` + eingebettete Schriften):** Sowohl klassische quadratische QR-Codes als auch stilisierte Punktmuster, eigene Positionsmarken, Farbverläufe, Rahmen, Schatten und Vektor-Logos werden direkt als auflösungsunabhängige XML-Vektoren (`<path>`) und reine Vektor-PDFs ausgegeben. Sie können Bézier-Knoten in Adobe Illustrator, InDesign, Inkscape oder Figma beliebig bearbeiten und verlustfrei auf Plakatwände skalieren.
+- **Hochauflösende Hybrid-Container (2048px+):** Nur echte Rastergrafiken – wie hochgeladene Hintergrundfotos, weiche Foto-Halbtöne, Risographie-Körnung oder hochgeladene PNG-/JPEG-/WebP-Logos – werden in hochauflösende Hybrid-Container (`2048px` bis `8192px`, 300 DPI) innerhalb von SVG und PDF eingebettet, damit Fototexturen im Druck gestochen scharf bleiben.
 
 ---
 

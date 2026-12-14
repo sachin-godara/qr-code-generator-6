@@ -1,5 +1,4 @@
 import React from 'react';
-import { Check } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 
 interface StylePreviewCardProps {
@@ -22,33 +21,25 @@ export function StylePreviewCard({ title, isSelected, onClick, children }: Style
     <button
       type="button"
       onClick={onClick}
-      className={`group/card relative w-full min-w-0 flex flex-col items-center justify-start p-1.5 gap-1.5 rounded-xl border cursor-pointer tab-spring touch-press
+      aria-pressed={isSelected}
+      className={`group/card relative w-full min-w-0 flex flex-col items-center justify-start p-1.5 gap-1.5 rounded-lg border cursor-pointer transition-colors duration-150
         min-h-[60px] sm:min-h-0
         ${isSelected 
-          ? 'border-accent border-2 ring-2 ring-accent/15 bg-accent/[0.05] shadow-md' 
-          : 'border-transparent border surface-ring-interactive bg-surface-container-lowest hover:bg-surface-container/60'
+          ? 'border-accent border-2 bg-surface-container-lowest' 
+          : 'border-outline-variant bg-surface-container-lowest hover:border-outline hover:bg-surface-container-low/50'
         }
       `}
     >
-      {/* Selected Indicator — small, clean checkmark */}
-      {isSelected && (
-        <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-accent text-on-accent rounded-full flex items-center justify-center shadow-sm z-20 animate-celebrate">
-          <Check className="w-2.5 h-2.5 shrink-0" strokeWidth={2.75} aria-hidden="true" />
-        </div>
-      )}
-
       {/* Preview Container */}
-      <div className={`w-full aspect-square rounded-lg flex items-center justify-center overflow-hidden relative transition-colors duration-200
-        ${isSelected ? 'bg-surface-container-lowest' : 'bg-surface-container-lowest group-hover/card:bg-surface-container-low/50'}
-      `}>
+      <div className="w-full aspect-square rounded-md flex items-center justify-center overflow-hidden relative bg-surface-container-lowest">
          <div className="relative z-10 w-full h-full flex items-center justify-center p-0.5">
            {children}
          </div>
       </div>
 
       {/* Title */}
-      <span className={`text-[9px] sm:text-[10px] font-medium text-center w-full px-1 capitalize transition-colors duration-200 leading-tight whitespace-normal break-words h-7 flex items-center justify-center
-        ${isSelected ? 'text-accent font-semibold' : 'text-on-surface-variant group-hover/card:text-on-surface'}
+      <span className={`text-[11px] text-center w-full px-1 capitalize transition-colors duration-150 leading-tight whitespace-normal break-words h-7 flex items-center justify-center
+        ${isSelected ? 'text-on-surface font-semibold' : 'text-on-surface-variant font-medium group-hover/card:text-on-surface'}
       `}>
         {displayTitle}
       </span>

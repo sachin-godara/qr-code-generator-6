@@ -112,7 +112,8 @@ export default defineConfig({
           item.url.includes('/url-qr-code-generator') ||
           item.url.includes('/email-qr-code') ||
           item.url.includes('/event-qr-code') ||
-          item.url.includes('/how-to-use')
+          item.url.includes('/how-to-use') ||
+          item.url.includes('/developers')
         ) {
           item.lastmod = releaseDates.toolsLastmod;
         }
@@ -134,7 +135,22 @@ export default defineConfig({
   ],
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'strip-pdfjs-beforeunload',
+        transform(code, id) {
+          // pdfjs-dist registers a beforeunload listener on its unused viewer annotation editor;
+          // swap to pagehide so bfcache stays 100% preserved across all emitted _astro bundles.
+          if (id.includes('pdfjs-dist') && code.includes('"beforeunload"')) {
+            return {
+              code: code.replace(/"beforeunload"/g, '"pagehide"'),
+              map: null,
+            };
+          }
+        },
+      },
+    ],
     optimizeDeps: {
       include: ['html5-qrcode'],
     },

@@ -62,7 +62,7 @@ Real estate yard signs typically restrict curb appeal to a phone number and brok
 
 ## 7 QR Code Use Cases for Real Estate
 
-Brokerages and independent realtors deploy scannable 2D matrices across seven measurable touchpoints: MLS listing yard signs, 3D virtual tours, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) business cards, digital open-house sign-in forms, neighborhood guides, pre-filled mortgage calculators, and downloadable PDF disclosures compliant with [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
+Brokerages and independent realtors deploy scannable 2D matrices across seven measurable touchpoints: MLS listing yard signs, 3D virtual tours, [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) business cards, digital open-house sign-in forms, neighborhood guides, pre-filled mortgage calculators, and downloadable PDF disclosures compliant with [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
 
 ### 1. Property Listing QR Codes
 
@@ -82,7 +82,7 @@ Link directly to a Matterport, Zillow 3D Home, or [YouTube video walkthrough](ht
 
 ### 3. Agent Contact vCard QR Codes
 
-Create a QR code formatted per [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) that saves your full contact information — name, phone, email, company, and photo — to the buyer's phone with a single scan.
+Create a QR code formatted per [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) that saves your full contact information — name, phone, email, company, and photo — to the buyer's phone with a single scan.
 
 **Best practice:** Add your vCard QR code to business cards, email signatures, and name badges. [Create a vCard QR code →](/vcard-qr-code/)
 

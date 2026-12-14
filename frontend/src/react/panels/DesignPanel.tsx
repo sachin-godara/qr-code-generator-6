@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TabDesignIcon } from "../components/StudioIcons";
 import { useQRStore } from "@/store/useQRStore";
 import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Switch } from "@/components/ui/Switch";
 import { DOT_STYLES, EYE_FRAME_STYLES, EYEBALL_STYLES, getVisibleEyeStyles } from "@/data/options";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -27,8 +29,8 @@ export function DesignPanel() {
   return (
     <div className="space-y-6">
       {isGradientActive && (
-        <div className="flex items-center gap-2 p-3 bg-primary/5 border border-primary/15 rounded-lg text-xs font-medium text-primary">
-          <TabDesignIcon active className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2 px-3 py-2.5 bg-surface-container-low border border-outline-variant rounded-md text-xs font-medium text-on-surface">
+          <TabDesignIcon active className="w-4 h-4 shrink-0 text-on-surface" />
           <span>{t("studio.design.gradient")}: <strong>{settings.gradient_type}</strong></span>
         </div>
       )}
@@ -74,17 +76,17 @@ export function DesignPanel() {
         )}
 
         <div className="flex flex-col h-full">
-          <div className="flex justify-between items-center gap-1 mb-2">
+          <div className="flex justify-between items-center gap-2 mb-1">
             <div className="section-label block truncate">{t("studio.design.background")}</div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors shrink-0">
-              <input name="bg_transparent_toggle" aria-label={t("studio.a11y.bgTransparentToggle")}
-                type="checkbox"
-                checked={settings.bg_transparent || false}
-                onChange={(e) => updateSettings({ bg_transparent: e.target.checked, ...(e.target.checked ? { effect_shadow: "none" } as any : {}) })}
-                className="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary accent-primary cursor-pointer"
-              />
-              <span>{t("studio.design.transparent")}</span>
-            </label>
+            <Switch
+              name="bg_transparent_toggle"
+              ariaLabel={t("studio.a11y.bgTransparentToggle")}
+              checked={settings.bg_transparent || false}
+              onChange={(checked) => updateSettings({ bg_transparent: checked, ...(checked ? { effect_shadow: "none" } as any : {}) })}
+              label={<span className="text-xs font-medium text-on-surface-variant">{t("studio.design.transparent")}</span>}
+              compact
+              className="shrink-0"
+            />
           </div>
           <div className={`flex items-center gap-2 h-11 px-1 mt-auto border border-outline-variant rounded-lg bg-white focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-shadow ${settings.bg_transparent ? 'opacity-40 pointer-events-none' : ''}`}>
             <input name="bg_color_picker" aria-label={t("studio.a11y.bgColorPicker")}
@@ -109,7 +111,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(dotsScrollRef, "left")}
-            className="carousel-scroll-btn absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all"
+            className="carousel-scroll-btn absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container-low transition-colors cursor-pointer"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -122,7 +124,7 @@ export function DesignPanel() {
                   isSelected={settings.dots_style === style}
                   onClick={() => updateSettings({ dots_style: style as any })}
                 >
-                  <img src={`/previews/dots/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} dot pattern`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                  <img src={`/previews/dots/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} dot pattern`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
                 </StylePreviewCard>
               </div>
             ))}
@@ -130,7 +132,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(dotsScrollRef, "right")}
-            className="carousel-scroll-btn absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all"
+            className="carousel-scroll-btn absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container-low transition-colors cursor-pointer"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -139,49 +141,42 @@ export function DesignPanel() {
       </div>
 
       <div className="space-y-2 border-t border-outline-variant/60 pt-5">
-        <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-1">
           <div className="section-label block">{t("studio.design.customEyes") || "Eyes Customization"}</div>
-          <div className="flex items-center gap-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
-              <input name="auto_align_eyes_toggle" aria-label={t("studio.a11y.autoAlignEyesToggle")}
-                type="checkbox"
-                checked={settings.auto_align_eyes !== false}
-                onChange={(e) => updateSettings({ auto_align_eyes: e.target.checked })}
-                className="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary accent-primary cursor-pointer"
-              />
-              <span>{t("studio.design.autoAlignEyes")}</span>
-            </label>
-            <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-outline-variant/30 transition-colors">
-              <input name="link_eyes_toggle" aria-label={t("studio.a11y.linkEyesToggle")}
-                type="checkbox"
-                checked={settings.link_eyes !== false}
-                onChange={(e) => {
-                  updateSettings({ link_eyes: e.target.checked });
-                  if (e.target.checked) setActiveCorner("all");
-                }}
-                className="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary accent-primary cursor-pointer"
-              />
-              <span>{t("studio.design.linkEyes") || "Link Eyes"}</span>
-            </label>
+          <div className="flex flex-wrap items-center gap-4">
+            <Switch
+              name="auto_align_eyes_toggle"
+              ariaLabel={t("studio.a11y.autoAlignEyesToggle")}
+              checked={settings.auto_align_eyes !== false}
+              onChange={(checked) => updateSettings({ auto_align_eyes: checked })}
+              label={<span className="text-xs font-medium text-on-surface-variant">{t("studio.design.autoAlignEyes")}</span>}
+              compact
+            />
+            <Switch
+              name="link_eyes_toggle"
+              ariaLabel={t("studio.a11y.linkEyesToggle")}
+              checked={settings.link_eyes !== false}
+              onChange={(checked) => {
+                updateSettings({ link_eyes: checked });
+                if (checked) setActiveCorner("all");
+              }}
+              label={<span className="text-xs font-medium text-on-surface-variant">{t("studio.design.linkEyes") || "Link Eyes"}</span>}
+              compact
+            />
           </div>
         </div>
 
         {settings.link_eyes === false && (
-          <div className="flex gap-2 mb-3">
-            {['tl', 'tr', 'bl'].map(corner => (
-              <button
-                key={corner}
-                type="button"
-                onClick={() => setActiveCorner(corner as any)}
-                className={`flex-1 py-1.5 px-2 text-xs rounded-lg border font-medium transition-colors ${activeCorner === corner
-                    ? 'bg-primary/10 border-primary text-primary font-bold shadow-sm'
-                    : 'bg-surface border-outline-variant text-on-surface-variant hover:bg-surface-container'
-                  }`}
-              >
-                {corner === 'tl' ? (t("studio.design.cornerTL") || 'Top Left') : corner === 'tr' ? (t("studio.design.cornerTR") || 'Top Right') : (t("studio.design.cornerBL") || 'Bottom Left')}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            className="mb-3"
+            value={activeCorner === "all" ? "tl" : activeCorner}
+            onChange={(val) => setActiveCorner(val as any)}
+            options={[
+              { id: "tl", label: t("studio.design.cornerTL") || "Top Left" },
+              { id: "tr", label: t("studio.design.cornerTR") || "Top Right" },
+              { id: "bl", label: t("studio.design.cornerBL") || "Bottom Left" },
+            ]}
+          />
         )}
 
         <div className="text-xs font-semibold text-on-surface-variant mb-1 block">{t("studio.design.eyeFrameStyle") || "Frame Style"}</div>
@@ -189,7 +184,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(eyeFrameScrollRef, "left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
+            className="carousel-scroll-btn absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container-low transition-colors cursor-pointer"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -219,7 +214,7 @@ export function DesignPanel() {
                       }
                     }}
                   >
-                    <img src={`/previews/eye_frames/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} eye frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                    <img src={`/previews/eye_frames/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} eye frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
                   </StylePreviewCard>
                 </div>
               );
@@ -228,7 +223,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(eyeFrameScrollRef, "right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
+            className="carousel-scroll-btn absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container-low transition-colors cursor-pointer"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -240,7 +235,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(eyeballScrollRef, "left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
+            className="carousel-scroll-btn absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container-low transition-colors cursor-pointer"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -270,7 +265,7 @@ export function DesignPanel() {
                       }
                     }}
                   >
-                    <img src={`/previews/eyeballs/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} eyeball style`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                    <img src={`/previews/eyeballs/${style}.png?v=4`} alt={`${style.replace(/_/g, ' ')} eyeball style`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
                   </StylePreviewCard>
                 </div>
               );
@@ -279,7 +274,7 @@ export function DesignPanel() {
           <button
             type="button"
             onClick={() => handleScroll(eyeballScrollRef, "right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 border border-outline-variant/65 shadow-xs flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100"
+            className="carousel-scroll-btn absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container-low transition-colors cursor-pointer"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-3.5 h-3.5 text-on-surface shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -317,7 +312,7 @@ export function DesignPanel() {
                     });
                   }
                 }}
-                className="w-10 h-10 rounded-xl cursor-pointer border border-outline-variant p-0.5 bg-white"
+                className="w-9 h-9 rounded-md cursor-pointer border border-outline-variant p-0.5 bg-white"
               />
               <input name="eye_color_hex" aria-label={t("studio.a11y.eyeFrameColorHex")}
                 type="text"
@@ -334,7 +329,7 @@ export function DesignPanel() {
                     updateSettings({ [`eye_color_${activeCorner}`]: newColor });
                   }
                 }}
-                className="flex-1 p-2.5 border border-outline-variant rounded-xl bg-white text-xs font-mono"
+                className="flex-1 p-2 border border-outline-variant rounded-md bg-white text-xs font-mono"
               />
             </div>
           </div>
@@ -360,7 +355,7 @@ export function DesignPanel() {
                     updateSettings({ [`eyeball_color_${activeCorner}`]: newColor });
                   }
                 }}
-                className="w-10 h-10 rounded-xl cursor-pointer border border-outline-variant p-0.5 bg-white"
+                className="w-9 h-9 rounded-md cursor-pointer border border-outline-variant p-0.5 bg-white"
               />
               <input name="eyeball_color_hex" aria-label={t("studio.a11y.eyeballColorHex")}
                 type="text"
@@ -377,7 +372,7 @@ export function DesignPanel() {
                     updateSettings({ [`eyeball_color_${activeCorner}`]: newColor });
                   }
                 }}
-                className="flex-1 p-2.5 border border-outline-variant rounded-xl bg-white text-xs font-mono"
+                className="flex-1 p-2 border border-outline-variant rounded-md bg-white text-xs font-mono"
               />
             </div>
           </div>

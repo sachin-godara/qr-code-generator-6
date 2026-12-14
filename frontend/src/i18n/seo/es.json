@@ -8,7 +8,7 @@
     "steps": [
       {
         "name": "Introduce tu contenido",
-        "text": "Elige entre 17 tipos de contenido (URL, texto, WiFi, vCard, correo, SMS, evento, etc.) e introduce tus datos."
+        "text": "Elige entre {contentTypeCount} tipos de contenido (URL, texto, WiFi, vCard, correo, SMS, evento, etc.) e introduce tus datos."
       },
       {
         "name": "Personaliza el diseño",
@@ -38,7 +38,7 @@
       },
       {
         "q": "¿Qué tipos de códigos QR puedo crear?",
-        "a": "Puedes crear códigos QR para 17 formatos activos: URLs, texto, WiFi, vCard, correo, SMS, WhatsApp, eventos de calendario, llamadas, UPI, criptomonedas, ubicación, PayPal, App Store, Google Play, redes sociales y reseñas de Google."
+        "a": "Puedes crear códigos QR para {contentTypeCount} formatos activos: URLs, texto, WiFi, vCard, correo, SMS, WhatsApp, eventos de calendario, llamadas, UPI, SEPA EPC, Pix, GS1 Digital Link, criptomonedas, ubicación, PayPal, App Store, Google Play, redes sociales y reseñas de Google."
       },
       {
         "q": "¿Puedo añadir un logotipo a mi código QR?",
@@ -50,7 +50,7 @@
       },
       {
         "q": "¿Puedo generar códigos QR en lote?",
-        "a": "La exportación por lotes desde CSV (hasta 50 códigos por archivo ZIP) está en preparación final y aparece marcada como Próximamente en el panel de Contenido."
+        "a": "Sí. Elige Lote CSV en la pestaña Contenido (Pagos y Lotes), sube hasta 50 filas, asigna las columnas y descarga un archivo ZIP (los PNG se generan localmente en tu navegador; SVG y PDF a 300 DPI también disponibles)."
       },
       {
         "q": "¿Los códigos QR creados aquí caducan?",
@@ -68,12 +68,12 @@
         "a": "¡No! La mayoría de teléfonos modernos tienen escáner integrado en la app de cámara, o puedes usar nuestro escáner web gratuito directamente en tu navegador."
       },
       {
-        "q": "¿Cómo escaneo un código QR en Android?",
-        "a": "Abre la cámara de tu teléfono y apunta al código QR, o utiliza nuestro escáner online en esta página."
+        "q": "¿Cómo funciona el escaneo de códigos QR en PDF multipágina?",
+        "a": "Sube cualquier archivo PDF en la pestaña 'Subir Imagen'. El escáner renderiza las páginas localmente en tu navegador, te permite cambiar de página o recortar una zona concreta y decodifica los códigos QR o de barras sin subir el documento."
       },
       {
-        "q": "¿Cómo escaneo un código QR en iPhone (iOS)?",
-        "a": "Abre la app Cámara, enfoca el código QR y pulsa en la notificación amarilla que aparece en pantalla."
+        "q": "¿Qué desactiva el Modo Solo Local?",
+        "a": "Al activar el Modo Solo Local, todo el proceso permanece estrictamente en el motor WebAssembly de tu navegador y se desactivan las consultas externas de seguridad/redirecciones de URL y la recuperación opcional en servidor para códigos dañados."
       },
       {
         "q": "¿Puedo escanear un código QR desde una captura o imagen?",
@@ -88,5 +88,10 @@
         "a": "Sí. La decodificación se ejecuta primero de forma local en tu navegador mediante WebAssembly y BarcodeDetector. Para imágenes muy dañadas o PDFs complejos, la recuperación opcional en servidor sin estado solo ayuda si no activas el modo 'Solo local', sin almacenar ni guardar tus imágenes."
       }
     ]
+  },
+  "developers": {
+    "title": "API REST de Códigos QR para Desarrolladores",
+    "description": "Endpoints HTTP sin estado para generar PNG, SVG vectorial, PDF a 300 DPI, GIF animado y lotes ZIP con retención cero.",
+    "keywords": "api codigo qr, api qr svg, api qr pdf, api desarrolladores generatecustomqr"
   }
 }

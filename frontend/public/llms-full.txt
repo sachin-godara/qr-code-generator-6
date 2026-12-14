@@ -7,8 +7,8 @@
 ## 1. System Architecture & Engineering Principles
 
 - **Zero-Redirect Serverless Payload**: All static QR codes encode raw payload data directly into the 2D matrix modules. There is no intermediate URL shortener, database lookup, tracking script, or monthly subscription gate.
-- **Client-Side Rendering Engine**: Generates vector SVG and raster PNG/PDF outputs with zero latency using browser canvas and optimized Pillow matrix rendering pipelines.
-- **Computer Vision Scanner**: In-browser camera stream and static image decoder utilizing computer vision algorithms for omnidirectional alignment, de-skewing, and Binarization (Otsu thresholding).
+- **Hybrid Local-First Rendering Engine**: Generates interactive previews, animated GIFs, raster PNG exports (up to 8192 px), and simple-styled Batch CSV-to-ZIP PNG packages locally inside the browser, with stateless zero-retention (`Cache-Control: private, no-store`) server pipelines for pure-path vector SVG, PyMuPDF 300 DPI sRGB vector PDF, and SVG/PDF Batch ZIPs.
+- **Computer Vision & Local PDF Scanner**: In-browser camera stream, Ctrl+V screenshot, and local multi-page PDF rasterizer (`pdfjs-dist` worker) using WASM/BarcodeDetector with explicit Local-Only Mode toggle.
 - **Internationalization (i18n)**: Fully mirrored across 5 languages: English (`/`), Spanish (`/es/`), Portuguese (`/pt/`), German (`/de/`), and Turkish (`/tr/`).
 
 ---
@@ -56,7 +56,7 @@ QR codes use Reed-Solomon polynomial math over Galois Field $GF(2^8)$ to detect 
 | :--- | :--- | :--- |
 | **Data Storage** | Encoded directly into black/white modules | Stores a 3rd-party redirect URL (e.g. `qr.ly/xyz`) |
 | **Expiration Date** | **Never expires** (works permanently) | Expires when subscription lapses or service shuts down |
-| **Privacy & Security** | **100% Private**; zero data transit to servers | Every scan logs user IP, device agent, and location |
+| **Privacy & Security** | **Local-First & Zero-Retention**; PNG/GIF built in browser, zero scan tracking | Every scan logs user IP, device agent, and location |
 | **Offline Usability** | Works completely offline without internet (e.g. WiFi, vCard) | Requires active internet connection to resolve redirect |
 | **Cost** | **100% Free** forever; no credit card required | \$15 – \$50 / month recurring fee |
 | **Link Editing** | Destination URL cannot be altered once printed | Destination URL can be changed in remote database |
@@ -142,6 +142,7 @@ END:VCALENDAR
 
 - [Free QR Code Generator](https://generatecustomqr.com/free-qr-code-generator/)
 - [Online QR Code Scanner](https://generatecustomqr.com/qr-code-scanner/)
+- [Developer REST API Docs](https://generatecustomqr.com/developers/)
 - [URL QR Code Generator](https://generatecustomqr.com/url-qr-code-generator/)
 - [WiFi QR Code Generator](https://generatecustomqr.com/wifi-qr-code/)
 - [vCard QR Code Generator](https://generatecustomqr.com/vcard-qr-code/)
@@ -173,3 +174,6 @@ END:VCALENDAR
 - [What Is Quishing? QR Phishing Defense](https://generatecustomqr.com/blog/what-is-quishing-qr-code-phishing/)
 - [QR Code vs Barcode Guide](https://generatecustomqr.com/blog/qr-code-vs-barcode/)
 - [QR Code Industry Trends](https://generatecustomqr.com/blog/qr-code-trends/)
+- [Self-Hosted Dynamic QR Redirects](https://generatecustomqr.com/blog/self-hosted-dynamic-qr-redirects/)
+- [SEPA EPC GiroCode & Pix BR Code](https://generatecustomqr.com/blog/sepa-epc-pix-payment-qr-codes/)
+- [GS1 Digital Link Packaging Guide](https://generatecustomqr.com/blog/gs1-digital-link-qr-codes-packaging/)

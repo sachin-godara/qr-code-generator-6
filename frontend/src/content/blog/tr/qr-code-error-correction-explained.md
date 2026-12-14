@@ -136,4 +136,4 @@ Yüksek yedekli Seviye H sembolleri; 50 karakterin altındaki kısa URL'ler, [W3
 
 - Logosuz standart web linkleri, dijital ekranlar ve genel pazarlama için **Seviye M (%15)** tercih edin.
 - [Özel logolu QR kod](/tr/qr-code-with-logo/) oluştururken veya yoğun temaslı dış mekan baskılarında **Seviye H (%30)** kullanın.
-- Tüm bu seviyeleri 47 nokta stiliyle ücretsiz olarak **[GenerateCustomQR](/tr/)** üzerinde test edin.
+- Tüm bu seviyeleri 49 nokta stiliyle ücretsiz olarak **[GenerateCustomQR](/tr/)** üzerinde test edin.

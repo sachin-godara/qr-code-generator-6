@@ -101,3 +101,39 @@ def test_generate_qr_accepts_negative_one_logo_clear_size():
     assert res_invalid.status_code == 422
 
 
+def test_generate_batch_zip_privacy_dedupe_and_bounds():
+    import io
+    import zipfile
+
+    # Valid batch with duplicate filenames, traversal, and Windows reserved name CON
+    payload = {
+        "items": [
+            {"data": "https://example.com/1", "filename": "Menú"},
+            {"data": "https://example.com/2", "filename": "Menú"},
+            {"data": "https://example.com/3", "filename": "../../CON"},
+        ],
+        "settings": {"dots_style": "square"},
+        "format": "svg",
+    }
+    res = client.post("/api/generator/generate/batch", json=payload)
+    assert res.status_code == 200
+    assert res.headers.get("Cache-Control") == "private, no-store"
+    assert "application/zip" in res.headers.get("content-type", "")
+
+    with zipfile.ZipFile(io.BytesIO(res.content), "r") as zf:
+        names = zf.namelist()
+        assert names == ["Menú.svg", "Menú_2.svg", "CON_qr.svg"]
+        for name in names:
+            assert b"<svg" in zf.read(name)
+
+    # > 50 items rejected cleanly by Pydantic (422)
+    too_many = {
+        "items": [{"data": f"https://example.com/{i}"} for i in range(51)],
+        "settings": {"dots_style": "square"},
+        "format": "png",
+    }
+    res_over = client.post("/api/generator/generate/batch", json=too_many)
+    assert res_over.status_code == 422
+
+
+

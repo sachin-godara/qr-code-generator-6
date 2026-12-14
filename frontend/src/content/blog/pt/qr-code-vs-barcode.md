@@ -120,7 +120,7 @@ A densidade de dados separa códigos de barras 1D e símbolos QR 2D em mais de d
 | Código de Produto (12 dígitos) | Perfeito | Suporta facilmente |
 | Link de Site Curto (50 caracteres) | Muito longo | Suporta facilmente |
 | Senha de Wi-Fi | Impossível | Suporte nativo |
-| Cartão de Contato ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350)) | Impossível | 300+ caracteres sem erro |
+| Cartão de Contato ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426)) | Impossível | 300+ caracteres sem erro |
 | Evento de Calendário ([RFC 5545 iCal](https://datatracker.ietf.org/doc/html/rfc5545)) | Impossível | Suporte nativo |
 | Parágrafo de Texto | Impossível | Até 4.296 caracteres |
 
@@ -144,7 +144,7 @@ Pulseiras de identificação de pacientes, medicamentos e amostras laboratoriais
 
 ## Quando Usar QR Code
 
-Códigos QR 2D se destacam sempre que mídias físicas precisam acionar ações na câmera do smartphone sem aplicativos extras. Empresas implantam símbolos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para links HTTPS, cardápios digitais, credenciais Wi-Fi WPA2, contatos [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350), ingressos e [pagamentos EMVCo](https://www.emvco.com/emv-technologies/qr-codes/) em [iOS](https://support.apple.com/en-us/102680) e [Android](https://support.google.com/camerafromgoogle/answer/12033278).
+Códigos QR 2D se destacam sempre que mídias físicas precisam acionar ações na câmera do smartphone sem aplicativos extras. Empresas implantam símbolos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para links HTTPS, cardápios digitais, credenciais Wi-Fi WPA2, contatos [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426), ingressos e [pagamentos EMVCo](https://www.emvco.com/emv-technologies/qr-codes/) em [iOS](https://support.apple.com/en-us/102680) e [Android](https://support.google.com/camerafromgoogle/answer/12033278).
 
 ### Marketing e Publicidade
 Impressos, anúncios, banners, outdoors e embalagens com link direto para páginas de destino e promoções. [Criar QR Code de URL →](/pt/url-qr-code-generator/)

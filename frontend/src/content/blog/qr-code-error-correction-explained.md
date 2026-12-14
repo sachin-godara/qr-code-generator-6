@@ -136,4 +136,4 @@ Reed-Solomon error correction under [ISO/IEC 18004:2024](https://www.iso.org/sta
 
 - Use **Level M (15%)** for standard web links, digital displays, and general marketing without logos.
 - Use **Level H (30%)** whenever you create a [custom QR code with logo](/qr-code-with-logo/) or print on high-traffic outdoor surfaces.
-- Generate and test all 4 error correction levels for free with 47 dot styles on **[GenerateCustomQR](/)**.
+- Generate and test all 4 error correction levels for free with 49 dot styles on **[GenerateCustomQR](/)**.

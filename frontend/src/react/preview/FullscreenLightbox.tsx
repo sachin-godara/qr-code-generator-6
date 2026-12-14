@@ -121,7 +121,7 @@ export function FullscreenLightbox({
       </h1>
       <div className="flex flex-col items-center justify-center p-2 sm:p-4">
         <div
-          className={`relative rounded-3xl p-8 sm:p-12 max-w-[90vw] max-h-[80vh] flex items-center justify-center shadow-2xl border border-white/20 overflow-hidden touch-none transition-colors duration-300 ${previewBg === 'dark' ? 'bg-[#18181b]' : previewBg === 'transparent' ? 'bg-[#f3f4f6]' : previewBg === 'white' ? 'bg-[#f4f4f5]' : 'bg-[#f9fafb]'}`}
+          className={`relative rounded-lg p-8 sm:p-12 max-w-[90vw] max-h-[80vh] flex items-center justify-center shadow-[0_16px_48px_rgba(0,0,0,0.22)] border border-outline-variant overflow-hidden touch-none transition-colors duration-200 ${previewBg === 'dark' ? 'bg-[#18181b]' : previewBg === 'transparent' ? 'bg-[#f3f4f6]' : previewBg === 'white' ? 'bg-[#f4f4f5]' : 'bg-[#f9fafb]'}`}
           style={previewBg === 'transparent' ? {
             backgroundImage: "linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)",
             backgroundSize: "16px 16px",
@@ -168,7 +168,7 @@ export function FullscreenLightbox({
           }}
         >
           {/* Background Tester Toggle in Fullscreen */}
-          <div className={`absolute top-4 left-4 z-50 flex backdrop-blur-md rounded-full p-1 shadow-sm border gap-0.5 ${previewBg === 'dark' ? 'bg-[#27272a]/90 border-white/10' : 'bg-white/90 border-outline-variant/30'}`}>
+          <div className={`absolute top-4 left-4 z-50 flex rounded-full p-1 border gap-0.5 ${previewBg === 'dark' ? 'bg-[#27272a] border-white/15' : 'bg-surface-container-lowest border-outline-variant'}`}>
             <button type="button" onClick={() => setPreviewBg("white")} className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${previewBg === "white" ? "bg-white shadow-sm ring-1 ring-outline-variant/30" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.solidLight") || "Solid Light Background"} aria-label={t("studio.preview.solidLight") || "Solid Light Background"} aria-pressed={previewBg === "white"}>
               <span className="w-5 h-5 rounded-full bg-[#f4f4f5] border border-outline-variant/60 shadow-inner pointer-events-none"></span>
             </button>
@@ -183,7 +183,7 @@ export function FullscreenLightbox({
             </button>
           </div>
 
-          <button type="button" autoFocus onClick={() => setIsFullscreen(false)} className="absolute top-4 right-4 z-50 w-12 h-12 sm:w-10 sm:h-10 bg-surface hover:bg-surface-container-high rounded-full flex items-center justify-center text-on-surface transition-colors shadow-sm touch-press" title={t("studio.preview.close") || "Close"} aria-label={t("studio.preview.close") || "Close"}>
+          <button type="button" autoFocus onClick={() => setIsFullscreen(false)} className="absolute top-4 right-4 z-50 w-12 h-12 sm:w-10 sm:h-10 bg-surface hover:bg-surface-container-high active:bg-surface-container-high rounded-full flex items-center justify-center text-on-surface transition-colors shadow-sm" title={t("studio.preview.close") || "Close"} aria-label={t("studio.preview.close") || "Close"}>
             <X className="w-5 h-5 pointer-events-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
@@ -203,8 +203,8 @@ export function FullscreenLightbox({
             />
 
             {isError && (
-              <div className="absolute inset-0 rounded-2xl overflow-hidden flex items-center justify-center pointer-events-none">
-                <div className="bg-error/90 text-white px-6 py-4 rounded-xl flex flex-col items-center shadow-2xl backdrop-blur-md">
+              <div className="absolute inset-0 rounded-lg overflow-hidden flex items-center justify-center pointer-events-none">
+                <div className="bg-error text-white px-6 py-4 rounded-md flex flex-col items-center shadow-lg">
                   <WifiOff className="w-9 h-9 mb-2 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="text-sm font-bold uppercase tracking-widest">{t("studio.preview.offline") || "Offline"}</span>
                   <span className="text-xs opacity-90 mt-1">{t("studio.preview.cannotFetch") || "Cannot fetch new preview"}</span>
@@ -213,7 +213,7 @@ export function FullscreenLightbox({
             )}
 
             {((isLoading || isFetching) && !isError && !isClientRendered) && (
-              <div className="absolute inset-0 rounded-2xl overflow-hidden backdrop-blur-[4px] bg-white/40 flex flex-col items-center justify-center transition-opacity duration-300 delay-150">
+              <div className="absolute inset-0 rounded-lg overflow-hidden bg-white/75 flex flex-col items-center justify-center transition-opacity duration-200 delay-150">
                 <Loader2 className="animate-spin text-primary w-12 h-12 relative z-10 mb-3" />
                 <span className="text-sm font-semibold text-primary">{t("studio.preview.generating") || "Generating..."}</span>
               </div>
@@ -222,16 +222,16 @@ export function FullscreenLightbox({
         </div>
 
         {/* Floating Controls Bar in Lightbox */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 bg-white/95 backdrop-blur-md p-2 sm:p-2.5 rounded-2xl shadow-2xl border border-outline-variant/60 z-10">
-          <button type="button" onClick={() => setZoomLevel(prev => Math.max(0.5, typeof prev === 'number' ? prev - 0.25 : prev))} className="w-10 h-10 flex items-center justify-center font-bold rounded-xl transition-colors hover:bg-black/5 text-on-surface touch-press" title={t("studio.preview.zoomOut") || "Zoom Out"} aria-label={t("studio.preview.zoomOut") || "Zoom Out"}>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5 bg-surface-container-lowest p-1.5 rounded-lg shadow-[0_8px_24px_rgba(0,0,0,0.16)] border border-outline-variant z-10">
+          <button type="button" onClick={() => setZoomLevel(prev => Math.max(0.5, typeof prev === 'number' ? prev - 0.25 : prev))} className="w-9 h-9 flex items-center justify-center font-bold rounded-md transition-colors hover:bg-surface-container-low text-on-surface cursor-pointer" title={t("studio.preview.zoomOut") || "Zoom Out"} aria-label={t("studio.preview.zoomOut") || "Zoom Out"}>
             <Minus className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
           <span className="text-xs font-bold w-12 text-center text-on-surface">{Math.round(zoomLevel * 100)}%</span>
-          <button type="button" onClick={() => setZoomLevel(prev => Math.min(5, typeof prev === 'number' ? prev + 0.25 : prev))} className="w-10 h-10 flex items-center justify-center font-bold rounded-xl transition-colors hover:bg-black/5 text-on-surface touch-press" title={t("studio.preview.zoomIn") || "Zoom In"} aria-label={t("studio.preview.zoomIn") || "Zoom In"}>
+          <button type="button" onClick={() => setZoomLevel(prev => Math.min(5, typeof prev === 'number' ? prev + 0.25 : prev))} className="w-9 h-9 flex items-center justify-center font-bold rounded-md transition-colors hover:bg-surface-container-low text-on-surface cursor-pointer" title={t("studio.preview.zoomIn") || "Zoom In"} aria-label={t("studio.preview.zoomIn") || "Zoom In"}>
             <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
-          <div className="w-[1px] h-6 bg-outline-variant/50 mx-1"></div>
-          <button type="button" onClick={() => setIsComparing(!isComparing)} className={`w-10 h-10 flex items-center justify-center font-bold rounded-xl transition-colors touch-press ${isComparing ? 'bg-primary/10 text-primary' : 'hover:bg-black/5 text-on-surface'}`} title={t("studio.preview.compareRaw") || "Compare Raw"} aria-label={t("studio.preview.compareRaw") || "Compare Raw"} aria-pressed={isComparing}>
+          <div className="w-[1px] h-5 bg-outline-variant mx-1"></div>
+          <button type="button" onClick={() => setIsComparing(!isComparing)} className={`w-9 h-9 flex items-center justify-center font-bold rounded-md transition-colors cursor-pointer ${isComparing ? 'bg-surface-container-low text-on-surface border border-outline-variant' : 'hover:bg-surface-container-low text-on-surface-variant'}`} title={t("studio.preview.compareRaw") || "Compare Raw"} aria-label={t("studio.preview.compareRaw") || "Compare Raw"} aria-pressed={isComparing}>
             <Columns2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>

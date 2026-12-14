@@ -74,7 +74,7 @@ const toolSpecRefs: Record<ToolLandingId, Array<{ label: string; url: string }>>
     { label: 'Denso Wave ECC', url: 'https://www.qrcode.com/en/about/error_correction.html' },
   ],
   vcard: [
-    { label: 'IETF RFC 6350 (vCard)', url: 'https://datatracker.ietf.org/doc/html/rfc6350' },
+    { label: 'IETF RFC 2426 (vCard 3.0)', url: 'https://datatracker.ietf.org/doc/html/rfc2426' },
     { label: 'ISO/IEC 18004', url: 'https://www.iso.org/standard/83389.html' },
     { label: 'W3C SVG 2', url: 'https://www.w3.org/TR/SVG2/' },
   ],
@@ -122,27 +122,22 @@ const howTo = {
   <main id="generator" tabindex="-1">
     <!-- Visible First-Viewport H1 & Spec Capsule (NavBoost + WebApplication dateModified parity) -->
     <header class="mt-14 bg-surface border-b border-outline-variant/60">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-          <span class="inline-block text-[10px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant bg-surface-container-low border border-outline-variant px-2 py-0.5 rounded-full shrink-0">
-            {pageMeta.badge}
-          </span>
-          <h1 class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight">
-            {pageH1}
-          </h1>
-        </div>
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <h1 class="font-display text-sm sm:text-base font-bold text-on-surface tracking-tight">
+          {pageH1}
+        </h1>
       </div>
     </header>
     {locale === 'es' ? (
-      <QRGeneratorEs client:load pathname={Astro.url.pathname} />
+      <QRGeneratorEs client:load pathname={Astro.url.pathname} initialTool={tool} />
     ) : locale === 'pt' ? (
-      <QRGeneratorPt client:load pathname={Astro.url.pathname} />
+      <QRGeneratorPt client:load pathname={Astro.url.pathname} initialTool={tool} />
     ) : locale === 'de' ? (
-      <QRGeneratorDe client:load pathname={Astro.url.pathname} />
+      <QRGeneratorDe client:load pathname={Astro.url.pathname} initialTool={tool} />
     ) : locale === 'tr' ? (
-      <QRGeneratorTr client:load pathname={Astro.url.pathname} />
+      <QRGeneratorTr client:load pathname={Astro.url.pathname} initialTool={tool} />
     ) : (
-      <QRGeneratorEn client:load pathname={Astro.url.pathname} />
+      <QRGeneratorEn client:load pathname={Astro.url.pathname} initialTool={tool} />
     )}
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14 text-on-surface" id="about">
@@ -171,10 +166,7 @@ const howTo = {
     )}
     <!-- 1. Tool Overview Summary -->
     <div class="max-w-3xl mx-auto text-center space-y-3">
-      <span class="inline-block text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant bg-surface-container-low border border-outline-variant px-3 py-1 rounded-full">
-        {pageMeta.badge}
-      </span>
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight text-balance">
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-on-surface tracking-tight text-balance">
         {t(locale, 'landing.toolOverviewTitle', { tool: pageH1 })}
       </h2>
       <p class="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl mx-auto">
@@ -183,12 +175,12 @@ const howTo = {
     </div>
 
     <!-- 2. 4-Step Setup Strip -->
-    <section class="border-t border-outline-variant/70 pt-10 space-y-6">
-      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.stepsTitle}</h2>
+    <section class="pt-4 space-y-6">
+      <h2 class="font-display text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.stepsTitle}</h2>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {pageMeta.steps.map((step, idx) => (
-          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2.5">
-            <span class="inline-block font-mono text-xs font-bold text-on-surface bg-surface-container border border-outline-variant px-2 py-0.5 rounded-md">
+          <div class="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant space-y-2.5">
+            <span class="inline-block font-mono text-xs font-bold text-accent">
               {String(idx + 1).padStart(2, '0')}
             </span>
             <h3 class="font-bold text-sm text-on-surface">{step.title}</h3>
@@ -219,17 +211,17 @@ const howTo = {
       </div>
 
       {pageMeta.specSection.syntaxExample && (
-        <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 space-y-2">
+        <div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 space-y-2">
           {pageMeta.specSection.syntaxLabel && (
             <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant block">
               {pageMeta.specSection.syntaxLabel}
             </span>
           )}
-          <pre class="font-mono text-xs text-on-surface bg-surface-container-low border border-outline-variant/80 rounded-xl p-3.5 overflow-x-auto leading-relaxed"><code>{pageMeta.specSection.syntaxExample}</code></pre>
+          <pre class="font-mono text-xs text-on-surface bg-surface-container-low border border-outline-variant/80 rounded-md p-3.5 overflow-x-auto leading-relaxed"><code>{pageMeta.specSection.syntaxExample}</code></pre>
         </div>
       )}
 
-      <div class="overflow-x-auto rounded-2xl border border-outline-variant bg-surface-container-lowest">
+      <div class="overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
         <table class="w-full text-left text-xs sm:text-sm">
           <thead>
             <tr class="bg-surface-container-low border-b border-outline-variant">
@@ -252,12 +244,12 @@ const howTo = {
     </section>
 
     <!-- 4. Practical Best Practices -->
-    <section class="below-fold-section border-t border-outline-variant/70 pt-10 space-y-6">
-      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.tipsTitle}</h2>
+    <section class="below-fold-section pt-4 space-y-6">
+      <h2 class="font-display text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.tipsTitle}</h2>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {pageMeta.tips.map((tip) => (
-          <div class="p-4 sm:p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center">
+          <div class="p-4 sm:p-5 rounded-lg bg-surface-container-lowest border border-outline-variant space-y-2">
+            <div class="w-8 h-8 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center">
               <AstroIcon name={tip.icon} class="w-[18px] h-[18px] shrink-0" />
             </div>
             <h3 class="font-bold text-sm text-on-surface">{tip.title}</h3>
@@ -269,18 +261,15 @@ const howTo = {
 
     <!-- 5. Companion Guide Link (when applicable) -->
     {pageMeta.guide && (
-      <section class="border-t border-outline-variant/70 pt-10">
-        <div class="p-6 sm:p-8 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <section class="pt-4">
+        <div class="p-6 sm:p-8 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div class="space-y-1.5 max-w-xl">
-            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant block">
-              {pageMeta.guide.badge}
-            </span>
-            <h2 class="text-lg sm:text-xl font-bold text-on-surface tracking-tight">{pageMeta.guide.title}</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold text-on-surface tracking-tight">{pageMeta.guide.title}</h2>
             <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{pageMeta.guide.desc}</p>
           </div>
           <a
             href={getLocalizedUrl(locale, pageMeta.guide.path)}
-            class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm transition-colors"
+            class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-outline bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-semibold text-xs sm:text-sm transition-colors"
           >
             <span>{pageMeta.guide.btn}</span>
             <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
@@ -290,15 +279,15 @@ const howTo = {
     )}
 
     <!-- 6. Sibling Tools -->
-    <section class="below-fold-section border-t border-outline-variant/70 pt-10 space-y-5">
-      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.otherToolsTitle}</h2>
+    <section class="below-fold-section pt-4 space-y-5">
+      <h2 class="font-display text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.otherToolsTitle}</h2>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {relatedTools.map((item) => (
           <a
             href={item.url}
-            class="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-accent/60 transition-colors text-center group flex flex-col items-center gap-2"
+            class="p-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-accent transition-colors text-center group flex flex-col items-center gap-2"
           >
-            <div class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors">
+            <div class="w-8 h-8 rounded-md bg-surface-container-low text-on-surface group-hover:bg-accent group-hover:text-on-accent flex items-center justify-center transition-colors">
               <AstroIcon name={item.icon} class="w-[18px] h-[18px] shrink-0" />
             </div>
             <span class="font-semibold text-xs text-on-surface group-hover:text-accent transition-colors">{item.title}</span>
@@ -308,9 +297,9 @@ const howTo = {
     </section>
 
     <!-- 7. FAQs Accordion -->
-    <section class="below-fold-section border-t border-outline-variant/70 pt-10 space-y-5">
-      <h2 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.faqsTitle}</h2>
-      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden max-w-3xl">
+    <section class="below-fold-section pt-4 space-y-5">
+      <h2 class="font-display text-xl sm:text-2xl font-bold text-on-surface tracking-tight">{pageMeta.faqsTitle}</h2>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg divide-y divide-outline-variant overflow-hidden max-w-3xl">
         {pageMeta.faqs.map((faq) => (
           <details class="group p-5 open:bg-surface-container-low/50 transition-colors">
             <summary class="flex justify-between items-center font-semibold text-sm sm:text-base text-on-surface cursor-pointer list-none gap-4">
@@ -325,16 +314,16 @@ const howTo = {
       </div>
     </section>
 
-    <!-- 8. Monochrome Footer CTA -->
-    <section class="rounded-2xl bg-primary text-on-primary p-7 sm:p-9 border border-primary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+    <!-- 8. Dark Matte Ink Footer CTA -->
+    <section class="rounded-lg bg-primary text-on-primary p-7 sm:p-9 border border-primary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
       <div class="space-y-1.5 max-w-xl">
-        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">{pageMeta.ctaTitle}</h2>
+        <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight">{pageMeta.ctaTitle}</h2>
         <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">{pageMeta.ctaDesc}</p>
       </div>
       <a
         href="#generator"
         data-scroll-to-generator
-        class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-900 font-semibold text-xs sm:text-sm hover:bg-zinc-100 transition-colors"
+        class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-on-primary text-primary hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary font-semibold text-xs sm:text-sm transition-colors"
       >
         <AstroIcon name="arrow-up" class="w-4 h-4 shrink-0" />
         <span>{pageMeta.ctaBtn}</span>

@@ -33,7 +33,7 @@
     },
     "tabHeadlines": {
       "content_title": "QR kodunuz ne açsın?",
-      "content_sub": "Aşağıdan bir tür seçip bilgilerinizi girin — kodunuz anında güncellenir.",
+      "content_sub": "Bir tür seçin ve bilgilerinizi girin. QR kodunuz anında güncellenir.",
       "templates_title": "Bir Şablon Seçin",
       "templates_sub": "Tek tıkla uygulayabileceğiniz hazır tasarımlar.",
       "design_title": "Stil ve Renkler",
@@ -140,26 +140,46 @@
         "googleplay": "Play Store",
         "social": "Sosyal Ağlar",
         "batch": "Toplu CSV",
-        "googleReview": "Google Yorum"
+        "googleReview": "Google Yorum",
+        "sepa": "SEPA EPC",
+        "pix": "Pix BR",
+        "gs1": "GS1 Bağlantı"
       },
       "popularTitle": "Popüler QR Türleri",
       "moreTypes": "Diğer türler ({count})",
       "lessTypes": "Ekstra türleri gizle",
       "clearInput": "Temizle",
       "hints": {
-        "url": "Herhangi bir web bağlantısı yapıştırın — QR kodunuz sağda otomatik güncellenir.",
+        "url": "Sağdaki önizlemeyi güncellemek için herhangi bir web bağlantısı yapıştırın.",
         "text": "Tarandığında gösterilecek kısa bir mesaj veya not yazın.",
         "wifi": "Misafirlerin tek dokunuşla bağlanması için Wi-Fi adını ve şifresini girin.",
         "vcard": "Doğrudan telefon rehberine kaydedilen dijital kartvizit oluşturun.",
         "whatsapp": "Tarandıktan hemen sonra sizinle WhatsApp sohbeti başlatmalarını sağlayın.",
         "email": "Hızlı mesaj almak için e-posta adresini ve konuyu önceden doldurun.",
-        "default": "Aşağıdaki bilgileri doldurun — kodunuz yazarken canlı güncellenir."
+        "default": "Sağdaki önizlemeyi güncellemek için aşağıdaki bilgileri doldurun."
       }
     },
     "forms": {
       "url": {
         "label": "Web Sitesi URL'si",
-        "placeholder": "https://ornek.com"
+        "placeholder": "https://ornek.com",
+        "utmToggle": "UTM Kampanya Oluşturucu",
+        "utmActiveCount": "{count} etkin",
+        "utmPresetsLabel": "Hızlı şablonlar:",
+        "presetFlyer": "Basılı El İlanı",
+        "presetPackaging": "Ambalaj",
+        "presetMenu": "Menü",
+        "presetEvent": "Etkinlik",
+        "utmSource": "Kaynak (utm_source)",
+        "utmSourcePlaceholder": "el_ilani, ambalaj, bulten",
+        "utmMedium": "Ortam (utm_medium)",
+        "utmMediumPlaceholder": "basili_qr, qr_kod",
+        "utmCampaign": "Kampanya (utm_campaign)",
+        "utmCampaignPlaceholder": "bahar_kampanyasi_2026",
+        "utmTerm": "Terim (utm_term)",
+        "utmContent": "İçerik (utm_content)",
+        "utmClear": "UTM Temizle",
+        "utmPreviewLabel": "Kodlanan URL:"
       },
       "text": {
         "label": "Düz Metin",
@@ -240,7 +260,10 @@
         "currencyLabel": "Kripto Para",
         "addressLabel": "Cüzdan Adresi",
         "amountLabel": "Miktar (İsteğe Bağlı)",
-        "messageLabel": "Mesaj / Not (İsteğe Bağlı)"
+        "messageLabel": "Mesaj / Not (İsteğe Bağlı)",
+        "networkLabel": "USDT Ağı",
+        "usdtPlainNote": "Güvenli cüzdan taraması için yalnızca saf {network} cüzdan adresini kodlar.",
+        "usdtInvalidAddr": "Adres standart {network} cüzdan biçimiyle eşleşmiyor."
       },
       "paypal": {
         "typeLabel": "Ödeme Türü",
@@ -277,15 +300,15 @@
         "handlePlaceholder": "kullaniciadi"
       },
       "batch": {
-        "heading": "Toplu ZIP Üretimi (Yakında)",
-        "sub": "Tek bir ZIP arşivinde 500 adede kadar QR kod üretmek için CSV dosyası yükleyin.",
+        "heading": "Toplu ZIP Üretimi",
+        "sub": "Tek bir ZIP arşivinde 50 adede kadar QR kod üretmek için CSV dosyası yükleyin.",
         "uploadCsv": "CSV Yükle",
         "downloadSample": "Örnek CSV İndir",
         "fileTooLarge": "CSV dosya boyutu 5 MB sınırını aşıyor.",
         "rowsLoaded": "{count} satır yüklendi",
         "selectCsvPrompt": "CSV dosyası seçin veya sürükleyin",
         "clickReplace": "Değiştirmek için tıklayın veya sürükleyin",
-        "maxRowsHint": "En fazla 500 satır desteklenir",
+        "maxRowsHint": "ZIP arşivi başına en fazla 50 satır",
         "dataColumnLabel": "QR Veri Sütunu (Zorunlu)",
         "selectColumnOption": "Sütun seçin...",
         "filenameColumnLabel": "Dosya Adı Sütunu (İsteğe Bağlı)",
@@ -293,7 +316,93 @@
         "dataPreview": "Veri Önizleme (İlk 5 satır)",
         "totalRowsCount": "Toplam {count} satır",
         "zipSuccess": "Toplu ZIP başarıyla indirildi",
-        "zipError": "Toplu ZIP oluşturulurken hata oluştu"
+        "zipError": "Toplu ZIP oluşturulurken hata oluştu",
+        "rowsCappedNotice": "{total} satır bulundu — ilk {max} satır yüklendi (ZIP başına üst sınır).",
+        "noValidRows": "Geçerli ve boş olmayan QR satırı bulunamadı."
+      },
+      "sepa": {
+        "recipientLabel": "Alıcı Adı",
+        "recipientPlaceholder": "ACME GmbH",
+        "ibanLabel": "IBAN",
+        "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
+        "bicLabel": "BIC (AEA içinde İsteğe Bağlı)",
+        "bicPlaceholder": "COBADEFFXXX",
+        "amountLabel": "Tutar EUR (İsteğe Bağlı)",
+        "amountPlaceholder": "42.50",
+        "purposeLabel": "Amaç Kodu (İsteğe Bağlı)",
+        "purposePlaceholder": "GDDS",
+        "refLabel": "Yapılandırılmış Referans (İsteğe Bağlı)",
+        "refPlaceholder": "RF18539007547034",
+        "remittanceLabel": "Açıklama Metni (İsteğe Bağlı)",
+        "remittancePlaceholder": "Fatura 2026-104",
+        "byteCount": "{bytes} / 331 B (UTF-8)",
+        "eccHint": "EPC069-12 standardı Avrupa bankacılık uygulamaları için M (%15) veya üzeri Hata Düzeltme önerir.",
+        "errors": {
+          "nameRequired": "Alıcı adı gereklidir.",
+          "nameTooLong": "Alıcı adı 70 karakteri aşamaz.",
+          "invalidIban": "Geçerli bir IBAN girin (ISO 13616 Mod-97 doğrulaması başarısız).",
+          "invalidBic": "BIC 8 veya 11 alfanümerik karakter olmalıdır.",
+          "invalidAmount": "0.01 ile 999999999.99 arasında bir EUR tutarı girin.",
+          "invalidPurpose": "Amaç kodu 4 büyük harf/rakam olmalıdır (ör. GDDS).",
+          "refAndTextConflict": "EPC069-12 uyarınca Yapılandırılmış Referans VEYA Açıklama Metni kullanın, ikisini birden değil.",
+          "exceedsByteLimit": "Veri 331 bayt EPC QR sınırını aşıyor ({bytes} B). Alanları kısaltın."
+        }
+      },
+      "pix": {
+        "keyTypeLabel": "Pix Anahtar Türü",
+        "keyTypes": {
+          "auto": "Otomatik algıla",
+          "cpf": "CPF",
+          "cnpj": "CNPJ",
+          "email": "E-posta",
+          "phone": "Telefon (+55)",
+          "evp": "Rastgele Anahtar (EVP)"
+        },
+        "keyLabel": "Pix Anahtarı",
+        "keyPlaceholder": "E-posta, +55 telefon, CPF, CNPJ veya EVP UUID",
+        "merchantLabel": "İşletme / Alıcı Adı",
+        "merchantPlaceholder": "Loja Exemplo",
+        "cityLabel": "Şehir",
+        "cityPlaceholder": "Sao Paulo",
+        "amountLabel": "Tutar BRL (İsteğe Bağlı)",
+        "amountPlaceholder": "29.90",
+        "txidLabel": "TXID (İsteğe Bağlı)",
+        "txidPlaceholder": "Pedido01 (varsayılan ***)",
+        "descLabel": "Not / Ek Bilgi (İsteğe Bağlı)",
+        "descPlaceholder": "Mesa 04",
+        "normalizedPreview": "Statik BR Kodu ({kind}): {key}",
+        "errors": {
+          "keyRequired": "Pix anahtarı gereklidir.",
+          "invalidKey": "Tanınmayan Pix anahtar biçimi. Yukarıdan tür seçin veya geçerli bir CPF, CNPJ, e-posta, telefon ya da UUID girin.",
+          "invalidCpf": "Geçersiz CPF (Mod-11 kontrol basamağı hatası).",
+          "invalidCnpj": "Geçersiz CNPJ (Mod-11 kontrol basamağı hatası).",
+          "invalidEmail": "Geçerli bir e-posta anahtarı girin (en fazla 77 karakter).",
+          "invalidPhone": "Geçerli bir telefon anahtarı girin (ör. +5511987654321).",
+          "invalidEvp": "Rastgele EVP anahtarı geçerli bir UUID olmalıdır.",
+          "nameRequired": "İşletme / alıcı adı gereklidir.",
+          "cityRequired": "Şehir gereklidir.",
+          "invalidAmount": "Geçerli bir pozitif BRL tutarı girin (ör. 29.90)."
+        }
+      },
+      "gs1": {
+        "gtinLabel": "GTIN / EAN / UPC (8, 12, 13 veya 14 hane)",
+        "gtinPlaceholder": "4006381333931",
+        "domainLabel": "Çözümleyici Alan Adı",
+        "domainPlaceholder": "https://id.gs1.org",
+        "lotLabel": "Parti / Lot AI (10)",
+        "lotPlaceholder": "LOT2026A",
+        "serialLabel": "Seri No AI (21)",
+        "serialPlaceholder": "SN10024",
+        "expiryLabel": "Son Kullanma YYMMDD (17)",
+        "expiryPlaceholder": "271231",
+        "previewLabel": "GTIN-14 ({gtin14}):",
+        "errors": {
+          "gtinRequired": "GTIN / EAN / UPC barkod numarası gereklidir.",
+          "invalidGtinLength": "GTIN 8, 12, 13 veya 14 rakamdan oluşmalıdır.",
+          "invalidGtinChecksum": "Geçersiz GTIN kontrol basamağı (GS1 Mod-10 doğrulaması başarısız).",
+          "invalidResolverDomain": "Geçerli bir HTTPS/HTTP alan adı girin (ör. https://id.gs1.org).",
+          "invalidExpiry": "Son kullanma tarihi geçerli YYMMDD biçiminde olmalıdır (ör. 271231)."
+        }
       }
     },
     "design": {
@@ -347,7 +456,7 @@
     "logo": {
       "uploadCustom": "Özel Logo Yükle",
       "choosePreset": "Hazır Simge Seç",
-      "searchIcons": "70+ marka simgesi ara...",
+      "searchIcons": "{logoCount}+ marka simgesi ara...",
       "removeBg": "Logo Arka Planını Kaldır",
       "cardShape": "Logo Rozet Şekli",
       "shapeNone": "Yok (Ham)",
@@ -377,7 +486,8 @@
       "noIconsMatch": "\"{query}\" ile eşleşen simge yok",
       "clearFilters": "Filtreleri temizle",
       "squareShort": "Kare",
-      "iconVisualStyle": "Simge Görsel Stili"
+      "iconVisualStyle": "Simge Görsel Stili",
+      "eccAutoBumped": "Logo netliği için Hata Düzeltme Seviye H (%30) olarak ayarlandı."
     },
     "frames": {
       "frameStyle": "Çerçeve Tasarımı",
@@ -457,10 +567,10 @@
       "inverted": "Renkleri Ters Çevir (Karanlık Mod)",
       "boxSize": "Modül Boyutu (Çözünürlük)",
       "boxSizeHint": "Doğal ve SVG çıktıları için QR karesi başına piksel. Önizleme ve indirme şu an {size}px'e ölçeklenir.",
-      "boxSizeNativeActive": "Doğal mod etkin — önizleme ve PNG indirme {px}×{px} px.",
+      "boxSizeNativeActive": "Doğal mod etkin: önizleme ve PNG indirme {px}×{px} px.",
       "useNativeBtn": "Doğal Kullan",
       "nativeActiveBadge": "Doğal Açık",
-      "quietZoneWarning": "4 modülün altında: tarayıcılar okumayabilir — test taraması önerilir.",
+      "quietZoneWarning": "4 modülün altında: tarayıcılar okumayabilir. Test taraması önerilir.",
       "testScanRecommended": "Test taraması önerilir",
       "removeImage": "Kaldır",
       "uploadBackground": "Arka Plan Yükle",
@@ -471,7 +581,12 @@
       "levelHigh": "Maks",
       "compact": "Kompakt",
       "standard": "Standart",
-      "ultraHd": "Ultra HD"
+      "ultraHd": "Ultra HD",
+      "ecAutoBadge": "Oto · {level}",
+      "ecManualBadge": "Manuel",
+      "resetAutoEc": "Oto ({level}) Kullan",
+      "ecUpgradeRecommended": "Logo veya yarım ton sanatı kullanırken {level} seviyesi önerilir.",
+      "ecSteppedDownNotice": "Veri boyutu {requested} kapasitesini aştı ve sığması için {effective} seviyesine düşürüldü."
     },
     "halftone": {
       "sectionTitle": "Arka Plan Görseli ve Yarım Ton Sanatı",
@@ -535,7 +650,7 @@
       "sourceMonogram": "Baş Harfler",
       "sourceUpload": "Fotoğraf Yükle",
       "disableArt": "Kapat",
-      "searchLogos": "46 simgede ara...",
+      "searchLogos": "{logoCount} simgede ara...",
       "logoMaskLabel": "Simge Maskesi Seç",
       "monogramLabel": "Baş Harfler / Monogram (1–3 karakter)",
       "monogramPlaceholder": "QR",
@@ -580,8 +695,8 @@
       "batchMode": "Toplu CSV Üretimi",
       "batchDesc": "CSV dosyasından toplu QR kod oluşturun (Yakında)",
       "title": "Dışa Aktar & İndir",
-      "selectFormat": "1. Format Seçin",
-      "outputResolution": "2. Çıktı Çözünürlüğü",
+      "selectFormat": "Format Seçin",
+      "outputResolution": "Çıktı Çözünürlüğü",
       "nativePreset": "Doğal",
       "soon": "Yakında",
       "largeSizeWarning": "{size}px boyutunda oluşturmak daha fazla işlem gücü gerektirir. Lütfen {delay} saniye bekleyin.",
@@ -589,12 +704,14 @@
       "nativeResDesc": "Hedef boyutu doğrudan doğal üretir. Karmaşık şekillerde pürüzsüz ölçekleme için işareti kaldırın.",
       "svgTitle": "SVG Vektör Üretim Detayları",
       "svgTitlePure": "SVG Saf Vektör Modu (<path>)",
-      "svgTitleCustom": "SVG Özel Stil Modu (300 DPI Kapsayıcı)",
-      "svgDetails": "Standart QR kodlarını sonsuz ölçeklenebilir vektör yolları (<path>) olarak, özelleştirilmiş tasarımları ise maksimum baskı netliği için 300 DPI grafik olarak dışa aktarır.",
-      "svgDetailsPure": "Standart QR kod aktif. Sıfır pikselleşme ve sonsuz ölçekleme ile saf matematiksel vektör XML (<path>) çıktısı verir.",
-      "svgDetailsCustom": "Özel stil aktif. Özel nokta kavislerini, degradeleri ve logoları maksimum baskı netliğiyle korumak için 300 DPI kapsayıcı olarak dışa aktarır.",
-      "pdfTitle": "PDF Belge Üretim Detayları",
-      "pdfDetails": "Temiz bir tuval arka planıyla 300 DPI baskıya hazır belge olarak dışa aktarır.",
+      "svgTitleCustom": "SVG Hibrit Raster Modu (Yüksek Çözünürlüklü Kapsayıcı)",
+      "svgDetails": "Nokta şekilleri, gözler, degradeler, çerçeveler, silüetler ve vektör logoları saf XML yolları (<path>) olarak, fotoğraf kaplamalarını ise yüksek çözünürlükle dışa aktarır.",
+      "svgDetailsPure": "Nokta şekilleri, gözler, degradeler, çerçeveler ve vektör logoları sıfır pikselleşme ile kapsayan saf matematiksel vektör XML (<path>).",
+      "svgDetailsCustom": "Fotoğraf arka planı, yarı ton doku veya yüklenmiş raster görsel aktif. Bitmap ayrıntılarını korumak için yüksek çözünürlüklü (2048px+) kapsayıcıda dışa aktarılır.",
+      "pdfTitle": "PDF Hibrit Raster Belge Detayları",
+      "pdfDetails": "Raster fotoğraf dokularını koruyarak yüksek çözünürlüklü 300 DPI baskıya hazır PDF belgesi oluşturur.",
+      "pdfTitlePure": "PDF Saf Vektör Baskı Belgesi",
+      "pdfDetailsPure": "300 DPI baskı boyutlarında yerel vektör PDF yolları ve gömülü TrueType yazı tipi (sıfır raster görsel) üretir.",
       "fileName": "Dosya Adı",
       "scannabilityWarning": "Okunabilirlik ayarlarını varsayılandan değiştirdiniz. Lütfen güvenilir şekilde tarandığından emin olmak için önce QR kodunu test edin.",
       "rendering": "Yüksek Çözünürlüklü {format} İşleniyor...",
@@ -616,11 +733,11 @@
       "advisoryDesc": "Özel renkler, noktalar ve logolar tarama güvenilirliğini etkileyebilir. Dışa aktardığınız QR kodu yazdırmadan veya yayınlamadan önce en az iki cihazda test edin.",
       "failed": "İndirme Başarısız",
       "pdfRequiresServer": "PDF dışa aktarımı için sunucu bağlantısı gereklidir. Bunun yerine PNG veya SVG deneyin.",
-      "animatedHint": "Hareket efekti etkin — animasyonu korumak için GIF olarak indirin.",
+      "animatedHint": "Hareket efekti etkin. Animasyonu korumak için GIF olarak indirin.",
       "switchToGifBtn": "GIF Kullan",
       "gifTitle": "Döngülü GIF89a Animasyonlu QR (20 Kare)",
       "gifDetails": "Her karede net vektör kenarları ve taranabilir kontrast koruyan 20 akıcı kare üretir.",
-      "gifDefaultNotice": "Henüz efekt seçilmedi — GIF indirirken otomatik Sıvı Parıltı uygulanır.",
+      "gifDefaultNotice": "Henüz efekt seçilmedi: GIF indirirken otomatik Sıvı Parıltı uygulanır.",
       "pngShort": "Web & Sosyal",
       "svgShort": "Net Baskı",
       "pdfShort": "Baskı Belgesi",
@@ -642,7 +759,9 @@
       "serverGenerating": "Sunucuda {res} {format} oluşturuluyor (%{percent})...",
       "serverFinalizing": "{res} dosyası tamamlanıyor (%95)...",
       "clipboardCopied": "Panoya kopyalandı!",
-      "clipboardFailed": "Kopyalanamadı"
+      "clipboardFailed": "Kopyalanamadı",
+      "batchProgress": "Üretiliyor {current} / {total}...",
+      "batchLocalNotice": "Tarayıcınızda %100 yerel işlenir — CSV verileriniz cihazınızdan çıkmaz."
     },
     "preview": {
       "livePreview": "Canlı Önizleme",
@@ -677,7 +796,15 @@
       "scannableLow": "Düşük kontrast",
       "tapToExpand": "Yakınlaştırmak veya indirmek için dokunun",
       "quickFormat": "Format",
-      "expand": "Önizlemeyi büyüt"
+      "expand": "Önizlemeyi büyüt",
+      "toolbarZoom100": "1×",
+      "toolbarZoom200": "2×",
+      "toolbarExpand": "Genişlet",
+      "toolbarCompare": "Karşılaştır",
+      "toolbarShare": "Paylaş",
+      "contrastTransparent": "Şeffaf arka plan — son yüzeyde kontrastı doğrulayın",
+      "contrastInverted": "Koyu zeminde açık polarite — eski POS tarayıcıları test edin",
+      "levelLabel": "Seviye {level}"
     },
     "styleNames": {
       "square": "Kare",
@@ -867,8 +994,6 @@
       "soccer_ball": "Futbol Topu",
       "vinyl_disc": "Plak Disk",
       "compass_rose": "Pusula Gülü",
-      "target_crosshair": "Hedef Nişangah",
-      "coffee_bean_eye": "Kahve Çekirdeği",
       "angled_leaf": "Açılı Yaprak",
       "pinched_leaf": "Sıkıştırılmış Yaprak",
       "brush_seal": "Hanko Mürekkep Mührü",
@@ -1160,9 +1285,9 @@
       "simple": "Basit",
       "pro": "Pro Stüdyo",
       "simpleDesc": "Yalnızca temel adımlar",
-      "proDesc": "121 şablon, efekt ve sanat",
+      "proDesc": "{templateCount} şablon, efekt ve sanat",
       "proToolsSection": "Pro Araçlar",
-      "switchToPro": "Degrade, gölge, fotoğraf sanatı veya 159 şablonun tamamını mı arıyorsunuz?",
+      "switchToPro": "Degrade, gölge, fotoğraf sanatı veya {templateCount} şablonun tamamını mı arıyorsunuz?",
       "unlockProBtn": "Pro Stüdyoyu Aç"
     },
     "a11y": {
@@ -1214,6 +1339,36 @@
       "nativeResToggle": "Esnetme olmadan doğal modül çözünürlüğü kullan",
       "customFilenameInput": "Özel indirme dosya adı",
       "autoAlignEyesToggle": "Köşe göz yönlerini otomatik olarak simetrik hizala"
+    },
+    "scannability": {
+      "transparentBg": "Şeffaf arka plan etkin. Okunabilirlik için yüksek kontrastlı bir yüzeye yerleştirin.",
+      "invertedPolarity": "Koyu zeminde açık modüller algılandı. Modern telefonlar okur ancak eski POS tarayıcılar zorlanabilir.",
+      "contrastCritical": "Kontrast çok düşük. Noktaların arka plandan çok daha koyu (veya açık) olduğundan emin olun.",
+      "contrastLow": "Kontrast biraz düşük. Bazı tarayıcılar zorlanabilir.",
+      "contrastBelowAA": "Kontrast ({ratio}:1) WCAG 4.5:1 sınırının altında. Güvenilir tarama için kontrastı artırın.",
+      "frameTextLowContrast": "CTA çerçeve metninin çerçeve rengiyle kontrastı düşük.",
+      "dotExperimental": "'{style}' nokta stili modül kütlesini azaltarak okunabilirliği düşürebilir.",
+      "dotRisky": "'{style}' nokta stili eski tarayıcılar için daha zor olabilir.",
+      "complexEyeFrame": "Karmaşık göz çerçeveleri standart kare hizalamaları arayan tarayıcıları şaşırtabilir.",
+      "complexEyeball": "Karmaşık göz bebekleri hizalama noktalarını bozabilir.",
+      "halftoneEccLow": "Yarım ton sanat güvenilir okuma için 'Q' veya 'H' hata düzeltmesi gerektirir.",
+      "logoEccLow": "Logo eklemek daha yüksek hata düzeltme gerektirir. 'L' seviyesi çok zayıftır.",
+      "halftoneEccMed": "Yarım ton sanat en iyi 'Q' veya 'H' hata düzeltmesiyle çalışır.",
+      "logoEccMed": "Logo eklemek genellikle 'Q' veya 'H' hata düzeltmesi gerektirir.",
+      "halftoneCoreLow": "%33 altındaki yarım ton çekirdek boyutu ayrıntılı fotoğraflarda okunabilirliği düşürebilir.",
+      "halftoneNoAlignProtect": "Hizalama korumasını devre dışı bırakmak kamera odaklanmasını yavaşlatabilir.",
+      "halftoneCutoutEcc": "Temiz merkez kesimi veri modüllerini çıkarır — maksimum dayanıklılık için H kullanın.",
+      "halftoneBleedMargin": "Sessiz bölge taşması en iyi en az 3 modül kenar boşluğuyla çalışır.",
+      "halftoneLargeMask": "Büyük simge/monogram maskeleri en iyi 'H' (%30 kurtarma) ile çalışır.",
+      "silQuietZone": "Silüet kamuflajı dış noktaları ayırmak için en az 3 modül sessiz bölge gerektirir.",
+      "silHighDensity": "Dar sessiz bölgeyle yüksek silüet yoğunluğu (>%62) kenarları sıkıştırabilir.",
+      "silEccLow": "Silüetler dış köşeleri korumak için M, Q veya H hata düzeltmesi gerektirir.",
+      "silLowContrast": "Özel silüet rengi arka planla düşük kontrasta sahip.",
+      "animatedLowContrast": "Hareketli QR stilleri kontrast 4.5:1 üzerine çıktığında en hızlı taranır.",
+      "quietZoneCritical": "2 modülün altındaki sessiz bölge ciddi tarama hatalarına yol açar (4+ önerilir).",
+      "quietZoneTight": "4 modülün altındaki sessiz bölge ISO standardından dardır (4+ önerilir).",
+      "logoExceedsEc": "Logo ve boşluk alanı kurtarma kapasitesinin ~%{cleared} kadarını kaplıyor ({ec} sınırını %{max} aşıyor). Logo boyutunu veya boşluğu azaltın.",
+      "ecSteppedDown": "Veri ({bytes} bayt), '{ec}' hata düzeltme kapasitesini ({max} bayt) aşıyor ve sığması için otomatik olarak düşürülüyor."
     }
   },
   "blog": {
@@ -1232,7 +1387,7 @@
     "latestFromBlog": "Blogdan En Son Yazılar",
     "updatedGuidesBadge": "Güncel Rehberler",
     "ctaTitle": "QR Kodunuzu Oluşturmaya Hazır mısınız?",
-    "ctaDesc": "Öğrendiklerinizi uygulamaya dökün. {dotCount} nokta stili, logo ve çerçeveyle özel QR kodları tasarlayın — %100 ücretsiz.",
+    "ctaDesc": "Öğrendiklerinizi uygulamaya dökün. {dotCount} nokta stili, logo ve çerçeveyle özel QR kodları tasarlayın, %100 ücretsiz.",
     "ctaButton": "Hemen QR Kod Oluştur",
     "postCtaTitle": "Özel QR Kodunuzu Hemen Oluşturun",
     "postCtaDesc": "Logo, renkler ve çerçevelerle 2 dakikadan kısa sürede ücretsiz yüksek çözünürlüklü QR kodları tasarlayın.",
@@ -1282,8 +1437,8 @@
     "title": "Ücretsiz Online QR Kod Okuyucu",
     "subtitle": "Kamera ile tarayın, resim dosyası yükleyin veya doğrudan ekran görüntüsü yapıştırın.",
     "features": {
-      "privateTitle": "Yerel WebAssembly",
-      "privateDesc": "Yerel öncelikli · İsteğe bağlı Yalnızca Yerel",
+      "privateTitle": "Yüklemesiz Gizlilik",
+      "privateDesc": "Tarayıcıda %100 yerel · İsteğe bağlı Yalnızca Yerel Mod",
       "instantTitle": "Çoklu Format Motoru",
       "instantDesc": "QR, barkod ve ham veri",
       "aiTitle": "Düşük Işık İyileştirme",
@@ -1308,12 +1463,12 @@
     "sampleWifi": "Wi-Fi",
     "sampleVCard": "vCard",
     "pageTitle": "QR Kod & Barkod Okuyucu",
-    "pageSubtitle": "Görsel yükleyin, ekran görüntüsü yapıştırın (Ctrl+V) veya kamerayla tarayın — tarayıcınızda yerel olarak çözülür.",
+    "pageSubtitle": "Bir görsel bırakın, panodan yapıştırın veya kameranızla tarayın.",
     "saveQrLabel": "QR Kaydet:",
     "scanAnother": "Başka tara",
     "supportedFormatsInline": "URL, Wi-Fi, vCard, WhatsApp, Takvim (.ics), Konum, Düz Metin ve 1D/2D Barkodları (EAN, UPC, Code-128, DataMatrix, Aztec) destekler.",
     "heroTrustBadge": "Doğrudan Tarayıcıda • İndirme Yok • %100 Güvenli ve Gizli (Cihazda İşlenir)",
-    "privacyNotice": "%100 Güvenli & Gizli: Görüntü analizi doğrudan tarayıcınızda WebAssembly ile yerel olarak gerçekleşir. Kamera akışınız veya yüklenen resimler asla bir sunucuya iletilmez veya kaydedilmez.",
+    "privacyNotice": "Önce Yerel & Gizli: Kamera akışı, görseller ve PDF sayfaları ilk olarak tarayıcınızda çözümlenir. İsteğe bağlı durumsuz sunucu kurtarma işlemi yalnızca gerektiğinde (Yalnızca Yerel modu kapalıyken) çalışır ve dosyaları asla kaydetmez.",
     "directChatReady": "Doğrudan Sohbet Hazır",
     "clickOpenWebsite": "Hedef bağlantıyı doğrudan açın veya aşağıdaki ham veri metnini kopyalayın.",
     "securityNotice": "Güvenlik Uyarısı:",
@@ -1604,7 +1759,7 @@
     "builtinCamera": "Dahili Kamera",
     "lensCamera": "Kamera / Google Lens",
     "localOnlyLabel": "Yalnızca yerel",
-    "localOnlyHint": "Tüm kod çözme işlemlerini sunucu olmadan tarayıcıda tut",
+    "localOnlyHint": "Yalnızca Yerel Mod: Harici yönlendirme/URL güvenlik kontrollerini ve sunucu kurtarma desteğini devre dışı bırakır.",
     "tryServerScan": "Derin sunucu taramasını dene",
     "multiQrFound": "{count} kod bulundu",
     "multiQrItem": "Kod {index}",
@@ -1621,7 +1776,7 @@
     "batchCountLabel": "SERİ · {count}",
     "openPaymentApp": "Ödeme Uygulamasını Aç",
     "searchingPdf": "PDF sayfaları işleniyor...",
-    "pdfRequiresServer": "Yalnızca yerel mod otomatik PDF yüklemelerini engeller. Sunucuda taramak için onaylayın.",
+    "pdfRequiresServer": "Yerel PDF taraması okunabilir kod bulamadı ve Yalnızca Yerel modu sunucu yedeğini engelliyor. Sunucuda taramak için onaylayın.",
     "scanPdfServer": "PDF'yi sunucuda tara",
     "batchFilesProcessed": "{total} dosyadan {count} tanesi tarandı",
     "exportCsv": "CSV Dışa Aktar",
@@ -1637,10 +1792,10 @@
     "jsonRaw": "Ham",
     "resultTab": "Çözümlenen Sonuç",
     "readyTitle": "Çözümlemeye hazır",
-    "readyDesc": "İçeriği incelemek ve bağlantı güvenliğini kontrol etmek için dosya bırakın, Ctrl+V yapın veya soldan örnek seçin.",
+    "readyDesc": "Bir dosya açın, soldan örnek seçin veya içeriğini incelemek için ekran görüntüsü yapıştırın.",
     "readyBullet1": "URL, Wi-Fi, vCard, ödeme ve 2FA ayrıştırır",
     "readyBullet2": "Yönlendirmeleri ve güvensiz şemaları denetler",
-    "readyBullet3": "Tarayıcı içi yerel WebAssembly çözümleme",
+    "readyBullet3": "Hesap veya kurulum gerektirmez",
     "pasteKeyLabel": "Ctrl",
     "pasteToPaste": "ile yapıştır",
     "replaceFile": "Dosyayı değiştir",
@@ -1659,15 +1814,21 @@
     "linkGenDesc": "Özel noktalar, logolar ve baskıya hazır SVG/PDF tasarlayın",
     "linkScanGuideDesc": "Bilinmeyen bağlantıları açmadan önce hedef adresleri inceleyin",
     "linkSecurityGuideDesc": "Sahte alan adlarını ve sahte ödeme kodlarını tespit edin",
-    "heroTrustShort": "Yerel öncelikli · WebAssembly · Gizli",
+    "heroTrustShort": "Önce Yerel · İzleme Çerezi Yok",
     "localTelemetry": "Yerel",
     "serverTelemetry": "Sunucu",
     "sampleTelemetry": "Örnek",
-    "cameraCapturedLabel": "Kamera karesi"
+    "cameraCapturedLabel": "Kamera karesi",
+    "dismissNotice": "Kapat",
+    "gs1Badge": "GS1 Digital Link",
+    "gs1Gtin": "GTIN",
+    "gs1Lot": "Parti (10)",
+    "gs1Serial": "Seri (21)",
+    "gs1Expiry": "SKT (17)"
   },
   "landing": {
     "heroTitle": "Logolu Ücretsiz Özel QR Kod Oluşturucu",
-    "heroSub": "47 nokta stili, 57 metin çerçevesi ve marka logolarıyla yüksek çözünürlüklü özel QR kodları oluşturun. Vektör SVG ve PDF indirme ile ücretsiz.",
+    "heroSub": "{dotCount} nokta stili, {textStyleCount} metin çerçevesi ve marka logolarıyla yüksek çözünürlüklü özel QR kodları oluşturun. Vektör SVG ve PDF indirme ile ücretsiz.",
     "stats": {
       "dotStyles": "Matris Nokta Stili",
       "frames": "Özel Metin Çerçevesi",
@@ -1678,30 +1839,31 @@
     "trust": {
       "trusted": "Ücretsiz · Filigransız",
       "iso": "ISO/IEC 18004 Uyumlu",
-      "private": "%100 Gizli · Sıfır Takip",
+      "private": "Önce Yerel · İzleme Çerezi Yok",
       "commercial": "Ticari Kullanım İçin Ücretsiz"
     },
-    "featuresHeading": "Baskı, Web ve Vektör İş Akışları İçin",
-    "featuresSub": "Her modül, köşe işaretçisi, logo boşluk alanı ve baskı çıktısı üzerinde hassas kontrol.",
+    "featuresHeading": "Baskı ve Ekran Çıktısı İçin Üretildi",
+    "featuresSub": "Her modül, köşe bulucu ve logo boşluğu her ölçekte keskin kalır.",
     "features": {
       "badge": "Stüdyo Özellikleri",
       "card1Title": "{dotCount} Matris Nokta Stili",
       "card1Desc": "Klasik kareler, yuvarlak noktalar, yıldızlar, köprüler ve özel geometrik desenler arasından seçin.",
       "card2Title": "Akıllı Logo Yerleştirme",
       "card2Desc": "Kendi logonuzu yükleyin veya otomatik dolgu ve nokta boşluğuyla {logoCount} hazır simgeden seçin.",
-      "card3Title": "Yüksek Çözünürlüklü PNG, SVG & PDF",
-      "card3Desc": "{maxPngPx}px'e kadar PNG, ölçeklenebilir vektörel SVG veya 300 DPI baskıya hazır PDF dışa aktarın.",
+      "card3Title": "Yüksek Çözünürlüklü PNG, SVG, PDF & GIF",
+      "card3Desc": "{maxPngPx}px'e kadar PNG, büyük format baskı için vektörel SVG, 300 DPI PDF veya animasyonlu GIF olarak dışa aktarın.",
       "card4Title": "{textStyleCount} Çerçeve & CTA Etiketi",
       "card4Desc": "Kodlarınızı özel yazı tipleri ve harekete geçirici metinlerle rozetler veya konuşma balonlarıyla sarın.",
       "card5Title": "{templateCount} Hazır Şablon",
       "card5Desc": "Wi-Fi kartları, menüler, kartvizitler, sosyal profiller ve ambalajlar için tek tıkla hazır stiller.",
       "card6Title": "Toplu CSV Dışa Aktarma",
-      "card6Desc": "Tek bir ZIP arşivinde 50 adede kadar özel QR kodu üretmek için CSV dosyası yükleyin. Çok yakında."
+      "card6Desc": "Tek bir ZIP arşivinde 50 adede kadar özel QR kodu üretmek için CSV yükleyin — basit PNG paketleri tarayıcınızda yerel üretilir.",
+      "batchBadge": "Aktif · 50 / ZIP"
     },
     "formats": {
       "badge": "Desteklenen Formatlar",
       "title": "Her Şeyi Taranabilir Bir QR Koduna Dönüştürün",
-      "sub": "Basit web sitesi URL'lerinden dijital kartvizitlere, şifrelenmiş WiFi kimlik bilgilerine ve kripto ödemelerine kadar.",
+      "sub": "Doğrudan oluşturucuda açmak için aşağıdaki herhangi bir formata tıklayın.",
       "makeCta": "{type} QR Kodu Oluştur",
       "items": {
         "urlTitle": "Web Sitesi URL'si",
@@ -1727,7 +1889,23 @@
         "paypalTitle": "PayPal Bağlantısı",
         "paypalDesc": "Ödeme veya bağış alın",
         "appstoreTitle": "Uygulama Mağazası",
-        "appstoreDesc": "iOS veya Android uygulamalarına yönlendirin"
+        "appstoreDesc": "iOS veya Android uygulamalarına yönlendirin",
+        "whatsappTitle": "WhatsApp Sohbet",
+        "whatsappDesc": "Hazır mesajlı WhatsApp sohbeti açın",
+        "socialTitle": "Sosyal Medya Profilleri",
+        "socialDesc": "Instagram, YouTube, TikTok ve X bağlayın",
+        "googleReviewTitle": "Google Yorumu",
+        "googleReviewDesc": "Müşterileri doğrudan yorum formuna yönlendirin",
+        "googleplayTitle": "Google Play",
+        "googleplayDesc": "Android kullanıcılarını Play Store uygulamanıza yönlendirin",
+        "upiTitle": "UPI Ödemesi",
+        "upiDesc": "Anlık UPI transferleri ve ödemeleri kabul edin",
+        "sepaTitle": "SEPA EPC GiroCode",
+        "sepaDesc": "AB bankaları için anlık EUR IBAN havale kodu",
+        "pixTitle": "Pix Statik BR Kodu",
+        "pixDesc": "EMVCo uyumlu Brezilya Pix ödeme QR kodu",
+        "gs1Title": "GS1 Digital Link",
+        "gs1Desc": "Perakende ambalaj için GTIN bağlantıları (Sunrise 2027)"
       },
       "types": {
         "url": "URL",
@@ -1745,7 +1923,9 @@
       }
     },
     "tutorial": {
-      "badge": "Hızlı Eğitim"
+      "badge": "Hızlı Eğitim",
+      "ctaSub": "Her şey tarayıcınızda ücretsiz çalışır, hesap gerekmez.",
+      "ctaButton": "QR Kodunuzu Oluşturmaya Başlayın"
     },
     "faqHeading": "Sıkça Sorulan Sorular",
     "faq": {
@@ -1777,7 +1957,7 @@
       "step2Title": "2. Özelleştirin (İsteğe Bağlı)",
       "step2Desc": "Hazır bir renk seçin, logonuzu ekleyin veya 'Beni Tara' etiketi yerleştirin.",
       "step3Title": "3. İndirin ve Tarayın",
-      "step3Desc": "PNG, SVG veya PDF olarak ücretsiz kaydedin — kayıt veya filigran yok."
+      "step3Desc": "PNG, SVG veya PDF olarak ücretsiz kaydedin. Kayıt veya filigran yok."
     },
     "popularFormatsTitle": "Oluşturabileceğiniz Popüler QR Kodları",
     "popularFormatsSub": "Doğrudan ilgili formla başlamak için bir türe tıklayın.",
@@ -1787,7 +1967,7 @@
       "title": "Karmaşa Olmadan İhtiyacınız Olan Her Şey",
       "sub": "Basit modda saniyeler içinde başlayın veya yaratıcı efektler için Pro Stüdyoyu açın.",
       "card1Title": "Logonuzu Güvenle Ekleyin",
-      "card1Desc": "Logonuzu yükleyin veya telefonların kolayca taraması için otomatik boşluklu 46 simgeden seçin.",
+      "card1Desc": "Logonuzu yükleyin veya telefonların kolayca taraması için otomatik boşluklu {logoCount} simgeden seçin.",
       "card2Title": "Baskı ve Web Formatları",
       "card2Desc": "Ekranlar için net PNG'ler veya broşür, menü ve ambalajlar için vektörel SVG ve PDF indirin.",
       "card3Title": "Net 'Beni Tara' Etiketleri",
@@ -1796,12 +1976,12 @@
       "card4Desc": "Herhangi bir QR kodunu test edin veya ekran görüntülerini tarayıcınızda gizlice okuyun."
     },
     "introTitle": "Özel QR Kod Stüdyosu",
-    "introSub": "Noktaları, köşeleri, logoları ve çerçeveleri canlı düzenleyin — PNG, SVG veya PDF indirin.",
+    "introSub": "Vektörel SVG, 300 DPI PDF, 8K PNG veya animasyonlu GIF olarak dışa aktarın.",
     "toolOverviewTitle": "{tool} Nasıl Çalışır ve Teknik Özellikler",
     "showcase": {
       "kicker": "Hazır Stil Galerisi",
       "title": "{templateCount} test edilmiş QR stiliyle başlayın",
-      "sub": "Noktalarını, renklerini ve çerçevesini doğrudan stüdyoya yüklemek için bir önizlemeye tıklayın.",
+      "sub": "Noktalarını, renklerini ve çerçevesini stüdyoya yüklemek için bir şablon seçin.",
       "applyCta": "Stili yükle",
       "browseAll": "Tüm {templateCount} şablona göz at",
       "filters": {
@@ -1829,35 +2009,36 @@
       "menu": "MENÜ",
       "svgLabel": "Saf Vektör",
       "pdfLabel": "300 DPI Baskı",
-      "pngLabel": "{maxPngPx}px'e kadar"
+      "pngLabel": "{maxPngPx}px'e kadar",
+      "gifLabel": "Animasyonlu"
     }
   },
   "howToUse": {
     "heroBadge": "Adım Adım Rehber",
-    "heroTitle": "Özel QR Kod Nasıl Oluşturulur — Tam Rehber",
+    "heroTitle": "Özel QR Kod Nasıl Oluşturulur: Tam Rehber",
     "heroSub": "5 basit adımda logolar, çerçeveler ve özel renklerle ücretsiz QR kodları oluşturmayı, tasarlamayı, özelleştirmeyi ve indirmeyi öğrenin.",
     "steps": [
       {
         "number": "01",
         "title": "İçerik Türünüzü Seçin",
-        "description": "17 aktif içerik türü arasından seçim yapın: URL, Metin, WiFi, vCard, E-posta, SMS, WhatsApp, Telefon, App Store, Play Store, Sosyal Medya, Etkinlik (iCal), Konum, UPI, Kripto, PayPal veya Google Yorum.",
+        "description": "{contentTypeCount} aktif içerik türü arasından seçim yapın: URL, Metin, WiFi, vCard, E-posta, SMS, WhatsApp, Telefon, App Store, Play Store, Sosyal Medya, Etkinlik (iCal), Konum, UPI, SEPA EPC, Pix, GS1 Digital Link, Kripto, PayPal veya Google Yorum.",
         "tags": [
           "URL",
           "WiFi",
           "vCard",
           "E-posta",
           "SMS",
-          "Toplu CSV (Yakında)"
+          "Toplu CSV"
         ],
         "hint": "İpucu: Anında taranabilir dijital bir kartvizit oluşturmak için vCard kullanın."
       },
       {
         "number": "02",
         "title": "QR Stilinizi Tasarlayın",
-        "description": "47 nokta deseni, 38 göz çerçevesi ve 34 göz bebeği stili arasından seçim yapın.",
+        "description": "{dotCount} nokta deseni, {eyeFrameCount} göz çerçevesi ve {eyeballCount} göz bebeği stili arasından seçim yapın.",
         "tags": [
-          "47 Nokta Stili",
-          "38 Göz Çerçevesi",
+          "{dotCount} Nokta Stili",
+          "{eyeFrameCount} Göz Çerçevesi",
           "Özel Renkler"
         ],
         "hint": "İpucu: Modern ve okunaklı bir görünüm için yuvarlak veya dairesel noktalar kullanın."
@@ -1865,10 +2046,10 @@
       {
         "number": "03",
         "title": "Logonuzu Ekleyin",
-        "description": "Özel bir PNG/JPG/SVG logosu yükleyin veya 70 hazır marka simgesi arasından seçin. Boyut, dolgu rengi ve şekli ayarlayın.",
+        "description": "Özel bir PNG/JPG/SVG logosu yükleyin veya {logoCount} hazır marka simgesi arasından seçin. Boyut, dolgu rengi ve şekli ayarlayın.",
         "tags": [
           "Özel Yükleme",
-          "70 Hazır Simge",
+          "{logoCount} Hazır Simge",
           "Otomatik Hata Düzeltme"
         ],
         "hint": "İpucu: Koyu renkli logoların etrafında beyaz veya uyumlu bir dolgu kullanın."
@@ -1876,9 +2057,9 @@
       {
         "number": "04",
         "title": "Çerçeveler ve Efektler Uygulayın",
-        "description": "QR kodunuzu 57 farklı metin çerçevesinden biriyle sarın, gölge ve köşe yuvarlama ekleyin.",
+        "description": "QR kodunuzu {textStyleCount} farklı metin çerçevesinden biriyle sarın, gölge ve köşe yuvarlama ekleyin.",
         "tags": [
-          "57 Metin Çerçevesi",
+          "{textStyleCount} Metin Çerçevesi",
           "Gölge Efektleri",
           "Tuval Arka Planı"
         ],
@@ -1887,7 +2068,7 @@
       {
         "number": "05",
         "title": "İndirin ve Paylaşın",
-        "description": "PNG (8192 px’e kadar), vektörel SVG, 300 DPI PDF veya animasyonlu GIF89a olarak dışa aktarın.",
+        "description": "PNG ({maxPngPx} px’e kadar), vektörel SVG, 300 DPI PDF veya animasyonlu GIF89a olarak dışa aktarın.",
         "tags": [
           "8K’ya Kadar PNG",
           "SVG Vektör",
@@ -1899,7 +2080,7 @@
     ]
   },
   "footer": {
-    "desc": "Tarayıcınızda özel noktalar, köşeler, logolar ve çerçevelerle statik QR kodları tasarlayın — PNG, SVG veya PDF indirin.",
+    "desc": "Tarayıcınızda özel noktalar, köşeler, logolar ve çerçevelerle QR kodları tasarlayın. PNG, SVG, PDF veya animasyonlu GIF olarak dışa aktarın.",
     "toolsHeading": "QR Kod Araçları",
     "resourcesHeading": "Kaynaklar",
     "legalHeading": "Yasal",
@@ -1923,7 +2104,8 @@
     "terms": "Şartlar ve Koşullar",
     "copyright": "© {year} GenerateCustomQR. Tüm hakları saklıdır.",
     "isoBadge": "ISO/IEC 18004 Standart Uyumlu",
-    "freeQR": "Ücretsiz Oluşturucu"
+    "freeQR": "Ücretsiz Oluşturucu",
+    "developers": "Geliştirici API Belgeleri"
   },
   "errors": {
     "title404": "Sayfa Bulunamadı",

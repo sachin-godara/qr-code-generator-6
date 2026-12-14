@@ -19,7 +19,9 @@ from engines.halftone import verify_and_tune_halftone
 from services.qr_service import (
     generate_qr_image,
     generate_qr_svg,
+    generate_qr_svg_with_meta,
     generate_qr_pdf,
+    generate_qr_pdf_with_meta,
     generate_qr_gif,
     get_frame_preview,
     get_text_frame_preview,
@@ -131,7 +133,7 @@ class QRRequest(BaseModel):
     animation_speed: str = Field("normal", pattern="^(slow|normal|fast)$")
 
     box_size: int = Field(10, ge=1, le=30)
-    error_correction: str = Field("H", max_length=5)
+    error_correction: Optional[str] = Field(None, pattern="^(L|M|Q|H|l|m|q|h)$")
     quiet_zone: int = Field(4, ge=0, le=20)
     target_size: Optional[int] = Field(None, ge=10, le=8192)
     no_stretching: bool = False
@@ -177,7 +179,7 @@ async def generate_qr(payload: QRRequest, request: Request):
         return Response(
             content=content,
             media_type="image/png",
-            headers={"Cache-Control": "public, max-age=86400, stale-while-revalidate=3600"}
+            headers={"Cache-Control": "private, no-store"}
         )
     except Exception as e:
         logger.exception("Failed to generate QR PNG image")
@@ -187,13 +189,18 @@ async def generate_qr(payload: QRRequest, request: Request):
 @limiter.limit("60/minute")
 async def generate_svg(payload: QRRequest, request: Request):
     try:
-        svg_bytes = await run_in_threadpool(generate_qr_svg, payload.data, payload.model_dump())
+        svg_bytes, vector_mode = await run_in_threadpool(generate_qr_svg_with_meta, payload.data, payload.model_dump())
         return Response(
             content=svg_bytes,
             media_type="image/svg+xml",
-            headers={"Cache-Control": "public, max-age=86400, stale-while-revalidate=3600"}
+            headers={
+                "Cache-Control": "private, no-store",
+                "X-Vector-Mode": vector_mode,
+            },
         )
-    except Exception as e:
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception:
         logger.exception("Failed to generate QR SVG")
         raise HTTPException(status_code=500, detail="Failed to generate SVG QR code")
 
@@ -201,14 +208,19 @@ async def generate_svg(payload: QRRequest, request: Request):
 @limiter.limit("60/minute")
 async def generate_pdf(payload: QRRequest, request: Request):
     try:
-        pdf_bytes = await run_in_threadpool(generate_qr_pdf, payload.data, payload.model_dump())
-        content = pdf_bytes.getvalue() if hasattr(pdf_bytes, 'getvalue') else pdf_bytes
+        pdf_bytes, vector_mode = await run_in_threadpool(generate_qr_pdf_with_meta, payload.data, payload.model_dump())
+        content = pdf_bytes.getvalue() if hasattr(pdf_bytes, "getvalue") else pdf_bytes
         return Response(
             content=content,
             media_type="application/pdf",
-            headers={"Cache-Control": "public, max-age=86400, stale-while-revalidate=3600"}
+            headers={
+                "Cache-Control": "private, no-store",
+                "X-Vector-Mode": vector_mode,
+            },
         )
-    except Exception as e:
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception:
         logger.exception("Failed to generate QR PDF")
         raise HTTPException(status_code=500, detail="Failed to generate PDF QR code")
 
@@ -223,7 +235,7 @@ async def generate_gif(payload: QRRequest, request: Request):
             content=content,
             media_type="image/gif",
             headers={
-                "Cache-Control": "public, max-age=86400, stale-while-revalidate=3600",
+                "Cache-Control": "private, no-store",
                 "X-Frame-Count": "20",
             },
         )
@@ -294,12 +306,18 @@ async def get_silhouette_thumbnail(style: str, request: Request):
         logger.exception(f"Failed to render silhouette thumbnail for style {style}")
         raise HTTPException(status_code=500, detail="Failed to render silhouette preview")
 
+_WINDOWS_RESERVED_FILENAMES = {
+    "CON", "PRN", "AUX", "NUL",
+    "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+    "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+}
+
 class BatchItem(BaseModel):
-    data: str = Field(..., max_length=4000)
-    filename: Optional[str] = None
+    data: str = Field(..., min_length=1, max_length=4000)
+    filename: Optional[str] = Field(None, max_length=128)
 
 class BatchQRRequest(BaseModel):
-    items: List[BatchItem]
+    items: List[BatchItem] = Field(..., min_length=1, max_length=50)
     settings: Dict[str, Any]
     format: str = "png"
     target_size: Optional[int] = Field(1024, ge=10, le=8192)
@@ -307,8 +325,27 @@ class BatchQRRequest(BaseModel):
 def sanitize_filename(name: str) -> str:
     name = re.sub(r'[\\/*?:"<>|\x00-\x1f]', "", name)
     name = name.replace("..", "").strip().strip(".")
-    name = name[:64]
-    return name if name else "QR_Item"
+    name = name[:64].strip()
+    if not name:
+        return "QR_Item"
+    stem = name.split(".")[0].upper()
+    if stem in _WINDOWS_RESERVED_FILENAMES:
+        name = f"{name}_qr"
+    return name
+
+def _dedupe_zip_filename(base_name: str, ext: str, seen_names: Dict[str, int]) -> str:
+    raw = f"{base_name}.{ext}"
+    key = raw.lower()
+    if key not in seen_names:
+        seen_names[key] = 1
+        return raw
+    counter = seen_names[key] + 1
+    while f"{base_name}_{counter}.{ext}".lower() in seen_names:
+        counter += 1
+    seen_names[key] = counter
+    deduped = f"{base_name}_{counter}.{ext}"
+    seen_names[deduped.lower()] = 1
+    return deduped
 
 @router.post("/generate/batch")
 @limiter.limit("10/minute")
@@ -317,28 +354,34 @@ async def generate_batch(payload: BatchQRRequest, request: Request):
         if len(payload.items) > 50:
             raise HTTPException(status_code=400, detail="Batch size limited to 50 items per request.")
 
+        non_empty_items = [item for item in payload.items if item.data and item.data.strip()]
+        if not non_empty_items:
+            raise HTTPException(status_code=400, detail="Batch must contain at least one non-empty data item.")
+
         zip_buffer = io.BytesIO()
-        
+        batch_settings = dict(payload.settings)
         if payload.target_size:
-            payload.settings["target_size"] = payload.target_size
+            batch_settings["target_size"] = payload.target_size
 
         def process_batch():
+            seen_names: Dict[str, int] = {}
+            ext = payload.format.lower()
+            if ext not in ["png", "svg", "pdf"]:
+                ext = "png"
+
             with zipfile.ZipFile(zip_buffer, "a", zipfile.ZIP_DEFLATED, False) as zip_file:
-                for idx, item in enumerate(payload.items):
+                for idx, item in enumerate(non_empty_items):
                     base_name = sanitize_filename(item.filename) if item.filename else f"QR_Item_{idx+1:03d}"
-                    ext = payload.format.lower()
-                    if ext not in ["png", "svg", "pdf"]:
-                        ext = "png"
-                    file_name = f"{base_name}.{ext}"
+                    file_name = _dedupe_zip_filename(base_name, ext, seen_names)
                     
                     if ext == "svg":
-                        svg_bytes = generate_qr_svg(item.data, payload.settings)
+                        svg_bytes = generate_qr_svg(item.data, batch_settings)
                         zip_file.writestr(file_name, svg_bytes)
                     elif ext == "pdf":
-                        pdf_io = generate_qr_pdf(item.data, payload.settings)
+                        pdf_io = generate_qr_pdf(item.data, batch_settings)
                         zip_file.writestr(file_name, pdf_io.getvalue())
                     else:
-                        png_io = generate_qr_image(item.data, payload.settings)
+                        png_io = generate_qr_image(item.data, batch_settings)
                         zip_file.writestr(file_name, png_io.getvalue())
             zip_buffer.seek(0)
             return zip_buffer
@@ -348,7 +391,10 @@ async def generate_batch(payload: BatchQRRequest, request: Request):
         return StreamingResponse(
             final_buffer,
             media_type="application/zip",
-            headers={"Content-Disposition": "attachment; filename=batch_qrcodes.zip"}
+            headers={
+                "Content-Disposition": "attachment; filename=batch_qrcodes.zip",
+                "Cache-Control": "private, no-store",
+            }
         )
     except HTTPException:
         raise

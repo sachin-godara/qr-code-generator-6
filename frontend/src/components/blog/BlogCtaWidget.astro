@@ -15,7 +15,6 @@ const { locale, variant = 'general', title, desc } = Astro.props;
 
 const config: {
   icon: AstroIconName;
-  color: string;
   badge: string;
   defaultTitle: string;
   defaultDesc: string;
@@ -24,7 +23,6 @@ const config: {
 } = {
   vcard: {
     icon: 'contact',
-    color: 'from-indigo-600 to-blue-600',
     badge: t(locale, 'blog.cta.vcardBadge') || 'vCard Studio',
     defaultTitle: t(locale, 'blog.cta.vcardTitle') || 'Create Your Digital Business Card QR',
     defaultDesc: t(locale, 'blog.cta.vcardDesc') || 'Embed phone numbers, emails, addresses, and company info into a permanent scannable card with logo.',
@@ -33,7 +31,6 @@ const config: {
   },
   wifi: {
     icon: 'wifi',
-    color: 'from-amber-600 to-orange-600',
     badge: t(locale, 'blog.cta.wifiBadge') || 'WiFi Connect',
     defaultTitle: t(locale, 'blog.cta.wifiTitle') || 'Make Instant Connect WiFi QR Stickers',
     defaultDesc: t(locale, 'blog.cta.wifiDesc') || 'Allow guests and customers to join your encrypted network in 1 tap without typing passwords.',
@@ -42,7 +39,6 @@ const config: {
   },
   scanner: {
     icon: 'scan-qr-code',
-    color: 'from-emerald-600 to-teal-600',
     badge: t(locale, 'blog.cta.scannerBadge') || 'Online Scanner',
     defaultTitle: t(locale, 'blog.cta.scannerTitle') || 'Scan Any QR Code in Your Browser',
     defaultDesc: t(locale, 'blog.cta.scannerDesc') || 'Free in-browser scanner. Decodes camera feeds, uploaded image files, and clipboard screenshots with 0 installs.',
@@ -51,7 +47,6 @@ const config: {
   },
   general: {
     icon: 'qr-code',
-    color: 'from-zinc-900 to-zinc-800',
     badge: 'QR Studio',
     defaultTitle: t(locale, 'blog.postCtaTitle') || 'Create Your Custom QR Code Now',
     defaultDesc: t(locale, 'blog.postCtaDesc') || 'Design free high-resolution QR codes with logos, colors, and frames in under 2 minutes.',
@@ -61,17 +56,14 @@ const config: {
 }[variant];
 ---
 
-<aside class="my-10 rounded-3xl bg-surface-container-lowest border border-outline-variant/70 p-6 sm:p-8 shadow-md relative overflow-hidden group">
-  {/* Ambient background glow */}
-  <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
-  
-  <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+<aside class="my-10 rounded-lg bg-surface-container-lowest border border-outline-variant p-6 sm:p-8">
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
     <div class="space-y-2 max-w-lg">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface text-[11px] font-bold tracking-wider uppercase border border-outline-variant/60">
-        <AstroIcon name={config.icon} class="w-3.5 h-3.5 text-primary shrink-0" />
+      <div class="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+        <AstroIcon name={config.icon} class="w-3.5 h-3.5 text-on-surface shrink-0" />
         <span>{config.badge}</span>
       </div>
-      <h3 class="text-lg sm:text-xl font-black text-on-surface tracking-tight leading-snug">
+      <h3 class="text-lg sm:text-xl font-bold text-on-surface tracking-tight leading-snug">
         {title || config.defaultTitle}
       </h3>
       <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
@@ -81,7 +73,7 @@ const config: {
 
     <a
       href={config.url}
-      class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-zinc-900 hover:bg-black text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-xl hover:scale-105 active:scale-95 transition-all w-full sm:w-auto shrink-0 cursor-pointer min-h-[44px]"
+      class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-brand hover:bg-brand-hover active:opacity-90 text-on-brand text-xs sm:text-sm font-semibold transition-colors w-full sm:w-auto shrink-0 cursor-pointer min-h-[44px]"
     >
       <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
       <span>{config.btnLabel}</span>

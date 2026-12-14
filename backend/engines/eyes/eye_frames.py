@@ -612,20 +612,6 @@ def draw_eye_frame(draw, px, py, s, eye_frame_style, eye_rgb, bg, img=None, corn
             else:
                 draw.line([(curr_x, curr_y), (curr_x + t - 1, curr_y)], fill=eye_rgb + (255,), width=1)
                 draw.line([(curr_x + W - t, curr_y), (curr_x + W - 1, curr_y)], fill=eye_rgb + (255,), width=1)
-    elif eye_frame_style == "target_crosshair":
-        cx, cy = px + 3.5 * s, py + 3.5 * s
-        draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(1.6 * s), outline=eye_rgb + (255,), width=max(1, int(round(s))))
-        # Subtle exterior crosshair notches preserving continuous inner perimeter ring
-        notch = max(1, int(round(0.13 * s)))
-        draw.line([(cx, py + 0.08*s), (cx, py + 0.45*s)], fill=bg + (255,), width=notch)
-        draw.line([(cx, py + 6.55*s), (cx, py + 6.92*s)], fill=bg + (255,), width=notch)
-        draw.line([(px + 0.08*s, cy), (px + 0.45*s, cy)], fill=bg + (255,), width=notch)
-        draw.line([(px + 6.55*s, cy), (px + 6.92*s, cy)], fill=bg + (255,), width=notch)
-    elif eye_frame_style == "coffee_bean_eye":
-        draw.rounded_rectangle([px, py, px + 7*s - 1, py + 7*s - 1], radius=int(2.4 * s), fill=eye_rgb + (255,))
-        draw.rounded_rectangle([px + s, py + s, px + 6*s - 1, py + 6*s - 1], radius=int(1.6 * s), fill=bg + (255,))
-        rim_w = max(1, int(round(0.10 * s)))
-        draw.arc([px + 0.34*s, py + 0.34*s, px + 6.66*s - 1, py + 6.66*s - 1], start=210, end=330, fill=bg + (255,), width=rim_w)
     elif eye_frame_style == "angled_leaf":
         W = 7.0 * s
         k = 0.40 * s

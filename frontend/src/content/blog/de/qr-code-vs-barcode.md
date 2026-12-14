@@ -120,7 +120,7 @@ Die tatsächliche Speicherdichte trennt klassische 1D-Barcodes von modernen 2D-Q
 | Artikelnummer (12 Ziffern) | Passt perfekt | Passt problemlos |
 | Kurze Web-Adresse (50 Zeichen) | Zu lang | Passt problemlos |
 | WLAN-Zugangsdaten | Unmöglich | Nativ unterstützt |
-| Digitale Visitenkarte ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350)) | Unmöglich | Bis zu 300+ Zeichen |
+| Digitale Visitenkarte ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426)) | Unmöglich | Bis zu 300+ Zeichen |
 | Kalendertermin ([RFC 5545 iCal](https://datatracker.ietf.org/doc/html/rfc5545)) | Unmöglich | Nativ unterstützt |
 | Textabsatz | Zu lang | Bis zu 4.296 Zeichen |
 
@@ -144,7 +144,7 @@ Patientenarmbänder, Medikamentenverpackungen und Laborproben nutzen Barcodes zu
 
 ## Wann Sie QR-Codes verwenden sollten
 
-Zweidimensionale QR-Codes spielen ihre größte Stärke aus, sobald gedruckte physische Medien direkte Smartphone-Kamera-Aktionen ohne zusätzliche Scanner-App beim Kunden auslösen sollen. Unternehmen nutzen genormte [ISO/IEC-18004](https://www.iso.org/standard/83389.html)-Symbole für sichere HTTPS-Marketing-URLs, digitale Speisekarten, WPA2-WLAN-Zugangsdaten, digitale [RFC-6350-vCard](https://datatracker.ietf.org/doc/html/rfc6350)-Kontakte, Eintrittskarten und mobile [EMVCo-Bezahlvorgänge](https://www.emvco.com/emv-technologies/qr-codes/) unter [iOS](https://support.apple.com/en-us/102680) und [Android](https://support.google.com/camerafromgoogle/answer/12033278).
+Zweidimensionale QR-Codes spielen ihre größte Stärke aus, sobald gedruckte physische Medien direkte Smartphone-Kamera-Aktionen ohne zusätzliche Scanner-App beim Kunden auslösen sollen. Unternehmen nutzen genormte [ISO/IEC-18004](https://www.iso.org/standard/83389.html)-Symbole für sichere HTTPS-Marketing-URLs, digitale Speisekarten, WPA2-WLAN-Zugangsdaten, digitale [RFC-2426-vCard](https://datatracker.ietf.org/doc/html/rfc2426)-Kontakte, Eintrittskarten und mobile [EMVCo-Bezahlvorgänge](https://www.emvco.com/emv-technologies/qr-codes/) unter [iOS](https://support.apple.com/en-us/102680) und [Android](https://support.google.com/camerafromgoogle/answer/12033278).
 
 ### Marketing & Werbung
 QR-Codes auf Plakaten, Flyern, Verpackungen und Visitenkarten verlinken direkt auf Webseiten, Kampagnen und Sonderaktionen. [URL QR-Code erstellen →](/de/url-qr-code-generator/)

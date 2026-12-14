@@ -8,7 +8,7 @@
     "steps": [
       {
         "name": "İçeriğinizi girin",
-        "text": "17 içerik türünden birini seçin (URL, metin, WiFi, vCard, e-posta, SMS, etkinlik vb.) ve verilerinizi girin."
+        "text": "{contentTypeCount} içerik türünden birini seçin (URL, metin, WiFi, vCard, e-posta, SMS, etkinlik vb.) ve verilerinizi girin."
       },
       {
         "name": "Tasarımı özelleştirin",
@@ -38,7 +38,7 @@
       },
       {
         "q": "Hangi QR kod türlerini oluşturabilirim?",
-        "a": "17 aktif içerik türü desteklenir: URL, düz metin, WiFi, vCard, e-posta, SMS, WhatsApp, takvim etkinliği, telefon, UPI, kripto cüzdanı, konum, PayPal, App Store, Google Play, sosyal medya ve Google Yorumlar."
+        "a": "{contentTypeCount} aktif içerik türü desteklenir: URL, düz metin, WiFi, vCard, e-posta, SMS, WhatsApp, takvim etkinliği, telefon, UPI, SEPA EPC, Pix, GS1 Digital Link, kripto cüzdanı, konum, PayPal, App Store, Google Play, sosyal medya ve Google Yorumlar."
       },
       {
         "q": "QR koduma logo ekleyebilir miyim?",
@@ -50,7 +50,7 @@
       },
       {
         "q": "Toplu olarak QR kod üretebilir miyim?",
-        "a": "CSV ile toplu ZIP dışa aktarma özelliği (arşiv başına en fazla 50 öğe) son hazırlık aşamasındadır ve İçerik panelinde Yakında olarak işaretlenmiştir."
+        "a": "Evet. İçerik panelinde (Ödeme ve Toplu sekmesi) Toplu CSV'yi seçin, 50 satıra kadar yükleyip sütunları eşleştirin ve ZIP indirin (PNG paketleri tarayıcınızda yerel üretilir; vektörel SVG ve 300 DPI PDF de desteklenir)."
       },
       {
         "q": "Burada oluşturulan QR kodlarının süresi dolar mı?",
@@ -68,16 +68,16 @@
         "a": "Herhangi bir uygulama yüklemenize gerek yoktur. Modern iOS ve Android telefonların yerel Kamera uygulamalarında QR okuyucular yerleşiktir. PC, Mac, dizüstü bilgisayar veya tabletlerde web kameranızla anında taramak, bir fotoğraf yüklemek veya Ctrl+V ile bir ekran görüntüsü yapıştırmak için GenerateCustomQR Web Okuyucu'yu açmanız yeterlidir."
       },
       {
+        "q": "Çok sayfalı PDF dosyalarından QR kod tarama nasıl çalışır?",
+        "a": "'Görsel Yükle' sekmesinden herhangi bir PDF yükleyin. Tarayıcı sayfaları yerel olarak işler, sayfalar arasında gezinmenize veya belirli bir bölgeyi kırpmanıza olanak tanır ve belgeyi sunucuya yüklemeden kodları çözer."
+      },
+      {
+        "q": "Yalnızca Yerel Mod neleri devre dışı bırakır?",
+        "a": "Yalnızca Yerel Mod açıldığında tüm işlemler tarayıcınızın WebAssembly motorunda kalır; isteğe bağlı harici URL güvenlik/yönlendirme kontrolleri ve hasarlı kodlar için sunucu kurtarma desteği devre dışı bırakılır."
+      },
+      {
         "q": "Ekran görüntüsünden veya kayıtlı bir resimden QR kod taranabilir mi?",
         "a": "Evet! Kayıtlı herhangi bir PNG, JPG, WebP veya SVG dosyasını seçmek için bu sayfadaki 'Resim Yükle' sekmesine geçin veya bir ekran görüntüsünü doğrudan panonuzdan yapıştırmak için Ctrl+V tuşlarına basın. Okuyucumuz milisaniyeler içinde çözer."
-      },
-      {
-        "q": "iPhone veya iPad'de QR kodu nasıl taranır?",
-        "a": "Ana Ekranınızdan veya Denetim Merkezi'nden yerel Kamera uygulamasını açın, kameranızı QR kodunun üzerinde sabit tutun ve vizörün altında görünen sarı bildirim başlığına dokunun."
-      },
-      {
-        "q": "Android ve Samsung cihazlarda QR kod nasıl taranır?",
-        "a": "Yerel Kamera uygulamanızı açın veya Hızlı Ayarlar'da 'QR kodunu tara' seçeneğine dokunmak için ekranınızın üstünden aşağı kaydırın. Google Lens'i veya Google Chrome'daki ücretsiz web okuyucumuzu da kullanabilirsiniz."
       },
       {
         "q": "WhatsApp Web QR kod okuyucu nerede?",
@@ -88,5 +88,10 @@
         "a": "Evet. Kod çözme işlemi öncelikle WebAssembly ve BarcodeDetector ile doğrudan tarayıcınızda yerel olarak başlar. Çok hasarlı görseller veya PDF dosyaları için 'Yalnızca yerel' modu kapalıyken durumsuz (stateless) sunucu desteği devreye girebilir; hiçbir görüntü kaydedilmez veya saklanmaz."
       }
     ]
+  },
+  "developers": {
+    "title": "QR Kod REST API ve Geliştirici Belgeleri",
+    "description": "Sunucu kaydı olmadan PNG, vektörel SVG, 300 DPI PDF, GIF ve toplu ZIP üretimi için durumsuz HTTP uç noktaları.",
+    "keywords": "qr kod api, svg qr api, pdf qr api, gelistirici belgeleri generatecustomqr"
   }
 }

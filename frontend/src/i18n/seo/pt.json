@@ -8,7 +8,7 @@
     "steps": [
       {
         "name": "Insira seu conteúdo",
-        "text": "Escolha entre 17 tipos de conteúdo (URL, texto, WiFi, vCard, e-mail, SMS, evento, etc.) e preencha os dados."
+        "text": "Escolha entre {contentTypeCount} tipos de conteúdo (URL, texto, WiFi, vCard, e-mail, SMS, evento, etc.) e preencha os dados."
       },
       {
         "name": "Personalize o design",
@@ -38,7 +38,7 @@
       },
       {
         "q": "Quais tipos de QR code posso criar?",
-        "a": "Você pode criar 17 tipos ativos de QR code: URLs, texto simples, WiFi, vCard, e-mail, SMS, WhatsApp, eventos, telefone, UPI, criptomoedas, localização, PayPal, App Store, Google Play, redes sociais e avaliações do Google."
+        "a": "Você pode criar {contentTypeCount} tipos ativos de QR code: URLs, texto simples, WiFi, vCard, e-mail, SMS, WhatsApp, eventos, telefone, UPI, SEPA EPC, Pix, GS1 Digital Link, criptomoedas, localização, PayPal, App Store, Google Play, redes sociais e avaliações do Google."
       },
       {
         "q": "Posso adicionar um logotipo ao QR code?",
@@ -50,7 +50,7 @@
       },
       {
         "q": "Posso gerar QR codes em lote?",
-        "a": "A exportação em lote via CSV (até 50 itens por arquivo ZIP) está em preparação final e aparece como Em breve no painel de Conteúdo."
+        "a": "Sim. Selecione Lote CSV na aba Conteúdo (Pagamentos e Lote), envie até 50 linhas, mapeie as colunas e baixe um ZIP (lotes PNG simples rodam no seu navegador; SVG e PDF 300 DPI também disponíveis)."
       },
       {
         "q": "Os QR codes criados expiram?",
@@ -68,12 +68,12 @@
         "a": "Não! A maioria dos celulares modernos possui leitor de QR code na câmera padrão, ou você pode usar nosso leitor web grátis nesta página."
       },
       {
-        "q": "Como escanear um QR code no Android?",
-        "a": "Abra a câmera do celular e aponte para o QR code, ou use o Google Lens ou nosso leitor online."
+        "q": "Como funciona a leitura de QR Code em PDF multipágina?",
+        "a": "Envie qualquer arquivo PDF na aba 'Enviar Imagem'. O leitor renderiza as páginas localmente no navegador, permite navegar entre páginas ou recortar uma região específica e decodifica os códigos sem enviar o documento."
       },
       {
-        "q": "Como escanear um QR code no iPhone (iOS)?",
-        "a": "Abra o app Câmera, aponte para o código e toque na notificação amarela que aparecer."
+        "q": "O que o Modo Somente Local desativa?",
+        "a": "Ao ativar o Modo Somente Local, toda a leitura permanece estritamente no motor WebAssembly do seu navegador e são desativadas as consultas externas de segurança/redirecionamento de URL e a recuperação opcional em servidor."
       },
       {
         "q": "Posso escanear um QR code a partir de uma captura de tela?",
@@ -88,5 +88,10 @@
         "a": "Sim. A decodificação roda primeiro localmente no seu navegador via WebAssembly e BarcodeDetector. Para imagens muito danificadas ou PDFs complexos, a recuperação opcional em servidor sem estado auxilia apenas se o modo 'Somente local' estiver desativado, e nenhuma imagem é armazenada."
       }
     ]
+  },
+  "developers": {
+    "title": "API REST de QR Code e Guia Técnico | GenerateCustomQR",
+    "description": "Endpoints HTTP sem estado para gerar PNG, SVG vetorial, PDF 300 DPI, GIF animado e pacotes ZIP sem armazenamento em disco.",
+    "keywords": "api qr code, api qr svg, api qr pdf, documentacao desenvolvedores generatecustomqr"
   }
 }

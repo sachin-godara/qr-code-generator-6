@@ -148,7 +148,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                   <button
                     type="button"
                     onClick={() => processImageFile(failedFile, { allowServerFallback: true })}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <FileText size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.scanPdfServer')}</span>
@@ -159,7 +159,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                       <button
                         type="button"
                         onClick={() => setIsCropping(true)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                       >
                         <Crop size={15} strokeWidth={1.75} aria-hidden="true" />
                         <span>{t('scanner.cropQrRegion')}</span>
@@ -170,7 +170,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                       <button
                         type="button"
                         onClick={() => processImageFile(failedFile, { allowServerFallback: true })}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                       >
                         <RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" />
                         <span>{t('scanner.tryServerScan')}</span>
@@ -182,7 +182,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 ${
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
                     failedFile
                       ? 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
                       : 'bg-primary text-on-primary border-primary hover:opacity-90'
@@ -195,7 +195,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
                 <button
                   type="button"
                   onClick={() => handleTabChange('camera')}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <Camera size={15} strokeWidth={1.75} aria-hidden="true" />
                   <span>{t('scanner.scanWithCamera')}</span>
@@ -223,7 +223,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
           onDrop={handleDrop}
           className={`scanner-dot-grid relative min-h-[340px] flex-1 rounded-lg border p-6 flex flex-col items-center justify-center text-center transition-colors duration-150 ${
             isDragging
-              ? 'bg-[#eff6ff] border-[#2563eb]'
+              ? 'bg-surface-container-low border-accent'
               : 'bg-surface-bright border-outline-variant'
           }`}
         >
@@ -238,14 +238,14 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-[12px] font-medium text-on-surface-variant transition hover:border-zinc-400 hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+              className="rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-[12px] font-medium text-on-surface-variant transition hover:border-zinc-400 hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {t('scanner.replaceFile')}
             </button>
             <button
               type="button"
               onClick={resetScanner}
-              className="rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-[12px] font-medium text-on-surface-variant transition hover:border-zinc-400 hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+              className="rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-[12px] font-medium text-on-surface-variant transition hover:border-zinc-400 hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {t('scanner.clearFile')}
             </button>
@@ -301,36 +301,36 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
           onDrop={handleDrop}
           className={`scanner-dot-grid group relative min-h-[340px] flex-1 rounded-lg px-6 py-9 sm:py-11 flex flex-col items-center justify-center text-center border border-dashed transition-colors duration-150 ease-out select-none ${
             isDragging
-              ? 'bg-[#eff6ff] border-[#2563eb]'
+              ? 'bg-surface-container-low border-primary'
               : 'bg-surface-container-low/70 border-outline-variant hover:border-zinc-400'
           }`}
         >
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 transition-colors duration-150 ${
-              isDragging ? 'border-[#2563eb]' : 'border-zinc-300 group-hover:border-primary'
+              isDragging ? 'border-primary' : 'border-outline group-hover:border-primary'
             }`}
           />
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 transition-colors duration-150 ${
-              isDragging ? 'border-[#2563eb]' : 'border-zinc-300 group-hover:border-primary'
+              isDragging ? 'border-primary' : 'border-outline group-hover:border-primary'
             }`}
           />
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 transition-colors duration-150 ${
-              isDragging ? 'border-[#2563eb]' : 'border-zinc-300 group-hover:border-primary'
+              isDragging ? 'border-primary' : 'border-outline group-hover:border-primary'
             }`}
           />
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 transition-colors duration-150 ${
-              isDragging ? 'border-[#2563eb]' : 'border-zinc-300 group-hover:border-primary'
+              isDragging ? 'border-primary' : 'border-outline group-hover:border-primary'
             }`}
           />
 
-          <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface mb-4">
+          <div className="flex h-11 w-11 items-center justify-center rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface mb-4">
             <ScanLine size={20} strokeWidth={1.75} aria-hidden="true" />
           </div>
 
@@ -346,7 +346,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
               id="browse-btn"
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand hover:bg-brand-hover text-on-brand rounded-md border border-brand text-[13px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <UploadCloud size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{t('scanner.browseFiles')}</span>
@@ -356,7 +356,7 @@ export function ScannerUploadZone({ engine }: { engine: QRScannerEngine }) {
               id="paste-btn"
               type="button"
               onClick={handlePasteClipboard}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-bright hover:border-zinc-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-bright hover:border-zinc-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <Clipboard size={14} strokeWidth={1.75} className="text-on-surface-variant" aria-hidden="true" />
               <span>{t('scanner.pasteButton')}</span>

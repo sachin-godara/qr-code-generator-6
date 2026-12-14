@@ -86,6 +86,43 @@ describe('calculateScannability', () => {
       bg_transparent: true,
     });
     expect(result.score).toBe(95);
+    expect(result.isTransparentBg).toBe(true);
+    expect(result.contrastRatio).toBeNull();
     expect(result.issues.some((i) => i.includes('Transparent background enabled'))).toBe(true);
+  });
+
+  it('flags light-on-dark polarity even at high numeric contrast (21:1)', () => {
+    const result = calculateScannability({
+      ...defaultSettings,
+      dots_color: '#ffffff',
+      bg_color: '#000000',
+    });
+    expect(result.contrastRatio).toBe(21);
+    expect(result.isInvertedPolarity).toBe(true);
+    expect(result.score).toBeLessThan(90);
+    expect(result.issues.some((i) => i.toLowerCase().includes('light-on-dark'))).toBe(true);
+  });
+
+  it('emits an explicit warning in the 3.5-4.49:1 contrast band and checks eye/gradient pairs', () => {
+    // #808080 on #ffffff is ~3.9:1 (inside 3.5-4.49 warning band)
+    const bandResult = calculateScannability({
+      ...defaultSettings,
+      dots_color: '#808080',
+      eye_color: '#808080',
+      eyeball_color: '#808080',
+      bg_color: '#ffffff',
+    });
+    expect(bandResult.contrastRatio).toBeGreaterThanOrEqual(3.5);
+    expect(bandResult.contrastRatio).toBeLessThan(4.5);
+    expect(bandResult.issues.some((i) => i.includes('4.5:1'))).toBe(true);
+
+    // Unlinked low-contrast corner eye fails overall contrast even with black dots
+    const cornerResult = calculateScannability({
+      ...defaultSettings,
+      link_eyes: false,
+      eye_color_tr: '#f4f4f4',
+    });
+    expect(cornerResult.contrastRatio).toBeLessThan(2.5);
+    expect(cornerResult.score).toBeLessThan(70);
   });
 });

@@ -173,7 +173,7 @@ La validación preimpresión verifica la integridad vectorial, un contraste de t
 
 ## Crea Códigos QR Listos para Imprenta Gratis
 
-[GenerateCustomQR](/es/) exporta vectores [W3C SVG 2](https://www.w3.org/TR/SVG2/) sin pérdidas, archivos PDF a 300 DPI y PNG de hasta 8192 × 8192 px conformes con las tolerancias de [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) sin marcas de agua. Configura 47 estilos de puntos, Nivel H y anillos protectores para producción profesional en segundos.
+[GenerateCustomQR](/es/) exporta vectores [W3C SVG 2](https://www.w3.org/TR/SVG2/) sin pérdidas, archivos PDF a 300 DPI y PNG de hasta 8192 × 8192 px conformes con las tolerancias de [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) sin marcas de agua. Configura 49 estilos de puntos, Nivel H y anillos protectores para producción profesional en segundos.
 
 - [Crear Código QR de Alta Calidad](/es/)
 - [Personalizar Código QR con Logo](/es/qr-code-with-logo/)

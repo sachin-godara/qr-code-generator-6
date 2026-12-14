@@ -76,7 +76,7 @@ export function ScannerHistoryDrawer({ engine }: { engine: QRScannerEngine }) {
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder={t('scanner.searchHistoryPlaceholder')}
                 aria-label={t('scanner.searchHistoryPlaceholder')}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-bright border border-outline-variant rounded-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-[#2563eb]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-bright border border-outline-variant rounded-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
           </div>
@@ -101,7 +101,7 @@ export function ScannerHistoryDrawer({ engine }: { engine: QRScannerEngine }) {
                   type="button"
                   onClick={() => restoreFromHistory(item)}
                   title={t('scanner.aria.restoreItemAria')}
-                  className="min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm"
+                  className="min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm bg-surface-bright border border-outline-variant text-on-surface-variant shrink-0">

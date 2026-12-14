@@ -11,8 +11,8 @@ export const BRAND_NAME = "GenerateCustomQR";
 export const BRAND_COLORS = {
   ink: "#18181b",
   inkDark: "#fafafa",
-  accent: "#2563eb",
-  accentDark: "#3b82f6",
+  accent: "#52525b",
+  accentDark: "#a1a1aa",
   muted: "#71717a",
 } as const;
 
@@ -52,7 +52,7 @@ export const BRAND_MARK_PATHS = {
   eyeBottomLeft: `${rrectPath(8, 52, 40, 40, [13, 3.5, 13, 13])} ${rrectPath(21, 65, 14, 14, [4.5, 1.5, 4.5, 4.5])}`,
   /** Bottom-Right lead module (19x19, sharp TL inward focus) */
   brLead: rrectPath(52, 52, 19, 19, [3.5, 6.5, 6.5, 6.5]),
-  /** Bottom-Right secondary accent leaf module (17x17, Studio Cobalt) */
+  /** Bottom-Right secondary accent leaf module (17x17, Zinc Accent) */
   brAccent: rrectPath(52, 75, 17, 17, [6, 3.5, 6, 6]),
   /** Bottom-Right outer corner anchor (18x18, rx=12 outer BR) */
   brCorner: rrectPath(74, 74, 18, 18, [4, 6.5, 12, 6.5]),

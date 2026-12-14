@@ -564,44 +564,6 @@ export const EYE_FRAME_REGISTRY: Record<string, EyeFrameDrawerFn> = {
     ctx.restore();
   },
 
-  // 36. target_crosshair
-  target_crosshair: (ctx, px, py, s, eyeColor, bgColor) => {
-    const cx = px + 3.5 * s;
-    const cy = py + 3.5 * s;
-    const bw = Math.max(1, 0.95 * s);
-    ctx.strokeStyle = eyeColor;
-    ctx.lineWidth = bw;
-    ctx.beginPath();
-    ctx.roundRect(px + bw * 0.5, py + bw * 0.5, 7 * s - bw, 7 * s - bw, 1.45 * s);
-    ctx.stroke();
-
-    const gap = Math.max(1, 0.32 * s);
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(cx - gap, py, gap * 2, 0.45 * s);
-    ctx.fillRect(cx - gap, py + 6.55 * s, gap * 2, 0.45 * s);
-    ctx.fillRect(px, cy - gap, 0.45 * s, gap * 2);
-    ctx.fillRect(px + 6.55 * s, cy - gap, 0.45 * s, gap * 2);
-  },
-
-  // 37. coffee_bean_eye
-  coffee_bean_eye: (ctx, px, py, s, eyeColor, bgColor) => {
-    ctx.fillStyle = eyeColor;
-    ctx.beginPath();
-    ctx.roundRect(px, py, 7 * s, 7 * s, 2.4 * s);
-    ctx.fill();
-
-    ctx.fillStyle = bgColor;
-    ctx.beginPath();
-    ctx.roundRect(px + s, py + s, 5 * s, 5 * s, 1.6 * s);
-    ctx.fill();
-
-    ctx.strokeStyle = bgColor;
-    ctx.lineWidth = Math.max(1, 0.14 * s);
-    ctx.beginPath();
-    ctx.arc(px + 3.5 * s, py + 3.5 * s, 3.12 * s, Math.PI * 1.16, Math.PI * 1.84);
-    ctx.stroke();
-  },
-
   // 38. angled_leaf
   angled_leaf: (ctx, px, py, s, eyeColor, _bgColor, corner = 'tl') => {
     const W = 7 * s;
@@ -1617,64 +1579,5 @@ export const EYEBALL_REGISTRY: Record<string, EyeballDrawerFn> = {
     ctx.beginPath();
     ctx.roundRect(ebx, eby, 30 * u, 30 * u, 10.5 * u);
     ctx.fill();
-  },
-
-  // 33. target_crosshair
-  target_crosshair: (ctx, ebx, eby, s, color, bgColor) => {
-    const cx = ebx + 1.5 * s;
-    const cy = eby + 1.5 * s;
-    const rw = Math.max(1, 0.42 * s);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = rw;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 1.5 * s - rw * 0.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 0.68 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = bgColor;
-    ctx.lineWidth = Math.max(1, 0.22 * s);
-    ctx.beginPath();
-    ctx.moveTo(cx, eby);
-    ctx.lineTo(cx, cy - 0.82 * s);
-    ctx.moveTo(cx, cy + 0.82 * s);
-    ctx.lineTo(cx, eby + 3 * s);
-    ctx.moveTo(ebx, cy);
-    ctx.lineTo(cx - 0.82 * s, cy);
-    ctx.moveTo(cx + 0.82 * s, cy);
-    ctx.lineTo(ebx + 3 * s, cy);
-    ctx.stroke();
-  },
-
-  // 34. coffee_bean_eye
-  coffee_bean_eye: (ctx, ebx, eby, s, color, bgColor) => {
-    const cx = ebx + 1.5 * s;
-    const cy = eby + 1.5 * s;
-    const ang0 = (-28 * Math.PI) / 180;
-    const ca = Math.cos(ang0);
-    const sa = Math.sin(ang0);
-
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 1.48 * s, 1.15 * s, ang0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = bgColor;
-    ctx.lineWidth = Math.max(1, 0.24 * s);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let i = 0; i <= 16; i++) {
-      const t = -1 + 2 * (i / 16);
-      const lx = t * 1.12 * s;
-      const ly = 0.22 * s * Math.sin(t * Math.PI);
-      const px = cx + lx * ca - ly * sa;
-      const py = cy + lx * sa + ly * ca;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
   }
 };

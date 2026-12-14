@@ -6,6 +6,9 @@ import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
 import { FRAME_STYLES, TEXT_STYLES, SILHOUETTE_STYLES } from "@/data/options";
 import { SILHOUETTE_SPECS, type SilhouetteCategory } from "@/engines/clientQR/silhouetteData";
 import { PremiumFontSelect } from "@/components/ui/PremiumFontSelect";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Switch } from "@/components/ui/Switch";
 import { useTranslation } from "@/i18n/useTranslation";
 import { ensureStudioFontsLoaded } from "@/utils/loadStudioFonts";
 
@@ -91,7 +94,7 @@ export function FramesPanel() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="section-label block">{t("studio.silhouettes.sectionTitle", {}, "Shape-Morph Silhouettes")}</div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+            <span className="text-[11px] font-mono text-on-surface-variant">
               {t("studio.silhouettes.badge", {}, "Camouflage Fill")}
             </span>
           </div>
@@ -106,23 +109,16 @@ export function FramesPanel() {
           </button>
         </div>
 
-        {/* Category filter pills */}
-        <div className="flex flex-wrap gap-1.5">
-          {SILHOUETTE_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSilCategory(cat.id)}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
-                silCategory === cat.id
-                  ? "bg-primary text-white border-primary shadow-sm"
-                  : "bg-surface-container-low text-on-surface-variant border-outline-variant/50 hover:text-on-surface hover:border-outline-variant"
-              }`}
-            >
-              {t(cat.key, {}, cat.fallback)}
-            </button>
-          ))}
-        </div>
+        {/* Category tabs */}
+        <UnderlineTabs
+          scrollable
+          activeId={silCategory}
+          onChange={(catId) => setSilCategory(catId)}
+          tabs={SILHOUETTE_CATEGORIES.map((cat) => ({
+            id: cat.id,
+            label: t(cat.key, {}, cat.fallback),
+          }))}
+        />
 
         <div
           className={
@@ -155,7 +151,6 @@ export function FramesPanel() {
                   width={64}
                   height={64}
                   className="w-[74%] h-[74%] object-contain"
-                  style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.12))" }}
                 />
               </StylePreviewCard>
             </div>
@@ -163,33 +158,20 @@ export function FramesPanel() {
         </div>
 
         {hasSilhouette && (
-          <div className="space-y-4 p-4 rounded-xl bg-surface-container-low/70 border border-outline-variant/60">
+          <div className="space-y-4 p-4 rounded-lg bg-surface-container-low/50 border border-outline-variant">
             <div className="space-y-2">
               <div className="text-xs font-semibold text-on-surface">
                 {t("studio.silhouettes.colorMode", {}, "Outer Dot Palette")}
               </div>
-              <div className="grid grid-cols-3 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
-                {(
-                  [
-                    ["match_dots", t("studio.silhouettes.paletteMatchDots", {}, "Match Dots")],
-                    ["custom", t("studio.silhouettes.paletteCustom", {}, "Custom Color")],
-                    ["match_frame", t("studio.silhouettes.paletteMatchFrame", {}, "Frame Color")],
-                  ] as const
-                ).map(([modeId, modeLabel]) => (
-                  <button
-                    key={modeId}
-                    type="button"
-                    onClick={() => updateSettings({ silhouette_color_mode: modeId })}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
-                      silColorMode === modeId
-                        ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
-                        : "text-on-surface-variant hover:text-on-surface"
-                    }`}
-                  >
-                    {modeLabel}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                value={silColorMode}
+                onChange={(modeId) => updateSettings({ silhouette_color_mode: modeId })}
+                options={[
+                  { id: "match_dots", label: t("studio.silhouettes.paletteMatchDots", {}, "Match Dots") },
+                  { id: "custom", label: t("studio.silhouettes.paletteCustom", {}, "Custom Color") },
+                  { id: "match_frame", label: t("studio.silhouettes.paletteMatchFrame", {}, "Frame Color") },
+                ]}
+              />
             </div>
 
             {silColorMode === "custom" && (
@@ -202,12 +184,12 @@ export function FramesPanel() {
                     name="silhouette_accent_color"
                     aria-label={t("studio.silhouettes.customColor", {}, "Silhouette Accent")}
                     type="color"
-                    value={settings.silhouette_color || "#2563eb"}
+                    value={settings.silhouette_color || "#111111"}
                     onChange={(e) => updateSettings({ silhouette_color: e.target.value })}
-                    className="w-9 h-9 rounded-lg cursor-pointer border border-outline-variant"
+                    className="w-9 h-9 rounded-md cursor-pointer border border-outline-variant"
                   />
                   <span className="text-xs font-mono text-on-surface-variant uppercase">
-                    {settings.silhouette_color || "#2563eb"}
+                    {settings.silhouette_color || "#111111"}
                   </span>
                 </div>
               </div>
@@ -218,118 +200,62 @@ export function FramesPanel() {
                 <div className="text-xs font-semibold text-on-surface">
                   {t("studio.silhouettes.surfaceMode", {}, "Card Surface")}
                 </div>
-                <div className="grid grid-cols-3 gap-1 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
-                  {(
-                    [
-                      ["clean", t("studio.silhouettes.surfaceClean", {}, "Clean")],
-                      ["tinted", t("studio.silhouettes.surfaceTinted", {}, "Tinted")],
-                      ["sticker", t("studio.silhouettes.surfaceSticker", {}, "Sticker")],
-                    ] as const
-                  ).map(([surfId, surfLabel]) => (
-                    <button
-                      key={surfId}
-                      type="button"
-                      onClick={() => updateSettings({ silhouette_surface: surfId })}
-                      className={`py-1 px-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                        silSurface === surfId
-                          ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
-                          : "text-on-surface-variant hover:text-on-surface"
-                      }`}
-                    >
-                      {surfLabel}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  value={silSurface}
+                  onChange={(surfId) => updateSettings({ silhouette_surface: surfId })}
+                  options={[
+                    { id: "clean", label: t("studio.silhouettes.surfaceClean", {}, "Clean") },
+                    { id: "tinted", label: t("studio.silhouettes.surfaceTinted", {}, "Tinted") },
+                    { id: "sticker", label: t("studio.silhouettes.surfaceSticker", {}, "Sticker") },
+                  ]}
+                />
               </div>
 
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-on-surface">
                   {t("studio.silhouettes.fauxScale", {}, "Faux Dot Scale")}
                 </div>
-                <div className="grid grid-cols-3 gap-1 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
-                  {(
-                    [
-                      ["auto", t("studio.silhouettes.scaleAuto", {}, "Auto")],
-                      ["fine", t("studio.silhouettes.scaleFine", {}, "Fine")],
-                      ["bold", t("studio.silhouettes.scaleBold", {}, "Bold")],
-                    ] as const
-                  ).map(([scaleId, scaleLabel]) => (
-                    <button
-                      key={scaleId}
-                      type="button"
-                      onClick={() => updateSettings({ silhouette_faux_scale: scaleId })}
-                      className={`py-1 px-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                        silFauxScale === scaleId
-                          ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
-                          : "text-on-surface-variant hover:text-on-surface"
-                      }`}
-                    >
-                      {scaleLabel}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  value={silFauxScale}
+                  onChange={(scaleId) => updateSettings({ silhouette_faux_scale: scaleId })}
+                  options={[
+                    { id: "auto", label: t("studio.silhouettes.scaleAuto", {}, "Auto") },
+                    { id: "fine", label: t("studio.silhouettes.scaleFine", {}, "Fine") },
+                    { id: "bold", label: t("studio.silhouettes.scaleBold", {}, "Bold") },
+                  ]}
+                />
               </div>
             </div>
 
             {activeSilSpec?.outlineByDefault === false ? (
-              <div className="text-[11px] text-on-surface-variant italic">
+              <div className="text-xs text-on-surface-variant italic">
                 {t("studio.silhouettes.outlineNotAvailable", {}, "Soft feathered silhouette (no border)")}
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-semibold text-on-surface">
-                      {t("studio.silhouettes.outlineToggle", {}, "Outer Contour Outline")}
-                    </div>
-                    <div className="text-[11px] text-on-surface-variant">
-                      {t("studio.silhouettes.outlineHint", {}, "Crisp vector stroke defining the outer silhouette boundary")}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={outlineEnabled}
-                    onClick={() => updateSettings({ silhouette_outline: !(settings.silhouette_outline ?? true) })}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                      outlineEnabled ? "bg-primary" : "bg-outline-variant"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
-                        outlineEnabled ? "translate-x-6" : "translate-x-1"
-                      }`}
-                    />
-                  </button>
-                </div>
+                <Switch
+                  checked={outlineEnabled}
+                  onChange={() => updateSettings({ silhouette_outline: !(settings.silhouette_outline ?? true) })}
+                  label={t("studio.silhouettes.outlineToggle", {}, "Outer Contour Outline")}
+                  description={t("studio.silhouettes.outlineHint", {}, "Crisp vector stroke defining the outer silhouette boundary")}
+                />
 
                 {outlineEnabled && (
                   <div className="flex items-center justify-between gap-3 pt-1">
                     <div className="text-xs font-semibold text-on-surface">
                       {t("studio.silhouettes.outlineWeight", {}, "Outline Weight")}
                     </div>
-                    <div className="grid grid-cols-3 gap-1 bg-surface-container p-1 rounded-xl border border-outline-variant/40 w-44">
-                      {(
-                        [
-                          ["thin", t("studio.silhouettes.weightThin", {}, "Thin")],
-                          ["medium", t("studio.silhouettes.weightMedium", {}, "Medium")],
-                          ["bold", t("studio.silhouettes.weightBold", {}, "Bold")],
-                        ] as const
-                      ).map(([wId, wLabel]) => (
-                        <button
-                          key={wId}
-                          type="button"
-                          onClick={() => updateSettings({ silhouette_outline_weight: wId })}
-                          className={`py-1 px-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                            silOutlineWeight === wId
-                              ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
-                              : "text-on-surface-variant hover:text-on-surface"
-                          }`}
-                        >
-                          {wLabel}
-                        </button>
-                      ))}
-                    </div>
+                    <SegmentedControl
+                      fullWidth={false}
+                      className="w-44"
+                      value={silOutlineWeight}
+                      onChange={(wId) => updateSettings({ silhouette_outline_weight: wId })}
+                      options={[
+                        { id: "thin", label: t("studio.silhouettes.weightThin", {}, "Thin") },
+                        { id: "medium", label: t("studio.silhouettes.weightMedium", {}, "Medium") },
+                        { id: "bold", label: t("studio.silhouettes.weightBold", {}, "Bold") },
+                      ]}
+                    />
                   </div>
                 )}
               </div>
@@ -371,7 +297,7 @@ export function FramesPanel() {
                   })
                 }
               >
-                <img src={`/previews/frames/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} layout frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                <img src={`/previews/frames/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} layout frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
               </StylePreviewCard>
             </div>
           ))}
@@ -471,7 +397,7 @@ export function FramesPanel() {
                     })
                   }
                 >
-                  <img src={`/previews/text_styles/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} text frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }} />
+                  <img src={`/previews/text_styles/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} text frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
                 </StylePreviewCard>
               </div>
             );
@@ -480,31 +406,30 @@ export function FramesPanel() {
       </div>
 
       {settings.text_style !== "none" && (
-        <div className="space-y-6">
-          <div className="space-y-3 bg-primary/5 p-4 rounded-xl border border-primary/20 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-primary"></div>
-            <div className="block text-sm font-bold text-primary flex items-center gap-2">
-              <Type className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <div className="space-y-6 pt-4 border-t border-outline-variant/60">
+          <div className="space-y-2.5">
+            <div className="section-label flex items-center gap-1.5">
+              <Type className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               {t("studio.frames.frameText") || "Customize Frame Text"}
             </div>
             <input name="frame_text_input" aria-label={t("studio.a11y.frameTextInput")}
               type="text"
               value={settings.frame_text}
               onChange={(e) => updateSettings({ frame_text: e.target.value })}
-              className="w-full p-4 border-2 border-primary/30 rounded-xl bg-white focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none font-bold text-lg text-center shadow-inner"
+              className="w-full px-3.5 py-2.5 border border-outline-variant rounded-md bg-surface-container-lowest focus:border-accent transition-colors outline-none font-semibold text-base text-center"
               placeholder={ctaSuggestions[0] || "SCAN ME"}
             />
             {/* Quick CTA Suggestion Chips */}
-            <div className="flex flex-wrap gap-1.5 pt-1 justify-center">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               {ctaSuggestions.map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
                   onClick={() => updateSettings({ frame_text: suggestion })}
-                  className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all ${
+                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                     settings.frame_text === suggestion
-                      ? "bg-primary text-white border-primary shadow-xs"
-                      : "bg-white/80 hover:bg-white text-on-surface-variant hover:text-on-surface border-outline-variant/60 hover:border-primary/40"
+                      ? "bg-primary text-on-primary border-primary"
+                      : "bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface border-outline-variant"
                   }`}
                 >
                   {suggestion}

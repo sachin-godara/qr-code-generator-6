@@ -20,16 +20,22 @@ import {
   X,
 } from "lucide-react";
 import { useQRStore } from "@/store/useQRStore";
+import { useToast } from "@/hooks/useToast";
 import { Slider } from "@/components/ui/Slider";
 import { ScannabilityAlert } from "@/components/ui/ScannabilityAlert";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Switch } from "@/components/ui/Switch";
 import { PresetLogoPreview, LOGO_ITEMS, LOGO_CATEGORIES } from "@/components/previews/SvgIcons";
 import { useTranslation } from "@/i18n/useTranslation";
+import { EC_RECOVERY_PERCENT, estimateLogoCodewordImpact, normalizeECLevel } from "@/utils/errorCorrection";
 
 const logoCardShapes = ["None", "Circle", "Rounded Square"];
 
 export function LogoPanel() {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
+  const { setToast } = useToast();
   const [logoSearchQuery, setLogoSearchQuery] = useState("");
   const [activeLogoCategory, setActiveLogoCategory] = useState("All");
   const styleScrollRef = useRef<HTMLDivElement>(null);
@@ -54,12 +60,15 @@ export function LogoPanel() {
   }, [activeLogoCategory, logoSearchQuery]);
 
   const hasLogo = settings.preset_logo !== "None" || !!settings.logo_image;
+  const ecLevel = normalizeECLevel(settings.error_correction, "M");
+  const logoImpact = hasLogo ? estimateLogoCodewordImpact(settings, 29) : null;
+  const logoExceedsEc = Boolean(logoImpact && logoImpact.estimatedCodewordLossPercent > EC_RECOVERY_PERCENT[ecLevel]);
 
   return (
     <div className="space-y-6">
       {/* Custom Premium Drag-and-Drop Zone */}
       <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row items-center justify-center border-2 border-dashed border-outline-variant hover:border-primary/40 rounded-2xl p-4 sm:p-5 bg-surface/40 hover:bg-primary/5 transition-all duration-300 cursor-pointer relative group overflow-hidden gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-center border border-dashed border-outline hover:border-primary rounded-lg p-4 sm:p-5 bg-surface-container-low/40 hover:bg-surface-container-low/70 transition-colors cursor-pointer relative group overflow-hidden gap-3">
           <input name="custom_logo_upload" aria-label={t("studio.a11y.logoUpload")}
             type="file"
             accept="image/*"
@@ -68,10 +77,19 @@ export function LogoPanel() {
               if (file) {
                 const reader = new FileReader();
                 reader.onloadend = () => {
+                  const shouldBumpEcc = !hasLogo && (settings.error_correction || "H") !== "H";
                   updateSettings({
                     logo_image: reader.result as string,
-                    preset_logo: "None"
+                    preset_logo: "None",
+                    ...(shouldBumpEcc ? { error_correction: "H" as const } : {}),
                   });
+                  if (shouldBumpEcc) {
+                    setToast({
+                      message: t("studio.logo.eccAutoBumped", {}, "Error Correction switched to Level H (30%) for logo clarity."),
+                      icon: "done",
+                      duration: 3500,
+                    });
+                  }
                 };
                 reader.readAsDataURL(file);
               }
@@ -81,9 +99,9 @@ export function LogoPanel() {
 
           {settings.logo_image ? (
             <div className="flex flex-row items-center gap-3 text-left">
-              <div className="w-12 h-12 rounded-xl overflow-hidden border border-outline-variant/60 shadow-sm bg-white p-1 relative group/thumb transition-transform group-hover:scale-105 shrink-0">
-                <img src={settings.logo_image} alt={t("studio.logo.uploadedPreviewAlt")} width={48} height={48} className="w-full h-full object-contain rounded-lg" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-200 flex items-center justify-center rounded-lg z-20 backdrop-blur-[1px]">
+              <div className="w-12 h-12 rounded-md overflow-hidden border border-outline-variant bg-white p-1 relative group/thumb shrink-0">
+                <img src={settings.logo_image} alt={t("studio.logo.uploadedPreviewAlt")} width={48} height={48} className="w-full h-full object-contain rounded-sm" />
+                <div className="absolute inset-0 bg-black/45 opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-150 flex items-center justify-center rounded-sm z-20">
                   <button
                     type="button"
                     aria-label={t("studio.logo.removeUploaded")}
@@ -92,7 +110,7 @@ export function LogoPanel() {
                       e.stopPropagation();
                       updateSettings({ logo_image: null });
                     }}
-                    className="p-1.5 bg-error text-white rounded-full hover:bg-error/90 transition-transform hover:scale-110 shadow-lg"
+                    className="p-1.5 bg-error text-white rounded-md hover:bg-error/90 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -100,17 +118,15 @@ export function LogoPanel() {
               </div>
               <div>
                 <p className="text-[13px] font-bold text-on-surface">{t("studio.logo.customLoaded")}</p>
-                <p className="text-[10px] text-on-surface-variant/80 font-medium">{t("studio.logo.clickReplace")}</p>
+                <p className="text-[11px] text-on-surface-variant font-medium">{t("studio.logo.clickReplace")}</p>
               </div>
             </div>
           ) : (
             <div className="flex flex-row items-center gap-3 text-left z-0">
-              <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-sm border border-primary/10 shrink-0">
-                <Upload className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              </div>
+              <Upload className="w-5 h-5 text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <div>
-                <p className="text-[13px] font-bold text-on-surface">{t("studio.logo.uploadCustom")}</p>
-                <p className="text-[10px] text-on-surface-variant font-medium">PNG, JPG, WEBP</p>
+                <p className="text-[13px] font-semibold text-on-surface">{t("studio.logo.uploadCustom")}</p>
+                <p className="text-[11px] font-mono text-on-surface-variant">PNG / JPG / WEBP</p>
               </div>
             </div>
           )}
@@ -171,10 +187,10 @@ export function LogoPanel() {
                   }
                   updateSettings(updates as Partial<typeof settings>);
                 }}
-                className={`group shrink-0 w-[76px] md:w-auto flex flex-col items-center justify-between gap-1.5 py-2 px-1.5 rounded-xl border transition-all outline-none cursor-pointer ${
+                className={`group shrink-0 w-[76px] md:w-auto flex flex-col items-center justify-between gap-1.5 py-2 px-1.5 rounded-md border transition-colors outline-none cursor-pointer ${
                   isSelected
-                    ? "border-primary bg-primary/5 ring-2 ring-primary/20 text-primary shadow-xs"
-                    : "border-outline-variant/70 bg-surface hover:border-outline-variant hover:bg-surface-container-low text-on-surface-variant"
+                    ? "border-primary bg-surface-container-low text-on-surface font-semibold"
+                    : "border-outline-variant bg-surface-container-lowest hover:border-outline text-on-surface-variant"
                 }`}
               >
                 <PresetLogoPreview
@@ -185,7 +201,7 @@ export function LogoPanel() {
                   iconStyle={style.id}
                   size="w-7 h-7"
                 />
-                <span className="text-[10px] font-semibold leading-tight text-center line-clamp-2">
+                <span className="text-[10.5px] font-semibold leading-tight text-center line-clamp-2">
                   {style.label}
                 </span>
               </button>
@@ -205,21 +221,21 @@ export function LogoPanel() {
               <button
                 type="button"
                 onClick={() => updateSettings({ preset_logo: "None" })}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 shadow-xs transition-all cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer shrink-0"
               >
-                <RotateCcw className="w-3 h-3" strokeWidth={2.25} aria-hidden="true" />
+                <RotateCcw className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
                 {t("studio.buttons.reset") || "Reset"}
               </button>
             )}
           </div>
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/70 pointer-events-none" strokeWidth={1.75} aria-hidden="true" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" strokeWidth={1.75} aria-hidden="true" />
             <input name="logo_icon_search" aria-label={t("studio.logo.searchIcons")}
               type="text"
               placeholder={t("studio.logo.searchIcons") || "Search icons..."}
               value={logoSearchQuery}
               onChange={(e) => setLogoSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-1.5 bg-surface/50 border border-outline-variant rounded-xl text-xs placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+              className="w-full pl-9 pr-8 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-md text-xs placeholder:text-on-surface-variant/75 focus:outline-none focus:border-accent transition-colors"
             />
             {logoSearchQuery && (
               <button
@@ -233,45 +249,36 @@ export function LogoPanel() {
           </div>
         </div>
 
-        {/* Category Filter Pills (single clean scrollable row) */}
-        <div className="flex gap-1 overflow-x-auto no-scrollbar p-1 bg-surface-container-low rounded-xl mb-2 border border-outline-variant/40">
-          {LOGO_CATEGORIES.map((category) => {
+        {/* Category Filter Tabs */}
+        <UnderlineTabs
+          scrollable
+          activeId={activeLogoCategory}
+          onChange={(cat) => setActiveLogoCategory(cat)}
+          tabs={LOGO_CATEGORIES.map((category) => {
             const catKeyMap: Record<string, string> = {
               "All": "all",
               "Social & Apps": "social",
               "Tech & Contact": "tech",
               "Business & Pay": "business",
-              "Media & More": "media"
+              "Media & More": "media",
             };
             const categoryLabel = t(`studio.logoCategories.${catKeyMap[category] || category}`) || category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setActiveLogoCategory(category)}
-                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-200 flex items-center justify-center outline-none cursor-pointer ${activeLogoCategory === category
-                    ? "text-primary"
-                    : "text-on-surface-variant hover:text-on-surface hover:bg-black/5"
-                  }`}
-              >
-                {activeLogoCategory === category && (
-                  <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-lg transition-all duration-200" />
-                )}
-                <div className="relative z-10 flex items-center gap-1.5">
-                  {category === "All" && <LayoutGrid className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-                  {category === "Social & Apps" && <Share2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-                  {category === "Tech & Contact" && <Contact className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-                  {category === "Business & Pay" && <CreditCard className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-                  {category === "Media & More" && <PlayCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-                  {categoryLabel}
-                </div>
-              </button>
-            );
+            const catIcon =
+              category === "All"
+                ? LayoutGrid
+                : category === "Social & Apps"
+                  ? Share2
+                  : category === "Tech & Contact"
+                    ? Contact
+                    : category === "Business & Pay"
+                      ? CreditCard
+                      : PlayCircle;
+            return { id: category, label: categoryLabel, Icon: catIcon };
           })}
-        </div>
+        />
 
         {/* Reactive Icon Grid */}
-        <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-6 gap-2 sm:gap-2.5 max-h-[340px] overflow-y-auto p-2 sm:p-3.5 border border-outline-variant/40 rounded-2xl bg-surface/20">
+        <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-6 gap-2 sm:gap-2.5 max-h-[340px] overflow-y-auto p-2 sm:p-3 border border-outline-variant rounded-lg bg-surface-container-low/30">
           {filteredLogos.length > 0 ? (
             filteredLogos.map((item) => {
               const isSelected = settings.preset_logo === item.id && !settings.logo_image;
@@ -279,10 +286,24 @@ export function LogoPanel() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => updateSettings({ preset_logo: item.id as any, logo_image: null })}
-                  className={`p-2 sm:p-2.5 rounded-xl flex flex-col items-center justify-center gap-1.5 sm:gap-2 border transition-all duration-200 group relative ${isSelected
-                      ? "bg-primary/10 text-primary border-primary border-2 ring-2 ring-primary/15 shadow-sm font-semibold"
-                      : "bg-white hover:bg-surface-container-lowest border-outline-variant hover:border-primary/40 text-on-surface shadow-2xs hover:shadow-md hover:-translate-y-0.5"
+                  onClick={() => {
+                    const shouldBumpEcc = !hasLogo && (settings.error_correction || "H") !== "H";
+                    updateSettings({
+                      preset_logo: item.id as any,
+                      logo_image: null,
+                      ...(shouldBumpEcc ? { error_correction: "H" as const } : {}),
+                    });
+                    if (shouldBumpEcc) {
+                      setToast({
+                        message: t("studio.logo.eccAutoBumped", {}, "Error Correction switched to Level H (30%) for logo clarity."),
+                        icon: "done",
+                        duration: 3500,
+                      });
+                    }
+                  }}
+                  className={`p-2 sm:p-2.5 rounded-md flex flex-col items-center justify-center gap-1.5 sm:gap-2 border transition-colors group relative cursor-pointer ${isSelected
+                      ? "bg-surface-container-low text-on-surface border-primary border-2 font-semibold"
+                      : "bg-surface-container-lowest hover:bg-surface-container-low/50 border-outline-variant hover:border-outline text-on-surface"
                     }`}
                 >
                   <PresetLogoPreview
@@ -292,10 +313,7 @@ export function LogoPanel() {
                     cardShape={settings.logo_card_shape || "Rounded Square"}
                     iconStyle={settings.logo_icon_style || "badge"}
                   />
-                  <span className="text-[10px] sm:text-[11px] line-clamp-2 sm:truncate max-w-full font-medium tracking-tight text-center leading-tight">{item.label}</span>
-                  {isSelected && (
-                    <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-white"></div>
-                  )}
+                  <span className="text-[11px] line-clamp-2 sm:truncate max-w-full font-medium tracking-tight text-center leading-tight">{item.label}</span>
                 </button>
               );
             })
@@ -317,50 +335,24 @@ export function LogoPanel() {
 
       {/* Preset Logo Color Mode & Color Picker */}
       {settings.preset_logo !== "None" && !settings.logo_image && (
-        <div className="space-y-3 p-3.5 bg-surface-container-low rounded-xl border border-outline-variant">
-          <div className="block text-xs font-bold text-on-surface flex items-center justify-between">
+        <div className="space-y-3 p-3.5 bg-surface-container-low rounded-lg border border-outline-variant">
+          <div className="text-xs font-bold text-on-surface flex items-center justify-between">
             <span>
               {t("studio.logo.presetColor")}
             </span>
-            <span className="text-[10px] text-on-surface-variant font-mono uppercase">
+            <span className="text-[11px] text-on-surface-variant font-mono uppercase">
               {settings.logo_color_mode === "default" ? t("studio.logo.defaultBrand") : settings.logo_custom_color}
             </span>
           </div>
-          <div className="flex p-1 bg-surface-container-low rounded-xl border border-outline-variant/30 mb-2">
-            <button
-              type="button"
-              onClick={() => updateSettings({ logo_color_mode: "default" })}
-              className={`relative flex-1 py-2 px-3 rounded-lg text-[13px] font-semibold flex items-center justify-center transition-colors outline-none ${settings.logo_color_mode === "default"
-                ? "text-primary"
-                : "text-on-surface-variant hover:text-on-surface hover:bg-black/5"
-                }`}
-            >
-              {settings.logo_color_mode === "default" && (
-                <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-lg transition-all duration-200" />
-              )}
-              <div className="relative z-10 flex items-center gap-1.5">
-                <Palette className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                {t("studio.logo.defaultBrand")}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => updateSettings({ logo_color_mode: "custom" })}
-              className={`relative flex-1 py-2 px-3 rounded-lg text-[13px] font-semibold flex items-center justify-center transition-colors outline-none ${settings.logo_color_mode === "custom"
-                ? "text-primary"
-                : "text-on-surface-variant hover:text-on-surface hover:bg-black/5"
-                }`}
-            >
-              {settings.logo_color_mode === "custom" && (
-                <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-lg transition-all duration-200" />
-              )}
-              <div className="relative z-10 flex items-center gap-1.5">
-                <Pipette className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                {t("studio.logo.customColor")}
-              </div>
-            </button>
-          </div>
+          <SegmentedControl
+            size="md"
+            value={settings.logo_color_mode || "default"}
+            onChange={(val) => updateSettings({ logo_color_mode: val as any })}
+            options={[
+              { id: "default", label: t("studio.logo.defaultBrand"), Icon: Palette },
+              { id: "custom", label: t("studio.logo.customColor"), Icon: Pipette },
+            ]}
+          />
 
           {settings.logo_color_mode === "custom" && (
             <div className="space-y-2 pt-2 border-t border-outline-variant/40">
@@ -386,7 +378,7 @@ export function LogoPanel() {
                     key={c}
                     type="button"
                     onClick={() => updateSettings({ logo_custom_color: c })}
-                    className={`w-6 h-6 rounded-full border border-outline-variant/60 shadow-xs transition-transform hover:scale-110 ${(settings.logo_custom_color || "#000000").toLowerCase() === c ? "ring-2 ring-primary ring-offset-1" : ""
+                    className={`w-6 h-6 rounded-full border border-outline-variant transition-colors cursor-pointer ${(settings.logo_custom_color || "#000000").toLowerCase() === c ? "ring-2 ring-primary ring-offset-1" : ""
                       }`}
                     style={{ backgroundColor: c }}
                   />
@@ -445,7 +437,20 @@ export function LogoPanel() {
               onChange={(val) => updateSettings({ logo_clear_size: val })}
             />
             <ScannabilityAlert
-              show={settings.logo_clear_size > 0.5}
+              show={logoExceedsEc}
+              message={t(
+                "studio.scannability.logoExceedsEc",
+                {
+                  cleared: logoImpact?.estimatedCodewordLossPercent ?? 0,
+                  ec: ecLevel,
+                  max: EC_RECOVERY_PERCENT[ecLevel],
+                },
+                `Logo and clearance cover ~${logoImpact?.estimatedCodewordLossPercent ?? 0}% of codeword recovery capacity (exceeds ${ecLevel}'s ${EC_RECOVERY_PERCENT[ecLevel]}% limit).`
+              )}
+              compact={true}
+            />
+            <ScannabilityAlert
+              show={!logoExceedsEc && settings.logo_clear_size > 0.5}
               message={t("studio.advanced.testScanRecommended")}
               compact={true}
             />
@@ -466,9 +471,9 @@ export function LogoPanel() {
                   <button
                     key={shape}
                     onClick={() => updateSettings({ logo_card_shape: shape as any })}
-                    className={`py-2.5 px-1 sm:p-3 border rounded-xl text-xs flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-all duration-200 overflow-hidden text-center touch-press ${isSelected
-                      ? "bg-primary/10 text-primary border-primary font-bold shadow-sm ring-2 ring-primary/15"
-                      : "bg-white hover:bg-surface-container border-outline-variant text-on-surface"
+                    className={`py-2.5 px-1 sm:p-2.5 border rounded-md text-xs flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-colors overflow-hidden text-center cursor-pointer ${isSelected
+                      ? "bg-surface-container-low text-on-surface border-primary font-semibold"
+                      : "bg-surface-container-lowest hover:bg-surface-container-low/50 border-outline-variant text-on-surface-variant"
                       }`}
                   >
                     {shape === "None" && <Ban className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
@@ -511,18 +516,12 @@ export function LogoPanel() {
           {/* Remove Logo Background Color (only for custom uploaded logo) */}
           {!!settings.logo_image && (
             <div className="space-y-4 pt-4 border-t border-outline-variant/30">
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  id="remove_logo_bg"
-                  checked={settings.remove_logo_bg}
-                  onChange={(e) => updateSettings({ remove_logo_bg: e.target.checked })}
-                  className="w-4 h-4 rounded text-primary focus:ring-primary border-outline-variant cursor-pointer"
-                />
-                <label htmlFor="remove_logo_bg" className="text-sm font-semibold cursor-pointer">
-                  {t("studio.logo.removeBg")}
-                </label>
-              </div>
+              <Switch
+                id="remove_logo_bg"
+                checked={settings.remove_logo_bg}
+                onChange={(checked) => updateSettings({ remove_logo_bg: checked })}
+                label={t("studio.logo.removeBg")}
+              />
 
               {settings.remove_logo_bg && (
                 <div className="grid grid-cols-2 gap-4">

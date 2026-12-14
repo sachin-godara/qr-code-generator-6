@@ -40,7 +40,7 @@ Here's how to create a professional QR code for your business card, step by step
 
 ## What Should Your Business Card QR Code Link To?
 
-Business card QR codes deliver the highest conversion rates when encoding either an offline [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard contact payload or a canonical [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) HTTPS URL. Static vCard matrices store names, phone numbers, emails, and job titles directly in ISO/IEC 18004 modules, enabling instant zero-network saving on iOS and Android.
+Business card QR codes deliver the highest conversion rates when encoding either an offline [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) vCard contact payload or a canonical [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) HTTPS URL. Static vCard matrices store names, phone numbers, emails, and job titles directly in ISO/IEC 18004 modules, enabling instant zero-network saving on iOS and Android.
 
 Before designing, decide what happens when someone scans your card. Here are the most popular options:
 
@@ -88,7 +88,7 @@ Create a dedicated landing page (e.g., `yourname.com/card`) with links to your s
 
 ## Step 1: Create Your QR Code
 
-Generating a scannable business card QR code requires selecting either the structured [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard format or a clean HTTPS destination compliant with [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Limiting vCard fields to essential contact attributes keeps module density low, ensuring 1.5 cm to 2.0 cm prints focus cleanly across smartphone lenses.
+Generating a scannable business card QR code requires selecting either the structured [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) vCard format or a clean HTTPS destination compliant with [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Limiting vCard fields to essential contact attributes keeps module density low, ensuring 1.5 cm to 2.0 cm prints focus cleanly across smartphone lenses.
 
 ### For a vCard QR Code:
 
@@ -242,7 +242,7 @@ Print production quality determines whether a business card QR code scans in und
 
 ## The Result
 
-Combining structured [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) contact data with vector print engineering yields a permanent, zero-subscription digital touchpoint on physical stationery. Recipients capture accurate names, phone numbers, and URLs in one tap without manual typing errors while static encoding ensures the matrix remains valid indefinitely across smartphones.
+Combining structured [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) contact data with vector print engineering yields a permanent, zero-subscription digital touchpoint on physical stationery. Recipients capture accurate names, phone numbers, and URLs in one tap without manual typing errors while static encoding ensures the matrix remains valid indefinitely across smartphones.
 
 A well-designed QR code on your business card:
 
@@ -260,4 +260,4 @@ GenerateCustomQR builds print-ready static vCard and URL QR codes with Level H e
 [Create your vCard QR code →](/vcard-qr-code/)
 
 > [!NOTE]
-> All vCard payloads strictly follow the **[IETF RFC 6350 specification](https://datatracker.ietf.org/doc/html/rfc6350)** and encode cleanly under **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** so iOS and Android Contacts parse every field offline without third-party servers.
+> All vCard payloads strictly follow the **[IETF RFC 2426 specification](https://datatracker.ietf.org/doc/html/rfc2426)** and encode cleanly under **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** so iOS and Android Contacts parse every field offline without third-party servers.

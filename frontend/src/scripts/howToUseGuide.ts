@@ -77,6 +77,13 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+export function computeScrollSpyThreshold(viewportWidth: number, viewportHeight: number): number {
+  return Math.max(
+    viewportWidth >= 1024 ? 220 : 200,
+    Math.round(viewportHeight * 0.42)
+  );
+}
+
 /**
  * Deterministic QR matrix generator used for interactive anatomy and scannability diagrams.
  * Supports Version 1 (21x21), Version 2 (25x25), Version 3 (29x29), Version 4 (33x33), Version 6 (41x41).
@@ -865,9 +872,9 @@ export function initHowToUseGuide(): void {
   let currentPrintSpecSummary = '';
 
   const activePillCls =
-    'min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition';
+    'min-h-[32px] rounded-[4px] bg-surface-container-lowest border border-outline-variant px-2.5 py-1 font-semibold text-on-surface transition';
   const inactivePillCls =
-    'min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950';
+    'min-h-[32px] rounded-[4px] border border-transparent px-2.5 py-1 font-medium text-on-surface-variant transition hover:text-on-surface';
 
   function renderPrintSizing() {
     const medium =
@@ -897,9 +904,9 @@ export function initHowToUseGuide(): void {
     root?.querySelectorAll<HTMLButtonElement>('.medium-btn').forEach((btn) => {
       const sel = btn.getAttribute('data-medium') === activeMedium;
       btn.setAttribute('aria-pressed', String(sel));
-      btn.className = sel
-        ? 'medium-btn min-h-[36px] rounded-md border border-zinc-950 htu-bg-ink px-3 py-1.5 text-[12.5px] font-medium text-white transition'
-        : 'medium-btn min-h-[36px] rounded-md border htu-border-hairline bg-white px-3 py-1.5 text-[12.5px] font-medium htu-text-secondary transition hover:border-zinc-400 hover:text-zinc-950';
+      btn.setAttribute('aria-selected', String(sel));
+      btn.classList.toggle('htu-text-ink', sel);
+      btn.classList.toggle('htu-text-secondary', !sel);
     });
   }
 
@@ -954,11 +961,11 @@ export function initHowToUseGuide(): void {
     if (await copyToClipboard(currentPrintSpecSummary)) {
       const span = copyPrintSpecBtn.querySelector('span');
       if (span) span.textContent = payload.copiedLabel;
-      copyPrintSpecBtn.classList.add('border-zinc-950', 'htu-text-ink');
+      copyPrintSpecBtn.classList.add('border-outline', 'bg-surface-container-low', 'text-on-surface');
       if (copySpecTimer !== null) window.clearTimeout(copySpecTimer);
       copySpecTimer = window.setTimeout(() => {
         if (span) span.textContent = payload.printSizing.copySpecLabel;
-        copyPrintSpecBtn.classList.remove('border-zinc-950', 'htu-text-ink');
+        copyPrintSpecBtn.classList.remove('border-outline', 'bg-surface-container-low', 'text-on-surface');
       }, 1600);
     }
   });
@@ -972,9 +979,9 @@ export function initHowToUseGuide(): void {
       root.querySelectorAll<HTMLButtonElement>('.fmt-filter-btn').forEach((b) => {
         const sel = b === btn;
         b.setAttribute('aria-pressed', String(sel));
-        b.className = sel
-          ? 'fmt-filter-btn min-h-[34px] rounded-md htu-bg-ink px-2.5 py-1 text-[12px] font-medium text-white transition'
-          : 'fmt-filter-btn min-h-[34px] rounded-md px-2.5 py-1 text-[12px] font-medium htu-text-secondary transition hover:text-zinc-950';
+        b.setAttribute('aria-selected', String(sel));
+        b.classList.toggle('htu-text-ink', sel);
+        b.classList.toggle('htu-text-secondary', !sel);
       });
 
       root.querySelectorAll<HTMLElement>('.format-row').forEach((row) => {
@@ -1043,9 +1050,8 @@ export function initHowToUseGuide(): void {
       const sel = btn.getAttribute('data-symptom') === activeSymptom;
       btn.setAttribute('aria-selected', String(sel));
       btn.setAttribute('tabindex', sel ? '0' : '-1');
-      btn.className = sel
-        ? 'triage-btn min-h-[40px] rounded-md border border-zinc-950 htu-bg-ink px-3 py-2 text-center text-[12.5px] font-medium text-white transition sm:min-h-[36px] sm:py-1.5'
-        : 'triage-btn min-h-[40px] rounded-md border htu-border-hairline bg-white px-3 py-2 text-center text-[12.5px] font-medium htu-text-secondary transition hover:border-zinc-400 hover:text-zinc-950 sm:min-h-[36px] sm:py-1.5';
+      btn.classList.toggle('htu-text-ink', sel);
+      btn.classList.toggle('htu-text-secondary', !sel);
     });
   }
 
@@ -1087,6 +1093,7 @@ export function initHowToUseGuide(): void {
   });
 
   const flightCheckboxes = Array.from(root.querySelectorAll<HTMLInputElement>('.flight-cb'));
+  const flightStatusEl = document.getElementById('flight-status');
   const flightCountEl = document.getElementById('flight-count');
   const flightDotEl = document.getElementById('flight-dot');
   const flightResetBtn = document.getElementById('flight-reset');
@@ -1102,20 +1109,22 @@ export function initHowToUseGuide(): void {
     const total = flightCheckboxes.length;
     const allReady = checked === total && total > 0;
 
+    if (flightStatusEl) {
+      flightStatusEl.className = allReady
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-emerald-800 htu-tabular transition-colors'
+        : 'inline-flex items-center gap-1.5 font-mono text-[11.5px] htu-text-muted htu-tabular transition-colors';
+    }
     if (flightCountEl) {
       flightCountEl.textContent = allReady
         ? payload.troubleshoot.readyForPressLabel
         : `${checked} / ${total} ${payload.troubleshoot.checkedCountSuffix}`;
-      flightCountEl.className = allReady
-        ? 'font-medium htu-text-ink htu-tabular'
-        : 'htu-text-muted htu-tabular';
     }
     if (flightDotEl) {
       flightDotEl.className = allReady
-        ? 'h-1.5 w-1.5 rounded-full htu-bg-pass'
+        ? 'h-1.5 w-1.5 rounded-full bg-emerald-600'
         : checked > 0
         ? 'h-1.5 w-1.5 rounded-full htu-bg-ink'
-        : 'h-1.5 w-1.5 rounded-full bg-zinc-200';
+        : 'h-1.5 w-1.5 rounded-full bg-zinc-300';
     }
     flightResetBtn?.classList.toggle('invisible', checked === 0);
   }
@@ -1222,7 +1231,7 @@ export function initHowToUseGuide(): void {
       return;
     }
 
-    const threshold = window.innerWidth >= 1024 ? 128 : 164;
+    const threshold = computeScrollSpyThreshold(window.innerWidth, window.innerHeight);
     let currentId = sectionIds[0];
 
     for (let i = 0; i < sectionIds.length; i++) {
@@ -1233,6 +1242,15 @@ export function initHowToUseGuide(): void {
       } else {
         break;
       }
+    }
+
+    const sidebarStudioCta = document.getElementById('sidebar-studio-cta');
+    const heroStudioBtn = document.getElementById('hero-start-creating-btn');
+    if (sidebarStudioCta && heroStudioBtn) {
+      const heroPassed = heroStudioBtn.getBoundingClientRect().bottom < 64;
+      sidebarStudioCta.classList.toggle('opacity-0', !heroPassed);
+      sidebarStudioCta.classList.toggle('pointer-events-none', !heroPassed);
+      sidebarStudioCta.classList.toggle('translate-y-1', !heroPassed);
     }
 
     setActiveToc(currentId);

@@ -4,8 +4,6 @@ import base64
 import logging
 import hashlib
 import json
-import threading
-from collections import OrderedDict
 from functools import lru_cache
 
 logger = logging.getLogger(__name__)
@@ -23,8 +21,11 @@ from engines.animation import render_animated_qr_gif, resolve_gif_bg_hex
 from engines.halftone import (
     build_qr_with_min_version,
     generate_halftone_mosaic_svg,
+    resolve_effective_error_correction,
     verify_and_tune_halftone,
 )
+from engines.vector.svg_builder import build_vector_qr_svg, can_emit_pure_vector
+from engines.vector.pdf_renderer import render_vector_svg_to_pdf
 
 
 ACTIVE_HALFTONE_MODES = (
@@ -95,36 +96,6 @@ def _effective_halftone_mode(p: dict) -> str:
     if mode == "none" and (preset != "none" or has_mask_art):
         return "smooth"
     return mode if mode in ACTIVE_HALFTONE_MODES else "none"
-
-class SimpleLRUCache:
-    """Thread-safe in-memory LRU cache for rendered QR binaries."""
-    def __init__(self, maxsize: int = 1024):
-        self.maxsize = maxsize
-        self.cache = OrderedDict()
-        self.lock = threading.Lock()
-
-    def get(self, key: str):
-        with self.lock:
-            if key in self.cache:
-                self.cache.move_to_end(key)
-                return self.cache[key]
-            return None
-
-    def set(self, key: str, value: bytes):
-        with self.lock:
-            if key in self.cache:
-                self.cache.move_to_end(key)
-            self.cache[key] = value
-            if len(self.cache) > self.maxsize:
-                self.cache.popitem(last=False)
-
-    def clear(self):
-        with self.lock:
-            self.cache.clear()
-
-_qr_image_cache = SimpleLRUCache(maxsize=1024)
-_qr_svg_cache = SimpleLRUCache(maxsize=1024)
-_qr_gif_cache = SimpleLRUCache(maxsize=256)
 
 def _compute_cache_key(data: str, params: dict, prefix: str = "img") -> str:
     clean_params = {}
@@ -282,20 +253,15 @@ def apply_canvas_effects(img: Image.Image, params: dict) -> Image.Image:
 
 def generate_qr_image(data: str, params: dict) -> io.BytesIO:
     """
-    Generates a QR code image based on the provided parameters.
-    Utilizes an in-memory LRU cache to return cached byte buffers instantly.
+    Generates a QR code PNG image directly in request RAM with zero shared payload caching.
     """
     params = dict(params or {})
+    params["error_correction"] = resolve_effective_error_correction(params)
     ht_mode = _effective_halftone_mode(params)
     if params.get("halftone_auto_tune", False) and ht_mode != "none":
         tuned = verify_and_tune_halftone(data, {**params, "halftone_auto_tune": False}, generate_qr_image)
         params["halftone_core_ratio"] = tuned["recommended_core_ratio"]
         params["halftone_auto_tune"] = False
-
-    cache_key = _compute_cache_key(data, params, prefix="img")
-    cached_bytes = _qr_image_cache.get(cache_key)
-    if cached_bytes is not None:
-        return io.BytesIO(cached_bytes)
 
     logo_image = params.get("logo_image")
     logo_pil = None
@@ -679,208 +645,102 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
     base_qr.close()
     del base_qr
 
-    raw_bytes = img_byte_arr.getvalue()
-    _qr_image_cache.set(cache_key, raw_bytes)
-
     img_byte_arr.seek(0)
     return img_byte_arr
 
+def generate_qr_svg_with_meta(data: str, params: dict) -> tuple[bytes, str]:
+    """
+    Generates a pure vector SVG whenever inputs permit (`vector_mode == "pure"`),
+    falling back to a high-res rasterized hybrid SVG (`vector_mode == "hybrid"`) only for
+    genuine raster effects/photos/uploaded bitmaps. Zero shared payload caching.
+    """
+    params = dict(params or {})
+    if can_emit_pure_vector(params):
+        result = build_vector_qr_svg(data, params, omit_text=False)
+        return result.svg_bytes, "pure"
+
+    hybrid_params = dict(params)
+    try:
+        req_ts = int(hybrid_params.get("target_size") or 0)
+    except (TypeError, ValueError):
+        req_ts = 0
+    hybrid_params["target_size"] = max(2048, req_ts) if req_ts > 0 else 2048
+
+    png_io = generate_qr_image(data, hybrid_params)
+    png_raw = png_io.getvalue()
+    with Image.open(io.BytesIO(png_raw)) as img:
+        w, h = img.size
+    b64_str = base64.b64encode(png_raw).decode("utf-8")
+    svg_str = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+        f'width="100%" height="100%" style="max-width: 100%; max-height: 100vh; height: auto;">'
+        f'<image href="data:image/png;base64,{b64_str}" width="{w}" height="{h}" /></svg>'
+    )
+    return svg_str.encode("utf-8"), "hybrid"
+
+
 def generate_qr_svg(data: str, params: dict) -> bytes:
     """
-    Generates a raw SVG QR code or embeds a rasterized version if advanced styling is used.
-    Utilizes an in-memory LRU cache to return cached SVG byte buffers instantly.
+    Generates a raw SVG QR code or high-resolution hybrid SVG for raster-only effects.
     """
-    cache_key = _compute_cache_key(data, params, prefix="svg")
-    cached_svg = _qr_svg_cache.get(cache_key)
-    if cached_svg is not None:
-        return cached_svg
-
-    ht_mode = _effective_halftone_mode(params)
-    ht_preset = str(params.get("halftone_preset", "none") or "none").lower()
-    ht_mask_type = str(params.get("halftone_mask_type", "preset") or "preset").lower()
-    ht_logo_name = str(params.get("halftone_logo_name", "") or "").strip()
-    ht_monogram_text = str(params.get("halftone_monogram_text", "") or "").strip()
-    has_vector_mask_art = (
-        (ht_mask_type == "logo" and bool(ht_logo_name) and ht_logo_name.lower() != "none")
-        or (ht_mask_type == "monogram" and bool(ht_monogram_text))
-        or (ht_preset != "none" and not params.get("bg_image"))
-    )
-
-    can_emit_vector_mosaic = (
-        ht_mode in ("mosaic", "glass_mosaic")
-        and has_vector_mask_art
-        and (ht_mask_type in ("logo", "monogram") or not params.get("bg_image"))
-        and str(params.get("silhouette_style", "none") or "none").lower() == "none"
-        and params.get("frame_style", "none") == "none"
-        and params.get("text_style", "none") == "none"
-        and params.get("preset_logo", "None") == "None"
-        and not params.get("custom_logo")
-        and not params.get("logo_image")
-        and params.get("effect_glow", "none") == "none"
-        and params.get("effect_shadow", "none") == "none"
-        and params.get("canvas_border_width", 0) == 0
-        and params.get("link_eyes", True)
-        and params.get("eye_frame_style", "square") in ("square", "rounded")
-        and params.get("eyeball_style", "square") in ("square", "rounded", "circle")
-    )
-
-    if can_emit_vector_mosaic:
-        fill_color = params.get("dots_color", "#000000")
-        back_color = params.get("bg_color", "#ffffff")
-        eye_col = params.get("eye_color", fill_color)
-        eyeball_col = params.get("eyeball_color", eye_col)
-        if params.get("invert_colors", False):
-            orig_fill = fill_color
-            fill_color, back_color = back_color, fill_color
-            eye_col = fill_color if (eye_col == orig_fill or not params.get("eye_color")) else eye_col
-            eyeball_col = eye_col if (eyeball_col == orig_fill or eyeball_col == eye_col or not params.get("eyeball_color")) else eyeball_col
-
-        qr_vec = build_qr_with_min_version(
-            data=data,
-            error_correction=params.get("error_correction", "H"),
-            box_size=params.get("box_size", 10),
-            quiet_zone=params.get("quiet_zone", 4),
-            min_version=int(params.get("halftone_min_version", 0) or 0),
-        )
-        svg_bytes = generate_halftone_mosaic_svg(
-            modules=qr_vec.modules,
-            box_size=params.get("box_size", 10),
-            quiet_zone=params.get("quiet_zone", 4),
-            fill_color=fill_color,
-            back_color=back_color,
-            bg_transparent=params.get("bg_transparent", False),
-            halftone_preset=ht_preset,
-            core_ratio=params.get("halftone_core_ratio", 0.38),
-            pip_shape=params.get("halftone_pip_shape", "circle"),
-            adaptive=params.get("halftone_adaptive", True),
-            protect_alignment=params.get("halftone_protect_alignment", True),
-            mosaic_gap=params.get("halftone_mosaic_gap", 0.06),
-            eye_color=eye_col,
-            eyeball_color=eyeball_col,
-            eye_frame_style=params.get("eye_frame_style", "square"),
-            eyeball_style=params.get("eyeball_style", "square"),
-            canvas_radius=params.get("canvas_radius", 0),
-            halftone_mask_type=ht_mask_type,
-            halftone_logo_name=ht_logo_name,
-            halftone_monogram_text=ht_monogram_text,
-            halftone_monogram_font=str(params.get("halftone_monogram_font", "Outfit (Modern)") or "Outfit (Modern)"),
-            halftone_mask_style=str(params.get("halftone_mask_style", "soft_card") or "soft_card"),
-            halftone_mask_color_mode=str(params.get("halftone_mask_color_mode", "brand") or "brand"),
-            halftone_mask_color=str(params.get("halftone_mask_color", "#6366f1") or "#6366f1"),
-            halftone_mode=ht_mode,
-            emblem_clarity=str(params.get("halftone_emblem_clarity", "textured") or "textured"),
-            bleed_quiet_zone=bool(params.get("halftone_bleed_quiet_zone") if params.get("halftone_bleed_quiet_zone") is not None else True),
-            art_blur=float(params.get("halftone_art_blur", 0.0) or 0.0),
-            art_contrast=float(params.get("halftone_art_contrast", 100.0) if params.get("halftone_art_contrast") is not None else 100.0),
-            vignette=float(params.get("halftone_vignette", 0.0) or 0.0),
-            halftone_mask_scale=float(params.get("halftone_mask_scale") if params.get("halftone_mask_scale") is not None else 1.0),
-        )
-        _qr_svg_cache.set(cache_key, svg_bytes)
-        return svg_bytes
-
-    if can_emit_vector_silhouette(params):
-        fill_color, back_color, fill_color_end, eye_col, eyeball_col, sil_color = _resolve_effective_colors(params)
-        qr_vec = build_qr_with_min_version(
-            data=data,
-            error_correction=params.get("error_correction", "H"),
-            box_size=params.get("box_size", 10),
-            quiet_zone=params.get("quiet_zone", 4),
-            min_version=0,
-        )
-        svg_bytes = generate_silhouette_svg(
-            modules=qr_vec.modules,
-            silhouette_style=str(params.get("silhouette_style", "none") or "none").lower(),
-            box_size=int(params.get("box_size", 10) or 10),
-            quiet_zone=int(params.get("quiet_zone", 4) if params.get("quiet_zone") is not None else 4),
-            dot_style=str(params.get("dots_style", "square") or "square"),
-            dots_color=fill_color,
-            dots_color_end=fill_color_end,
-            gradient_type=str(params.get("gradient_type", "Solid Color") or "Solid Color"),
-            bg_color=back_color,
-            bg_transparent=bool(params.get("bg_transparent", False)),
-            eye_color=eye_col,
-            eyeball_color=eyeball_col,
-            eye_frame_style=str(params.get("eye_frame_style", "square") or "square"),
-            eyeball_style=str(params.get("eyeball_style", "square") or "square"),
-            link_eyes=bool(params.get("link_eyes", True)),
-            eye_overrides=params,
-            frame_color=str(params.get("frame_color", "#18181b") or "#18181b"),
-            silhouette_color_mode=str(params.get("silhouette_color_mode", "match_dots") or "match_dots"),
-            silhouette_color=sil_color,
-            silhouette_outline=bool(params.get("silhouette_outline", True)),
-            silhouette_density=float(params.get("silhouette_density", 0.48)),
-            silhouette_surface=str(params.get("silhouette_surface", "clean") or "clean"),
-            silhouette_faux_scale=str(params.get("silhouette_faux_scale", "auto") or "auto"),
-            silhouette_outline_weight=str(params.get("silhouette_outline_weight", "medium") or "medium"),
-        )
-        _qr_svg_cache.set(cache_key, svg_bytes)
-        return svg_bytes
-
-    has_complex_styling = (
-        ht_mode != "none" or
-        ht_preset != "none" or
-        has_vector_mask_art or
-        str(params.get("silhouette_style", "none") or "none").lower() != "none" or
-        params.get("frame_style", "none") != "none" or
-        params.get("text_style", "none") != "none" or
-        params.get("dots_style", "square") != "square" or
-        params.get("eye_frame_style", "square") != "square" or
-        params.get("eyeball_style", "square") != "square" or
-        params.get("gradient_type", "Solid Color") != "Solid Color" or
-        params.get("preset_logo", "None") != "None" or
-        bool(params.get("custom_logo")) or
-        bool(params.get("logo_image")) or
-        bool(params.get("bg_image")) or
-        bool(params.get("invert_colors", False)) or
-        bool(params.get("effect_risograph", False)) or
-        params.get("effect_glow", "none") != "none" or
-        params.get("effect_shadow", "none") != "none" or
-        params.get("canvas_border_width", 0) > 0
-    )
-
-    if has_complex_styling:
-        # Generate high-fidelity PNG and embed in SVG
-        png_io = generate_qr_image(data, params)
-        img = Image.open(png_io)
-        w, h = img.size
-        b64_str = base64.b64encode(png_io.getvalue()).decode('utf-8')
-        svg_str = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%" height="100%" style="max-width: 100%; max-height: 100vh; height: auto;"><image href="data:image/png;base64,{b64_str}" width="{w}" height="{h}" /></svg>'
-        svg_bytes = svg_str.encode('utf-8')
-    else:
-        svg_bytes = generate_svg_qr(
-            data=data,
-            fill_color=params.get("dots_color", "#000000"),
-            back_color=params.get("bg_color", "#ffffff"),
-            box_size=params.get("box_size", 10),
-            bg_transparent=params.get("bg_transparent", False),
-            error_correction=params.get("error_correction", "H"),
-            quiet_zone=params.get("quiet_zone", 4),
-            canvas_radius=params.get("canvas_radius", 0)
-        )
-        
-    _qr_svg_cache.set(cache_key, svg_bytes)
+    svg_bytes, _mode = generate_qr_svg_with_meta(data, params)
     return svg_bytes
+
+
+def generate_qr_pdf_with_meta(data: str, params: dict) -> tuple[io.BytesIO, str]:
+    """
+    Generates a pure vector print-ready PDF via PyMuPDF (`vector_mode == "pure"`,
+    0 embedded raster images and crisp TTF text) or a >= 2048px hybrid raster PDF
+    when genuine raster inputs are present (`vector_mode == "hybrid"`).
+    """
+    params = dict(params or {})
+    if can_emit_pure_vector(params):
+        vec = build_vector_qr_svg(data, params, omit_text=True)
+        pdf_io = render_vector_svg_to_pdf(
+            vec.svg_bytes,
+            vec.text_overlays,
+            vec.width_vb,
+            vec.height_vb,
+            dpi=300.0,
+        )
+        return pdf_io, "pure"
+
+    hybrid_params = dict(params)
+    try:
+        req_ts = int(hybrid_params.get("target_size") or 0)
+    except (TypeError, ValueError):
+        req_ts = 0
+    hybrid_params["target_size"] = max(2048, req_ts) if req_ts > 0 else 2048
+
+    png_io = generate_qr_image(data, hybrid_params)
+    img = Image.open(png_io)
+    try:
+        if img.mode == "RGBA":
+            white_bg = Image.new("RGB", img.size, (255, 255, 255))
+            white_bg.paste(img, mask=img.split()[3])
+            img_rgb = white_bg
+        else:
+            img_rgb = img.convert("RGB")
+        pdf_io = io.BytesIO()
+        img_rgb.save(pdf_io, format="PDF", resolution=300.0)
+        if img_rgb is not img:
+            img_rgb.close()
+    finally:
+        img.close()
+    pdf_io.seek(0)
+    return pdf_io, "hybrid"
+
 
 def generate_qr_pdf(data: str, params: dict) -> io.BytesIO:
     """
     Generates a PDF file containing the QR code.
     """
-    png_io = generate_qr_image(data, params)
-    img = Image.open(png_io)
-    if img.mode == 'RGBA':
-        white_bg = Image.new("RGB", img.size, (255, 255, 255))
-        white_bg.paste(img, mask=img.split()[3])
-        img = white_bg
-    else:
-        img = img.convert("RGB")
-    pdf_io = io.BytesIO()
-    img.save(pdf_io, format="PDF", resolution=300.0)
-    pdf_io.seek(0)
+    pdf_io, _mode = generate_qr_pdf_with_meta(data, params)
     return pdf_io
 
 
 def generate_qr_gif(data: str, params: dict) -> io.BytesIO:
-    """Generates a cached looping animated GIF89a QR payload (Option D)."""
+    """Generates an ephemeral looping animated GIF89a QR payload without server payload caching."""
     gif_params = dict(params)
     raw_target = gif_params.get("target_size")
     norm_size = min(1024, max(280, int(raw_target))) if raw_target else 560
@@ -901,19 +761,12 @@ def generate_qr_gif(data: str, params: dict) -> io.BytesIO:
             gif_params["bg_color"] = safe_bg
             gif_params["bg_transparent"] = False
 
-    cache_key = _compute_cache_key(data, gif_params, prefix="gif")
-    cached_gif = _qr_gif_cache.get(cache_key)
-    if cached_gif is not None:
-        return io.BytesIO(cached_gif)
-
     base_png_io = generate_qr_image(data, gif_params)
     with Image.open(base_png_io) as opened:
         base_rgba = opened.convert("RGBA")
         gif_io = render_animated_qr_gif(base_rgba, gif_params, num_frames=20)
         base_rgba.close()
 
-    raw_bytes = gif_io.getvalue()
-    _qr_gif_cache.set(cache_key, raw_bytes)
     gif_io.seek(0)
     return gif_io
 

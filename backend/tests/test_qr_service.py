@@ -53,3 +53,19 @@ def test_leaf_eye_frame_renders_and_decodes():
     assert img_bytes is not None
     assert img_bytes.getbuffer().nbytes > 0
     assert deep_scan_qr(img_bytes.getvalue()) == payload
+
+
+def test_smart_error_correction_defaults_and_v40_stepdown():
+    import qrcode
+    from engines.halftone.matrix_zones import build_qr_with_min_version, resolve_effective_error_correction
+
+    assert resolve_effective_error_correction({}) == "M"
+    assert resolve_effective_error_correction({"preset_logo": "WiFi"}) == "H"
+    assert resolve_effective_error_correction({"halftone_mode": "smooth", "halftone_preset": "wifi_waves"}) == "H"
+    assert resolve_effective_error_correction({"error_correction": "L", "preset_logo": "WiFi"}) == "L"
+
+    # 1450+ bytes exceeds V40 'H' (1273 bytes) and should step down gracefully to 'Q' (1663 bytes)
+    long_payload = "https://example.com/?d=" + ("x" * 1430)
+    qr = build_qr_with_min_version(long_payload, error_correction="H")
+    assert 1 <= qr.version <= 40
+    assert qr.error_correction == qrcode.constants.ERROR_CORRECT_Q

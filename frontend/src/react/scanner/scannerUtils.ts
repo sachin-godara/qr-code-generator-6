@@ -1,4 +1,9 @@
 import { generateQRMatrix } from '@/engines/clientQR/qrMatrix';
+import {
+  splitUnescaped,
+  unescapeIcalText,
+  unescapeVCardField,
+} from '@/utils/qrPayloadEncoding';
 
 // Pure business logic, type definitions, URL safety evaluator, and QR parsers
 // Separated from React JSX components for high-speed testing and clean modularity.
@@ -131,6 +136,12 @@ export interface ParsedQRData {
   domain?: string;
   isHttps?: boolean;
   safety?: URLSafetyReport;
+  gs1?: {
+    gtin: string;
+    lot?: string;
+    serial?: string;
+    expiryDate?: string;
+  };
   whatsapp?: {
     phone: string;
     message?: string;
@@ -257,11 +268,9 @@ const ISO_CURRENCY_MAP: Record<string, string> = {
   '986': 'BRL'
 };
 
-function parseEmvCoPayment(raw: string): ParsedQRData['payment'] | null {
-  if (!raw.startsWith('000201')) return null;
+function parseTlvMap(raw: string): Record<string, string> | null {
   const tags: Record<string, string> = {};
   let offset = 0;
-
   while (offset < raw.length) {
     if (offset + 4 > raw.length) return null;
     const tag = raw.slice(offset, offset + 2);
@@ -272,8 +281,13 @@ function parseEmvCoPayment(raw: string): ParsedQRData['payment'] | null {
     tags[tag] = raw.slice(offset + 4, offset + 4 + len);
     offset += 4 + len;
   }
+  return offset === raw.length ? tags : null;
+}
 
-  if (offset !== raw.length || (!tags['59'] && !tags['53'])) {
+function parseEmvCoPayment(raw: string): ParsedQRData['payment'] | null {
+  if (!raw.startsWith('000201')) return null;
+  const tags = parseTlvMap(raw);
+  if (!tags || (!tags['59'] && !tags['53'])) {
     return null;
   }
 
@@ -285,14 +299,29 @@ function parseEmvCoPayment(raw: string): ParsedQRData['payment'] | null {
   const amount = tags['54']?.trim() || undefined;
   const mcc = tags['52']?.trim();
 
+  // Extract BCB Pix Account Info (Tag 26) and TXID (Tag 62 -> Subtag 05) when present
+  const tag26 = tags['26'] ? parseTlvMap(tags['26']) : null;
+  const isPix = Boolean(tag26 && tag26['00']?.toLowerCase() === 'br.gov.bcb.pix');
+  const pixKey = isPix ? tag26?.['01']?.trim() : undefined;
+  const pixDesc = isPix ? tag26?.['02']?.trim() : undefined;
+  const tag62 = tags['62'] ? parseTlvMap(tags['62']) : null;
+  const txid = tag62?.['05']?.trim();
+
   const recipientParts = [city, country].filter(Boolean);
+  const noteParts = [
+    pixKey ? `Pix: ${pixKey}` : undefined,
+    pixDesc,
+    txid && txid !== '***' ? `TXID ${txid}` : undefined,
+    !isPix && mcc ? `MCC ${mcc}` : undefined,
+  ].filter(Boolean);
+
   return {
     scheme: 'emvco',
-    recipient: recipientParts.length > 0 ? recipientParts.join(', ') : (name || 'EMVCo Merchant'),
+    recipient: recipientParts.length > 0 ? recipientParts.join(', ') : (pixKey || name || 'EMVCo Merchant'),
     name,
     amount,
     currency,
-    note: mcc ? `MCC ${mcc}` : undefined
+    note: noteParts.length > 0 ? noteParts.join(' · ') : undefined,
   };
 }
 
@@ -560,7 +589,7 @@ export function inferStudioContentType(queryText: string, explicitType?: string 
   const trimmed = queryText.trim();
   if (/^WIFI:/i.test(trimmed)) return 'wifi';
   if (/^BEGIN:VCARD/i.test(trimmed)) return 'vcard';
-  if (/^BEGIN:VEVENT/i.test(trimmed)) return 'event';
+  if (/^BEGIN:(?:VCALENDAR|VEVENT)/i.test(trimmed)) return 'event';
   if (/^(mailto:|MATMSG:)/i.test(trimmed)) return 'email';
   if (/^tel:/i.test(trimmed)) return 'phone';
   if (/^(smsto:|sms:)/i.test(trimmed)) return 'sms';
@@ -659,24 +688,24 @@ export function parseQRContent(rawText: string, detectedFormat?: string): Parsed
     let notes = '';
 
     for (const line of lines) {
-      if (line.startsWith('FN:')) name = line.substring(3).trim();
+      if (line.startsWith('FN:')) name = unescapeVCardField(line.substring(3).trim());
       else if (!name && line.startsWith('N:')) {
-        const parts = line.substring(2).split(';');
+        const parts = splitUnescaped(line.substring(2), ';').map(unescapeVCardField);
         name = parts.filter(Boolean).reverse().join(' ').trim();
       } else if (line.match(/^TEL(;[^:]+)?:/i)) {
-        if (!phone) phone = line.substring(line.indexOf(':') + 1).trim();
+        if (!phone) phone = unescapeVCardField(line.substring(line.indexOf(':') + 1).trim());
       } else if (line.match(/^EMAIL(;[^:]+)?:/i)) {
-        if (!email) email = line.substring(line.indexOf(':') + 1).trim();
+        if (!email) email = unescapeVCardField(line.substring(line.indexOf(':') + 1).trim());
       } else if (line.startsWith('ORG:')) {
-        org = line.substring(4).replace(/;/g, ' ').trim();
+        org = splitUnescaped(line.substring(4), ';').map(unescapeVCardField).join(' ').trim();
       } else if (line.startsWith('TITLE:')) {
-        title = line.substring(6).trim();
+        title = unescapeVCardField(line.substring(6).trim());
       } else if (line.startsWith('URL:')) {
         url = line.substring(4).trim();
       } else if (line.match(/^ADR(;[^:]+)?:/i)) {
-        address = line.substring(line.indexOf(':') + 1).replace(/;/g, ', ').trim();
+        address = splitUnescaped(line.substring(line.indexOf(':') + 1), ';').map(unescapeVCardField).filter(Boolean).join(', ').trim();
       } else if (line.startsWith('NOTE:')) {
-        notes = line.substring(5).trim();
+        notes = unescapeVCardField(line.substring(5).trim());
       }
     }
 
@@ -803,13 +832,17 @@ export function parseQRContent(rawText: string, detectedFormat?: string): Parsed
     };
   }
 
-  // 7. Event format: BEGIN:VEVENT ... END:VEVENT
+  // 7. Event format: BEGIN:VCALENDAR / BEGIN:VEVENT ... END:VEVENT
   if (raw.includes('BEGIN:VEVENT')) {
-    const summary = raw.match(/SUMMARY:([^\r\n]+)/)?.[1] || 'Calendar Event';
-    const location = raw.match(/LOCATION:([^\r\n]+)/)?.[1];
-    const description = raw.match(/DESCRIPTION:([^\r\n]+)/)?.[1];
-    const dtstart = raw.match(/DTSTART:([^\r\n]+)/)?.[1];
-    const dtend = raw.match(/DTEND:([^\r\n]+)/)?.[1];
+    const unfoldedEvent = raw.replace(/\r?\n[ \t]/g, '');
+    const summaryRaw = unfoldedEvent.match(/^SUMMARY(?:;[^:]*)?:([^\r\n]+)/mi)?.[1];
+    const locationRaw = unfoldedEvent.match(/^LOCATION(?:;[^:]*)?:([^\r\n]+)/mi)?.[1];
+    const descriptionRaw = unfoldedEvent.match(/^DESCRIPTION(?:;[^:]*)?:([^\r\n]+)/mi)?.[1];
+    const dtstart = unfoldedEvent.match(/^DTSTART(?:;[^:]*)?:([^\r\n]+)/mi)?.[1]?.trim();
+    const dtend = unfoldedEvent.match(/^DTEND(?:;[^:]*)?:([^\r\n]+)/mi)?.[1]?.trim();
+    const summary = summaryRaw ? unescapeIcalText(summaryRaw) : 'Calendar Event';
+    const location = locationRaw ? unescapeIcalText(locationRaw) : undefined;
+    const description = descriptionRaw ? unescapeIcalText(descriptionRaw) : undefined;
     return {
       type: 'event',
       title: summary,
@@ -954,21 +987,59 @@ export function parseQRContent(rawText: string, detectedFormat?: string): Parsed
     };
   }
 
+function parseGs1DigitalLinkUrl(parsedUrl: URL): ParsedQRData['gs1'] | undefined {
+  const segments = parsedUrl.pathname.split('/').filter(Boolean);
+  const idx01 = segments.indexOf('01');
+  if (idx01 === -1 || idx01 + 1 >= segments.length) return undefined;
+  const gtin = segments[idx01 + 1];
+  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(gtin)) return undefined;
+
+  // GS1 Mod-10 check digit verification so unrelated URLs containing /01/... do not match
+  const body = gtin.slice(0, -1);
+  let sum = 0;
+  for (let i = 0; i < body.length; i++) {
+    sum += Number(body[body.length - 1 - i]) * (i % 2 === 0 ? 3 : 1);
+  }
+  if ((10 - (sum % 10)) % 10 !== Number(gtin[gtin.length - 1])) {
+    return undefined;
+  }
+
+  let lot: string | undefined;
+  let serial: string | undefined;
+  for (let i = idx01 + 2; i + 1 < segments.length; i += 2) {
+    const ai = segments[i];
+    try {
+      const val = decodeURIComponent(segments[i + 1]);
+      if (ai === '10' && val) lot = val;
+      if (ai === '21' && val) serial = val;
+    } catch {
+      if (ai === '10') lot = segments[i + 1];
+      if (ai === '21') serial = segments[i + 1];
+    }
+  }
+  const rawExp = parsedUrl.searchParams.get('17');
+  const expiryDate = rawExp && /^\d{6}$/.test(rawExp) ? `20${rawExp.slice(0, 2)}-${rawExp.slice(2, 4)}-${rawExp.slice(4, 6)}` : undefined;
+
+  return { gtin, lot, serial, expiryDate };
+}
+
   // 8. Standard URL / Website
   if (/^https?:\/\//i.test(raw) || /^www\./i.test(raw)) {
     const normalizedUrl = raw.startsWith('www.') ? `https://${raw}` : raw;
     const safety = evaluateURLSafety(normalizedUrl);
     try {
       const parsedUrl = new URL(normalizedUrl);
+      const gs1 = parseGs1DigitalLinkUrl(parsedUrl);
       return {
         type: 'url',
-        title: parsedUrl.hostname.replace(/^www\./, ''),
+        title: gs1 ? `GS1 GTIN: ${gs1.gtin}` : parsedUrl.hostname.replace(/^www\./, ''),
         raw,
         format: normalizedFormat,
         url: normalizedUrl,
         domain: parsedUrl.hostname,
         isHttps: parsedUrl.protocol === 'https:',
-        safety
+        safety,
+        ...(gs1 ? { gs1 } : {}),
       };
     } catch (e) {
       return {

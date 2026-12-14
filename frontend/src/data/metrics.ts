@@ -8,6 +8,7 @@ import {
 } from './options';
 import { PRESET_TEMPLATES } from './templates';
 import { PRESET_LOGO_BRAND_COLORS } from './presetLogoSvgs';
+import { QR_CONTENT_TYPE_IDS } from './contentTypes';
 
 /**
  * Single source of truth for studio catalog metrics displayed in UI copy,
@@ -26,6 +27,7 @@ export const STUDIO_METRICS = {
   templateCount: PRESET_TEMPLATES.length,
   logoCount: Object.keys(PRESET_LOGO_BRAND_COLORS).length,
   maxPngPx: 8192,
+  contentTypeCount: QR_CONTENT_TYPE_IDS.length,
 } as const;
 
 /**

@@ -2,7 +2,7 @@
 title: "QR Kodlar İçin SVG, PNG ve PDF Karşılaştırması — Nihai Baskı ve Web Dışa Aktarma Rehberi (2026)"
 description: "QR kodları ne zaman SVG, PNG veya PDF olarak indireceğinizi öğrenin. Vektör ölçekleme, 300 DPI baskı standartları ve net tarama ipuçları."
 pubDate: 2026-08-25
-updatedDate: 2026-12-08
+updatedDate: 2026-12-14
 heroImage: "/blog/heroes/svg-vs-png-vs-pdf-qr-code-export.webp"
 heroImageAlt: "300 DPI baskıda keskin modül kenarlarını gösteren SVG vektör, PNG piksel ve PDF QR kod dışa aktarma formatları karşılaştırması"
 author: "GenerateCustomQR Ekibi"
@@ -100,12 +100,12 @@ Taşınabilir Belge Formatı ([ISO 32000-2](https://www.iso.org/standard/75839.h
 
 ---
 
-## 4. Saf Vektörler ile 300 DPI Yüksek Çözünürlüklü Kapsayıcılar
+## 4. Saf Vektör Yolları ile Yüksek Çözünürlüklü Hibrit Kapsayıcılar
 
-Özel QR kod tasarımı, dışa aktarılan dosyaların düzenlenebilir XML yolları mı yoksa 300 DPI yüksek çözünürlüklü gömülü grafikler mi içereceğini belirler. Klasik kare modüller saf `<path>` öğeleri üretirken, gradyan, gölge ve logolu tasarımlar [Denso Wave](https://www.qrcode.com/en/about/standards.html) uyumluluğu için SVG ve PDF içinde 300 DPI katmanlar oluşturur.
+GenerateCustomQR, 49 modül nokta geometrisi, 63 göz çerçevesi, 52 göz bebeği, doğrusal ve radyal degradeler, 70 hazır SVG simge, yüklenen SVG logolar, silüetler ve 89 dekoratif/CTA çerçevesi dahil tüm vektörel tasarımları [Denso Wave](https://www.qrcode.com/en/about/standards.html) standartlarına uygun saf matematiksel SVG `<path>` öğeleri ve gömülü TrueType yazı tipli yerel vektör PDF belgeleri (sıfır gömülü raster görsel) olarak üretir.
 
-- **Standart / Sade QR Kodlar (Saf Vektör `<path>`):** Kare noktalı klasik siyah-beyaz veya düz renkli bir kod oluşturduğunuzda, SVG çıktısı saf XML `<path>` öğeleri üretir. Bunlar devasa panolarda sıfır piksellenmeyle ölçeklenir ve Illustrator'da düğüm bazlı düzenlenebilir.
-- **Özel Tasarımlı QR Kodlar (300 DPI Yüksek Kaliteli Kapsayıcılar):** Yuvarlatılmış noktalar, yaprak göz çerçeveleri, çok tonlu gradyanlar, alt gölgeler veya merkez logo gibi gelişmiş stilleri etkinleştirdiğinizde; grafik motoru SVG (`<image>`) ve PDF kapsayıcıları içine gömülü **300 DPI yüksek çözünürlüklü** keskin antialiasing uygulanmış sanat eseri oluşturur. Bu, tüm matbaa sistemlerinde maksimum optik okunabilirlik sağlar.
+- **Saf Vektör SVG ve PDF (`<path>` + Gömülü Yazı Tipleri):** Standart kare kodların yanı sıra özel nokta şekilleri, gözler, çok tonlu degradeler, çerçeveler, gölgeler ve vektör logolar çözünürlükten bağımsız XML vektörleri (`<path>`) ve saf vektör PDF belgeleri olarak dışa aktarılır. Adobe Illustrator, InDesign, Inkscape veya Figma'da düğümleri doğrudan düzenleyebilirsiniz.
+- **Yüksek Çözünürlüklü Hibrit Kapsayıcılar (2048px+):** Yalnızca piksel tabanlı girdiler — yüklenen arka plan fotoğrafları, yumuşak fotoğraf yarı tonları, Risograph dokusu veya PNG/JPEG/WebP logolar — baskı keskinliğini korumak için `2048px`–`8192px` (300 DPI) hibrit SVG/PDF kapsayıcıları içinde dışa aktarılır.
 
 ---
 

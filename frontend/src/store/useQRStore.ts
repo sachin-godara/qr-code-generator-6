@@ -1,5 +1,10 @@
 import { create } from 'zustand'
 import { type QRSettings, defaultSettings } from '../types/qr'
+import {
+  getRecommendedErrorCorrection,
+  isHalftoneActive,
+  isLogoActive,
+} from '../utils/errorCorrection'
 
 interface QRState {
   settings: QRSettings;
@@ -35,6 +40,27 @@ export const useQRStore = create<QRState>((set) => ({
       updated.canvas_radius = updated.canvas_border_radius;
     }
     const nextSettings = { ...state.settings, ...updated };
+
+    const hadLogo = isLogoActive(state.settings);
+    const hasLogoNow = isLogoActive(nextSettings);
+    const hadHalftone = isHalftoneActive(state.settings);
+    const hasHalftoneNow = isHalftoneActive(nextSettings);
+
+    if (newSettings.error_correction !== undefined && newSettings.error_correction_manual === undefined) {
+      nextSettings.error_correction_manual = true;
+    }
+
+    if (newSettings.error_correction_manual === false) {
+      nextSettings.error_correction = getRecommendedErrorCorrection(nextSettings).recommended;
+    } else if (!nextSettings.error_correction_manual) {
+      nextSettings.error_correction = getRecommendedErrorCorrection(nextSettings).recommended;
+    } else if (
+      ((!hadLogo && hasLogoNow) || (!hadHalftone && hasHalftoneNow)) &&
+      (nextSettings.error_correction === 'L' || nextSettings.error_correction === 'M')
+    ) {
+      // Safety net: newly adding a logo or halftone auto-promotes weak EC levels to H
+      nextSettings.error_correction = 'H';
+    }
 
     // Check if contentType or contentData changed
     const contentChanged = nextSettings.contentType !== state.settings.contentType ||
@@ -108,6 +134,12 @@ export const useQRStore = create<QRState>((set) => ({
       contentData: state.settings.contentData,
       ...merged
     };
+    if (merged.error_correction === undefined) {
+      nextSettings.error_correction_manual = false;
+      nextSettings.error_correction = getRecommendedErrorCorrection(nextSettings).recommended;
+    } else if (merged.error_correction_manual === undefined) {
+      nextSettings.error_correction_manual = true;
+    }
 
     if (JSON.stringify(nextSettings) === JSON.stringify(state.settings)) {
       return state;

@@ -42,7 +42,7 @@ In dieser Anleitung zeigen wir Ihnen Schritt für Schritt, wie Sie Ihre Visitenk
 
 ## Wohin sollte der QR-Code auf der Visitenkarte führen?
 
-Visitenkarten-QR-Codes erzielen die höchsten Speicherraten, wenn sie entweder eine Offline-Kontaktkarte nach [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) oder eine kanonische HTTPS-URL gemäß [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) codieren. Statische vCard-Matrizen speichern Namen, Rufnummern und E-Mail-Adressen direkt in ISO/IEC 18004-Modulen für sofortigen Import auf iOS und Android.
+Visitenkarten-QR-Codes erzielen die höchsten Speicherraten, wenn sie entweder eine Offline-Kontaktkarte nach [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) oder eine kanonische HTTPS-URL gemäß [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) codieren. Statische vCard-Matrizen speichern Namen, Rufnummern und E-Mail-Adressen direkt in ISO/IEC 18004-Modulen für sofortigen Import auf iOS und Android.
 
 Bevor Sie mit dem Layout beginnen, entscheiden Sie über das Ziel des Scans:
 
@@ -88,7 +88,7 @@ Führt zu einer mobilen Übersichtsseite mit Arbeitsproben, Präsentationen und 
 
 ## Schritt 1: QR-Code erstellen
 
-Zur Erstellung eines zuverlässigen QR-Codes für Ihre geschäftliche Visitenkarte wählen Sie zwischen dem strukturierten vCard-Standard nach [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) und einer kanonischen HTTPS-Zieladresse gemäß [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Kompakte vCard-Felder halten die Moduldichte gering, sodass Drucke ab 1,5 cm auf mobilen Kameras mühelos scharfstellen.
+Zur Erstellung eines zuverlässigen QR-Codes für Ihre geschäftliche Visitenkarte wählen Sie zwischen dem strukturierten vCard-Standard nach [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) und einer kanonischen HTTPS-Zieladresse gemäß [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Kompakte vCard-Felder halten die Moduldichte gering, sodass Drucke ab 1,5 cm auf mobilen Kameras mühelos scharfstellen.
 
 ### Für einen vCard QR-Code:
 
@@ -234,7 +234,7 @@ Präzise Druckstandards entscheiden darüber, ob ein QR-Code auf einer Visitenka
 
 ## Das Ergebnis
 
-Strukturierte Kontaktdaten nach [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) in Kombination mit präzisem Vektordruck schaffen einen dauerhaften, komplett abo-freien digitalen Kontaktpunkt auf klassischer gedruckter Geschäftsausstattung. Geschäftspartner übernehmen Namen, Telefonnummern, E-Mails und URLs fehlerfrei per Fingertipp, während die statische Codierung unbegrenzte Gültigkeit auf iOS und Android garantiert.
+Strukturierte Kontaktdaten nach [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) in Kombination mit präzisem Vektordruck schaffen einen dauerhaften, komplett abo-freien digitalen Kontaktpunkt auf klassischer gedruckter Geschäftsausstattung. Geschäftspartner übernehmen Namen, Telefonnummern, E-Mails und URLs fehlerfrei per Fingertipp, während die statische Codierung unbegrenzte Gültigkeit auf iOS und Android garantiert.
 
 Ein durchdachter vCard-Code auf Ihrer Visitenkarte:
 - Speichert Kontaktdaten sekundenschnell ohne Tippfehler
@@ -249,5 +249,5 @@ Ein durchdachter vCard-Code auf Ihrer Visitenkarte:
 [GenerateCustomQR](/de/) erzeugt druckfertige statische vCard- und URL-QR-Codes mit Fehlerkorrektur Level H, individuellen Punktformen, automatischer Logofreistellung sowie kostenlosem Download als Vektor-SVG, druckfähiges 300-DPI-PDF und hochauflösendes 4096-px-PNG. Jede generierte Matrix erfüllt den internationalen Standard [Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html) ohne Wasserzeichen oder versteckte Folgekosten.
 
 > [!NOTE]
-> Alle erzeugten vCard-Nutzdaten entsprechen dem offenen Standard **[IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350)** sowie **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** für direkten Offline-Kontaktimport über unseren **[vCard QR-Code Generator](/de/vcard-qr-code/)**.
+> Alle erzeugten vCard-Nutzdaten entsprechen dem offenen Standard **[IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426)** sowie **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** für direkten Offline-Kontaktimport über unseren **[vCard QR-Code Generator](/de/vcard-qr-code/)**.
 

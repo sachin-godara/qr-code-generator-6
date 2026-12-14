@@ -15,7 +15,7 @@ faqs:
   - q: "¿Abre el código QR de Instagram la aplicación oficial directamente en el móvil?"
     a: "Sí. Al escanearlo con la cámara del iPhone o Android, los enlaces universales como https://instagram.com/usuario o https://ig.me/m/usuario abren automáticamente la app oficial de Instagram en la pantalla de tu perfil o chat privado."
   - q: "¿Por qué usar GenerateCustomQR en lugar de la tarjeta de identificación (Nametag) de Instagram?"
-    a: "La herramienta interna de Instagram solo exporta imágenes rasterizadas en baja resolución y con degradados predefinidos. GenerateCustomQR permite personalización total: degradados a medida, 47 estilos de puntos y 38 marcos de ojos, logotipo de marca central, marcos con texto CTA y exportación en formato vectorial SVG/PDF para imprenta."
+    a: "La herramienta interna de Instagram solo exporta imágenes rasterizadas en baja resolución y con degradados predefinidos. GenerateCustomQR permite personalización total: degradados a medida, 49 estilos de puntos y 63 marcos de ojos, logotipo de marca central, marcos con texto CTA y exportación en formato vectorial SVG/PDF para imprenta."
   - q: "¿Cómo aseguro que el logo central de Instagram no impida el escaneo?"
     a: "Nuestro generador activa automáticamente la Corrección de Errores Nivel H (30%) al añadir un logotipo en el centro, lo que permite reconstruir la información tapada sin retrasos en la lectura."
   - q: "¿Puedo enlazar directamente a un Reel o abrir un mensaje directo (DM)?"

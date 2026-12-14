@@ -136,4 +136,4 @@ Die Reed-Solomon-Fehlerkorrektur nach [ISO/IEC 18004:2024](https://www.iso.org/s
 
 - **Level M (15%)** für normale Weblinks und Displays ohne Logo.
 - **Level H (30%)** für [QR-Codes mit eigenem Logo](/de/qr-code-with-logo/) und Außenwerbung.
-- Testen Sie alle Stufen kostenlos mit 47 Punkt-Stilen auf **[GenerateCustomQR](/de/)**.
+- Testen Sie alle Stufen kostenlos mit 49 Punkt-Stilen auf **[GenerateCustomQR](/de/)**.

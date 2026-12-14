@@ -32,7 +32,7 @@ In diesem Ratgeber vergleichen wir beide Technologien detailliert.
 
 ## Schneller Vergleich
 
-Statische QR-Codes betten rohe [RFC-3986](https://datatracker.ietf.org/doc/html/rfc3986)-URIs, digitale [RFC-6350-vCards](https://datatracker.ietf.org/doc/html/rfc6350) oder lokale WLAN-Zugangsdaten direkt in genormte [ISO/IEC-18004](https://www.iso.org/standard/83389.html)-Module ein — ganz ohne jede Serverabhängigkeit, mit dauerhafter lebenslanger Gültigkeit und null Nutzertracking, während dynamische QR-Codes kurze Weiterleitungs-URLs auf kostenpflichtigen Abo-Servern speichern, die Scans protokollieren und bei Zahlungsstopp ablaufen.
+Statische QR-Codes betten rohe [RFC-3986](https://datatracker.ietf.org/doc/html/rfc3986)-URIs, digitale [RFC-2426-vCards](https://datatracker.ietf.org/doc/html/rfc2426) oder lokale WLAN-Zugangsdaten direkt in genormte [ISO/IEC-18004](https://www.iso.org/standard/83389.html)-Module ein — ganz ohne jede Serverabhängigkeit, mit dauerhafter lebenslanger Gültigkeit und null Nutzertracking, während dynamische QR-Codes kurze Weiterleitungs-URLs auf kostenpflichtigen Abo-Servern speichern, die Scans protokollieren und bei Zahlungsstopp ablaufen.
 
 | Merkmal | Statischer QR-Code | Dynamischer QR-Code |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ Beim Scannen decodiert das Smartphone das Muster und ruft den Inhalt direkt auf.
 
 ### Typische Einsatzbereiche
 
-- **Visitenkarten ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350))** — Dauerhafte Kontaktdaten
+- **Visitenkarten ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426))** — Dauerhafte Kontaktdaten
 - **Produktverpackungen** — Feste Produkt-Websites
 - **Speisekarten** — Dauerhafter Menü-Link
 - **WLAN-Zugänge** — Netzwerkdaten offline teilen
@@ -129,12 +129,13 @@ Die Entscheidung zwischen statischer und dynamischer QR-Architektur hängt maßg
 
 ## Kostenlose statische QR-Codes erstellen
 
-Dauerhafte Druckprojekte verlangen gestochen scharfe, wasserzeichenfreie statische QR-Dateien im auflösungsunabhängigen Format [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) oder hochauflösendem PNG. GenerateCustomQR erstellt individuelle Matrizen in 47 Stilvarianten mit [Fehlerkorrektur Level H (30%)](https://www.qrcode.com/en/about/error_correction.html) lokal ohne Anmeldung, ohne Zwischenserver und mit lebenslanger Scan-Garantie.
+Dauerhafte Druckprojekte verlangen gestochen scharfe, wasserzeichenfreie statische QR-Dateien im auflösungsunabhängigen Format [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) oder hochauflösendem PNG. GenerateCustomQR erstellt individuelle Matrizen in 49 Stilvarianten mit [Fehlerkorrektur Level H (30%)](https://www.qrcode.com/en/about/error_correction.html) lokal ohne Anmeldung, ohne Zwischenserver und mit lebenslanger Scan-Garantie.
 
-[GenerateCustomQR](/de/) hat sich auf **hochwertige statische QR-Codes** mit vollem Designumfang spezialisiert — 47 Punkt-Muster, Logo-Einbindung, Textrahmen und druckfertige Vektordateien (SVG/PDF). 100% kostenlos und ohne Ablaufdatum.
+[GenerateCustomQR](/de/) hat sich auf **hochwertige statische QR-Codes** mit vollem Designumfang spezialisiert — 49 Punkt-Muster, Logo-Einbindung, Textrahmen und druckfertige Vektordateien (SVG/PDF). 100% kostenlos und ohne Ablaufdatum.
 
 - [QR Code kostenlos erstellen ohne Anmeldung →](/de/)
 - [Mehr über kostenlose QR-Codes erfahren →](/de/free-qr-code-generator/)
 - [Logo in QR-Code einbinden →](/de/qr-code-with-logo/)
+- [Selbstgehostete dynamische Weiterleitungen & UTM-Tracking →](/de/blog/self-hosted-dynamic-qr-redirects/)
 
 > **FBI-IC3-Warnung vor Weiterleitungs-Manipulation:** Cyberkriminelle missbrauchen QR-Weiterleitungsketten zum Austausch von Zielseiten nach dem Druck; direkt kodierte statische URLs nach **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** schließen die in **[FBI IC3 PSA220118](https://www.ic3.gov/PSA/2022/PSA220118)** beschriebenen Shortlink-Risiken aus.

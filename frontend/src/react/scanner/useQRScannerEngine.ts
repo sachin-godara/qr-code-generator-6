@@ -888,12 +888,46 @@ export function useQRScannerEngine() {
     ): Promise<{ matches: DetectedCode[]; usedServer: boolean }> => {
       const isPdf = isPdfDocumentFile(file);
       if (isPdf) {
-        if (localOnly && !options?.allowServerFallback) {
-          throw new Error('scanner.pdfRequiresServer');
-        }
         setIsDeepScanning(true);
         setDeepScanStep(t('scanner.searchingPdf'));
         try {
+          if (!options?.allowServerFallback) {
+            try {
+              const { renderPdfPagesToImageFiles } = await import('./pdfScanner');
+              const pageFiles = await renderPdfPagesToImageFiles(file, {
+                maxPages: 5,
+                renderScale: 2.5,
+                maxEdgePx: 2800
+              });
+              const localMatches: DetectedCode[] = [];
+              const seen = new Set<string>();
+              for (let pageIdx = 0; pageIdx < pageFiles.length; pageIdx++) {
+                const pageNum = pageIdx + 1;
+                try {
+                  const pageMatches = await scanWithFallback(pageFiles[pageIdx]);
+                  for (const match of pageMatches) {
+                    const key = `${pageNum}::${match.format || 'QR_CODE'}::${match.rawValue}`;
+                    if (!seen.has(key)) {
+                      seen.add(key);
+                      localMatches.push({ ...match, page: pageNum });
+                    }
+                  }
+                } catch {
+                  // Individual pages without readable codes continue to the next page
+                }
+              }
+              if (localMatches.length > 0) {
+                return { matches: localMatches, usedServer: false };
+              }
+            } catch {
+              // Fall through to local-only confirmation or backend deep scan
+            }
+
+            if (localOnly) {
+              throw new Error('scanner.pdfRequiresServer');
+            }
+          }
+
           const matches = await scanQRImageDetailedBackend(file);
           return { matches, usedServer: true };
         } finally {

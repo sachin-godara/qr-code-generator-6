@@ -214,16 +214,21 @@ console.log('🔍 Auditing Studio Metric Parity & Required Landing/Studio Keys..
 const optionsPath = path.resolve('src/data/options.ts');
 const templatesPath = path.resolve('src/data/templates.ts');
 const logosPath = path.resolve('src/data/presetLogoSvgs.ts');
+const contentTypesPath = path.resolve('src/data/contentTypes.ts');
+const metricNumbersPath = path.resolve('src/data/studioMetricNumbers.ts');
 
 const optionsSrc = fs.readFileSync(optionsPath, 'utf8');
 const templatesSrc = fs.readFileSync(templatesPath, 'utf8');
 const logosSrc = fs.readFileSync(logosPath, 'utf8');
+const contentTypesSrc = fs.readFileSync(contentTypesPath, 'utf8');
+const metricNumbersSrc = fs.readFileSync(metricNumbersPath, 'utf8');
 
-const countArrayItems = (src, exportName, excludeNone = false) => {
+const countArrayItems = (src, exportName, excludeNone = false, quoteChar = '"') => {
   const m = src.match(new RegExp(`export const ${exportName}\\s*=\\s*\\[([\\s\\S]*?)\\]`));
   if (!m) return 0;
-  const items = m[1].match(/"([^"]+)"/g) || [];
-  return excludeNone ? items.filter((i) => i !== '"none"').length : items.length;
+  const re = quoteChar === "'" ? /'([^']+)'/g : /"([^"]+)"/g;
+  const items = m[1].match(re) || [];
+  return excludeNone ? items.filter((i) => i !== `${quoteChar}none${quoteChar}`).length : items.length;
 };
 
 const actualMetrics = {
@@ -235,12 +240,23 @@ const actualMetrics = {
   silhouetteCount: countArrayItems(optionsSrc, 'SILHOUETTE_STYLES', true),
   templateCount: (templatesSrc.match(/^\s{2}\{\s*\r?\n\s{4}name:\s*"/gm) || []).length,
   logoCount: ((logosSrc.match(/export const PRESET_LOGO_BRAND_COLORS[\s\S]*?=\s*\{([\s\S]*?)\};/)?.[1] || '').match(/^\s*[A-Za-z0-9_]+\s*:/gm) || []).length,
+  contentTypeCount: countArrayItems(contentTypesSrc, 'QR_CONTENT_TYPE_IDS', false, "'"),
 };
+actualMetrics.totalFramesCount = actualMetrics.frameCount + actualMetrics.textStyleCount;
+
+Object.entries(actualMetrics).forEach(([k, v]) => {
+  totalChecks += 1;
+  const match = metricNumbersSrc.match(new RegExp(`${k}:\\s*(\\d+)`));
+  const declared = match ? Number(match[1]) : -1;
+  if (declared !== v) {
+    errors.push(`[metrics/studioMetricNumbers.ts] ${k}=${declared} does not match live catalog (${v})`);
+  }
+});
 
 console.log(
   `   Live engine counts: ${actualMetrics.dotCount} dots, ${actualMetrics.eyeFrameCount} eye frames, ` +
   `${actualMetrics.eyeballCount} eyeballs, ${actualMetrics.textStyleCount} CTA frames, ` +
-  `${actualMetrics.templateCount} templates, ${actualMetrics.logoCount} logos`
+  `${actualMetrics.templateCount} templates, ${actualMetrics.logoCount} logos, ${actualMetrics.contentTypeCount} content types`
 );
 
 const requiredKeys = [
@@ -266,14 +282,18 @@ const requiredKeys = [
 
 const staleCountPatterns = [
   { re: /\b39\b/, label: 'stale count 39' },
+  { re: /\b46\b/, label: 'stale count 46 (should be 70 icons)' },
+  { re: /\b47\b/, label: 'stale count 47 (should be 49 dots)' },
   { re: /\b51\b/, label: 'stale count 51' },
-  { re: /\b121\b/, label: 'stale count 121' },
+  { re: /\b121\b/, label: 'stale count 121 (should be 159 templates)' },
   { re: /\b4096\b/, label: 'stale max PNG 4096' },
   { re: /\b40\+/, label: 'stale 40+ count' },
   { re: /\b19\s+(?:eye|marcos|molduras|Augen|göz)/i, label: 'stale 19 eye frames' },
   { re: /\b23\s+(?:eyeball|patrones|formatos|Augen|göz)/i, label: 'stale 23 eyeballs' },
   { re: /\b28\s+(?:eye|göz)/i, label: 'stale 28 eye patterns' },
-  { re: /\b(?:up to|hasta|até|bis zu)\s+500\b|500['’]e\s+kadar/i, label: 'stale 500 batch claim' },
+  { re: /\b38\s+(?:eye|Ecken|marcos|molduras|göz)/i, label: 'stale 38 eye frames (should be 63)' },
+  { re: /\b34\s+(?:eyeball|Mittelpunkt|centros|estilos de centro|göz bebeği)/i, label: 'stale 34 eyeballs (should be 52)' },
+  { re: /\b(?:up to|hasta|até|bis zu)\s+500\b|500['’]e\s+kadar|500\s+(?:adede|QR)/i, label: 'stale 500 batch claim (max 50)' },
 ];
 
 locales.forEach((loc) => {
@@ -294,9 +314,11 @@ locales.forEach((loc) => {
     landing_stats: locData.landing?.stats,
     landing_showcase: locData.landing?.showcase,
     landing_features: locData.landing?.features,
-    studio_mode: locData.studio?.mode?.switchToPro,
+    landing_simpleFeatures: locData.landing?.simpleFeatures,
+    studio_mode: { switchToPro: locData.studio?.mode?.switchToPro, proDesc: locData.studio?.mode?.proDesc },
     studio_logo: locData.studio?.logo?.searchIcons,
     studio_halftone: locData.studio?.halftone?.searchLogos,
+    studio_batch: locData.studio?.forms?.batch?.sub,
     blog_cta: locData.blog?.ctaDesc,
     how_to_use: locData.howToUse,
     seo_home: seoData.home,
@@ -308,11 +330,20 @@ locales.forEach((loc) => {
       errors.push(`[parity/${loc}] Found ${label} in locale/SEO copy — sync with STUDIO_METRICS`);
     }
   });
+
+  // Require dynamic {metricKey} tokens in scoped locale UI/SEO copy instead of hardcoded numbers
+  totalChecks += 1;
+  if (!scopedText.includes('{dotCount}') || !scopedText.includes('{logoCount}') || !scopedText.includes('{contentTypeCount}')) {
+    errors.push(`[parity/${loc}] Missing required {dotCount}/{logoCount}/{contentTypeCount} interpolation tokens in scoped locale/SEO JSON`);
+  }
 });
 
 // Scan Astro page templates and blog markdown content for leaked stale counts
 const contentStalePatterns = [
   { re: /\b(?:39|51|121)\b/, label: 'stale metric count (39/51/121)' },
+  { re: /\b47(?:\s+|-)(?:dot|Punkt|estilo|padr|nokta|style|Stil)/i, label: 'stale 47 dot count (should be 49)' },
+  { re: /\b38\s+(?:eye|Augen|marco|moldura|göz)/i, label: 'stale 38 eye frame count (should be 63)' },
+  { re: /\b34\s+(?:eyeball|Mittelpunkt|centros|estilos de centro|göz bebeği)/i, label: 'stale 34 eyeball count (should be 52)' },
   { re: /\b40\+|(?:über|más de|mais de)\s+40\b/i, label: 'stale 40+ count' },
   { re: /\b28\s+(?:eye|forma|Augen|göz)/i, label: 'stale 28 eye patterns' },
   { re: /\b4096\s*[×x]\s*4096\b/i, label: 'stale 4096x4096 max PNG claim' },

@@ -399,20 +399,20 @@ const breadcrumbs = [
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
-      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">{STUDIO_METRICS.dotCount}</span>
+    <div class="bg-surface-container p-6 rounded-lg text-center border border-outline-variant/60">
+      <span class="block text-3xl font-bold text-primary font-mono mb-1">{STUDIO_METRICS.dotCount}</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.dotStyles')}</span>
     </div>
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
-      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">{STUDIO_METRICS.textStyleCount}</span>
+    <div class="bg-surface-container p-6 rounded-lg text-center border border-outline-variant/60">
+      <span class="block text-3xl font-bold text-primary font-mono mb-1">{STUDIO_METRICS.textStyleCount}</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.frames')}</span>
     </div>
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
-      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">{STUDIO_METRICS.templateCount}</span>
+    <div class="bg-surface-container p-6 rounded-lg text-center border border-outline-variant/60">
+      <span class="block text-3xl font-bold text-primary font-mono mb-1">{STUDIO_METRICS.templateCount}</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.presets')}</span>
     </div>
-    <div class="bg-surface-container p-6 rounded-2xl text-center border border-outline-variant/40">
-      <span class="block text-3xl font-extrabold text-primary font-mono mb-1">100%</span>
+    <div class="bg-surface-container p-6 rounded-lg text-center border border-outline-variant/60">
+      <span class="block text-3xl font-bold text-primary font-mono mb-1">100%</span>
       <span class="text-sm font-semibold text-on-surface-variant">{t(locale, 'landing.stats.free')}</span>
     </div>
   </div>
@@ -424,15 +424,15 @@ const breadcrumbs = [
   <h2>{pageMeta.standardsTitle}</h2>
   <p>{pageMeta.standardsIntro}</p>
   <div class="overflow-x-auto my-6 not-prose">
-    <table class="w-full text-left border-collapse rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container/40 text-sm">
+    <table class="w-full text-left border-collapse rounded-lg overflow-hidden border border-outline-variant bg-surface-container-lowest text-sm">
       <thead>
-        <tr class="bg-surface-container border-b border-outline-variant/50 text-xs uppercase tracking-wider text-on-surface-variant">
-          <th class="py-3 px-4 font-bold">{pageMeta.colSpec}</th>
-          <th class="py-3 px-4 font-bold">{pageMeta.colTarget}</th>
-          <th class="py-3 px-4 font-bold">{pageMeta.colRationale}</th>
+        <tr class="bg-surface-container-low border-b border-outline-variant text-xs uppercase tracking-wider text-on-surface-variant">
+          <th class="py-3 px-4 font-semibold">{pageMeta.colSpec}</th>
+          <th class="py-3 px-4 font-semibold">{pageMeta.colTarget}</th>
+          <th class="py-3 px-4 font-semibold">{pageMeta.colRationale}</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-outline-variant/30">
+      <tbody class="divide-y divide-outline-variant/70">
         {pageMeta.standardsRows.map((row) => (
           <tr>
             <td class="py-3 px-4 font-semibold text-on-surface">{row.spec}</td>
@@ -444,11 +444,9 @@ const breadcrumbs = [
     </table>
   </div>
 
-  <section id="editorial-team" class="scroll-mt-24 my-10 p-6 rounded-2xl bg-surface-container/60 border border-outline-variant/40 not-prose">
-    <div class="flex items-start gap-4">
-      <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-        <AstroIcon name="badge-check" class="w-5 h-5 shrink-0" />
-      </div>
+  <section id="editorial-team" class="scroll-mt-24 my-10 p-6 rounded-lg bg-surface-container-lowest border border-outline-variant not-prose">
+    <div class="flex items-start gap-3.5">
+      <AstroIcon name="badge-check" class="w-5 h-5 text-on-surface shrink-0 mt-1" />
       <div>
         <h2 class="text-xl font-bold text-on-surface mb-2">{pageMeta.editorialTitle}</h2>
         <p class="text-sm text-on-surface-variant leading-relaxed">{pageMeta.editorialDesc}</p>
@@ -457,12 +455,10 @@ const breadcrumbs = [
   </section>
 
   <h2>{pageMeta.diffTitle}</h2>
-  <div class="space-y-6 mt-6 not-prose">
+  <div class="space-y-4 mt-6 not-prose">
     {pageMeta.diffItems.map((item) => (
-      <div class="flex gap-4 items-start p-4 rounded-2xl bg-surface-container/50 border border-outline-variant/30 hover:border-primary/30 hover:bg-surface-container transition-all duration-200">
-        <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-          <AstroIcon name={item.icon} class="w-5 h-5 shrink-0" />
-        </div>
+      <div class="flex gap-3.5 items-start p-5 rounded-lg bg-surface-container-lowest border border-outline-variant">
+        <AstroIcon name={item.icon} class="w-5 h-5 text-on-surface shrink-0 mt-0.5" />
         <div>
           <h3 class="text-base font-bold text-on-surface mb-1">{item.title}</h3>
           <p class="text-on-surface-variant text-sm leading-relaxed">{item.desc}</p>
@@ -481,7 +477,7 @@ const breadcrumbs = [
   <div class="mt-16 text-center not-prose">
     <a
       href={getLocalizedUrl(locale, '/')}
-      class="inline-flex items-center gap-2 bg-primary !text-white px-8 py-4 rounded-xl font-bold hover:bg-primary-hover transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 cursor-pointer no-underline"
+      class="inline-flex items-center gap-2 bg-brand !text-white px-7 py-3.5 rounded-lg font-semibold hover:bg-brand-hover transition-colors cursor-pointer no-underline"
     >
       <span class="!text-white">{pageMeta.ctaBtn}</span>
       <AstroIcon name="arrow-right" class="w-5 h-5 !text-white shrink-0" />

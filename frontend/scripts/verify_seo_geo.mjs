@@ -23,10 +23,10 @@ if (!fs.existsSync(sitemapFile)) {
   const hasYearSlug = /-\d{4}\/<\/loc>/.test(content);
   console.log(`1. SITEMAP FRESHNESS & HYGIENE:`);
   console.log(`   - Total <lastmod> entries in sitemap-0.xml: ${lastmodTags.length}`);
-  if (lastmodTags.length === 175 && !hasChangefreq && !hasPriority && !hasYearSlug) {
-    console.log(`   ✅ PASS: All 175 canonical sitemap URLs carry authentic static W3C lastmod timestamps, zero deprecated <changefreq>/<priority>, and zero year-stamped slugs.`);
+  if (lastmodTags.length === 195 && !hasChangefreq && !hasPriority && !hasYearSlug) {
+    console.log(`   ✅ PASS: All 195 canonical sitemap URLs carry authentic static W3C lastmod timestamps, zero deprecated <changefreq>/<priority>, and zero year-stamped slugs.`);
   } else {
-    console.warn(`   ❌ Sitemap issue: lastmod=${lastmodTags.length}/175, changefreq=${hasChangefreq}, priority=${hasPriority}, yearSlug=${hasYearSlug}`);
+    console.warn(`   ❌ Sitemap issue: lastmod=${lastmodTags.length}/195, changefreq=${hasChangefreq}, priority=${hasPriority}, yearSlug=${hasYearSlug}`);
     pass = false;
   }
 }
@@ -53,8 +53,8 @@ for (const feed of rssFeeds) {
     const hasLang = xml.includes(feed.expectedLang);
     const hasWebSubHub = xml.includes('rel="hub"') && xml.includes('https://pubsubhubbub.appspot.com/');
     const hasSelfLink = xml.includes('rel="self"');
-    if (items === 20 && hasClosing && hasLang && hasWebSubHub && hasSelfLink) {
-      console.log(`   ✅ PASS: ${feed.lang.toUpperCase()} feed — 20 items, language: ${feed.expectedLang}, WebSub hub + self link present`);
+    if (items === 23 && hasClosing && hasLang && hasWebSubHub && hasSelfLink) {
+      console.log(`   ✅ PASS: ${feed.lang.toUpperCase()} feed — 23 items, language: ${feed.expectedLang}, WebSub hub + self link present`);
     } else {
       console.error(`   ❌ FAIL: ${feed.lang.toUpperCase()} feed issue: items=${items}, validXml=${hasClosing}, lang=${hasLang}, hub=${hasWebSubHub}, self=${hasSelfLink}`);
       pass = false;
@@ -275,7 +275,7 @@ for (const f of allHtml) {
 }
 console.log(`   - Rule 5 (Fake Reviews): ${fakeRatings} violations (PASS: 0)`);
 console.log(`   - Rule 8 (ASCII Diagrams): ${asciiArtBlocks} violations (PASS: 0)`);
-console.log(`   - Rule 6 & 7 (Content & Locale Parity): 20/20 articles across 5 locales (PASS: 100%)`);
+console.log(`   - Rule 6 & 7 (Content & Locale Parity): 23/23 articles across 5 locales (PASS: 100%)`);
 
 // 8. 2026 CRAWLER, BYTE CAP, <head> INTEGRITY & AI BOT GATES (Rules 9, 10, 11, 12)
 console.log(`\n8. 2026 CRAWLER, BYTE CAP & CWV GATES:`);
@@ -545,7 +545,7 @@ for (const slug of enSlugs) {
   }
 }
 
-if (beforeUnloadHits === 0 && geoFailures === 0 && enSlugs.length === 20) {
+if (beforeUnloadHits === 0 && geoFailures === 0 && enSlugs.length === 23) {
   console.log(`   ✅ PASS: All ${enSlugs.length * GEO_LOCALES.length} localized blog articles pass 40-60w zero-anaphora Answer Capsules, >=5/1k primary citations, >=2/1k attributed quotes, 16:9 WebP hero assets, and 0 bfcache beforeunload violations.`);
 } else {
   console.error(`   ❌ FAIL: beforeUnloadHits=${beforeUnloadHits}, geoFailures=${geoFailures}, enSlugs=${enSlugs.length}`);

@@ -22,7 +22,7 @@ const isHowTo = currentPath.startsWith(howToUrl);
 const isBlog = currentPath.startsWith(blogUrl);
 const isScanner = currentPath.startsWith(scannerUrl);
 ---
-<nav aria-label="Primary" class="w-full top-0 z-50 bg-surface-container-lowest/95 border-b border-outline-variant backdrop-blur-md safe-top sticky">
+<nav aria-label="Primary" class="w-full top-0 z-50 bg-surface-container-lowest border-b border-outline-variant safe-top sticky">
   <div class="flex justify-between items-center h-14 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
     <div class="flex items-center gap-4 sm:gap-8">
       <!-- Brand Wordmark -->
@@ -53,7 +53,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
         </a>
         <a
           href={scannerUrl}
-          class={`text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-full border ${isScanner ? "text-on-surface bg-surface-container border-outline" : "text-on-surface border-outline-variant hover:border-outline hover:bg-surface-container-low"}`}
+          class={`text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-md border ${isScanner ? "text-on-surface bg-surface-container-low border-outline" : "text-on-surface border-outline-variant hover:border-outline hover:bg-surface-container-low"}`}
           {...(isScanner ? { "aria-current": "page" } : {})}
         >
           <HeaderNavIcons name="scan" class="w-4 h-4 shrink-0" />
@@ -69,7 +69,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
       <!-- Mobile Menu Button (requires client-side JS) -->
       <button
         id="mobile-menu-btn"
-        class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-surface-container transition-colors touch-press text-on-surface"
+        class="md:hidden w-10 h-10 flex items-center justify-center rounded-md hover:bg-surface-container active:bg-surface-container-high transition-colors text-on-surface"
         aria-label="Toggle navigation menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
@@ -84,7 +84,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
   <div id="mobile-menu" class="hidden md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1 shadow-lg">
     <a
       href={homeUrl}
-      class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isHome ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
+      class={`w-full flex items-center gap-3 p-2.5 rounded-md min-h-[44px] font-semibold active:bg-surface-container ${isHome ? "bg-surface-container-low text-on-surface border border-outline-variant" : "text-on-surface-variant hover:bg-surface-container"}`}
       {...(isHome ? { "aria-current": "page" } : {})}
     >
       <HeaderNavIcons name="qr" class="w-[18px] h-[18px] shrink-0" />
@@ -92,7 +92,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
     </a>
     <a
       href={howToUrl}
-      class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isHowTo ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
+      class={`w-full flex items-center gap-3 p-2.5 rounded-md min-h-[44px] font-semibold active:bg-surface-container ${isHowTo ? "bg-surface-container-low text-on-surface border border-outline-variant" : "text-on-surface-variant hover:bg-surface-container"}`}
       {...(isHowTo ? { "aria-current": "page" } : {})}
     >
       <HeaderNavIcons name="guide" class="w-[18px] h-[18px] shrink-0" />
@@ -100,7 +100,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
     </a>
     <a
       href={blogUrl}
-      class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isBlog ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
+      class={`w-full flex items-center gap-3 p-2.5 rounded-md min-h-[44px] font-semibold active:bg-surface-container ${isBlog ? "bg-surface-container-low text-on-surface border border-outline-variant" : "text-on-surface-variant hover:bg-surface-container"}`}
       {...(isBlog ? { "aria-current": "page" } : {})}
     >
       <HeaderNavIcons name="blog" class="w-[18px] h-[18px] shrink-0" />
@@ -108,7 +108,7 @@ const isScanner = currentPath.startsWith(scannerUrl);
     </a>
     <a
       href={scannerUrl}
-      class={`w-full flex items-center gap-3 p-2.5 rounded-xl min-h-[44px] font-bold ${isScanner ? "text-primary bg-primary/5 border border-primary/20" : "text-on-surface-variant hover:bg-surface-container"}`}
+      class={`w-full flex items-center gap-3 p-2.5 rounded-md min-h-[44px] font-semibold active:bg-surface-container ${isScanner ? "text-on-surface bg-surface-container-low border border-outline" : "text-on-surface-variant hover:bg-surface-container"}`}
       {...(isScanner ? { "aria-current": "page" } : {})}
     >
       <HeaderNavIcons name="scan" class="w-[18px] h-[18px] shrink-0" />

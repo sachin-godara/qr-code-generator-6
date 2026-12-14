@@ -92,7 +92,7 @@ Custom restaurant menu QR codes require careful error correction and color contr
 
 1. Open the [URL to QR Code Generator](/url-qr-code-generator/) (or the [Free QR Code Generator with Logo](/qr-code-with-logo/))
 2. Paste your online menu link
-3. Customize the design — choose from 47 dot styles, colors that match your restaurant brand, and add your restaurant logo
+3. Customize the design — choose from 49 dot styles, colors that match your restaurant brand, and add your restaurant logo
 4. Download in **SVG** or **PDF** format for the crispest print quality
 
 ### Design Tips for Restaurant QR Codes

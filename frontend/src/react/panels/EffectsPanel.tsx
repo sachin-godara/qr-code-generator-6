@@ -18,6 +18,9 @@ import {
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { Slider } from "@/components/ui/Slider";
+import { Select } from "@/components/ui/Select";
+import { Switch } from "@/components/ui/Switch";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ANIMATION_STYLES } from "@/data/options";
 import { type QRSettings } from "@/types/qr";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -63,32 +66,32 @@ export function EffectsPanel() {
   return (
     <div className="space-y-6">
       {/* Module Color Gradient Effect */}
-      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-bold text-on-surface flex items-center gap-2">
-            <Blend className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
+            <Blend className="w-[18px] h-[18px] text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.effects.gradientTitle", {}, "Module Color Gradient Effect")}
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+          <span className="text-xs font-mono text-on-surface-variant">
             {isEffectsGradient ? t("studio.effects.activeGradient", {}, "Active Gradient") : t("studio.effects.solidFill", {}, "Solid Fill")}
           </span>
         </div>
 
-        <select name="gradient_type_select" aria-label={t("studio.a11y.gradientTypeSelect")}
+        <Select
+          name="gradient_type_select"
+          aria-label={t("studio.a11y.gradientTypeSelect")}
           value={settings.gradient_type}
           onChange={(e) => updateSettings({
             gradient_type: e.target.value as any,
             dots_color_end: e.target.value !== "Solid Color" && settings.dots_color_end === "#000000" && settings.dots_color === "#000000" ? "#52525b" : settings.dots_color_end
           })}
-          className="w-full p-3 bg-white border border-outline-variant rounded-xl text-sm font-medium text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none"
-          style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
         >
           {effectsGradientOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label.replace('\n', ' ')}
             </option>
           ))}
-        </select>
+        </Select>
 
         {/* Gradient Color Pickers & Live Preview */}
         {isEffectsGradient && (
@@ -103,7 +106,7 @@ export function EffectsPanel() {
                     <button
                       key={preset.name}
                       onClick={() => updateSettings({ dots_color: preset.start, dots_color_end: preset.end })}
-                      className={`w-8 h-8 rounded-full border-2 transition-transform ${isSelected ? 'border-primary scale-110 shadow-sm' : 'border-transparent hover:scale-105'}`}
+                      className={`w-8 h-8 rounded-full border transition-colors cursor-pointer ${isSelected ? 'border-accent ring-2 ring-accent ring-offset-2' : 'border-black/15 hover:border-outline'}`}
                       style={{ background: `linear-gradient(135deg, ${preset.start}, ${preset.end})` }}
                       title={preset.name}
                     />
@@ -185,61 +188,40 @@ export function EffectsPanel() {
         )}
       </div>
 
-      {/* Invert Colors Toggle */}
-      <div className="flex items-center justify-between p-4 bg-surface-container-low rounded-xl border border-outline-variant">
-        <div>
-          <div className="text-sm font-bold text-on-surface block">{t("studio.effects.invertColors", {}, "Invert Colors")}</div>
-        </div>
-        <button
-          type="button"
-          onClick={() => updateSettings({ invert_colors: !settings.invert_colors })}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.invert_colors ? "bg-primary" : "bg-on-surface-variant/30"
-            }`}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.invert_colors ? "translate-x-6" : "translate-x-1"
-              }`}
-          />
-        </button>
-      </div>
+      {/* Invert Colors & Risograph */}
+      <div className="border-t border-outline-variant/60 pt-4 space-y-2">
+        <Switch
+          checked={Boolean(settings.invert_colors)}
+          onChange={(checked) => updateSettings({ invert_colors: checked })}
+          label={t("studio.effects.invertColors", {}, "Invert Colors")}
+        />
 
-      {/* Risograph CMYK Print Finish */}
-      <div className="flex items-center justify-between gap-3 p-4 bg-surface-container-low rounded-xl border border-outline-variant">
-        <div className="space-y-0.5">
-          <div className="text-sm font-bold text-on-surface flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t("studio.effects.risographTitle", {}, "Risograph CMYK Print Shift")}</span>
-          </div>
-          <p className="text-xs text-on-surface-variant">
-            {t("studio.effects.risographDesc", {}, "Layers offset cyan & magenta ink echoes behind crisp high-contrast modules.")}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => updateSettings({ effect_risograph: !settings.effect_risograph })}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${settings.effect_risograph ? "bg-primary" : "bg-on-surface-variant/30"
-            }`}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.effect_risograph ? "translate-x-6" : "translate-x-1"
-              }`}
-          />
-        </button>
+        <Switch
+          checked={Boolean(settings.effect_risograph)}
+          onChange={(checked) => updateSettings({ effect_risograph: checked })}
+          label={
+            <span className="inline-flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("studio.effects.risographTitle", {}, "Risograph CMYK Print Shift")}</span>
+            </span>
+          }
+          description={t("studio.effects.risographDesc", {}, "Layers offset cyan & magenta ink echoes behind crisp high-contrast modules.")}
+        />
       </div>
 
       {/* Drop Shadow & Glow */}
-      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80">
+      <div className="space-y-4 border-t border-outline-variant/60 pt-5">
         <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
-          <Layers className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Layers className="w-[18px] h-[18px] text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
           {t("studio.effects.shadowTitle", {}, "Drop Shadow & Glow Effect")}
         </div>
         {settings.bg_transparent && (
-          <div className="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          <div className="flex items-center gap-2.5 p-3 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs">
             <Info className="w-4 h-4 text-amber-600 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t("studio.effects.disabledTransparent", {}, "Disabled when background is transparent.")}</span>
           </div>
         )}
-        <div className={`grid grid-cols-4 gap-3 transition-opacity duration-200 ${settings.bg_transparent ? "opacity-40 pointer-events-none" : ""}`}>
+        <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 transition-opacity duration-150 ${settings.bg_transparent ? "opacity-40 pointer-events-none" : ""}`}>
           {[
             { id: "none", name: t("studio.effects.noShadow", {}, "None") },
             { id: "soft", name: t("studio.effects.softShadow", {}, "Soft Ambient") },
@@ -259,12 +241,12 @@ export function EffectsPanel() {
                 }
                 updateSettings({ effect_shadow: newId, effect_shadow_color: newColor });
               }}
-              className={`p-3 rounded-xl border flex flex-col items-center text-center tab-spring ${settings.effect_shadow === s.id
-                ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
-                : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
+              className={`p-2.5 rounded-md border flex flex-col items-center text-center transition-colors cursor-pointer ${settings.effect_shadow === s.id
+                ? "bg-surface-container-low border-primary text-on-surface font-semibold"
+                : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-outline hover:text-on-surface"
                 }`}
             >
-              <span className="text-xs font-bold">{s.name}</span>
+              <span className="text-xs font-semibold">{s.name}</span>
             </button>
           ))}
         </div>
@@ -302,18 +284,18 @@ export function EffectsPanel() {
       </div>
 
       {/* Canvas Outer Corner Radius */}
-      <div className="space-y-3 border-t border-outline-variant pt-6">
-        <div className="flex justify-between items-center">
+      <div className="space-y-3 border-t border-outline-variant/60 pt-5">
+        <div className="flex justify-between items-center gap-2">
           <div className="text-sm font-semibold text-on-surface flex items-center gap-2 flex-wrap">
-            <SquareRoundCorner className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <SquareRoundCorner className="w-[18px] h-[18px] text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t("studio.effects.cornerRounding", {}, "Canvas Corner Rounding")}</span>
             {settings.canvas_border_width > 0 && (
-              <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold border border-primary/20">
-                {t("studio.effects.syncAccent", {}, "Syncs with Accent Border")}
+              <span className="text-[11px] font-mono text-on-surface-variant">
+                · {t("studio.effects.syncAccent", {}, "Syncs with Accent Border")}
               </span>
             )}
           </div>
-          <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg shrink-0">
+          <span className="text-xs font-mono text-on-surface-variant shrink-0">
             {settings.canvas_radius}px
           </span>
         </div>
@@ -324,7 +306,7 @@ export function EffectsPanel() {
           value={settings.canvas_radius}
           onChange={(val) => updateSettings({ canvas_radius: val, canvas_border_radius: val })}
         />
-        <div className="flex justify-between text-[11px] text-on-surface-variant font-semibold px-1">
+        <div className="flex justify-between text-[11px] text-on-surface-variant font-medium px-0.5">
           <span>{t("studio.effects.sharp", {}, "0px (Sharp)")}</span>
           <span>{t("studio.effects.standard", {}, "16px (Standard)")}</span>
           <span>{t("studio.effects.maxRound", {}, "40px (Max Round)")}</span>
@@ -332,13 +314,13 @@ export function EffectsPanel() {
       </div>
 
       {/* Canvas Outer Border */}
-      <div className="space-y-4 border-t border-outline-variant pt-6">
+      <div className="space-y-4 border-t border-outline-variant/60 pt-5">
         <div className="flex justify-between items-center">
           <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
-            <Square className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Square className="w-[18px] h-[18px] text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.effects.outerBorder", {}, "Outer Accent Border")}
           </div>
-          <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
+          <span className="text-xs font-mono text-on-surface-variant">
             {t("studio.effects.widthPx", { width: settings.canvas_border_width }, `${settings.canvas_border_width}px Width`)}
           </span>
         </div>
@@ -375,20 +357,20 @@ export function EffectsPanel() {
       </div>
 
       {/* Kinetic Motion & Animated GIF (Option D) */}
-      <div className="space-y-4 p-5 bg-surface-container-low/60 rounded-2xl border border-outline-variant/80 shadow-inner-sm">
+      <div className="space-y-4 border-t border-outline-variant/60 pt-5">
         <div className="flex items-center justify-between gap-2">
-          <div className="text-sm font-bold text-on-surface flex items-center gap-2">
-            <Film className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <div className="text-sm font-semibold text-on-surface flex items-center gap-2">
+            <Film className="w-[18px] h-[18px] text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {t("studio.animation.sectionTitle", {}, "Kinetic Motion & Animated GIF")}
           </div>
-          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+          <span className="text-xs font-mono text-on-surface-variant">
             {activeAnimation !== "none"
               ? t("studio.animation.liveGifBadge", {}, "LIVE GIF")
               : t("studio.animation.staticBadge", {}, "Static")}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {ANIMATION_STYLES.map((style) => {
             const meta = animationMeta[style] || { Icon: Activity, name: style };
             const AnimIcon = meta.Icon;
@@ -404,10 +386,10 @@ export function EffectsPanel() {
                     if (!downloadSize || downloadSize > 1024) setDownloadSize(560);
                   }
                 }}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition-all ${
+                className={`p-3 rounded-md border flex flex-col items-center gap-1.5 text-center transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-primary/10 border-primary text-primary font-bold shadow-sm"
-                    : "border-outline-variant bg-white text-on-surface hover:bg-surface-container-highest"
+                    ? "bg-surface-container-low border-primary text-on-surface font-semibold"
+                    : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-outline hover:text-on-surface"
                 }`}
               >
                 <AnimIcon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -424,33 +406,20 @@ export function EffectsPanel() {
                 {t("studio.animation.speedLabel", {}, "Motion Cadence")}
               </span>
               {downloadFormat === "GIF" && (
-                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-mono text-emerald-700">
                   {t("studio.animation.gifExportReady", {}, "GIF export selected")}
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-3 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
-              {(
-                [
-                  ["slow", t("studio.animation.speedSlow", {}, "Slow (1.5s)")],
-                  ["normal", t("studio.animation.speedNormal", {}, "Smooth (1.0s)")],
-                  ["fast", t("studio.animation.speedFast", {}, "Fast (0.7s)")],
-                ] as const
-              ).map(([spd, label]) => (
-                <button
-                  key={spd}
-                  type="button"
-                  onClick={() => updateSettings({ animation_speed: spd })}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all ${
-                    animSpeed === spd
-                      ? "bg-white text-primary shadow-sm ring-1 ring-black/5"
-                      : "text-on-surface-variant hover:text-on-surface"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              value={animSpeed}
+              onChange={(spd) => updateSettings({ animation_speed: spd })}
+              options={[
+                { id: "slow", label: t("studio.animation.speedSlow", {}, "Slow (1.5s)") },
+                { id: "normal", label: t("studio.animation.speedNormal", {}, "Smooth (1.0s)") },
+                { id: "fast", label: t("studio.animation.speedFast", {}, "Fast (0.7s)") },
+              ]}
+            />
           </div>
         )}
       </div>

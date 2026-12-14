@@ -29,14 +29,15 @@ interface QRGeneratorAppProps {
   locale?: string;
   initialDict?: ClientDictionary;
   pathname?: string;
+  initialTool?: string;
 }
 
-export default function QRGeneratorApp({ locale = 'en', initialDict, pathname }: QRGeneratorAppProps) {
+export default function QRGeneratorApp({ locale = 'en', initialDict, pathname, initialTool }: QRGeneratorAppProps) {
   return (
     <ErrorBoundary errorsDict={initialDict?.errors}>
       <TranslationProvider locale={locale} initialDict={initialDict}>
         <QueryClientProvider client={queryClient}>
-          <App pathname={pathname} />
+          <App pathname={pathname} initialTool={initialTool} />
         </QueryClientProvider>
       </TranslationProvider>
     </ErrorBoundary>

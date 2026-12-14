@@ -1,7 +1,7 @@
 export type ContentType = 
   | "url" | "text" | "phone" | "sms" | "whatsapp" | "email" | "vcard" 
-  | "wifi" | "location" | "event" | "upi" | "crypto" | "paypal" 
-  | "appstore" | "googleplay" | "social" | "google_review" | "batch";
+  | "wifi" | "location" | "event" | "upi" | "sepa" | "pix" | "crypto" | "paypal" 
+  | "appstore" | "googleplay" | "social" | "google_review" | "gs1" | "batch";
 
 export type SilhouetteStyle =
   | "none"
@@ -156,6 +156,7 @@ export interface QRSettings {
   
   // Advanced
   error_correction: "L" | "M" | "Q" | "H";
+  error_correction_manual?: boolean;
   quiet_zone: number;
   box_size?: number;
   
@@ -244,7 +245,8 @@ export const defaultSettings: QRSettings = {
   silhouette_surface: "clean",
   silhouette_faux_scale: "auto",
   silhouette_outline_weight: "medium",
-  error_correction: "H",
+  error_correction: "M",
+  error_correction_manual: false,
   quiet_zone: 4,
   box_size: 10,
   effect_shadow: "none",

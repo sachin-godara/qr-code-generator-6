@@ -3,6 +3,10 @@ import qrcode from 'qrcode-generator';
 export interface QRMatrixResult {
   modules: boolean[][];
   modulesCount: number;
+  version?: number;
+  requestedEC?: 'L' | 'M' | 'Q' | 'H';
+  effectiveEC?: 'L' | 'M' | 'Q' | 'H';
+  wasSteppedDown?: boolean;
 }
 
 export const ZONE_DATA = 0;
@@ -53,17 +57,14 @@ export const ALIGNMENT_CENTERS: readonly (readonly number[])[] = [
   [6, 30, 58, 86, 114, 142, 170],
 ];
 
-/**
- * Generates the raw boolean module matrix using Reed-Solomon Error Correction.
- * Optionally pads up to minVersion without risking overflow when payload exceeds minVersion.
- */
-export function generateQRMatrix(
-  data: string,
-  errorCorrection: 'L' | 'M' | 'Q' | 'H' = 'H',
+const EC_FALLBACK_CHAIN: readonly ('L' | 'M' | 'Q' | 'H')[] = ['H', 'Q', 'M', 'L'];
+
+function buildMatrixForEC(
+  safeData: string,
+  ec: 'L' | 'M' | 'Q' | 'H',
   minVersion = 0
-): QRMatrixResult {
-  const safeData = data || 'https://example.com';
-  const qrAuto = qrcode(0, errorCorrection);
+) {
+  const qrAuto = qrcode(0, ec);
   qrAuto.addData(safeData);
   qrAuto.make();
 
@@ -74,13 +75,48 @@ export function generateQRMatrix(
   let qr = qrAuto;
   if (targetMin > autoVersion) {
     type TypeNumber = Parameters<typeof qrcode>[0];
-    const qrPadded = qrcode(targetMin as TypeNumber, errorCorrection);
+    const qrPadded = qrcode(targetMin as TypeNumber, ec);
     qrPadded.addData(safeData);
     qrPadded.make();
     qr = qrPadded;
   }
+  return qr;
+}
+
+/**
+ * Generates the raw boolean module matrix using Reed-Solomon Error Correction.
+ * Optionally pads up to minVersion without risking overflow when payload exceeds minVersion,
+ * and gracefully steps down EC (H -> Q -> M -> L) if payload exceeds Version 40 capacity.
+ */
+export function generateQRMatrix(
+  data: string,
+  errorCorrection: 'L' | 'M' | 'Q' | 'H' = 'M',
+  minVersion = 0
+): QRMatrixResult {
+  const safeData = data || 'https://example.com';
+  const startIdx = Math.max(0, EC_FALLBACK_CHAIN.indexOf(errorCorrection));
+  const candidates = EC_FALLBACK_CHAIN.slice(startIdx);
+
+  let qr: ReturnType<typeof qrcode> | null = null;
+  let effectiveEC: 'L' | 'M' | 'Q' | 'H' = errorCorrection;
+  let lastErr: unknown = null;
+
+  for (const ec of candidates) {
+    try {
+      qr = buildMatrixForEC(safeData, ec, minVersion);
+      effectiveEC = ec;
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  if (!qr) {
+    throw lastErr instanceof Error ? lastErr : new Error('Payload exceeds QR Version 40 capacity');
+  }
 
   const count = qr.getModuleCount();
+  const version = Math.max(1, Math.round((count - 17) / 4));
   const modules: boolean[][] = [];
 
   for (let r = 0; r < count; r++) {
@@ -93,7 +129,11 @@ export function generateQRMatrix(
 
   return {
     modules,
-    modulesCount: count
+    modulesCount: count,
+    version,
+    requestedEC: errorCorrection,
+    effectiveEC,
+    wasSteppedDown: effectiveEC !== errorCorrection,
   };
 }
 
@@ -231,9 +271,13 @@ export function clearLogoAreaModules(
 
 export interface NativeQRSizeEstimate {
   modulesCount: number;
+  version: number;
   totalModules: number;
   boxSize: number;
   nativePx: number;
+  effectiveEC: 'L' | 'M' | 'Q' | 'H';
+  wasSteppedDown: boolean;
+  overflowed: boolean;
 }
 
 /**
@@ -241,24 +285,43 @@ export interface NativeQRSizeEstimate {
  */
 export function estimateNativeQRPixelSize(
   data: string,
-  errorCorrection: 'L' | 'M' | 'Q' | 'H' | string = 'H',
+  errorCorrection: 'L' | 'M' | 'Q' | 'H' | string = 'M',
   quietZone = 4,
   boxSize = 10
 ): NativeQRSizeEstimate {
-  const ecUpper = String(errorCorrection || 'H').toUpperCase();
-  const safeEc = (ecUpper === 'L' || ecUpper === 'M' || ecUpper === 'Q' || ecUpper === 'H' ? ecUpper : 'H') as
+  const ecUpper = String(errorCorrection || 'M').toUpperCase();
+  const safeEc = (ecUpper === 'L' || ecUpper === 'M' || ecUpper === 'Q' || ecUpper === 'H' ? ecUpper : 'M') as
     | 'L'
     | 'M'
     | 'Q'
     | 'H';
-  const { modulesCount } = generateQRMatrix(data || 'https://example.com', safeEc);
   const qz = Math.max(0, Math.round(quietZone));
   const bs = Math.max(1, Math.round(boxSize));
-  const totalModules = modulesCount + 2 * qz;
-  return {
-    modulesCount,
-    totalModules,
-    boxSize: bs,
-    nativePx: totalModules * bs,
-  };
+  try {
+    const res = generateQRMatrix(data || 'https://example.com', safeEc);
+    const totalModules = res.modulesCount + 2 * qz;
+    return {
+      modulesCount: res.modulesCount,
+      version: res.version ?? Math.max(1, Math.round((res.modulesCount - 17) / 4)),
+      totalModules,
+      boxSize: bs,
+      nativePx: totalModules * bs,
+      effectiveEC: res.effectiveEC ?? safeEc,
+      wasSteppedDown: Boolean(res.wasSteppedDown),
+      overflowed: false,
+    };
+  } catch {
+    const fallbackModules = 177;
+    const totalModules = fallbackModules + 2 * qz;
+    return {
+      modulesCount: fallbackModules,
+      version: 40,
+      totalModules,
+      boxSize: bs,
+      nativePx: totalModules * bs,
+      effectiveEC: 'L',
+      wasSteppedDown: true,
+      overflowed: true,
+    };
+  }
 }

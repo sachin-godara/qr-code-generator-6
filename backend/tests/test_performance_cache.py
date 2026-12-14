@@ -4,9 +4,9 @@ from main import app
 
 client = TestClient(app)
 
-def test_cache_and_latency_performance():
+def test_user_payloads_never_cached_and_static_previews_cached():
     payload = {
-        "data": "https://example.com/performance-test",
+        "data": "https://example.com/privacy-ephemeral-test",
         "dots_color": "#1e40af",
         "bg_color": "#ffffff",
         "dots_style": "rounded",
@@ -17,22 +17,22 @@ def test_cache_and_latency_performance():
         "box_size": 10
     }
 
-    # 1. Cold Request (renders fresh)
+    # 1. User payload endpoints must enforce private, no-store privacy headers
+    for endpoint in ("/api/generator/generate", "/api/generator/generate/svg", "/api/generator/generate/pdf"):
+        resp = client.post(endpoint, json=payload)
+        assert resp.status_code == 200
+        assert resp.headers.get("cache-control") == "private, no-store"
+
+    # 2. Static UI preview thumbnails remain cached via @lru_cache + public immutable headers
     t0 = time.perf_counter()
-    r1 = client.post("/api/generator/generate", json=payload)
+    p1 = client.get("/api/generator/preview/frame/border")
     t_cold = (time.perf_counter() - t0) * 1000
+    assert p1.status_code == 200
+    assert "public" in p1.headers.get("cache-control", "")
 
-    assert r1.status_code == 200
-    assert r1.headers["content-type"] == "image/png"
-    assert "public" in r1.headers.get("cache-control", "")
-
-    # 2. Warm Request (hits in-memory LRU cache)
     t1 = time.perf_counter()
-    r2 = client.post("/api/generator/generate", json=payload)
+    p2 = client.get("/api/generator/preview/frame/border")
     t_cached = (time.perf_counter() - t1) * 1000
-
-    assert r2.status_code == 200
-    assert r1.content == r2.content
-
-    print(f"\n[BENCHMARK] Cold Request: {t_cold:.2f}ms | Cached Hit: {t_cached:.2f}ms | Speedup: {t_cold/max(0.01, t_cached):.1f}x")
+    assert p2.status_code == 200
+    assert p1.content == p2.content
     assert t_cached < t_cold

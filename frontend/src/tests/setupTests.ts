@@ -36,6 +36,8 @@ if (typeof HTMLCanvasElement !== 'undefined') {
           beginPath: vi.fn(),
           moveTo: vi.fn(),
           lineTo: vi.fn(),
+          quadraticCurveTo: vi.fn(),
+          bezierCurveTo: vi.fn(),
           closePath: vi.fn(),
           stroke: vi.fn(),
           translate: vi.fn(),

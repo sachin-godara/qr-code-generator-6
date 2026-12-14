@@ -15,7 +15,7 @@ faqs:
   - q: "Öffnet der Instagram QR-Code direkt die mobile App?"
     a: "Ja. Beim Scannen mit der iPhone- oder Android-Kamera öffnen universelle Deep-Links wie https://instagram.com/benutzername oder https://ig.me/m/benutzername automatisch die native Instagram-App auf Ihrem Profil oder Chat."
   - q: "Warum GenerateCustomQR statt des Instagram-eigenen Nametags nutzen?"
-    a: "Das Instagram-interne Tool exportiert lediglich niedrig auflösende Rasterbilder mit Standardverläufen. GenerateCustomQR bietet volle Markenfreiheit: exakte Farbanpassung, 47 Punktstile und 38 Augenformen, zentrales Markenlogo, CTA-Textrahmen und verlustfreien Vektor-Export (SVG/PDF) für den professionellen Druck."
+    a: "Das Instagram-interne Tool exportiert lediglich niedrig auflösende Rasterbilder mit Standardverläufen. GenerateCustomQR bietet volle Markenfreiheit: exakte Farbanpassung, 49 Punktstile und 63 Augenformen, zentrales Markenlogo, CTA-Textrahmen und verlustfreien Vektor-Export (SVG/PDF) für den professionellen Druck."
   - q: "Wie verhindere ich, dass das Instagram-Logo den Scan behindert?"
     a: "Unser Generator setzt die Fehlerkorrektur automatisch auf Level H (30%), sobald Sie ein zentrales Logo einfügen. Dadurch werden verdeckte Datenpunkte im Bruchteil einer Sekunde fehlerfrei rekonstruiert."
   - q: "Kann ich direkt auf ein bestimmtes Reel oder den Direktchat verlinken?"

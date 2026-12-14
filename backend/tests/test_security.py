@@ -52,16 +52,67 @@ def test_scan_file_type_validation():
     assert response.status_code == 400
     assert "Invalid file type" in response.json()["detail"]
 
-def test_contact_form_bounds_validation():
-    """Verify contact form rejects oversized field lengths."""
+def test_removed_mock_contact_route_returns_404():
+    """Verify unused mock /api/contact router was retired (contact form submits to Web3Forms)."""
     payload = {
-        "name": "A" * 150, # max is 100
+        "name": "Alice",
         "email": "valid@example.com",
         "subject": "Hello",
-        "message": "Valid message"
+        "message": "Valid message",
     }
     response = client.post("/api/contact", json=payload)
-    assert response.status_code == 422 # Pydantic validation error
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("blocked_ip_url", [
+    "http://100.64.0.1/internal",
+    "http://[::ffff:127.0.0.1]/admin",
+])
+def test_resolve_url_blocks_cgnat_and_ipv4_mapped_ssrf(blocked_ip_url):
+    from services.url_resolver_service import resolve_and_validate_url
+    with pytest.raises(ValueError, match="Blocked non-public IP"):
+        resolve_and_validate_url(blocked_ip_url)
+
+
+def test_resolve_short_url_blocks_redirect_to_metadata_endpoint(monkeypatch):
+    import socket
+    from services import url_resolver_service as urs
+
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda host, port, type=None: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))],
+    )
+    monkeypatch.setattr(
+        urs,
+        "_fetch_single_hop",
+        lambda url, ip, orig_host, port, method: (302, "http://169.254.169.254/latest/meta-data/"),
+    )
+
+    with pytest.raises(ValueError, match="Blocked non-public IP"):
+        urs.resolve_short_url("https://short.example/redirect-trap")
+
+
+def test_resolve_short_url_pins_ip_and_preserves_tls_sni(monkeypatch):
+    import socket
+    from services import url_resolver_service as urs
+
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda host, port, type=None: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))],
+    )
+    seen = []
+
+    def fake_fetch(url, ip, orig_host, port, method):
+        seen.append((url, ip, orig_host, port, method))
+        return (200, None)
+
+    monkeypatch.setattr(urs, "_fetch_single_hop", fake_fetch)
+    res = urs.resolve_short_url("https://example.org/promo")
+    assert res["final_url"] == "https://example.org/promo"
+    assert seen == [("https://example.org/promo", "93.184.216.34", "example.org", 443, "HEAD")]
+    assert urs._format_host_header("2001:4860:4860::8888", 8443, "https") == "[2001:4860:4860::8888]:8443"
 
 @pytest.mark.parametrize("blocked_url", [
     "http://127.0.0.1/admin",

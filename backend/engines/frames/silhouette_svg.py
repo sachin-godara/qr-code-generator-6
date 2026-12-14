@@ -30,6 +30,21 @@ from engines.frames.silhouette import (
     _resolve_role_rgba,
 )
 from qr_engine import sanitize_svg_color
+from engines.vector.geometry import (
+    _cmds_to_svg_d,
+    _circle_d,
+    _fmt,
+    _poly_d,
+    _rect_d,
+    _rgb_to_hex,
+    _rounded_rect_d,
+)
+from engines.vector.svg_dots import build_dots_svg_path
+from engines.vector.svg_eyes import (
+    emit_eye_frame_svg,
+    emit_eyeball_svg,
+    resolve_auto_aligned_eye_style,
+)
 
 VECTOR_SILHOUETTE_DOT_STYLES = frozenset({
     "square",
@@ -132,131 +147,7 @@ def can_emit_vector_silhouette(params: Dict[str, Any]) -> bool:
     if int(params.get("canvas_border_width", 0) or 0) > 0:
         return False
 
-    dot_style = str(params.get("dots_style", "square") or "square")
-    if dot_style not in VECTOR_SILHOUETTE_DOT_STYLES:
-        return False
-
-    ef_default = str(params.get("eye_frame_style", "square") or "square")
-    eb_default = str(params.get("eyeball_style", "square") or "square")
-    if ef_default not in VECTOR_SILHOUETTE_EYE_FRAMES or eb_default not in VECTOR_SILHOUETTE_EYEBALLS:
-        return False
-
-    if not params.get("link_eyes", True):
-        for corner in ("tl", "tr", "bl"):
-            ef_c = params.get(f"eye_frame_style_{corner}") or ef_default
-            eb_c = params.get(f"eyeball_style_{corner}") or eb_default
-            if ef_c not in VECTOR_SILHOUETTE_EYE_FRAMES or eb_c not in VECTOR_SILHOUETTE_EYEBALLS:
-                return False
-
     return True
-
-
-def _fmt(v: float) -> str:
-    return f"{v:.2f}".rstrip("0").rstrip(".") or "0"
-
-
-def _rgb_to_hex(rgb: Tuple[int, int, int]) -> str:
-    return f"#{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}"
-
-
-def _cmds_to_svg_d(
-    cmds: Sequence[Tuple[Any, ...]],
-    scale: float,
-    off_x: float = 0.0,
-    off_y: float = 0.0,
-) -> str:
-    tokens: List[str] = []
-    for cmd in cmds:
-        op = cmd[0]
-        if op == "M":
-            tokens.append(f"M{_fmt(off_x + cmd[1] * scale)},{_fmt(off_y + cmd[2] * scale)}")
-        elif op == "L":
-            tokens.append(f"L{_fmt(off_x + cmd[1] * scale)},{_fmt(off_y + cmd[2] * scale)}")
-        elif op == "C":
-            tokens.append(
-                f"C{_fmt(off_x + cmd[1] * scale)},{_fmt(off_y + cmd[2] * scale)} "
-                f"{_fmt(off_x + cmd[3] * scale)},{_fmt(off_y + cmd[4] * scale)} "
-                f"{_fmt(off_x + cmd[5] * scale)},{_fmt(off_y + cmd[6] * scale)}"
-            )
-        elif op == "Z":
-            tokens.append("Z")
-    return " ".join(tokens)
-
-
-def _rect_d(x: float, y: float, w: float, h: float) -> str:
-    return f"M{_fmt(x)},{_fmt(y)}h{_fmt(w)}v{_fmt(h)}h{_fmt(-w)}Z"
-
-
-def _rounded_rect_d(
-    x: float, y: float, w: float, h: float,
-    r_tl: float, r_tr: float, r_br: float, r_bl: float,
-    reverse: bool = False,
-) -> str:
-    max_r = min(w, h) * 0.5
-    rtl = max(0.0, min(max_r, r_tl))
-    rtr = max(0.0, min(max_r, r_tr))
-    rbr = max(0.0, min(max_r, r_br))
-    rbl = max(0.0, min(max_r, r_bl))
-    k = 0.5522847498
-    x2, y2 = x + w, y + h
-
-    if not reverse:
-        pts: List[str] = [f"M{_fmt(x + rtl)},{_fmt(y)}"]
-        pts.append(f"L{_fmt(x2 - rtr)},{_fmt(y)}")
-        if rtr > 0:
-            c = rtr * k
-            pts.append(f"C{_fmt(x2 - rtr + c)},{_fmt(y)} {_fmt(x2)},{_fmt(y + rtr - c)} {_fmt(x2)},{_fmt(y + rtr)}")
-        pts.append(f"L{_fmt(x2)},{_fmt(y2 - rbr)}")
-        if rbr > 0:
-            c = rbr * k
-            pts.append(f"C{_fmt(x2)},{_fmt(y2 - rbr + c)} {_fmt(x2 - rbr + c)},{_fmt(y2)} {_fmt(x2 - rbr)},{_fmt(y2)}")
-        pts.append(f"L{_fmt(x + rbl)},{_fmt(y2)}")
-        if rbl > 0:
-            c = rbl * k
-            pts.append(f"C{_fmt(x + rbl - c)},{_fmt(y2)} {_fmt(x)},{_fmt(y2 - rbl + c)} {_fmt(x)},{_fmt(y2 - rbl)}")
-        pts.append(f"L{_fmt(x)},{_fmt(y + rtl)}")
-        if rtl > 0:
-            c = rtl * k
-            pts.append(f"C{_fmt(x)},{_fmt(y + rtl - c)} {_fmt(x + rtl - c)},{_fmt(y)} {_fmt(x + rtl)},{_fmt(y)}")
-        pts.append("Z")
-        return " ".join(pts)
-
-    # Counter-clockwise path for evenodd hole cutouts
-    pts = [f"M{_fmt(x + rtl)},{_fmt(y)}"]
-    if rtl > 0:
-        c = rtl * k
-        pts.append(f"C{_fmt(x + rtl - c)},{_fmt(y)} {_fmt(x)},{_fmt(y + rtl - c)} {_fmt(x)},{_fmt(y + rtl)}")
-    pts.append(f"L{_fmt(x)},{_fmt(y2 - rbl)}")
-    if rbl > 0:
-        c = rbl * k
-        pts.append(f"C{_fmt(x)},{_fmt(y2 - rbl + c)} {_fmt(x + rbl - c)},{_fmt(y2)} {_fmt(x + rbl)},{_fmt(y2)}")
-    pts.append(f"L{_fmt(x2 - rbr)},{_fmt(y2)}")
-    if rbr > 0:
-        c = rbr * k
-        pts.append(f"C{_fmt(x2 - rbr + c)},{_fmt(y2)} {_fmt(x2)},{_fmt(y2 - rbr + c)} {_fmt(x2)},{_fmt(y2 - rbr)}")
-    pts.append(f"L{_fmt(x2)},{_fmt(y + rtr)}")
-    if rtr > 0:
-        c = rtr * k
-        pts.append(f"C{_fmt(x2)},{_fmt(y + rtr - c)} {_fmt(x2 - rtr + c)},{_fmt(y)} {_fmt(x2 - rtr)},{_fmt(y)}")
-    pts.append("Z")
-    return " ".join(pts)
-
-
-def _circle_d(cx: float, cy: float, r: float, reverse: bool = False) -> str:
-    sweep = "0" if reverse else "1"
-    return (
-        f"M{_fmt(cx + r)},{_fmt(cy)}"
-        f"A{_fmt(r)},{_fmt(r)} 0 1 {sweep} {_fmt(cx - r)},{_fmt(cy)}"
-        f"A{_fmt(r)},{_fmt(r)} 0 1 {sweep} {_fmt(cx + r)},{_fmt(cy)}Z"
-    )
-
-
-def _poly_d(pts: Sequence[Tuple[float, float]]) -> str:
-    if not pts:
-        return ""
-    head = f"M{_fmt(pts[0][0])},{_fmt(pts[0][1])}"
-    rest = "".join(f"L{_fmt(px)},{_fmt(py)}" for px, py in pts[1:])
-    return head + rest + "Z"
 
 
 def _dot_cell_d(
@@ -743,30 +634,19 @@ def generate_silhouette_svg(
     elif not spec.get("radial_fade", False) or not bg_transparent:
         parts.append(f'  <path d="{contour_d}" fill="{safe_bg}"/>')
 
-    # Faux modules clipped inside contour
-    faux_paths: List[str] = []
-    faux_ox = pad_x + c_off * s
-    faux_oy = pad_top + r_off * s
-    for sr in range(srows):
-        for sc in range(scols):
-            if not faux_grid[sr, sc]:
-                continue
-            faux_paths.append(
-                _dot_cell_d(
-                    dot_style,
-                    faux_ox + sc * s_faux,
-                    faux_oy + sr * s_faux,
-                    float(s_faux),
-                    sr > 0 and bool(faux_grid[sr - 1, sc]),
-                    sr < srows - 1 and bool(faux_grid[sr + 1, sc]),
-                    sc > 0 and bool(faux_grid[sr, sc - 1]),
-                    sc < scols - 1 and bool(faux_grid[sr, sc + 1]),
-                )
-            )
+    # Faux modules clipped inside contour (all 49 dot styles supported)
+    faux_ox = float(pad_x + c_off * s)
+    faux_oy = float(pad_top + r_off * s)
+    faux_matrix = [[bool(faux_grid[sr, sc]) for sc in range(scols)] for sr in range(srows)]
+    faux_d, faux_extras = build_dots_svg_path(
+        faux_matrix, dot_style, float(s_faux), faux_ox, faux_oy, skip_finders=False
+    )
 
     parts.append('  <g clip-path="url(#sil-clip)">')
-    if faux_paths:
-        parts.append(f'    <path d="{" ".join(faux_paths)}" fill="{faux_fill_ref}"/>')
+    if faux_d:
+        parts.append(f'    <path d="{faux_d}" fill="{faux_fill_ref}" fill-rule="nonzero"/>')
+    for extra in faux_extras:
+        parts.append(f'    {extra.replace("__QR_FG_PAINT__", safe_faux_start)}')
     if floral_cells:
         core_rgb, heart_rgb, leaf_rgb = _derive_floral_palette(
             faux_start_rgb, faux_end_rgb, back_rgb, (silhouette_color_mode or "match_dots").lower()
@@ -817,33 +697,22 @@ def generate_silhouette_svg(
             f'rx="{_fmt(pr)}" ry="{_fmt(pr)}" fill="{safe_bg}"/>'
         )
 
-    # Real QR data modules (skipping three 7x7 finder corners)
-    ox = pad_x + data_col0 * s
-    oy = pad_top + data_row0 * s
-    data_paths: List[str] = []
-    for r in range(n):
-        for c in range(n):
-            if not modules[r][c]:
-                continue
-            if (r < 7 and c < 7) or (r < 7 and c >= n - 7) or (r >= n - 7 and c < 7):
-                continue
-            data_paths.append(
-                _dot_cell_d(
-                    dot_style,
-                    float(ox + c * s),
-                    float(oy + r * s),
-                    float(s),
-                    r > 0 and bool(modules[r - 1][c]),
-                    r < n - 1 and bool(modules[r + 1][c]),
-                    c > 0 and bool(modules[r][c - 1]),
-                    c < n - 1 and bool(modules[r][c + 1]),
-                )
-            )
-    if data_paths:
-        parts.append(f'  <path d="{" ".join(data_paths)}" fill="{qr_fill_ref}"/>')
+    # Real QR data modules (skipping three 7x7 finder corners; all 49 dot styles supported)
+    ox = float(pad_x + data_col0 * s)
+    oy = float(pad_top + data_row0 * s)
+    finder_clear_mask = [
+        [(r < 7 and c < 7) or (r < 7 and c >= n - 7) or (r >= n - 7 and c < 7) for c in range(n)]
+        for r in range(n)
+    ]
+    data_d, data_extras = build_dots_svg_path(modules, dot_style, float(s), ox, oy, clear_mask=finder_clear_mask)
+    if data_d:
+        parts.append(f'  <path d="{data_d}" fill="{qr_fill_ref}" fill-rule="nonzero"/>')
+    for extra in data_extras:
+        parts.append(f'  {extra.replace("__QR_FG_PAINT__", safe_fg)}')
 
-    # Vector finder eyes (TL, TR, BL)
+    # Vector finder eyes (TL, TR, BL) — all 63 eye frames + 52 eyeballs
     ov = eye_overrides or {}
+    auto_align = bool(ov.get("auto_align_eyes", True))
     def_eye_hex = escape(sanitize_svg_color(eye_color or dots_color, safe_fg))
     def_ball_hex = escape(sanitize_svg_color(eyeball_color or eye_color or dots_color, def_eye_hex))
     corners = [
@@ -852,12 +721,15 @@ def generate_silhouette_svg(
         ("bl", ox, oy + (n - 7) * s),
     ]
     for cid, ex, ey in corners:
-        ef = eye_frame_style if link_eyes else (ov.get(f"eye_frame_style_{cid}") or eye_frame_style)
-        eb = eyeball_style if link_eyes else (ov.get(f"eyeball_style_{cid}") or eyeball_style)
+        ef_raw = eye_frame_style if link_eyes else (ov.get(f"eye_frame_style_{cid}") or eye_frame_style)
+        eb_raw = eyeball_style if link_eyes else (ov.get(f"eyeball_style_{cid}") or eyeball_style)
+        ef = resolve_auto_aligned_eye_style(ef_raw, cid, auto_align)
+        eb = resolve_auto_aligned_eye_style(eb_raw, cid, auto_align)
+        render_corner = cid if auto_align else "tl"
         ec = def_eye_hex if link_eyes else escape(sanitize_svg_color(ov.get(f"eye_color_{cid}") or def_eye_hex, def_eye_hex))
         bc = def_ball_hex if link_eyes else escape(sanitize_svg_color(ov.get(f"eyeball_color_{cid}") or ec, ec))
-        parts.append(_eye_frame_svg(float(ex), float(ey), float(s), ef, ec))
-        parts.append(_eyeball_svg(float(ex + 2 * s), float(ey + 2 * s), float(s), eb, bc))
+        parts.append("  " + emit_eye_frame_svg(float(ex), float(ey), float(s), ef, ec, corner=render_corner))
+        parts.append("  " + emit_eyeball_svg(float(ex + 2 * s), float(ey + 2 * s), float(s), eb, bc))
 
     # Crisp contour outline stroke
     if silhouette_outline and spec.get("outline_by_default", True):

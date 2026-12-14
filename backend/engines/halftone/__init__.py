@@ -9,6 +9,7 @@ from engines.halftone.matrix_zones import (
     build_qr_with_min_version,
     classify_qr_zones,
     get_alignment_centers,
+    resolve_effective_error_correction,
 )
 from engines.halftone.masks import (
     render_halftone_mask,
@@ -33,6 +34,7 @@ __all__ = [
     "classify_qr_zones",
     "generate_halftone_mosaic_svg",
     "get_alignment_centers",
+    "resolve_effective_error_correction",
     "render_halftone_mask",
     "render_logo_halftone_mask",
     "render_monogram_halftone_mask",

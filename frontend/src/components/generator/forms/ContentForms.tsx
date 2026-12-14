@@ -1,6 +1,28 @@
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { useQRStore } from '@/store/useQRStore';
 import { useTranslation } from '@/i18n/useTranslation';
+import { Select } from '@/components/ui/Select';
+import {
+  buildEpcSepaPayload,
+  buildGs1DigitalLinkPayload,
+  buildPixEmvCoPayload,
+  buildUrlWithUtm,
+  extractUtmFromUrl,
+  type PixKeyKind,
+  type UtmParams,
+} from '@/utils/paymentPayloads';
+import {
+  buildEventIcal,
+  buildWifiPayload,
+  detectUsdtNetworkFromAddress,
+  escapeVCardField,
+  parseEventIcal,
+  parseWifiPayload,
+  splitUnescaped,
+  unescapeVCardField,
+  validateUsdtAddress,
+  type UsdtNetwork,
+} from '@/utils/qrPayloadEncoding';
 
 const Input = ({ label, id: propId, name: propName, ...props }: any) => {
   const generatedId = useId();
@@ -36,36 +58,154 @@ const Textarea = ({ label, id: propId, name: propName, ...props }: any) => {
   );
 };
 
-const Select = ({ label, children, id: propId, name: propName, ...props }: any) => {
-  const generatedId = useId();
-  const id = propId || generatedId;
-  const name = propName || id;
-  return (
-    <div className="space-y-1">
-      {label && <label htmlFor={id} className="text-xs font-semibold text-on-surface-variant">{label}</label>}
-      <select 
-        id={id}
-        name={name}
-        className="w-full p-2.5 text-sm rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-outline focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all"
-        {...props}
-      >
-        {children}
-      </select>
-    </div>
-  );
-};
+
 
 export const UrlForm = () => {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
+
+  const [rawUrl, setRawUrl] = useState(() => extractUtmFromUrl(settings.contentData).baseUrl);
+  const [utm, setUtm] = useState<UtmParams>(() => extractUtmFromUrl(settings.contentData).utm);
+  const [utmOpen, setUtmOpen] = useState(() => {
+    const init = extractUtmFromUrl(settings.contentData).utm;
+    return Boolean(init.utm_source || init.utm_medium || init.utm_campaign || init.utm_term || init.utm_content);
+  });
+  const lastEmittedRef = useRef(settings.contentData);
+
+  // Sync from external store changes (e.g. reset / preset / switching back) without overwriting keystrokes
+  useEffect(() => {
+    if (settings.contentData !== lastEmittedRef.current) {
+      const parsed = extractUtmFromUrl(settings.contentData);
+      setRawUrl(parsed.baseUrl);
+      setUtm(parsed.utm);
+      lastEmittedRef.current = settings.contentData;
+    }
+  }, [settings.contentData]);
+
+  useEffect(() => {
+    const assembled = buildUrlWithUtm(rawUrl, utm);
+    if (assembled !== lastEmittedRef.current) {
+      lastEmittedRef.current = assembled;
+      updateSettings({ contentData: assembled });
+    }
+  }, [rawUrl, utm]);
+
+  const activeCount = (['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const).filter(
+    (k) => Boolean((utm[k] || '').trim())
+  ).length;
+
+  const applyPreset = (source: string, medium: string) => {
+    setUtm((prev) => ({ ...prev, utm_source: source, utm_medium: medium }));
+    setUtmOpen(true);
+  };
+
   return (
-    <Input 
-      label={t("studio.forms.url.label")} 
-      type="url" 
-      placeholder={t("studio.forms.url.placeholder")} 
-      value={settings.contentData} 
-      onChange={(e: any) => updateSettings({ contentData: e.target.value })} 
-    />
+    <div className="space-y-3">
+      <Input
+        label={t("studio.forms.url.label")}
+        type="url"
+        placeholder={t("studio.forms.url.placeholder")}
+        value={rawUrl}
+        onChange={(e: any) => setRawUrl(e.target.value)}
+      />
+
+      <div className="rounded-lg border border-outline-variant bg-surface-container-low/50 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setUtmOpen((v) => !v)}
+          className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <span>{t("studio.forms.url.utmToggle", {}, "UTM Campaign Builder")}</span>
+            {activeCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-mono text-[10px]">
+                {t("studio.forms.url.utmActiveCount", { count: activeCount }, `${activeCount} active`)}
+              </span>
+            )}
+          </span>
+          <span className="text-on-surface-variant">{utmOpen ? "−" : "+"}</span>
+        </button>
+
+        {utmOpen && (
+          <div className="p-3.5 pt-2 border-t border-outline-variant space-y-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-on-surface-variant mr-1">
+                {t("studio.forms.url.utmPresetsLabel", {}, "Presets:")}
+              </span>
+              {[
+                { key: "presetFlyer", src: "flyer", med: "print_qr" },
+                { key: "presetPackaging", src: "packaging", med: "product_box" },
+                { key: "presetMenu", src: "table_menu", med: "hospitality_qr" },
+                { key: "presetEvent", src: "event_badge", med: "offline_qr" },
+              ].map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => applyPreset(p.src, p.med)}
+                  className="px-2 py-1 text-[11px] font-medium rounded border border-outline-variant bg-surface-container-lowest hover:border-primary text-on-surface transition-colors cursor-pointer"
+                >
+                  {t(`studio.forms.url.${p.key}`)}
+                </button>
+              ))}
+              {activeCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setUtm({ utm_source: '', utm_medium: '', utm_campaign: '', utm_term: '', utm_content: '' })
+                  }
+                  className="ml-auto text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  {t("studio.forms.url.utmClear", {}, "Clear UTM")}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <Input
+                label={t("studio.forms.url.utmSource", {}, "Source (utm_source)")}
+                placeholder={t("studio.forms.url.utmSourcePlaceholder", {}, "flyer, packaging, newsletter")}
+                value={utm.utm_source || ''}
+                onChange={(e: any) => setUtm((prev) => ({ ...prev, utm_source: e.target.value }))}
+              />
+              <Input
+                label={t("studio.forms.url.utmMedium", {}, "Medium (utm_medium)")}
+                placeholder={t("studio.forms.url.utmMediumPlaceholder", {}, "print_qr, qr_code")}
+                value={utm.utm_medium || ''}
+                onChange={(e: any) => setUtm((prev) => ({ ...prev, utm_medium: e.target.value }))}
+              />
+              <Input
+                label={t("studio.forms.url.utmCampaign", {}, "Campaign (utm_campaign)")}
+                placeholder={t("studio.forms.url.utmCampaignPlaceholder", {}, "spring_launch_2026")}
+                value={utm.utm_campaign || ''}
+                onChange={(e: any) => setUtm((prev) => ({ ...prev, utm_campaign: e.target.value }))}
+              />
+              <Input
+                label={t("studio.forms.url.utmContent", {}, "Content (utm_content)")}
+                placeholder="cta_banner"
+                value={utm.utm_content || ''}
+                onChange={(e: any) => setUtm((prev) => ({ ...prev, utm_content: e.target.value }))}
+              />
+            </div>
+
+            <Input
+              label={t("studio.forms.url.utmTerm", {}, "Term (utm_term)")}
+              placeholder="optional_keyword"
+              value={utm.utm_term || ''}
+              onChange={(e: any) => setUtm((prev) => ({ ...prev, utm_term: e.target.value }))}
+            />
+
+            {activeCount > 0 && settings.contentData && (
+              <div className="p-2.5 rounded-lg bg-surface-container border border-outline-variant text-xs break-all">
+                <span className="font-semibold text-on-surface mr-1.5">
+                  {t("studio.forms.url.utmPreviewLabel", {}, "Encoded URL:")}
+                </span>
+                <span className="font-mono text-primary">{settings.contentData}</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 
@@ -211,20 +351,39 @@ export const VCardForm = () => {
   const { settings, updateSettings } = useQRStore();
   const parseVcard = (str: string) => {
     const getField = (prefix: string) => {
-      const match = str.match(new RegExp(`^${prefix}:(.*)$`, 'mi'));
+      const match = str.match(new RegExp(`^${prefix}(?:;[^:]*)?:([^\\r\\n]*)$`, 'mi'));
       return match ? match[1].trim() : '';
     };
-    const n = getField('N').split(';');
+    const nParts = splitUnescaped(getField('N'), ';').map(unescapeVCardField);
+    const adrParts = splitUnescaped(getField('ADR'), ';').map(unescapeVCardField).filter(Boolean);
     return {
-      fName: n[1] || '', lName: n[0] || '', phone: getField('TEL'),
-      email: getField('EMAIL'), org: getField('ORG'), title: getField('TITLE'),
-      url: getField('URL'), adr: getField('ADR').replace(/;/g, ' ').trim()
+      fName: nParts[1] || '',
+      lName: nParts[0] || '',
+      phone: unescapeVCardField(getField('TEL')),
+      email: unescapeVCardField(getField('EMAIL')),
+      org: unescapeVCardField(getField('ORG')),
+      title: unescapeVCardField(getField('TITLE')),
+      url: getField('URL'),
+      adr: adrParts.join(' ').trim(),
     };
   };
   const [data, setData] = useState(parseVcard(settings.contentData));
   
   useEffect(() => {
-    const vcard = `BEGIN:VCARD\nVERSION:3.0\nN:${data.lName};${data.fName};;;\nFN:${data.fName} ${data.lName}\nORG:${data.org}\nTITLE:${data.title}\nTEL:${data.phone}\nEMAIL:${data.email}\nURL:${data.url}\nADR:;;${data.adr};;;;\nEND:VCARD`;
+    const fn = `${data.fName} ${data.lName}`.trim();
+    const vcard = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `N:${escapeVCardField(data.lName)};${escapeVCardField(data.fName)};;;`,
+      `FN:${escapeVCardField(fn)}`,
+      `ORG:${escapeVCardField(data.org)}`,
+      `TITLE:${escapeVCardField(data.title)}`,
+      `TEL:${escapeVCardField(data.phone)}`,
+      `EMAIL:${escapeVCardField(data.email)}`,
+      `URL:${data.url}`,
+      `ADR:;;${escapeVCardField(data.adr)};;;;`,
+      'END:VCARD',
+    ].join('\n');
     updateSettings({ contentData: vcard });
   }, [data]);
 
@@ -251,19 +410,10 @@ export const VCardForm = () => {
 export const WifiForm = () => {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
-  const parseWifi = (str: string) => {
-    const getField = (prefix: string) => {
-      const match = str.match(new RegExp(`${prefix}:([^;]+)`));
-      return match ? match[1] : '';
-    };
-    return {
-      ssid: getField('S'), pass: getField('P'), type: getField('T') || 'WPA', hidden: getField('H') === 'true'
-    };
-  };
-  const [data, setData] = useState(parseWifi(settings.contentData));
+  const [data, setData] = useState(() => parseWifiPayload(settings.contentData));
   
   useEffect(() => {
-    updateSettings({ contentData: `WIFI:T:${data.type};S:${data.ssid};P:${data.pass};H:${data.hidden};;` });
+    updateSettings({ contentData: buildWifiPayload(data) });
   }, [data]);
 
   const set = (k: keyof typeof data, v: any) => setData(p => ({ ...p, [k]: v }));
@@ -319,10 +469,10 @@ export const LocationForm = () => {
           setLoading(false);
         },
         (error) => {
-          let msg = 'Could not get location.';
-          if (error.code === 1) msg = 'Location permission denied.';
-          else if (error.code === 2) msg = 'Location unavailable.';
-          else if (error.code === 3) msg = 'Location request timed out.';
+          let msg = t("studio.forms.location.errGeneric");
+          if (error.code === 1) msg = t("studio.forms.location.errDenied");
+          else if (error.code === 2) msg = t("studio.forms.location.errUnavailable");
+          else if (error.code === 3) msg = t("studio.forms.location.errTimeout");
           
           setError(msg);
           setLoading(false);
@@ -330,7 +480,7 @@ export const LocationForm = () => {
         { timeout: 10000, maximumAge: 60000 }
       );
     } else {
-      setError('Geolocation is not supported by this browser.');
+      setError(t("studio.forms.location.errUnsupported"));
     }
   };
   
@@ -341,11 +491,12 @@ export const LocationForm = () => {
         <Input label={t("studio.forms.location.lngLabel")} placeholder={t("studio.forms.location.lngPlaceholder")} value={lng} onChange={(e: any) => setLng(e.target.value)} />
       </div>
       <button 
+        type="button"
         onClick={getLocation} 
         disabled={loading}
-        className="w-full py-2.5 px-4 bg-primary/10 text-primary border border-primary/20 rounded-lg text-sm font-semibold hover:bg-primary/20 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full py-2.5 px-4 bg-surface-container-low hover:bg-surface-container active:bg-surface-container-high text-on-surface border border-outline-variant rounded-md text-sm font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
       >
-        {loading ? 'Getting location...' : t("studio.forms.location.searchLabel")}
+        {loading ? t("studio.forms.location.gettingLocation") : t("studio.forms.location.useMyLocation")}
       </button>
       {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
     </div>
@@ -355,29 +506,10 @@ export const LocationForm = () => {
 export const EventForm = () => {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
-  const parseEvent = (str: string) => {
-    const getField = (prefix: string) => {
-      const match = str.match(new RegExp(`^${prefix}:(.*)$`, 'mi'));
-      return match ? match[1].trim() : '';
-    };
-    const formatOut = (val: string) => {
-      if(!val || val.length !== 16) return '';
-      return `${val.substring(0,4)}-${val.substring(4,6)}-${val.substring(6,8)}T${val.substring(9,11)}:${val.substring(11,13)}`;
-    };
-    return {
-      title: getField('SUMMARY'), loc: getField('LOCATION'),
-      start: formatOut(getField('DTSTART')), end: formatOut(getField('DTEND'))
-    };
-  };
-  const [data, setData] = useState(parseEvent(settings.contentData));
+  const [data, setData] = useState(() => parseEventIcal(settings.contentData));
 
   useEffect(() => {
-    const formatIn = (val: string) => {
-      if(!val) return '';
-      return val.replace(/[-:]/g, '') + '00Z';
-    };
-    const ics = `BEGIN:VEVENT\nSUMMARY:${data.title}\nLOCATION:${data.loc}\nDTSTART:${formatIn(data.start)}\nDTEND:${formatIn(data.end)}\nEND:VEVENT`;
-    updateSettings({ contentData: ics });
+    updateSettings({ contentData: buildEventIcal(data) });
   }, [data]);
 
   const set = (k: keyof typeof data, v: string) => setData(p => ({ ...p, [k]: v }));
@@ -390,6 +522,7 @@ export const EventForm = () => {
         <Input label={t("studio.forms.event.startDate")} type="datetime-local" value={data.start} onChange={(e: any) => set('start', e.target.value)} />
         <Input label={t("studio.forms.event.endDate")} type="datetime-local" value={data.end} onChange={(e: any) => set('end', e.target.value)} />
       </div>
+      <Textarea label={t("studio.forms.event.description")} placeholder="Agenda, dress code, or notes..." value={data.desc} onChange={(e: any) => set('desc', e.target.value)} />
     </div>
   );
 };
@@ -427,20 +560,38 @@ export const UpiForm = () => {
 export const CryptoForm = () => {
   const { t } = useTranslation();
   const { settings, updateSettings } = useQRStore();
-  const parseCrypto = (str: string) => {
-    const match = str.match(/^([^:]+):([^?]+)\??(.*)$/);
-    if (!match) return { coin: 'bitcoin', addr: '', amount: '' };
+  const parseCrypto = (str: string): { coin: string; network: UsdtNetwork; addr: string; amount: string } => {
+    const trimmed = String(str ?? "").trim();
+    const detectedUsdtNet = detectUsdtNetworkFromAddress(trimmed);
+    if (detectedUsdtNet) {
+      return { coin: 'usdt', network: detectedUsdtNet, addr: trimmed, amount: '' };
+    }
+    const match = trimmed.match(/^(bitcoin|ethereum|litecoin):([^?]+)\??(.*)$/i);
+    if (!match) return { coin: 'bitcoin', network: 'TRC-20', addr: '', amount: '' };
     const params = new URLSearchParams(match[3] || '');
-    return { coin: match[1], addr: match[2], amount: params.get('amount') || '' };
+    return { coin: match[1].toLowerCase(), network: 'TRC-20', addr: match[2], amount: params.get('amount') || '' };
   };
-  const [data, setData] = useState(parseCrypto(settings.contentData));
+  const [data, setData] = useState(() => parseCrypto(settings.contentData));
 
   useEffect(() => {
+    if (data.coin === 'usdt') {
+      updateSettings({ contentData: data.addr.trim() });
+      return;
+    }
     const q = data.amount ? `?amount=${data.amount}` : '';
     updateSettings({ contentData: `${data.coin}:${data.addr}${q}` });
   }, [data]);
 
-  const set = (k: keyof typeof data, v: string) => setData(p => ({ ...p, [k]: v }));
+  const set = (k: keyof typeof data, v: any) => setData(p => ({ ...p, [k]: v }));
+  const isUsdt = data.coin === 'usdt';
+  const showUsdtInvalid = isUsdt && data.addr.trim().length > 0 && !validateUsdtAddress(data.addr, data.network);
+  const addrPlaceholder = isUsdt
+    ? (data.network === 'ERC-20'
+        ? '0x71C7656EC7ab88b098defB751B7401B5f6d8976F'
+        : data.network === 'Solana'
+          ? '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
+          : 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t')
+    : '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
 
   return (
     <div className="space-y-3">
@@ -448,9 +599,26 @@ export const CryptoForm = () => {
         <option value="bitcoin">Bitcoin (BTC)</option>
         <option value="ethereum">Ethereum (ETH)</option>
         <option value="litecoin">Litecoin (LTC)</option>
+        <option value="usdt">Tether (USDT)</option>
       </Select>
-      <Input label={t("studio.forms.crypto.addressLabel")} placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" value={data.addr} onChange={(e: any) => set('addr', e.target.value)} />
-      <Input label={t("studio.forms.crypto.amountLabel")} type="number" step="0.00000001" placeholder="0.05" value={data.amount} onChange={(e: any) => set('amount', e.target.value)} />
+      {isUsdt && (
+        <Select label={t("studio.forms.crypto.networkLabel", {}, "USDT Network")} value={data.network} onChange={(e: any) => set('network', e.target.value as UsdtNetwork)}>
+          <option value="TRC-20">TRC-20 (Tron — T...)</option>
+          <option value="ERC-20">ERC-20 (Ethereum — 0x...)</option>
+          <option value="Solana">Solana (SPL — Base58)</option>
+        </Select>
+      )}
+      <Input label={t("studio.forms.crypto.addressLabel")} placeholder={addrPlaceholder} value={data.addr} onChange={(e: any) => set('addr', e.target.value)} />
+      {isUsdt && (
+        <p className={`text-[11px] font-medium leading-snug ${showUsdtInvalid ? 'text-error' : 'text-on-surface-variant'}`}>
+          {showUsdtInvalid
+            ? t("studio.forms.crypto.usdtInvalidAddr", { network: data.network }, `Address does not match standard ${data.network} wallet format.`)
+            : t("studio.forms.crypto.usdtPlainNote", { network: data.network }, `Encodes plain ${data.network} wallet address only for safe cross-wallet scanning.`)}
+        </p>
+      )}
+      {!isUsdt && (
+        <Input label={t("studio.forms.crypto.amountLabel")} type="number" step="0.00000001" placeholder="0.05" value={data.amount} onChange={(e: any) => set('amount', e.target.value)} />
+      )}
     </div>
   );
 };
@@ -613,6 +781,333 @@ export const GoogleReviewForm = () => {
             {t("studio.forms.googleReview.resolvedLabel", {}, "Target URL:")}
           </span>
           <span className="font-mono text-primary">{resolvedUrl}</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const SepaForm = () => {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useQRStore();
+  const [beneficiaryName, setBeneficiaryName] = useState("");
+  const [iban, setIban] = useState("");
+  const [bic, setBic] = useState("");
+  const [amountEur, setAmountEur] = useState("");
+  const [purposeCode, setPurposeCode] = useState("");
+  const [structuredRef, setStructuredRef] = useState("");
+  const [remittanceText, setRemittanceText] = useState("");
+
+  const result = buildEpcSepaPayload({
+    beneficiaryName,
+    iban,
+    bic,
+    amountEur,
+    purposeCode,
+    structuredRef,
+    remittanceText,
+  });
+
+  const hasAnyInput = Boolean(
+    beneficiaryName.trim() ||
+      iban.trim() ||
+      bic.trim() ||
+      amountEur.trim() ||
+      purposeCode.trim() ||
+      structuredRef.trim() ||
+      remittanceText.trim()
+  );
+
+  useEffect(() => {
+    const next = result.valid ? result.payload : "";
+    if (next !== settings.contentData) {
+      updateSettings({ contentData: next });
+    }
+  }, [result.valid, result.payload]);
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Input
+          label={t("studio.forms.sepa.recipientLabel", {}, "Beneficiary Name")}
+          placeholder={t("studio.forms.sepa.recipientPlaceholder", {}, "ACME GmbH")}
+          maxLength={70}
+          value={beneficiaryName}
+          onChange={(e: any) => setBeneficiaryName(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.sepa.ibanLabel", {}, "IBAN")}
+          placeholder={t("studio.forms.sepa.ibanPlaceholder", {}, "DE89 3704 0044 0532 0130 00")}
+          value={iban}
+          onChange={(e: any) => setIban(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Input
+          label={t("studio.forms.sepa.amountLabel", {}, "Amount EUR (Optional)")}
+          placeholder={t("studio.forms.sepa.amountPlaceholder", {}, "42.50")}
+          value={amountEur}
+          onChange={(e: any) => setAmountEur(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.sepa.bicLabel", {}, "BIC (Optional)")}
+          placeholder={t("studio.forms.sepa.bicPlaceholder", {}, "COBADEFFXXX")}
+          maxLength={11}
+          value={bic}
+          onChange={(e: any) => setBic(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.sepa.purposeLabel", {}, "Purpose Code (Optional)")}
+          placeholder={t("studio.forms.sepa.purposePlaceholder", {}, "GDDS")}
+          maxLength={4}
+          value={purposeCode}
+          onChange={(e: any) => setPurposeCode(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Input
+          label={t("studio.forms.sepa.refLabel", {}, "Structured Reference (Optional)")}
+          placeholder={t("studio.forms.sepa.refPlaceholder", {}, "RF18539007547034")}
+          maxLength={35}
+          value={structuredRef}
+          onChange={(e: any) => setStructuredRef(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.sepa.remittanceLabel", {}, "Remittance Text (Optional)")}
+          placeholder={t("studio.forms.sepa.remittancePlaceholder", {}, "Invoice 2026-104")}
+          maxLength={140}
+          value={remittanceText}
+          onChange={(e: any) => setRemittanceText(e.target.value)}
+        />
+      </div>
+
+      {hasAnyInput && result.errorKey && (
+        <p className="text-xs font-medium text-red-600 dark:text-red-400" role="alert">
+          {t(`studio.forms.sepa.errors.${result.errorKey}`, { bytes: result.byteLength })}
+        </p>
+      )}
+
+      {result.valid && (
+        <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant bg-surface-container px-2.5 py-1.5 rounded border border-outline-variant">
+          <span>BCD v002 · SCT</span>
+          <span>{t("studio.forms.sepa.byteCount", { bytes: result.byteLength }, `${result.byteLength} / 331 B`)}</span>
+        </div>
+      )}
+
+      {settings.error_correction === "L" && (
+        <p className="text-xs text-amber-600 dark:text-amber-400">
+          {t("studio.forms.sepa.eccHint", {}, "EPC069-12 recommends Error Correction Level M (15%) or higher.")}
+        </p>
+      )}
+    </div>
+  );
+};
+
+export const PixForm = () => {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useQRStore();
+  const [keyKind, setKeyKind] = useState<PixKeyKind>("auto");
+  const [pixKey, setPixKey] = useState("");
+  const [merchantName, setMerchantName] = useState("");
+  const [merchantCity, setMerchantCity] = useState("");
+  const [amountBrl, setAmountBrl] = useState("");
+  const [txid, setTxid] = useState("");
+  const [description, setDescription] = useState("");
+
+  const result = buildPixEmvCoPayload({
+    pixKey,
+    keyKind,
+    merchantName,
+    merchantCity,
+    amountBrl,
+    txid,
+    description,
+  });
+
+  const hasAnyInput = Boolean(
+    pixKey.trim() ||
+      merchantName.trim() ||
+      merchantCity.trim() ||
+      amountBrl.trim() ||
+      txid.trim() ||
+      description.trim()
+  );
+
+  useEffect(() => {
+    const next = result.valid ? result.payload : "";
+    if (next !== settings.contentData) {
+      updateSettings({ contentData: next });
+    }
+  }, [result.valid, result.payload]);
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Select
+          label={t("studio.forms.pix.keyTypeLabel", {}, "Pix Key Type")}
+          value={keyKind}
+          onChange={(e: any) => setKeyKind(e.target.value as PixKeyKind)}
+        >
+          <option value="auto">{t("studio.forms.pix.keyTypes.auto", {}, "Auto-detect")}</option>
+          <option value="cpf">{t("studio.forms.pix.keyTypes.cpf", {}, "CPF")}</option>
+          <option value="cnpj">{t("studio.forms.pix.keyTypes.cnpj", {}, "CNPJ")}</option>
+          <option value="email">{t("studio.forms.pix.keyTypes.email", {}, "Email")}</option>
+          <option value="phone">{t("studio.forms.pix.keyTypes.phone", {}, "Phone (+55)")}</option>
+          <option value="evp">{t("studio.forms.pix.keyTypes.evp", {}, "Random Key (EVP)")}</option>
+        </Select>
+        <div className="sm:col-span-2">
+          <Input
+            label={t("studio.forms.pix.keyLabel", {}, "Pix Key")}
+            placeholder={t("studio.forms.pix.keyPlaceholder", {}, "Email, +55 phone, CPF, CNPJ, or EVP")}
+            value={pixKey}
+            onChange={(e: any) => setPixKey(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Input
+          label={t("studio.forms.pix.merchantLabel", {}, "Merchant / Recipient Name")}
+          placeholder={t("studio.forms.pix.merchantPlaceholder", {}, "Loja Exemplo")}
+          maxLength={25}
+          value={merchantName}
+          onChange={(e: any) => setMerchantName(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.pix.cityLabel", {}, "City")}
+          placeholder={t("studio.forms.pix.cityPlaceholder", {}, "Sao Paulo")}
+          maxLength={15}
+          value={merchantCity}
+          onChange={(e: any) => setMerchantCity(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Input
+          label={t("studio.forms.pix.amountLabel", {}, "Amount BRL (Optional)")}
+          placeholder={t("studio.forms.pix.amountPlaceholder", {}, "29.90")}
+          value={amountBrl}
+          onChange={(e: any) => setAmountBrl(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.pix.txidLabel", {}, "TXID (Optional)")}
+          placeholder={t("studio.forms.pix.txidPlaceholder", {}, "Pedido01")}
+          maxLength={25}
+          value={txid}
+          onChange={(e: any) => setTxid(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.pix.descLabel", {}, "Note (Optional)")}
+          placeholder={t("studio.forms.pix.descPlaceholder", {}, "Mesa 04")}
+          maxLength={40}
+          value={description}
+          onChange={(e: any) => setDescription(e.target.value)}
+        />
+      </div>
+
+      {hasAnyInput && result.errorKey && (
+        <p className="text-xs font-medium text-red-600 dark:text-red-400" role="alert">
+          {t(`studio.forms.pix.errors.${result.errorKey}`)}
+        </p>
+      )}
+
+      {result.valid && (
+        <div className="p-2.5 rounded-lg bg-surface-container border border-outline-variant text-xs break-all font-mono text-on-surface-variant">
+          {t(
+            "studio.forms.pix.normalizedPreview",
+            { kind: result.detectedKind.toUpperCase(), key: result.normalizedKey },
+            `Static BR Code (${result.detectedKind.toUpperCase()}): ${result.normalizedKey}`
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const Gs1Form = () => {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useQRStore();
+  const [gtin, setGtin] = useState("");
+  const [resolverDomain, setResolverDomain] = useState("https://id.gs1.org");
+  const [lot, setLot] = useState("");
+  const [serial, setSerial] = useState("");
+  const [expiryYymmdd, setExpiryYymmdd] = useState("");
+
+  const result = buildGs1DigitalLinkPayload({
+    gtin,
+    resolverDomain,
+    lot,
+    serial,
+    expiryYymmdd,
+  });
+
+  const hasAnyInput = Boolean(
+    gtin.trim() || lot.trim() || serial.trim() || expiryYymmdd.trim()
+  );
+
+  useEffect(() => {
+    const next = result.valid ? result.payload : "";
+    if (next !== settings.contentData) {
+      updateSettings({ contentData: next });
+    }
+  }, [result.valid, result.payload]);
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Input
+          label={t("studio.forms.gs1.gtinLabel", {}, "GTIN / EAN / UPC (8, 12, 13, or 14 digits)")}
+          placeholder={t("studio.forms.gs1.gtinPlaceholder", {}, "4006381333931")}
+          maxLength={18}
+          value={gtin}
+          onChange={(e: any) => setGtin(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.gs1.domainLabel", {}, "Resolver Domain")}
+          placeholder={t("studio.forms.gs1.domainPlaceholder", {}, "https://id.gs1.org")}
+          value={resolverDomain}
+          onChange={(e: any) => setResolverDomain(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Input
+          label={t("studio.forms.gs1.lotLabel", {}, "Batch / Lot AI (10)")}
+          placeholder={t("studio.forms.gs1.lotPlaceholder", {}, "LOT2026A")}
+          maxLength={20}
+          value={lot}
+          onChange={(e: any) => setLot(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.gs1.serialLabel", {}, "Serial AI (21)")}
+          placeholder={t("studio.forms.gs1.serialPlaceholder", {}, "SN10024")}
+          maxLength={20}
+          value={serial}
+          onChange={(e: any) => setSerial(e.target.value)}
+        />
+        <Input
+          label={t("studio.forms.gs1.expiryLabel", {}, "Expiry YYMMDD (17)")}
+          placeholder={t("studio.forms.gs1.expiryPlaceholder", {}, "271231")}
+          maxLength={6}
+          value={expiryYymmdd}
+          onChange={(e: any) => setExpiryYymmdd(e.target.value)}
+        />
+      </div>
+
+      {hasAnyInput && result.errorKey && (
+        <p className="text-xs font-medium text-red-600 dark:text-red-400" role="alert">
+          {t(`studio.forms.gs1.errors.${result.errorKey}`)}
+        </p>
+      )}
+
+      {result.valid && (
+        <div className="p-2.5 rounded-lg bg-surface-container border border-outline-variant text-xs break-all font-mono text-on-surface-variant">
+          <span className="font-semibold text-on-surface mr-1.5">
+            {t("studio.forms.gs1.previewLabel", { gtin14: result.gtin14 }, `GTIN-14 (${result.gtin14}):`)}
+          </span>
+          <span className="text-primary">{result.payload}</span>
         </div>
       )}
     </div>

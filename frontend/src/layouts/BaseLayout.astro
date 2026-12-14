@@ -120,8 +120,10 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
       <link rel="alternate" type="application/rss+xml" title="GenerateCustomQR Blog (EN)" href="/rss.xml" />
     )}
 
-    <!-- Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://qr-code-generator-6-shry.onrender.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;" />
+    <!-- Development-only CSP Meta Tag (production enforces full HTTP CSP headers in _headers) -->
+    {import.meta.env.DEV && (
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://qr-code-generator-6-shry.onrender.com https://cloudflareinsights.com https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;" />
+    )}
 
     <!-- Favicons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
@@ -147,7 +149,8 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <!-- Core Fonts — Self-Hosted Variable Inter Preload (zero third-party render blocking) -->
+    <!-- Core Fonts — Self-Hosted Display & UI Preload (zero third-party render blocking) -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-latin-wght-normal.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-wght-normal.woff2" crossorigin />
 
     <!-- Speculation Rules API (Moderate prefetch for instant MPA navigation) -->
@@ -174,21 +177,13 @@ if (cleanDescription.length > MAX_META_DESC_LEN) {
   <body>
     <a href={skipTarget} class="skip-link">{skipLabel}</a>
     <slot />
-    <!-- Google Analytics (Deferred to end of body for CRP performance & bfcache restore tracking) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-SW78MHH9B2"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-SW78MHH9B2');
-      window.addEventListener('pageshow', function (event) {
-        if (event.persisted) {
-          gtag('event', 'page_view', {
-            page_location: window.location.href,
-            page_path: window.location.pathname
-          });
-        }
-      });
-    </script>
+    {/* Cookieless Privacy-First Analytics (emitted only when PUBLIC_CF_ANALYTICS_TOKEN is configured) */}
+    {import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN })}
+      ></script>
+    )}
   </body>
 </html>

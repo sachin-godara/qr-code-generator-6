@@ -121,7 +121,7 @@ Data density separates 1D barcodes from 2D QR symbols by more than two orders of
 | Product ID (12 digits) | Perfect fit | Easily fits |
 | Short URL (50 chars) | Too long | Easily fits |
 | WiFi credentials | Impossible | Natively supported |
-| Full contact card ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350)) | Impossible | Up to 300+ characters |
+| Full contact card ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426)) | Impossible | Up to 300+ characters |
 | Calendar event ([RFC 5545 iCal](https://datatracker.ietf.org/doc/html/rfc5545)) | Impossible | Natively supported |
 | Paragraph of text | Too long | Up to 4,296 characters |
 
@@ -145,7 +145,7 @@ Patient wristbands, medication labels, and lab samples use barcodes for quick id
 
 ## When to Use QR Codes
 
-Two-dimensional QR codes excel whenever physical print media must trigger smartphone camera actions without specialized apps. Businesses deploy [ISO/IEC 18004](https://www.iso.org/standard/83389.html) symbols for HTTPS marketing links, contactless menus, WPA2 Wi-Fi credentials, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) contacts, event tickets, and [EMVCo mobile payments](https://www.emvco.com/emv-technologies/qr-codes/) across [iOS](https://support.apple.com/en-us/102680) and [Android](https://support.google.com/camerafromgoogle/answer/12033278).
+Two-dimensional QR codes excel whenever physical print media must trigger smartphone camera actions without specialized apps. Businesses deploy [ISO/IEC 18004](https://www.iso.org/standard/83389.html) symbols for HTTPS marketing links, contactless menus, WPA2 Wi-Fi credentials, [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) contacts, event tickets, and [EMVCo mobile payments](https://www.emvco.com/emv-technologies/qr-codes/) across [iOS](https://support.apple.com/en-us/102680) and [Android](https://support.google.com/camerafromgoogle/answer/12033278).
 
 ### Marketing & Advertising
 QR codes on print ads, billboards, packaging, and business cards link to websites, landing pages, and promotions. [Create a URL QR code →](/url-qr-code-generator/)

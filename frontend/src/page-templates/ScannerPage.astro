@@ -32,6 +32,8 @@ const scannerMatrix: Record<Locale, {
   colSpec: string;
   colUse: string;
   rows: Array<{ format: string; spec: string; use: string }>;
+  fileFormatsLabel: string;
+  fileFormatsSpec: string;
   linksIntro: string;
   linkGen: string;
   linkScanGuide: string;
@@ -45,9 +47,10 @@ const scannerMatrix: Record<Locale, {
     rows: [
       { format: "QR Code (Standard & Micro)", spec: "ISO/IEC 18004 (Levels L/M/Q/H)", use: "Website URLs, Wi-Fi auto-join, vCard 3.0/4.0 contacts, iCalendar, Crypto, UPI" },
       { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Retail 1D Linear", use: "Supermarket product labels, packaging GTIN lookup, books & consumer goods" },
-      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Shipping cartons, logistics manifests, warehouse SKUs & clinical wristbands" },
-      { format: "Screenshots & Document Uploads", spec: "PNG, JPG, WebP, SVG & Multi-Page PDF", use: "Zero-server WebAssembly local decoding with region crop and contrast recovery" }
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Shipping cartons, logistics manifests, warehouse SKUs & clinical wristbands" }
     ],
+    fileFormatsLabel: "Supported Input Containers:",
+    fileFormatsSpec: "PNG, JPG, WebP, SVG & Multi-Page PDF (with region crop & contrast recovery)",
     linksIntro: "Related tools and verification guides:",
     linkGen: "Create a Custom Vector QR Code",
     linkScanGuide: "How to Scan QR Codes Safely",
@@ -61,9 +64,10 @@ const scannerMatrix: Record<Locale, {
     rows: [
       { format: "Código QR (Estándar y Micro)", spec: "ISO/IEC 18004 (Niveles L/M/Q/H)", use: "Enlaces web, redes Wi-Fi, tarjetas vCard, eventos .ics, pagos y texto" },
       { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Comercial 1D", use: "Etiquetas minoristas, ISBN de libros, verificación de productos en tienda" },
-      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Paquetería logística, inventarios de almacén e identificación de envíos" },
-      { format: "Capturas y Documentos", spec: "PNG, JPG, WebP, SVG y PDF Multipágina", use: "Decodificación local por WebAssembly con recorte manual y recuperación de contraste" }
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Paquetería logística, inventarios de almacén e identificación de envíos" }
     ],
+    fileFormatsLabel: "Archivos de entrada compatibles:",
+    fileFormatsSpec: "PNG, JPG, WebP, SVG y PDF multipágina (con recorte manual y recuperación de contraste)",
     linksIntro: "Herramientas y guías de seguridad relacionadas:",
     linkGen: "Crear Código QR Vectorial Gratis",
     linkScanGuide: "Cómo Escanear Códigos QR Paso a Paso",
@@ -77,9 +81,10 @@ const scannerMatrix: Record<Locale, {
     rows: [
       { format: "QR Code (Padrão e Micro)", spec: "ISO/IEC 18004 (Níveis L/M/Q/H)", use: "URLs, acesso Wi-Fi, contatos vCard, eventos .ics, Pix e texto livre" },
       { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Varejo Linear 1D", use: "Códigos de produtos no varejo, embalagens comerciais e códigos ISBN" },
-      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Etiquetas logísticas, rastreamento de encomendas e controle de estoque" },
-      { format: "Prints e Arquivos PDF", spec: "PNG, JPG, WebP, SVG e PDF Multipágina", use: "Leitura local via WebAssembly com recorte de área e correção de contraste" }
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Etiquetas logísticas, rastreamento de encomendas e controle de estoque" }
     ],
+    fileFormatsLabel: "Arquivos de entrada compatíveis:",
+    fileFormatsSpec: "PNG, JPG, WebP, SVG e PDF multipágina (com recorte de área e correção de contraste)",
     linksIntro: "Ferramentas e guias recomendados:",
     linkGen: "Criar QR Code Vetorial Gratuito",
     linkScanGuide: "Como Escanear QR Codes Corretamente",
@@ -93,9 +98,10 @@ const scannerMatrix: Record<Locale, {
     rows: [
       { format: "QR-Code (Standard & Micro)", spec: "ISO/IEC 18004 (Stufen L/M/Q/H)", use: "Weblinks, WLAN-Zugänge, vCard-Kontakte, .ics-Termine, Krypto & Klartext" },
       { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Einzelhandel 1D", use: "Handelsprodukte, Verpackungskennzeichnung, ISBN-Bücher & Kassen-GTINs" },
-      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Versandetiketten, Lagerverwaltung, Logistikpakete & Industrieeinheiten" },
-      { format: "Screenshots & Dokumente", spec: "PNG, JPG, WebP, SVG & mehrseitiges PDF", use: "Lokale WebAssembly-Decodierung mit Zuschnitt & Kontrastoptimierung" }
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Versandetiketten, Lagerverwaltung, Logistikpakete & Industrieeinheiten" }
     ],
+    fileFormatsLabel: "Unterstützte Eingabeformate:",
+    fileFormatsSpec: "PNG, JPG, WebP, SVG & mehrseitiges PDF (mit Bereichszuschnitt & Kontrastoptimierung)",
     linksIntro: "Weiterführende Werkzeuge und Sicherheitsleitfäden:",
     linkGen: "Individuellen Vektor-QR-Code erstellen",
     linkScanGuide: "Anleitung: QR-Codes sicher scannen",
@@ -109,9 +115,10 @@ const scannerMatrix: Record<Locale, {
     rows: [
       { format: "QR Kod (Standart ve Mikro)", spec: "ISO/IEC 18004 (L/M/Q/H Seviyeleri)", use: "Web bağlantıları, Wi-Fi ağı paylaşımı, vCard kişiler, .ics takvim ve düz metin" },
       { format: "EAN-13 / EAN-8 / UPC-A / UPC-E", spec: "GS1 Perakende 1D Çizgili", use: "Perakende ürün etiketleri, GTIN sorgulama, kitap ISBN ve ambalaj doğrulama" },
-      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Kargo kolileri, depo envanter barkodları, lojistik etiketler ve klinik takip" },
-      { format: "Ekran Görüntüsü ve Belgeler", spec: "PNG, JPG, WebP, SVG ve Çok Sayfalı PDF", use: "WebAssembly ile bölge kırpma ve kontrast iyileştirmeli yerel çözümleme" }
+      { format: "Code 128 / DataMatrix / Aztec / ITF", spec: "ISO/IEC 15417 / 16022 / 24778", use: "Kargo kolileri, depo envanter barkodları, lojistik etiketler ve klinik takip" }
     ],
+    fileFormatsLabel: "Desteklenen Giriş Dosyaları:",
+    fileFormatsSpec: "PNG, JPG, WebP, SVG ve Çok Sayfalı PDF (bölge kırpma ve kontrast iyileştirme ile)",
     linksIntro: "İlgili araçlar ve güvenlik rehberleri:",
     linkGen: "Ücretsiz Vektörel QR Kod Oluşturun",
     linkScanGuide: "QR Kod Nasıl Taranır Rehberi",
@@ -139,17 +146,12 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
     <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-6">
       <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-6">
         <div class="max-w-2xl">
-          <h1 class="text-[28px] sm:text-[34px] font-extrabold text-on-surface tracking-tight leading-tight text-balance">
+          <h1 class="font-display text-[28px] sm:text-[34px] font-bold text-on-surface tracking-tight leading-tight text-balance">
             {t(locale, 'scanner.pageTitle')}
           </h1>
           <p class="mt-1.5 text-[14px] sm:text-[15px] text-on-surface-variant leading-relaxed text-pretty">
             {t(locale, 'scanner.pageSubtitle')}
           </p>
-        </div>
-
-        <div class="inline-flex items-center gap-2 self-start md:self-auto md:pb-1">
-          <span aria-hidden="true" class="h-2 w-2 rounded-full bg-on-surface shrink-0"></span>
-          <span class="font-mono text-[12px] text-on-surface-variant">{t(locale, 'scanner.heroTrustShort')}</span>
         </div>
       </div>
 
@@ -191,10 +193,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
     <!-- 3. SUPPORTED BARCODES & PAYLOAD SCHEMAS -->
     <section class="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <div class="max-w-2xl">
-        <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface">
-          {t(locale, 'scanner.eyebrowSpecs')}
-        </p>
-        <h2 class="mt-2 text-2xl sm:text-[28px] font-bold text-on-surface tracking-tight">
+        <h2 class="font-display text-2xl sm:text-[28px] font-bold text-on-surface tracking-tight">
           {sm.heading}
         </h2>
         <p class="mt-2 text-[14px] sm:text-[14.5px] leading-relaxed text-on-surface-variant">
@@ -202,7 +201,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
         </p>
       </div>
 
-      <div class="mt-7 overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+      <div class="mt-7 overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
         <table class="w-full min-w-[680px] text-left border-collapse text-[13.5px]">
           <thead>
             <tr class="bg-surface-bright border-b border-outline-variant text-on-surface">
@@ -221,11 +220,15 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
             ))}
           </tbody>
         </table>
+        <div class="border-t border-outline-variant bg-surface-bright px-5 py-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+          <span class="font-medium text-on-surface">{sm.fileFormatsLabel}</span>
+          <span class="font-mono text-[12px] text-on-surface-variant">{sm.fileFormatsSpec}</span>
+        </div>
       </div>
 
       <!-- 3-Column Editorial Quick-Link Strip -->
       <div class="mt-8 grid grid-cols-1 gap-6 border-t border-outline-variant pt-7 md:grid-cols-3 md:gap-8">
-        <a href={getLocalizedUrl(locale, '/free-qr-code-generator')} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm">
+        <a href={getLocalizedUrl(locale, '/free-qr-code-generator')} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm">
           <div class="flex items-center justify-between gap-2 text-[15px] font-semibold text-on-surface">
             <span>{sm.linkGen}</span>
             <span aria-hidden="true" class="text-on-surface-variant transition-transform group-hover:translate-x-0.5 group-hover:text-on-surface">→</span>
@@ -234,7 +237,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
             {t(locale, 'scanner.linkGenDesc')}
           </p>
         </a>
-        <a href={getLocalizedUrl(locale, '/blog/how-to-scan-a-qr-code')} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm">
+        <a href={getLocalizedUrl(locale, '/blog/how-to-scan-a-qr-code')} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm">
           <div class="flex items-center justify-between gap-2 text-[15px] font-semibold text-on-surface">
             <span>{sm.linkScanGuide}</span>
             <span aria-hidden="true" class="text-on-surface-variant transition-transform group-hover:translate-x-0.5 group-hover:text-on-surface">→</span>
@@ -243,7 +246,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
             {t(locale, 'scanner.linkScanGuideDesc')}
           </p>
         </a>
-        <a href={getLocalizedUrl(locale, '/blog/what-is-quishing-qr-code-phishing')} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm">
+        <a href={getLocalizedUrl(locale, '/blog/what-is-quishing-qr-code-phishing')} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm">
           <div class="flex items-center justify-between gap-2 text-[15px] font-semibold text-on-surface">
             <span>{sm.linkSecurityGuide}</span>
             <span aria-hidden="true" class="text-on-surface-variant transition-transform group-hover:translate-x-0.5 group-hover:text-on-surface">→</span>
@@ -259,10 +262,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
     <section class="max-w-[1200px] mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 gap-10 border-t border-outline-variant py-12 sm:py-14 lg:grid-cols-12">
         <div class="lg:col-span-4">
-          <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface">
-            {t(locale, 'scanner.eyebrowGuide')}
-          </p>
-          <h2 class="mt-2 text-2xl sm:text-[28px] font-bold text-on-surface tracking-tight">
+          <h2 class="font-display text-2xl sm:text-[28px] font-bold text-on-surface tracking-tight">
             {t(locale, 'scanner.guideTitle')}
           </h2>
           <p class="mt-2.5 text-[14px] leading-relaxed text-on-surface-variant">
@@ -322,10 +322,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
       <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pb-16">
         <div class="border-t border-outline-variant pt-12 sm:pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5">
-            <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-on-surface">
-              {t(locale, 'scanner.eyebrowSupport')}
-            </p>
-            <h2 class="text-2xl sm:text-[28px] font-bold text-on-surface tracking-tight text-balance">
+            <h2 class="font-display text-2xl sm:text-[28px] font-bold text-on-surface tracking-tight text-balance">
               {t(locale, 'landing.faqHeading')}
             </h2>
             <p class="text-[14px] text-on-surface-variant leading-relaxed">
@@ -344,7 +341,7 @@ const sm = scannerMatrix[locale] || scannerMatrix.en;
             <div class="border-t border-b border-outline-variant divide-y divide-outline-variant">
               {faqs.map((faq: { q: string; a: string }) => (
                 <details class="group py-4">
-                  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm">
+                  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm">
                     <span class="text-sm sm:text-[15px] font-semibold text-on-surface">{faq.q}</span>
                     <AstroIcon
                       name="chevron-down"

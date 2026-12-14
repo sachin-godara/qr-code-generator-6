@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { EYE_FRAME_STYLES, getVisibleEyeStyles } from '@/data/options';
+import { DOT_STYLES, EYE_FRAME_STYLES, EYEBALL_STYLES, getVisibleEyeStyles } from '@/data/options';
 import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
 import { DOT_DRAWER_REGISTRY } from '@/engines/clientQR/drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from '@/engines/clientQR/eyeRegistry';
@@ -172,9 +172,12 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     expect(result.canvas.width).toBeLessThan(1024);
   });
 
-  it('renders all 38 dot patterns cleanly without error', () => {
+  it('renders all active dot patterns cleanly without error', () => {
     const dotKeys = Object.keys(DOT_DRAWER_REGISTRY);
-    expect(dotKeys.length).toBe(38);
+    expect(dotKeys.length).toBeGreaterThanOrEqual(DOT_STYLES.length);
+    for (const dotStyle of DOT_STYLES) {
+      expect(typeof DOT_DRAWER_REGISTRY[dotStyle]).toBe('function');
+    }
 
     for (const dotStyle of dotKeys) {
       const config = getBaseConfig({ dotStyle, targetSize: 256 });
@@ -182,11 +185,17 @@ describe('Client QR Canvas Engine - Native High-Res & Aspect Ratio', () => {
     }
   });
 
-  it('renders all 29 eye frames and 34 eyeballs cleanly without error', () => {
+  it('renders all active eye frames and eyeballs cleanly without error', () => {
     const frameKeys = Object.keys(EYE_FRAME_REGISTRY);
     const ballKeys = Object.keys(EYEBALL_REGISTRY);
-    expect(frameKeys.length).toBe(65);
-    expect(ballKeys.length).toBe(34);
+    expect(frameKeys.length).toBeGreaterThanOrEqual(EYE_FRAME_STYLES.length);
+    expect(ballKeys.length).toBeGreaterThanOrEqual(EYEBALL_STYLES.length);
+    for (const eyeFrameStyle of EYE_FRAME_STYLES) {
+      expect(typeof EYE_FRAME_REGISTRY[eyeFrameStyle]).toBe('function');
+    }
+    for (const eyeballStyle of EYEBALL_STYLES) {
+      expect(typeof EYEBALL_REGISTRY[eyeballStyle]).toBe('function');
+    }
 
     for (const eyeFrameStyle of frameKeys) {
       const config = getBaseConfig({ eyeFrameStyle, targetSize: 256 });

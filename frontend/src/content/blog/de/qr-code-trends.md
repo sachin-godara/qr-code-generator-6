@@ -59,7 +59,7 @@ Klassische Schwarz-Weiß-Codes wirken veraltet. 2026 erwarten Kunden gebrandete 
 - **Zentrales Logo**: Sofortige Markenwahrnehmung geschützt durch Reed-Solomon-Redundanz
 - **Rahmen mit Handlungsaufforderung**: "Speisekarte scannen", "App laden"
 
-Tools wie [GenerateCustomQR](/de/) bieten 47 Punkt-Muster, 38 Augen-Rahmen, 57 CTA-Textrahmen, volle Farbfreiheit und präzisen [W3C SVG 2](https://www.w3.org/TR/SVG2/) Vektorexport — 100% kostenlos.
+Tools wie [GenerateCustomQR](/de/) bieten 49 Punkt-Muster, 63 Augen-Rahmen, 57 CTA-Textrahmen, volle Farbfreiheit und präzisen [W3C SVG 2](https://www.w3.org/TR/SVG2/) Vektorexport — 100% kostenlos.
 
 ### 3. Standardisierte QR-Code-Zahlungen weltweit
 
@@ -113,7 +113,7 @@ Für die meisten Unternehmen sind statische Codes die verlässlichste Wahl: kost
 
 ## Branchenspezifische Trends
 
-Unternehmenslösungen in Gesundheit, Bildung, Immobilien und Fertigung stützen sich auf [ISO/IEC 18004](https://www.iso.org/standard/83389.html), um bis zu 2.953 binäre Bytes pro Version-40-Symbol zuverlässig zu speichern. Organisationen verankern strukturierte Web-URLs, digitale [RFC-6350-vCard-4.0](https://datatracker.ietf.org/doc/html/rfc6350)-Visitenkarten und eindeutige Chargennummern direkt auf Verpackungen, Verkaufsschildern, Lehrmaterialien und klinischen Dokumenten.
+Unternehmenslösungen in Gesundheit, Bildung, Immobilien und Fertigung stützen sich auf [ISO/IEC 18004](https://www.iso.org/standard/83389.html), um bis zu 2.953 binäre Bytes pro Version-40-Symbol zuverlässig zu speichern. Organisationen verankern strukturierte Web-URLs, digitale [RFC-2426-vCard-4.0](https://datatracker.ietf.org/doc/html/rfc2426)-Visitenkarten und eindeutige Chargennummern direkt auf Verpackungen, Verkaufsschildern, Lehrmaterialien und klinischen Dokumenten.
 
 ### Gesundheitswesen
 - Patientenregistrierung per QR-Code in Kliniken
@@ -173,4 +173,4 @@ Zweidimensionale Barcodes fungieren im Jahr 2026 als dauerhafte Handels-, Zahlun
 
 > **W3C-SVG-2-Vektorprinzip:** Der Export von QR-Modulen als auflösungsunabhängige [W3C-SVG-2](https://www.w3.org/TR/SVG2/)-Geometrie sichert gestochen scharfe Modulkanten in jeder Druckgröße vom Mikroetikett bis zum Großplakat.
 
-Tools wie [GenerateCustomQR](/de/) machen professionelles Design für jeden zugänglich — 47 Punkt-Stile, Logo-Integration und Vektorexport gemäß **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)**, 100% kostenlos und frei von Weiterleitungsrisiken laut **[FBI IC3 Sicherheitswarnungen](https://www.ic3.gov/PSA/2022/PSA220118)**.
+Tools wie [GenerateCustomQR](/de/) machen professionelles Design für jeden zugänglich — 49 Punkt-Stile, Logo-Integration und Vektorexport gemäß **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)**, 100% kostenlos und frei von Weiterleitungsrisiken laut **[FBI IC3 Sicherheitswarnungen](https://www.ic3.gov/PSA/2022/PSA220118)**.

@@ -142,10 +142,10 @@ export function ReactLanguageSwitcher({ className = '', pathname }: { className?
         ref={buttonRef}
         type="button"
         {...(supportsPopover ? { popoverTarget: popoverId } : { onClick: () => setIsOpen(!isOpen) })}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-on-surface bg-surface-container-high/60 hover:bg-surface-container-highest border border-outline-variant/50 hover:border-primary/40 transition-all shadow-xs touch-press focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-on-surface bg-surface-container-lowest hover:bg-surface-container-low active:bg-surface-container border border-outline-variant hover:border-outline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
         aria-expanded={isOpen}
         aria-controls={popoverId}
-        aria-label="Change language"
+        aria-label={t('nav.language')}
       >
         <FlagIcon code={currentLocale} />
         <span className="font-bold text-on-surface text-xs tracking-wide">{currentInfo.label}</span>
@@ -162,7 +162,7 @@ export function ReactLanguageSwitcher({ className = '', pathname }: { className?
         ref={popoverRef}
         id={popoverId}
         {...(supportsPopover ? { popover: 'auto' } : {})}
-        className={`${supportsPopover ? 'anchored-dropdown' : `absolute right-0 mt-1.5 ${isOpen ? '' : 'hidden'}`} w-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-xl py-1.5 z-50 popover-enter backdrop-blur-md`}
+        className={`${supportsPopover ? 'anchored-dropdown' : `absolute right-0 mt-1.5 ${isOpen ? '' : 'hidden'}`} w-44 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-[0_8px_24px_rgba(0,0,0,0.08)] py-1.5 z-50 popover-enter`}
       >
         <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant/70 border-b border-outline-variant/30">
           {t('nav.language')}
@@ -181,8 +181,8 @@ export function ReactLanguageSwitcher({ className = '', pathname }: { className?
                   aria-current={isCurrent ? 'true' : undefined}
                   className={`flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
                     isCurrent
-                      ? 'bg-primary/10 text-primary font-bold'
-                      : 'text-on-surface hover:bg-surface-container hover:text-primary'
+                      ? 'bg-surface-container-low text-on-surface font-semibold'
+                      : 'text-on-surface hover:bg-surface-container-low'
                   }`}
                 >
                   <span className="flex items-center gap-2">

@@ -16,8 +16,8 @@ const { size = 'sm', showWordmark = true } = Astro.props;
 const boxClass = size === 'md' ? 'w-8 h-8' : 'w-7 h-7';
 const wordmarkClass =
   size === 'md'
-    ? 'text-lg font-extrabold tracking-tight text-on-surface whitespace-nowrap'
-    : 'text-[15px] font-bold tracking-tight text-on-surface whitespace-nowrap';
+    ? 'font-display text-lg font-bold tracking-tight text-on-surface whitespace-nowrap'
+    : 'font-display text-[15px] font-bold tracking-tight text-on-surface whitespace-nowrap';
 ---
 <span class="inline-flex items-center gap-2.5 shrink-0">
   <span class={`${boxClass} flex-shrink-0 block`}>

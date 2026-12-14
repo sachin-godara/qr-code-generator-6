@@ -61,7 +61,7 @@ Geleneksel satılık tabelaları görünürlüğü yalnızca telefon numarası v
 
 ## Emlak Sektörü İçin 7 Önemli QR Kod Kullanım Alanı
 
-Emlak ofisleri ve bağımsız danışmanlar taranabilir 2D matrisleri yedi ölçülebilir temas noktasında kullanmaktadır: satılık ilan tabelaları, 3D sanal turlar, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) kartvizitleri, dijital açık kapı kayıt formları, mahalle rehberleri, ön dolgulu kredi hesaplayıcıları ve [ISO PDF 32000-2](https://www.iso.org/standard/75839.html) uyumlu indirilebilir ekspertiz belgeleri.
+Emlak ofisleri ve bağımsız danışmanlar taranabilir 2D matrisleri yedi ölçülebilir temas noktasında kullanmaktadır: satılık ilan tabelaları, 3D sanal turlar, [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) kartvizitleri, dijital açık kapı kayıt formları, mahalle rehberleri, ön dolgulu kredi hesaplayıcıları ve [ISO PDF 32000-2](https://www.iso.org/standard/75839.html) uyumlu indirilebilir ekspertiz belgeleri.
 
 ### 1. Mülk İlan Sayfası QR Kodları
 Ayrıntılı ilan sayfasına doğrudan bağlantı verin ([URL QR Kod Oluşturun →](/tr/url-qr-code-generator/)):
@@ -73,7 +73,7 @@ Ayrıntılı ilan sayfasına doğrudan bağlantı verin ([URL QR Kod Oluşturun 
 Matterport veya [YouTube sanal tur videolarına](https://support.google.com/youtube) doğrudan bağlayın. Alıcılar evin önünden ayrılmadan akıllı telefonlarından tüm odayı 3D olarak gezebilir.
 
 ### 3. Danışman İletişim Kartı (vCard)
-Telefon numaranızı, e-postanızı, şirket unvanınızı ve fotoğrafınızı [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) standardında tek bir taramayla müşterinin rehberine kaydeden [vCard QR Kodu](/tr/vcard-qr-code/) oluşturun.
+Telefon numaranızı, e-postanızı, şirket unvanınızı ve fotoğrafınızı [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) standardında tek bir taramayla müşterinin rehberine kaydeden [vCard QR Kodu](/tr/vcard-qr-code/) oluşturun.
 
 ### 4. Açık Kapı (Open House) Ziyaretçi Kaydı
 Kapıya yerleştirilen bir QR kod ile ziyaretçilerin dijital kayıt formunu doldurmasını sağlayın ve [RFC 5545 iCalendar](https://datatracker.ietf.org/doc/html/rfc5545) takvim hatırlatıcıları paylaşın; CRM sisteminize temiz müşteri verisi toplayın.

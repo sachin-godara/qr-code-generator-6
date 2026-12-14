@@ -65,6 +65,8 @@ const ROUTES = [
   { path: '/blog/what-is-quishing-qr-code-phishing/', expectedStatus: 200 },
   { path: '/de/blog/qr-code-vs-barcode/', expectedStatus: 200 },
   { path: '/about/', expectedStatus: 200 },
+  { path: '/developers/', expectedStatus: 200 },
+  { path: '/blog/self-hosted-dynamic-qr-redirects/', expectedStatus: 200 },
   { path: '/non-existent-test-slug-98765', expectedStatus: 404 },
 ];
 

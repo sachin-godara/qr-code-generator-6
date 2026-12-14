@@ -1,6 +1,7 @@
 import React from 'react';
 import { CircleDot, Focus, Grip, type LucideIcon } from 'lucide-react';
 import { Slider } from '@/components/ui/Slider';
+import { Select } from '@/components/ui/Select';
 import type { QRSettings } from '@/types/qr';
 
 interface HalftoneMaskAndStyleControlsProps {
@@ -71,10 +72,10 @@ export function HalftoneMaskAndStyleControls({
                           setHalftoneVerifyMsg(null);
                           updateSettings({ halftone_mask_style: sOpt.id });
                         }}
-                        className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all ${
+                        className={`py-2 px-2 rounded-md border text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
                           maskStyle === sOpt.id
-                            ? "bg-primary/10 border-primary text-primary shadow-sm ring-1 ring-primary/30"
-                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
+                            ? "bg-surface-container-low border-primary text-on-surface"
+                            : "bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface"
                         }`}
                       >
                         {renderMaskBackdropSchematic(sOpt.id)}
@@ -100,23 +101,21 @@ export function HalftoneMaskAndStyleControls({
                           {t("studio.halftone.maskSizeReset")}
                         </button>
                       )}
-                      <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                      <span className="text-xs font-mono text-on-surface-variant">
                         {Math.round(maskScale * 100)}%
                       </span>
                     </div>
                   </div>
-                  <input
-                    type="range"
+                  <Slider
                     aria-label={t("studio.halftone.maskSize")}
                     min="0.50"
                     max="1.30"
                     step="0.05"
                     value={maskScale}
-                    onChange={(e) => {
+                    onChange={(val) => {
                       setHalftoneVerifyMsg(null);
-                      updateSettings({ halftone_mask_scale: parseFloat(e.target.value) });
+                      updateSettings({ halftone_mask_scale: val });
                     }}
-                    className="w-full accent-primary h-2 bg-surface-container rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] font-mono text-on-surface-variant">
                     <span>50%</span>
@@ -148,15 +147,15 @@ export function HalftoneMaskAndStyleControls({
                         type="button"
                         aria-pressed={maskColorMode === cOpt.id}
                         onClick={() => updateSettings({ halftone_mask_color_mode: cOpt.id })}
-                        className={`py-1.5 px-3 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1.5 transition-all ${
+                        className={`py-1.5 px-3 rounded-md border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                           maskColorMode === cOpt.id
-                            ? "bg-primary/10 border-primary text-primary shadow-sm"
-                            : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
+                            ? "bg-surface-container-low border-primary text-on-surface"
+                            : "bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface"
                         }`}
                       >
                         <span
-                          className={`w-2.5 h-2.5 rounded-full border border-black/15 shrink-0 ${
-                            cOpt.swatchColor ? "" : "bg-gradient-to-tr from-sky-500 via-violet-500 to-rose-500"
+                          className={`w-2.5 h-2.5 rounded-full border border-black/20 shrink-0 ${
+                            cOpt.swatchColor ? "" : "bg-gradient-to-tr from-zinc-800 via-zinc-400 to-zinc-100"
                           }`}
                           style={cOpt.swatchColor ? { backgroundColor: cOpt.swatchColor } : undefined}
                         />
@@ -206,10 +205,10 @@ export function HalftoneMaskAndStyleControls({
                                 : {}),
                             });
                           }}
-                          className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center gap-2 transition-all ${
+                          className={`py-2 px-2.5 rounded-md border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                             isModeSelected
-                              ? "bg-primary/10 border-primary text-primary shadow-sm ring-1 ring-primary/30"
-                              : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
+                              ? "bg-surface-container-low border-primary text-on-surface"
+                              : "bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface"
                           }`}
                         >
                           <ModeIcon className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -238,10 +237,10 @@ export function HalftoneMaskAndStyleControls({
                             setHalftoneVerifyMsg(null);
                             updateSettings({ halftone_emblem_clarity: cOpt.id });
                           }}
-                          className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          className={`py-2 px-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                             emblemClarity === cOpt.id
-                              ? "bg-primary/10 border-primary text-primary shadow-sm"
-                              : "bg-white border-outline-variant text-on-surface hover:bg-surface-container"
+                              ? "bg-surface-container-low border-primary text-on-surface"
+                              : "bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface"
                           }`}
                         >
                           <ClarityIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -260,16 +259,16 @@ export function HalftoneMaskAndStyleControls({
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <div className="text-xs font-semibold text-on-surface">{t("studio.effects.opacity")}</div>
-                    <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">{settings.bg_image_opacity ?? 100}%</span>
+                    <span className="text-xs font-mono text-on-surface-variant">{settings.bg_image_opacity ?? 100}%</span>
                   </div>
-                  <input name="halftone_bg_opacity" aria-label={t("studio.effects.opacity")}
-                    type="range"
+                  <Slider
+                    name="halftone_bg_opacity"
+                    aria-label={t("studio.effects.opacity")}
                     min="10"
                     max="100"
                     step="5"
                     value={settings.bg_image_opacity ?? 100}
-                    onChange={(e) => updateSettings({ bg_image_opacity: parseInt(e.target.value) })}
-                    className="w-full accent-primary h-2 bg-surface-container rounded-lg appearance-none cursor-pointer"
+                    onChange={(val) => updateSettings({ bg_image_opacity: val })}
                   />
                 </div>
 
@@ -277,24 +276,22 @@ export function HalftoneMaskAndStyleControls({
                   <div className="pt-2 border-t border-outline-variant/30 space-y-1.5">
                     <div className="flex justify-between items-center">
                       <div className="text-xs font-semibold text-on-surface">{t("studio.effects.blendMode")}</div>
-                      <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md uppercase">
+                      <span className="text-xs font-mono text-on-surface-variant uppercase">
                         {settings.bg_blend_mode ?? "normal"}
                       </span>
                     </div>
-                    <select
+                    <Select
                       name="bg_blend_mode_select"
                       aria-label={t("studio.effects.blendMode")}
                       value={settings.bg_blend_mode ?? "normal"}
                       onChange={(e) => updateSettings({ bg_blend_mode: e.target.value as any })}
-                      className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-xs font-medium text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none"
-                      style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
                     >
                       <option value="normal">{t("studio.effects.blendNormal")}</option>
                       <option value="multiply">{t("studio.effects.blendMultiply")}</option>
                       <option value="screen">{t("studio.effects.blendScreen")}</option>
                       <option value="overlay">{t("studio.effects.blendOverlay")}</option>
                       <option value="soft_light">{t("studio.effects.blendSoftLight")}</option>
-                    </select>
+                    </Select>
                   </div>
                 )}
               </div>

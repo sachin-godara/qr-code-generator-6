@@ -92,7 +92,7 @@ Individuelle Gastronomie-QR-Codes erfordern in [GenerateCustomQR](/de/qr-code-wi
 
 1. Öffnen Sie den [URL-QR-Code-Generator](/de/url-qr-code-generator/) (oder den [QR-Code-Generator mit Logo](/de/qr-code-with-logo/)).
 2. Fügen Sie Ihren Menü-Link ein.
-3. Passen Sie das Design an: 47 Punkt-Muster, Farben passend zu Ihrem Restaurant und Firmenlogo.
+3. Passen Sie das Design an: 49 Punkt-Muster, Farben passend zu Ihrem Restaurant und Firmenlogo.
 4. Laden Sie den Code als **SVG** oder **PDF** für höchste Druckqualität herunter.
 
 ### Designtipps für Gastronomie-QR-Codes

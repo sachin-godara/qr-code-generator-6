@@ -61,7 +61,7 @@ Un cartel tradicional limita la captación a un teléfono y un logotipo, mientra
 
 ## 7 Casos de Uso en el Sector Inmobiliario
 
-Agencias y agentes independientes despliegan matrices 2D escaneables en siete puntos de contacto medibles: carteles en fachada, visitas virtuales 3D, tarjetas [vCard RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350), registros digitales de puertas abiertas, guías de barrio, calculadoras hipotecarias preconfiguradas y memorias PDF conformes a [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
+Agencias y agentes independientes despliegan matrices 2D escaneables en siete puntos de contacto medibles: carteles en fachada, visitas virtuales 3D, tarjetas [vCard RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426), registros digitales de puertas abiertas, guías de barrio, calculadoras hipotecarias preconfiguradas y memorias PDF conformes a [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
 
 ### 1. Fichas de Inmuebles
 Enlace directo a la página web detallada de la propiedad en carteles, escaparate y lonas ([Crear Código QR de URL →](/es/url-qr-code-generator/)).
@@ -70,7 +70,7 @@ Enlace directo a la página web detallada de la propiedad en carteles, escaparat
 Visita inmersiva en 360° mediante Matterport o [vídeo recorrido en YouTube](https://support.google.com/youtube) iniciada al instante desde la calle.
 
 ### 3. Tarjeta de Contacto del Agente (vCard)
-Guarda nombre, teléfono directo, email y agencia siguiendo el estándar [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) en la agenda del cliente con 1 solo toque ([Crear vCard →](/es/vcard-qr-code/)).
+Guarda nombre, teléfono directo, email y agencia siguiendo el estándar [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) en la agenda del cliente con 1 solo toque ([Crear vCard →](/es/vcard-qr-code/)).
 
 ### 4. Registro en Jornadas de Puertas Abiertas (Open House)
 Formulario digital a la entrada sustituyendo las hojas de papel para una captación limpia de contactos, junto con recordatorios de calendario [RFC 5545 iCalendar](https://datatracker.ietf.org/doc/html/rfc5545).

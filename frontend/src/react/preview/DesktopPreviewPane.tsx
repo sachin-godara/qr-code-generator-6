@@ -6,11 +6,8 @@ import {
   Loader2,
   Pause,
   Play,
-  Printer,
   Scan,
-  Scaling,
   Share2,
-  ShieldCheck,
   WifiOff,
   ZoomIn,
 } from "lucide-react";
@@ -67,7 +64,7 @@ export function DesktopPreviewPane({
   const isAnimated = Boolean(settings.animation_style && settings.animation_style !== "none");
   const nativeEstimate = estimateNativeQRPixelSize(
     settings.contentData || "https://example.com",
-    settings.error_correction || "H",
+    settings.error_correction || "M",
     settings.quiet_zone ?? 4,
     settings.box_size ?? 10
   );
@@ -94,40 +91,31 @@ export function DesktopPreviewPane({
 
   return (
     <div className="lg:col-span-5 lg:sticky lg:top-20 relative" ref={previewRef}>
-      <div className="bg-surface-container-lowest rounded-2xl p-4 md:p-5 surface-ring-vercel space-y-3.5 relative z-10">
+      <div className="bg-surface-container-lowest rounded-xl p-4 md:p-5 surface-ring space-y-3.5 relative z-10">
 
         <div className="flex justify-between items-center">
-          <div className="text-sm font-semibold text-on-surface">{t("studio.preview.livePreview") || "Live Preview"}</div>
-          <div className="flex items-center gap-2">
-            {isAnimated && (
-              <button
-                type="button"
-                onClick={() => setIsAnimPaused((p) => !p)}
-                className="px-2.5 py-1 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors"
-                title={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
-              >
-                {isAnimPaused ? (
-                  <Play className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <Pause className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
-                )}
-                <span>{t("studio.animation.liveGifBadge", {}, "LIVE GIF")}</span>
-              </button>
-            )}
-            <span
-              className="px-2.5 py-0.5 bg-surface-container text-on-surface-variant text-[11px] font-medium rounded-full flex items-center gap-1.5 border border-outline-variant/60"
-              title={isClientRendered && renderTimeMs !== undefined && renderTimeMs > 0 ? `${renderTimeMs.toFixed(1)} ms` : undefined}
+          <div className="text-sm font-semibold text-on-surface font-display">{t("studio.preview.livePreview") || "Live Preview"}</div>
+          {isAnimated && (
+            <button
+              type="button"
+              onClick={() => setIsAnimPaused((p) => !p)}
+              className="px-2.5 py-1 rounded-md bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-[10px] font-bold flex items-center gap-1 tracking-wider uppercase transition-colors"
+              title={isAnimPaused ? (t("studio.animation.resume", {}, "Resume Motion")) : (t("studio.animation.pause", {}, "Pause Motion"))}
             >
-              <span className="pulse-dot"></span>
-              <span>{t("studio.preview.live") || "Live"}</span>
-            </span>
-          </div>
+              {isAnimPaused ? (
+                <Play className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Pause className="w-3 h-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+              )}
+              <span>{t("studio.animation.liveGifBadge", {}, "LIVE GIF")}</span>
+            </button>
+          )}
         </div>
 
         {/* QR Preview Surface */}
         <div
           id="qr-preview-container"
-          className={`flex flex-col items-center justify-center relative overflow-hidden group p-5 rounded-xl qr-ambient-ring transition-colors duration-300 ${previewBg === 'dark' ? 'bg-[#18181b]' : previewBg === 'transparent' ? 'bg-[#f3f4f6]' : 'bg-surface-container-low'}`}
+          className={`flex flex-col items-center justify-center relative overflow-hidden group p-5 rounded-lg qr-ambient-ring transition-colors duration-300 ${previewBg === 'dark' ? 'bg-[#18181b]' : previewBg === 'transparent' ? 'bg-[#f3f4f6]' : 'bg-[#F4F4F5]'}`}
           style={{
             "--qr-glow-color": glowColor,
             ...(previewBg === 'transparent' ? {
@@ -138,7 +126,7 @@ export function DesktopPreviewPane({
           } as any}
         >
           {/* Background Tester Toggle (3 distinct swatches, positioned cleanly top-left) */}
-          <div className={`self-start mb-2 z-30 inline-flex backdrop-blur-md rounded-full p-0.5 shadow-2xs border gap-0.5 ${previewBg === 'dark' ? 'bg-[#27272a]/90 border-white/10' : 'bg-surface-container-lowest/95 border-outline-variant'}`}>
+          <div className={`self-start mb-2 z-30 inline-flex rounded-full p-0.5 border gap-0.5 ${previewBg === 'dark' ? 'bg-[#27272a] border-white/10' : 'bg-surface-container-lowest border-outline-variant'}`}>
             <button onClick={() => setPreviewBg("white")} className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${(previewBg === "white" || previewBg === "light") ? "bg-surface-container-lowest shadow-2xs ring-1 ring-accent" : "hover:bg-black/5 dark:hover:bg-white/10"}`} title={t("studio.preview.solidLight") || "Light Background"} aria-label={t("studio.preview.solidLight") || "Light Background"}>
               <span className="w-3.5 h-3.5 rounded-full bg-white border border-outline-variant"></span>
             </button>
@@ -151,7 +139,7 @@ export function DesktopPreviewPane({
           </div>
 
           <div
-            className={`relative z-10 transition-all duration-300 ease-out ${zoomLevel === 1 && !isLoading && !isFetching ? 'group-hover:scale-[1.03]' : ''}`}
+            className="relative z-10 transition-transform duration-200 ease-out"
             style={{ transform: `scale(${zoomLevel})` }}
           >
             <QRPreviewDisplay
@@ -165,8 +153,8 @@ export function DesktopPreviewPane({
 
             {/* Offline / Error Overlay */}
             {isError && (
-              <div className="absolute inset-0 rounded-xl overflow-hidden flex items-center justify-center pointer-events-none">
-                <div className="bg-error/90 text-white px-3 py-2 rounded-lg flex flex-col items-center shadow-lg backdrop-blur-sm">
+              <div className="absolute inset-0 rounded-lg overflow-hidden flex items-center justify-center pointer-events-none">
+                <div className="bg-error text-white px-3 py-2 rounded-md flex flex-col items-center shadow-md">
                   <WifiOff className="w-5 h-5 mb-0.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span className="text-[10px] font-bold uppercase tracking-wider">{t("studio.preview.offline") || "Offline"}</span>
                 </div>
@@ -175,7 +163,7 @@ export function DesktopPreviewPane({
 
             {/* Shimmer Overlay for Loading State */}
             {((isLoading || isFetching) && !isError && !isClientRendered) && (
-              <div className="absolute inset-0 rounded-xl overflow-hidden backdrop-blur-[4px] bg-white/40 flex items-center justify-center transition-opacity duration-300 delay-150">
+              <div className="absolute inset-0 rounded-lg overflow-hidden bg-white/75 flex items-center justify-center transition-opacity duration-200 delay-150">
                 <div className="absolute inset-0 skeleton-shimmer"></div>
                 <Loader2 className="animate-spin text-primary w-8 h-8 relative z-10" />
               </div>
@@ -184,80 +172,91 @@ export function DesktopPreviewPane({
           </div>
         </div>
 
-        {/* Segmented Controls (Compact centered instrument toolbar) */}
+        {/* Segmented Controls (Labeled compact instrument toolbar) */}
         <div className="flex justify-center">
-          <div className="inline-flex items-center gap-1 bg-surface-container-low p-1 rounded-full border border-outline-variant">
+          <div className="inline-flex flex-wrap items-center justify-center gap-0.5 bg-surface-container-lowest p-0.5 rounded-lg border border-outline-variant">
             <button
+              type="button"
               onClick={() => setZoomLevel(1)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 ${zoomLevel === 1 ? 'bg-surface-container-lowest shadow-xs text-accent' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}
+              className={`h-7 px-2.5 rounded-md flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150 cursor-pointer ${zoomLevel === 1 ? 'bg-surface-container-low text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
               title={t("studio.preview.zoom100") || "Zoom 100%"}
               aria-label={t("studio.preview.zoom100") || "Zoom 100%"}
+              aria-pressed={zoomLevel === 1}
             >
-              <Scan className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Scan className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("studio.preview.toolbarZoom100", {}, "1×")}</span>
             </button>
             <button
+              type="button"
               onClick={() => setZoomLevel(2)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 ${zoomLevel === 2 ? 'bg-surface-container-lowest shadow-xs text-accent' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}
+              className={`h-7 px-2.5 rounded-md flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150 cursor-pointer ${zoomLevel === 2 ? 'bg-surface-container-low text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
               title={t("studio.preview.zoom200") || "Zoom 200%"}
               aria-label={t("studio.preview.zoom200") || "Zoom 200%"}
+              aria-pressed={zoomLevel === 2}
             >
-              <ZoomIn className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <ZoomIn className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("studio.preview.toolbarZoom200", {}, "2×")}</span>
             </button>
 
-            <div className="w-[1px] h-4 bg-outline-variant mx-1"></div>
+            <div className="w-[1px] h-4 bg-outline-variant mx-0.5 hidden sm:block"></div>
 
             <button
+              type="button"
               onClick={handleFullscreen}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150"
+              className="h-7 px-2.5 rounded-md flex items-center justify-center gap-1 text-[11px] font-semibold text-on-surface-variant hover:text-on-surface transition-all duration-150 cursor-pointer"
               title={t("studio.preview.fullscreen") || "Full Screen"}
               aria-label={t("studio.preview.fullscreen") || "Full Screen"}
             >
-              <Expand className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Expand className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("studio.preview.toolbarExpand", {}, "Expand")}</span>
             </button>
             <button
+              type="button"
               onClick={() => setIsComparing(!isComparing)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 ${isComparing ? 'bg-surface-container-lowest shadow-xs text-accent' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}
+              className={`h-7 px-2.5 rounded-md flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150 cursor-pointer ${isComparing ? 'bg-surface-container-low text-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
               title={t("studio.preview.compareRaw") || "Compare Raw"}
               aria-label={t("studio.preview.compareRaw") || "Compare Raw"}
+              aria-pressed={isComparing}
             >
-              <Columns2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Columns2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("studio.preview.toolbarCompare", {}, "Compare")}</span>
             </button>
             <button
+              type="button"
               onClick={handleShare}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150"
+              className="h-7 px-2.5 rounded-md flex items-center justify-center gap-1 text-[11px] font-semibold text-on-surface-variant hover:text-on-surface transition-all duration-150 cursor-pointer"
               title={t("studio.preview.share") || "Share"}
               aria-label={t("studio.preview.share") || "Share"}
             >
-              <Share2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Share2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("studio.preview.toolbarShare", {}, "Share")}</span>
             </button>
           </div>
         </div>
 
-        {/* Metadata Specs */}
-        <div className="pt-3 border-t border-outline-variant/60 flex items-center justify-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface">
-            <Scaling className="w-[13px] h-[13px] text-on-surface-variant shrink-0" strokeWidth={1.65} aria-hidden="true" />
-            <span className="font-mono text-[11px]">{targetResolution}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface">
-            <ShieldCheck className="w-[13px] h-[13px] text-on-surface-variant shrink-0" strokeWidth={1.65} aria-hidden="true" />
-            <span className="text-[11px]">Level {settings.error_correction || "H"}</span>
-          </div>
+        {/* Metadata Specs — Clean inline monospace readout */}
+        <div className="pt-2.5 border-t border-outline-variant/60 flex items-center justify-center gap-2 flex-wrap font-mono text-[11.5px] text-on-surface-variant">
+          <span>{targetResolution}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {t("studio.preview.levelLabel", { level: nativeEstimate.effectiveEC }, `Level ${nativeEstimate.effectiveEC}`)} · V{nativeEstimate.version}
+          </span>
           {printSizeCm && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface" title={t("studio.preview.printSizeTooltip") || "Approximate print size at 300 DPI"}>
-              <Printer className="w-[13px] h-[13px] text-on-surface-variant shrink-0" strokeWidth={1.65} aria-hidden="true" />
-              <span className="text-[11px]">~{printSizeCm}cm {t("studio.preview.print") || "print"}</span>
-            </div>
+            <>
+              <span aria-hidden="true">·</span>
+              <span title={t("studio.preview.printSizeTooltip") || "Approximate print size at 300 DPI"}>
+                ~{printSizeCm}cm {t("studio.preview.print") || "print"}
+              </span>
+            </>
           )}
         </div>
 
         {/* Quick Instant Download Button */}
-        <div className="pt-1 w-full">
+        <div className="pt-0.5 w-full">
           <button
             onClick={handleDownloadCustom}
             disabled={isDownloading || isLoading || isFetching}
-            className="w-full py-3 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-semibold text-sm shadow-sm transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none group cursor-pointer"
+            className="w-full py-2.5 px-5 rounded-lg bg-brand hover:bg-brand-hover active:scale-[0.98] text-on-brand font-semibold text-sm shadow-xs transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none group cursor-pointer"
           >
             {isDownloading ? (
               <>
@@ -266,7 +265,7 @@ export function DesktopPreviewPane({
               </>
             ) : (
               <>
-                <Download className="w-[17px] h-[17px] shrink-0 group-hover:-translate-y-0.5 transition-transform duration-150" strokeWidth={1.75} aria-hidden="true" />
+                <Download className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t("studio.buttons.quickDownload") || "Download QR Code"}</span>
               </>
             )}

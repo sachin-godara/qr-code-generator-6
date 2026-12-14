@@ -61,7 +61,7 @@ Klassische Verkaufsschilder beschränken sich meist auf Telefonnummer und Logo, 
 
 ## 7 Einsatzbereiche für Immobilien
 
-Moderne Immobilienbüros und selbstständige Makler setzen scannbare 2D-Matrizen gezielt an sieben messbaren Kontaktpunkten im Vertrieb ein: klassische Objekt-Verkaufsschilder, virtuelle 3D-Besichtigungen, digitale [RFC-6350-vCard](https://datatracker.ietf.org/doc/html/rfc6350)-Visitenkarten, papierlose Open-House-Registrierungen, strukturierte Nachbarschaftsberichte, vorab ausgefüllte Finanzierungsrechner sowie direkt herunterladbare Energieausweise und PDF-Exposés nach der internationalen Norm [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
+Moderne Immobilienbüros und selbstständige Makler setzen scannbare 2D-Matrizen gezielt an sieben messbaren Kontaktpunkten im Vertrieb ein: klassische Objekt-Verkaufsschilder, virtuelle 3D-Besichtigungen, digitale [RFC-2426-vCard](https://datatracker.ietf.org/doc/html/rfc2426)-Visitenkarten, papierlose Open-House-Registrierungen, strukturierte Nachbarschaftsberichte, vorab ausgefüllte Finanzierungsrechner sowie direkt herunterladbare Energieausweise und PDF-Exposés nach der internationalen Norm [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
 
 ### 1. Objekt-Exposé QR-Codes
 Verlinken Sie direkt auf die vollständige Exposé-Seite der Immobilie ([URL QR-Code erstellen →](/de/url-qr-code-generator/)):
@@ -74,7 +74,7 @@ Verlinken Sie direkt auf die vollständige Exposé-Seite der Immobilie ([URL QR-
 Verlinken Sie direkt auf einen Matterport-, Zillow 3D Home- oder [YouTube-Video-Rundgang](https://support.google.com/youtube). Interessenten können das Haus direkt vom Gehweg aus virtuell besichtigen.
 
 ### 3. Makler-Visitenkarten (vCard)
-Erstellen Sie einen QR-Code nach dem Standard [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350), der Ihren Namen, Ihre Direktwahl, E-Mail, Maklerlizenz und Ihr Foto mit einem Klick im Adressbuch des Kunden speichert ([vCard QR-Code erstellen →](/de/vcard-qr-code/)).
+Erstellen Sie einen QR-Code nach dem Standard [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426), der Ihren Namen, Ihre Direktwahl, E-Mail, Maklerlizenz und Ihr Foto mit einem Klick im Adressbuch des Kunden speichert ([vCard QR-Code erstellen →](/de/vcard-qr-code/)).
 
 ### 4. Open-House-Registrierung
 Nutzen Sie einen QR-Code für ein digitales Anmeldeformular am Eingang sowie Termineinladungen per [RFC 5545 iCalendar](https://datatracker.ietf.org/doc/html/rfc5545). Interessenten scannen an der Tür — Sie erhalten saubere digitale Leads ohne Papierkram.

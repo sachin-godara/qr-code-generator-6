@@ -14,12 +14,14 @@ html:has(.htu-guide) {
 }
 
 .htu-guide {
-  --htu-ink: #09090b;
-  --htu-secondary: #52525b;
-  --htu-muted: #71717a;
-  --htu-hairline: #e4e4e7;
-  --htu-mat: #f7f7f7;
-  --htu-closing: #f9f9f8;
+  --htu-ink: #111111;
+  --htu-accent: #111111;
+  --htu-brand: #111111;
+  --htu-secondary: #3f3f46;
+  --htu-muted: #52525b;
+  --htu-hairline: #dfddd4;
+  --htu-mat: #f4f3ee;
+  --htu-closing: #f4f3ee;
   --htu-pass: #16a34a;
   --htu-risk: #d97706;
   --htu-fail: #dc2626;
@@ -28,7 +30,13 @@ html:has(.htu-guide) {
   background-color: #ffffff;
   color: var(--htu-ink);
   overflow-x: clip;
-  -webkit-tap-highlight-color: rgba(9, 9, 11, 0.06);
+  -webkit-tap-highlight-color: rgba(20, 20, 19, 0.06);
+}
+
+.htu-guide h1,
+.htu-guide h2,
+.htu-guide h3 {
+  font-family: var(--font-display);
 }
 
 .htu-guide a,
@@ -144,11 +152,11 @@ html:has(.htu-guide) {
 
 .toc-link.is-active {
   color: var(--htu-ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .toc-link.is-active::before {
-  background-color: var(--htu-ink);
+  background-color: var(--htu-accent);
 }
 
 /* Anatomy SVG smooth group transitions */
@@ -174,11 +182,11 @@ html:has(.htu-guide) {
 }
 
 .anatomy-row.is-active {
-  background-color: #fafafa;
+  background-color: #faf9f6;
 }
 
 .anatomy-row.is-active::before {
-  background-color: var(--htu-ink);
+  background-color: var(--htu-accent);
 }
 
 /* Scannability underline tabs */
@@ -200,10 +208,11 @@ html:has(.htu-guide) {
 
 .scan-tab[aria-selected="true"] {
   color: var(--htu-ink);
+  font-weight: 600;
 }
 
 .scan-tab[aria-selected="true"]::after {
-  background-color: var(--htu-ink);
+  background-color: var(--htu-accent);
 }
 
 /* Scenario radio rows */
@@ -273,9 +282,9 @@ html:has(.htu-guide) {
   top: calc(3.5rem + env(safe-area-inset-top));
   left: 0;
   z-index: 45;
-  height: 1.5px;
+  height: 2px;
   width: 0;
-  background-color: var(--htu-ink);
+  background-color: var(--htu-accent);
   transition: width 75ms linear;
   pointer-events: none;
 }

@@ -40,7 +40,7 @@ Aquí te explicamos paso a paso cómo crear un código QR profesional para tu ta
 
 ## ¿Hacia Dónde Debería Apuntar el Código QR de tu Tarjeta?
 
-Los códigos QR para tarjetas de visita logran la mayor tasa de conversión al codificar un contacto vCard bajo [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) o una URL HTTPS conforme a [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986). Las matrices vCard estáticas guardan nombre, teléfono y correo sin conexión en iOS y Android.
+Los códigos QR para tarjetas de visita logran la mayor tasa de conversión al codificar un contacto vCard bajo [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) o una URL HTTPS conforme a [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986). Las matrices vCard estáticas guardan nombre, teléfono y correo sin conexión en iOS y Android.
 
 Antes de diseñarlo, decide qué sucederá cuando alguien escanee tu tarjeta. Estas son las opciones más eficaces:
 
@@ -88,7 +88,7 @@ Crea una página de destino exclusiva (por ejemplo, `tudominio.com/tarjeta`) con
 
 ## Paso 1: Crea tu Código QR
 
-Generar un código QR fiable para tarjetas de visita requiere elegir entre el formato estructurado [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) de vCard o una URL HTTPS compatible con [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Limitar los campos vCard a datos esenciales reduce la densidad de módulos y facilita el enfoque en 1,5 × 1,5 cm.
+Generar un código QR fiable para tarjetas de visita requiere elegir entre el formato estructurado [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) de vCard o una URL HTTPS compatible con [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Limitar los campos vCard a datos esenciales reduce la densidad de módulos y facilita el enfoque en 1,5 × 1,5 cm.
 
 ### Para un Código QR de vCard:
 
@@ -244,7 +244,7 @@ La calidad de producción impresa determina si un código QR de tarjeta de visit
 
 ## El Resultado: Tu Tarjeta Inteligente
 
-Combinar datos estructurados [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) con impresión vectorial produce un punto de contacto digital permanente y sin suscripciones sobre papelería física. Los destinatarios capturan nombres, teléfonos y URL con un solo toque sin errores manuales, mientras la codificación estática mantiene el código operativo indefinidamente.
+Combinar datos estructurados [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) con impresión vectorial produce un punto de contacto digital permanente y sin suscripciones sobre papelería física. Los destinatarios capturan nombres, teléfonos y URL con un solo toque sin errores manuales, mientras la codificación estática mantiene el código operativo indefinidamente.
 
 Una tarjeta de visita con código QR vCard bien implementada:
 - Transmite innovación técnica y modernidad inmediata
@@ -263,4 +263,4 @@ Una tarjeta de visita con código QR vCard bien implementada:
 - [Guía Completa de Tamaños de Impresión →](/es/blog/qr-code-size-guide/)
 
 > [!NOTE]
-> Todos los códigos vCard cumplen el estándar abierto **[IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350)** y la norma **[ISO/IEC 18004 de Denso Wave](https://www.qrcode.com/en/about/standards.html)** para importar contactos sin conexión directamente en iOS y Android.
+> Todos los códigos vCard cumplen el estándar abierto **[IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426)** y la norma **[ISO/IEC 18004 de Denso Wave](https://www.qrcode.com/en/about/standards.html)** para importar contactos sin conexión directamente en iOS y Android.

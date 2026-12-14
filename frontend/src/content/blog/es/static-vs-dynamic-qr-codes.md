@@ -34,7 +34,7 @@ En esta guía desglosamos las diferencias, ventajas, desventajas y los casos de 
 
 ## Comparativa Rápida
 
-Los códigos QR estáticos incrustan URIs [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), tarjetas [vCard RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) o claves Wi-Fi directamente en módulos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) sin depender de servidores, con validez perpetua y cero rastreo, mientras que los dinámicos codifican URLs cortas alojadas en plataformas de pago que registran métricas y caducan al cancelar.
+Los códigos QR estáticos incrustan URIs [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), tarjetas [vCard RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) o claves Wi-Fi directamente en módulos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) sin depender de servidores, con validez perpetua y cero rastreo, mientras que los dinámicos codifican URLs cortas alojadas en plataformas de pago que registran métricas y caducan al cancelar.
 
 | Característica | Código QR Estático | Código QR Dinámico |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ Cuando un usuario escanea un código QR estático, la cámara de su teléfono le
 - **Patrones más densos con textos largos**: Las URLs extensas generan matrices más complejas en [versiones QR superiores](https://www.qrcode.com/en/about/version.html).
 
 ### Mejores Casos de Uso
-- **Tarjetas de visita profesionales ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350))**
+- **Tarjetas de visita profesionales ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426))**
 - **Etiquetas de producto y embalajes permanentes**
 - **Menús de restaurantes y cafeterías**
 - **Acceso a redes Wi-Fi sin conexión**
@@ -127,12 +127,13 @@ Elegir entre arquitectura estática o dinámica depende de la permanencia del en
 
 ## Genera Códigos QR Estáticos Gratis y Profesionales
 
-Las campañas impresas permanentes exigen archivos QR estáticos nítidos y sin marcas de agua exportados en formato vectorial [W3C SVG 2](https://www.w3.org/TR/SVG2/), PDF [ISO 32000-2](https://www.iso.org/standard/75839.html) o PNG de alta resolución. GenerateCustomQR crea matrices con 47 estilos y [corrección Nivel H del 30%](https://www.qrcode.com/en/about/error_correction.html) íntegramente en tu dispositivo sin registros ni intermediarios.
+Las campañas impresas permanentes exigen archivos QR estáticos nítidos y sin marcas de agua exportados en formato vectorial [W3C SVG 2](https://www.w3.org/TR/SVG2/), PDF [ISO 32000-2](https://www.iso.org/standard/75839.html) o PNG de alta resolución. GenerateCustomQR crea matrices con 49 estilos y [corrección Nivel H del 30%](https://www.qrcode.com/en/about/error_correction.html) íntegramente en tu dispositivo sin registros ni intermediarios.
 
-[GenerateCustomQR](/es/) está especializado en **códigos QR estáticos de máxima calidad** con personalización de diseño integral: 47 estilos de puntos, incrustación de logotipos corporativos, marcos decorativos y descargas en PNG, SVG y PDF sin marcas de agua ni fecha de caducidad.
+[GenerateCustomQR](/es/) está especializado en **códigos QR estáticos de máxima calidad** con personalización de diseño integral: 49 estilos de puntos, incrustación de logotipos corporativos, marcos decorativos y descargas en PNG, SVG y PDF sin marcas de agua ni fecha de caducidad.
 
 - [Crear un Código QR Personalizado Gratis →](/es/)
 - [Más información sobre nuestro Generador 100% Gratis →](/es/free-qr-code-generator/)
 - [Cómo Añadir un Logotipo a un Código QR →](/es/qr-code-with-logo/)
+- [Guía de Redirecciones Dinámicas Autoalojadas con UTM →](/es/blog/self-hosted-dynamic-qr-redirects/)
 
 > **Advertencia FBI IC3 sobre Redirecciones:** Los ciberdelincuentes explotan cadenas de redirección QR para suplantar destinos tras la distribución; codificar URLs estáticas directas bajo **[ISO/IEC 18004 de Denso Wave](https://www.qrcode.com/en/about/standards.html)** elimina el riesgo de secuestro señalado en **[FBI IC3 PSA220118](https://www.ic3.gov/PSA/2022/PSA220118)**.

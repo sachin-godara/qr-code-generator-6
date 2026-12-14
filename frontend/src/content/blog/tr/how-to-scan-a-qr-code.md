@@ -245,4 +245,4 @@ Modern mobil işletim sistemleri ve tarayıcı tabanlı çözücüler, tüm dona
 | Masaüstü & PC | [Web Tarayıcı](/tr/qr-kod-okuyucu/) | Tarayıcı Tabanlı |
 | Kayıtlı Görsel / Ekran Görüntüsü | [Web Tarayıcı (Ctrl+V)](/tr/qr-kod-okuyucu/) / Fotoğraflar | Evet |
 
-İster iPhone, ister Android, ister bilgisayar kullanıyor olun, QR kod taramak artık her zamankinden daha hızlı ve güvenlidir. Tüm cihazlarda güvenle taranan özel karekodlar üretmek için [GenerateCustomQR](/tr/) 47 nokta stiliyle %100 ücretsiz hizmet vermektedir.
+İster iPhone, ister Android, ister bilgisayar kullanıyor olun, QR kod taramak artık her zamankinden daha hızlı ve güvenlidir. Tüm cihazlarda güvenle taranan özel karekodlar üretmek için [GenerateCustomQR](/tr/) 49 nokta stiliyle %100 ücretsiz hizmet vermektedir.

@@ -12,6 +12,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { LOGO_ITEMS, PresetLogoPreview } from '@/components/previews/SvgIcons';
+import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Select } from '@/components/ui/Select';
 import { FONT_STYLES } from '@/data/options';
 import type { QRSettings } from '@/types/qr';
 
@@ -70,12 +73,11 @@ export function HalftoneSourceSelector({
     <>
         <div className="flex justify-between items-center gap-2">
           <div className="text-sm font-semibold text-on-surface flex items-center gap-2 min-w-0">
-            <Image className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Image className="w-[18px] h-[18px] text-on-surface shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="truncate">{t("studio.halftone.sectionTitle")}</span>
             {hasArtSource && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0 hidden sm:inline-flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                {activeModeLabel}
+              <span className="text-[11px] font-mono text-on-surface-variant shrink-0 hidden sm:inline">
+                · {activeModeLabel}
               </span>
             )}
           </div>
@@ -101,7 +103,7 @@ export function HalftoneSourceSelector({
                 });
                 setArtTab("preset");
               }}
-              className="text-xs font-semibold text-error bg-error/5 hover:bg-error/15 border border-error/20 px-2.5 py-1 rounded-lg transition-colors shrink-0 inline-flex items-center gap-1"
+              className="text-xs font-medium text-error border border-error/30 bg-surface-container-lowest hover:bg-error/5 px-2.5 py-1 rounded-md transition-colors shrink-0 inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{t("studio.halftone.clearArt")}</span>
@@ -110,40 +112,17 @@ export function HalftoneSourceSelector({
         </div>
 
         {/* 4-Source Artwork Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/40">
-          {[
+        <UnderlineTabs
+          scrollable
+          activeId={artTab}
+          onChange={(tabId) => setArtTab(tabId)}
+          tabs={[
             { id: "preset" as const, Icon: Sparkles, label: t("studio.halftone.sourcePreset") },
             { id: "logo" as const, Icon: Shapes, label: t("studio.halftone.sourceLogo") },
             { id: "monogram" as const, Icon: Type, label: t("studio.halftone.sourceMonogram") },
             { id: "upload" as const, Icon: Upload, label: t("studio.halftone.sourceUpload") },
-          ].map((tab) => {
-            const TabSrcIcon = tab.Icon;
-            const isTabSelected = artTab === tab.id;
-            const isTabActive =
-              (tab.id === "preset" && activePreset !== "none" && settingsMaskType === "preset") ||
-              (tab.id === "logo" && hasLogoMask) ||
-              (tab.id === "monogram" && hasMonogramMask) ||
-              (tab.id === "upload" && isPhotoOnlySource);
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setArtTab(tab.id)}
-                className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all relative ${
-                  isTabSelected
-                    ? "bg-white text-primary shadow-sm border border-primary/20"
-                    : "text-on-surface-variant hover:text-on-surface hover:bg-white/60"
-                }`}
-              >
-                <TabSrcIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="truncate">{tab.label}</span>
-                {isTabActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+          ]}
+        />
 
         {/* Tab 1: Built-in Halftone Art Presets */}
         {artTab === "preset" && (
@@ -171,19 +150,16 @@ export function HalftoneSourceSelector({
                           halftone_mask_type: "preset",
                           halftone_preset: preset.id,
                           halftone_mode: preservedHalftoneMode,
-                          ...(settings.error_correction === "L" || settings.error_correction === "M"
-                            ? { error_correction: "H" }
-                            : {}),
                         });
                       }
                     }}
-                    className={`px-2.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all ${
+                    className={`px-2.5 py-2 rounded-md border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                       selected
-                        ? "bg-primary/10 border-primary text-primary shadow-sm ring-1 ring-primary/30"
-                        : "bg-white border-outline-variant text-on-surface hover:bg-surface-container-highest"
+                        ? "bg-surface-container-low border-primary text-on-surface"
+                        : "bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-outline hover:text-on-surface"
                     }`}
                   >
-                    <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${preset.swatch}`}>
+                    <span className={`w-6 h-6 rounded-sm flex items-center justify-center shrink-0 ${preset.swatch}`}>
                       <PresetIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span className="truncate">{preset.label}</span>
@@ -201,7 +177,7 @@ export function HalftoneSourceSelector({
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-xs font-semibold text-on-surface-variant truncate">{t("studio.halftone.logoMaskLabel")}</span>
                 {hasLogoMask && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 truncate max-w-[110px]">
+                  <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface border border-outline-variant truncate max-w-[120px]">
                     {activeLogoName}
                   </span>
                 )}
@@ -214,7 +190,7 @@ export function HalftoneSourceSelector({
                   onChange={(e) => setLogoSearch(e.target.value)}
                   placeholder={t("studio.halftone.searchLogos")}
                   aria-label={t("studio.halftone.searchLogos")}
-                  className="w-full pl-8 pr-7 py-1 text-xs rounded-lg border border-outline-variant bg-white text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="w-full pl-8 pr-7 py-1 text-xs rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
                 />
                 {logoSearch && (
                   <button
@@ -229,7 +205,7 @@ export function HalftoneSourceSelector({
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-5 sm:grid-cols-7 gap-1.5 max-h-48 overflow-y-auto p-1.5 rounded-xl border border-outline-variant/40 bg-surface">
+            <div className="grid grid-cols-5 sm:grid-cols-7 gap-1.5 max-h-48 overflow-y-auto p-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest">
               {logoCatalog.length === 0 ? (
                 <div className="col-span-full py-6 flex flex-col items-center justify-center text-center gap-1.5 text-on-surface-variant">
                   <SearchX className="w-6 h-6 opacity-60" strokeWidth={1.5} aria-hidden="true" />
@@ -257,15 +233,12 @@ export function HalftoneSourceSelector({
                           halftone_mask_type: "logo",
                           halftone_logo_name: item.id,
                           halftone_mode: preservedHalftoneMode,
-                          ...(settings.error_correction === "L" || settings.error_correction === "M"
-                            ? { error_correction: "H" }
-                            : {}),
                         });
                       }}
-                      className={`group p-1.5 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${
+                      className={`group p-1.5 rounded-md border flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-primary/10 border-primary ring-1 ring-primary shadow-sm"
-                          : "bg-white border-outline-variant/50 hover:border-primary/40 hover:bg-surface-container-highest"
+                          ? "border-2 border-accent bg-surface-container-lowest"
+                          : "bg-surface-container-lowest border-outline-variant hover:border-outline hover:bg-surface-container-low"
                       }`}
                     >
                       <PresetLogoPreview
@@ -289,10 +262,10 @@ export function HalftoneSourceSelector({
 
         {/* Tab 3: Initials / Monogram Mask */}
         {artTab === "monogram" && (
-          <div className="bg-surface p-3 rounded-xl border border-outline-variant/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="shrink-0 flex sm:flex-col items-center justify-center gap-1.5">
               <div
-                className={`w-16 h-16 rounded-2xl border border-outline-variant/60 bg-white shadow-inner flex items-center justify-center text-xl font-extrabold tracking-tight select-none ${
+                className={`w-16 h-16 rounded-lg border border-outline-variant bg-surface-container-low/40 flex items-center justify-center text-xl font-bold tracking-tight select-none ${
                   (settings.halftone_monogram_font || "").toLowerCase().includes("mono")
                     ? "font-mono"
                     : (settings.halftone_monogram_font || "").toLowerCase().includes("serif") || (settings.halftone_monogram_font || "").toLowerCase().includes("playfair")
@@ -331,41 +304,33 @@ export function HalftoneSourceSelector({
                         ? {
                             halftone_mask_type: "monogram",
                             halftone_mode: preservedHalftoneMode,
-                            ...(settings.error_correction === "L" || settings.error_correction === "M"
-                              ? { error_correction: "H" }
-                              : {}),
                           }
                         : {}),
                     });
                   }}
-                  className="w-full px-3 py-2 text-base font-bold tracking-widest text-center rounded-xl border border-outline-variant bg-white text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-3 py-2 text-base font-bold tracking-widest text-center rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-accent"
                 />
                 <p className="text-[11px] text-on-surface-variant">{t("studio.halftone.monogramHint")}</p>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="halftone-monogram-font" className="text-xs font-semibold text-on-surface block">
-                  {t("studio.halftone.monogramFont")}
-                </label>
-                <select
-                  id="halftone-monogram-font"
-                  value={settings.halftone_monogram_font || "Outfit (Modern)"}
-                  onChange={(e) => {
-                    setHalftoneVerifyMsg(null);
-                    updateSettings({
-                      halftone_monogram_font: e.target.value,
-                      ...(activeMonogramText ? { halftone_mask_type: "monogram" } : {}),
-                    });
-                  }}
-                  className="w-full p-2.5 bg-white border border-outline-variant rounded-xl text-xs font-medium text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                >
-                  {FONT_STYLES.map((font) => (
-                    <option key={font} value={font}>
-                      {font}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Select
+                id="halftone-monogram-font"
+                label={t("studio.halftone.monogramFont")}
+                value={settings.halftone_monogram_font || "Outfit (Modern)"}
+                onChange={(e) => {
+                  setHalftoneVerifyMsg(null);
+                  updateSettings({
+                    halftone_monogram_font: e.target.value,
+                    ...(activeMonogramText ? { halftone_mask_type: "monogram" } : {}),
+                  });
+                }}
+              >
+                {FONT_STYLES.map((font) => (
+                  <option key={font} value={font}>
+                    {font}
+                  </option>
+                ))}
+              </Select>
             </div>
           </div>
         )}
@@ -380,10 +345,10 @@ export function HalftoneSourceSelector({
                   alt={t("studio.halftone.uploadedPreview")}
                   width={48}
                   height={48}
-                  className="w-12 h-12 rounded-xl object-cover border border-outline-variant shadow-sm shrink-0 bg-white"
+                  className="w-12 h-12 rounded-md object-cover border border-outline-variant shrink-0 bg-white"
                 />
               )}
-              <div className="flex-1 border border-outline-variant rounded-xl bg-surface hover:bg-surface-container transition-colors relative h-12 flex items-center justify-center overflow-hidden">
+              <div className="flex-1 border border-outline-variant rounded-md bg-surface-container-lowest hover:bg-surface-container-low transition-colors relative h-11 flex items-center justify-center overflow-hidden">
                 <input name="halftone_bg_upload" aria-label={t("studio.advanced.uploadBackground")}
                   type="file"
                   accept="image/*"
@@ -428,45 +393,26 @@ export function HalftoneSourceSelector({
             </div>
 
             {isPhotoOnlySource && (
-              <div className="flex items-center justify-between gap-2 bg-surface px-3 py-2 rounded-xl border border-outline-variant/40">
+              <div className="flex items-center justify-between gap-2 bg-surface-container-lowest px-3 py-2 rounded-md border border-outline-variant">
                 <span className="text-xs font-semibold text-on-surface-variant">{t("studio.halftone.photoDisplayMode")}</span>
-                <div className="inline-flex rounded-lg bg-surface-container p-0.5 border border-outline-variant/40">
-                  <button
-                    type="button"
-                    aria-pressed={!isHalftoneActive}
-                    onClick={() => {
-                      setHalftoneVerifyMsg(null);
+                <SegmentedControl
+                  fullWidth={false}
+                  value={isHalftoneActive ? "art" : "overlay"}
+                  onChange={(mode) => {
+                    setHalftoneVerifyMsg(null);
+                    if (mode === "overlay") {
                       updateSettings({ halftone_mode: "none" });
-                    }}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
-                      !isHalftoneActive
-                        ? "bg-white text-primary shadow-sm"
-                        : "text-on-surface-variant hover:text-on-surface"
-                    }`}
-                  >
-                    {t("studio.halftone.modeOverlay")}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={isHalftoneActive}
-                    onClick={() => {
-                      setHalftoneVerifyMsg(null);
+                    } else {
                       updateSettings({
                         halftone_mode: preservedHalftoneMode,
-                        ...(settings.error_correction === "L" || settings.error_correction === "M"
-                          ? { error_correction: "H" }
-                          : {}),
                       });
-                    }}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
-                      isHalftoneActive
-                        ? "bg-white text-primary shadow-sm"
-                        : "text-on-surface-variant hover:text-on-surface"
-                    }`}
-                  >
-                    {t("studio.halftone.modeHalftoneArt")}
-                  </button>
-                </div>
+                    }
+                  }}
+                  options={[
+                    { id: "overlay", label: t("studio.halftone.modeOverlay") },
+                    { id: "art", label: t("studio.halftone.modeHalftoneArt") },
+                  ]}
+                />
               </div>
             )}
           </div>

@@ -12,7 +12,7 @@ import { calculateScannability } from '@/utils/scannability';
 import { defaultSettings } from '@/types/qr';
 
 const NEW_DOTS = ['block_bridge', 'squircle', 'bevel'] as const;
-const NEW_EYES = ['target_crosshair', 'coffee_bean_eye'] as const;
+const NEW_EYES = ['split_crosshairs', 'cushion_cut'] as const;
 const NEW_TEMPLATES = [
   'Neon Synthwave GIF',
   'Spotify Pulse Visualizer',

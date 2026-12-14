@@ -40,7 +40,7 @@ Kartvizitinizin üzerindeki bir QR kod, sıradan bir kağıt parçasını etkile
 
 ## Kartvizit QR Kodunuz Nereye Bağlanmalı?
 
-Kartvizit QR kodları, çevrimdışı çalışan [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard kişi verisini veya [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) uyumlu bir HTTPS bağlantısını kodladığında en yüksek dönüşümü sağlar. Statik vCard matrisleri ad, telefon ve e-posta bilgilerini doğrudan modüllere yazarak iOS ve Android'de anında kayıt sunar.
+Kartvizit QR kodları, çevrimdışı çalışan [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) vCard kişi verisini veya [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) uyumlu bir HTTPS bağlantısını kodladığında en yüksek dönüşümü sağlar. Statik vCard matrisleri ad, telefon ve e-posta bilgilerini doğrudan modüllere yazarak iOS ve Android'de anında kayıt sunar.
 
 Tasarım yapmadan önce birisi kartvizitinizi taradığında ne olacağına karar verin. En popüler seçenekler şunlardır:
 
@@ -88,7 +88,7 @@ Sosyal medya profillerinize, portföyünüze, son projelerinize ve iletişim for
 
 ## Adım 1: QR Kodunuzu Oluşturun
 
-Taranabilir ve profesyonel bir kartvizit QR kodu üretmek için yapılandırılmış [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard biçimi veya [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) standardına tam uyumlu temiz bir HTTPS web adresi seçilmelidir. vCard alanlarını temel iletişim bilgileriyle sınırlamak modül yoğunluğunu düşürerek 1,5 cm boyutundaki küçük baskıların bile kameralarda net odaklanmasını sağlar.
+Taranabilir ve profesyonel bir kartvizit QR kodu üretmek için yapılandırılmış [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) vCard biçimi veya [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) standardına tam uyumlu temiz bir HTTPS web adresi seçilmelidir. vCard alanlarını temel iletişim bilgileriyle sınırlamak modül yoğunluğunu düşürerek 1,5 cm boyutundaki küçük baskıların bile kameralarda net odaklanmasını sağlar.
 
 ### vCard QR Kodu İçin:
 
@@ -242,7 +242,7 @@ Baskı üretim kalitesi, bir kartvizit QR kodunun bir saniyenin altında taranma
 
 ## Sonuç
 
-Yapılandırılmış [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) kişi verilerini vektörel baskı mühendisliğiyle birleştirmek, fiziksel kartvizit üzerinde kalıcı ve aboneliksiz bir dijital temas noktası oluşturur. Alıcılar ad, telefon ve web adreslerini tek dokunuşla hatasız kaydederken, statik kodlama matrisin tüm telefonlarda süresiz geçerli kalmasını sağlar.
+Yapılandırılmış [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) kişi verilerini vektörel baskı mühendisliğiyle birleştirmek, fiziksel kartvizit üzerinde kalıcı ve aboneliksiz bir dijital temas noktası oluşturur. Alıcılar ad, telefon ve web adreslerini tek dokunuşla hatasız kaydederken, statik kodlama matrisin tüm telefonlarda süresiz geçerli kalmasını sağlar.
 
 Kartvizitinizdeki profesyonel bir QR kod:
 
@@ -260,4 +260,4 @@ Kartvizitinizdeki profesyonel bir QR kod:
 [vCard QR Kodunuzu Oluşturun →](/tr/vcard-qr-code/)
 
 > [!NOTE]
-> Tüm dijital kartvizit yükleri açık **[IETF RFC 6350 standardını](https://datatracker.ietf.org/doc/html/rfc6350)** ve **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** matris spesifikasyonunu takip ederek iOS ve Android cihazlarda çevrimdışı ve hatasız içe aktarılır.
+> Tüm dijital kartvizit yükleri açık **[IETF RFC 2426 standardını](https://datatracker.ietf.org/doc/html/rfc2426)** ve **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** matris spesifikasyonunu takip ederek iOS ve Android cihazlarda çevrimdışı ve hatasız içe aktarılır.

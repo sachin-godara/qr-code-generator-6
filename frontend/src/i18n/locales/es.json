@@ -33,7 +33,7 @@
     },
     "tabHeadlines": {
       "content_title": "¿Qué debe abrir tu código QR?",
-      "content_sub": "Elige un tipo abajo e introduce tus datos: el código se actualiza al instante.",
+      "content_sub": "Elige un tipo e introduce tus datos. El código se actualiza al instante.",
       "templates_title": "Elige una Plantilla",
       "templates_sub": "Diseños listos para aplicar con un solo clic.",
       "design_title": "Estilo y Colores",
@@ -140,26 +140,46 @@
         "googleplay": "Play Store",
         "social": "Redes Sociales",
         "batch": "Lote CSV",
-        "googleReview": "Reseña Google"
+        "googleReview": "Reseña Google",
+        "sepa": "SEPA EPC",
+        "pix": "Pix BR",
+        "gs1": "GS1 Link"
       },
       "popularTitle": "Tipos Populares",
       "moreTypes": "Más tipos ({count})",
       "lessTypes": "Ocultar extras",
       "clearInput": "Limpiar",
       "hints": {
-        "url": "Pega cualquier enlace web — tu código QR se actualizará al instante.",
+        "url": "Pega cualquier enlace web para actualizar la vista previa a la derecha.",
         "text": "Escribe cualquier mensaje corto o nota para mostrar al escanear.",
         "wifi": "Introduce el nombre y clave de tu Wi-Fi para conectar en un toque.",
         "vcard": "Crea una tarjeta de contacto digital para guardar en la agenda.",
         "whatsapp": "Permite iniciar un chat de WhatsApp contigo tras escanear.",
         "email": "Predefine correo y asunto para que te escriban rápido.",
-        "default": "Completa los campos abajo — tu código QR se actualiza en vivo."
+        "default": "Completa los datos abajo para actualizar la vista previa a la derecha."
       }
     },
     "forms": {
       "url": {
         "label": "URL del Sitio Web",
-        "placeholder": "https://ejemplo.com"
+        "placeholder": "https://ejemplo.com",
+        "utmToggle": "Constructor de Campaña UTM",
+        "utmActiveCount": "{count} activos",
+        "utmPresetsLabel": "Atajos:",
+        "presetFlyer": "Folleto Impreso",
+        "presetPackaging": "Empaque",
+        "presetMenu": "Menú",
+        "presetEvent": "Evento",
+        "utmSource": "Fuente (utm_source)",
+        "utmSourcePlaceholder": "folleto, empaque, boletin",
+        "utmMedium": "Medio (utm_medium)",
+        "utmMediumPlaceholder": "qr_impreso, codigo_qr",
+        "utmCampaign": "Campaña (utm_campaign)",
+        "utmCampaignPlaceholder": "lanzamiento_2026",
+        "utmTerm": "Término (utm_term)",
+        "utmContent": "Contenido (utm_content)",
+        "utmClear": "Limpiar UTM",
+        "utmPreviewLabel": "URL codificada:"
       },
       "text": {
         "label": "Texto Plano",
@@ -240,7 +260,10 @@
         "currencyLabel": "Criptomoneda",
         "addressLabel": "Dirección de Billetera",
         "amountLabel": "Cantidad (Opcional)",
-        "messageLabel": "Mensaje / Memo (Opcional)"
+        "messageLabel": "Mensaje / Memo (Opcional)",
+        "networkLabel": "Red USDT",
+        "usdtPlainNote": "Codifica únicamente la dirección {network} pura para mayor compatibilidad entre billeteras.",
+        "usdtInvalidAddr": "La dirección no coincide con el formato estándar de {network}."
       },
       "paypal": {
         "typeLabel": "Tipo de Pago",
@@ -277,15 +300,15 @@
         "handlePlaceholder": "usuario"
       },
       "batch": {
-        "heading": "Generación por Lotes ZIP (Próximamente)",
-        "sub": "Sube un archivo CSV para generar hasta 500 códigos QR en un único ZIP.",
+        "heading": "Generación Masiva en ZIP",
+        "sub": "Sube un archivo CSV para generar hasta 50 códigos QR en un único ZIP.",
         "uploadCsv": "Subir CSV",
         "downloadSample": "Descargar CSV de ejemplo",
         "fileTooLarge": "El archivo CSV supera el límite de 5 MB.",
         "rowsLoaded": "{count} filas cargadas",
         "selectCsvPrompt": "Selecciona o arrastra un archivo CSV",
         "clickReplace": "Haz clic o arrastra para reemplazar",
-        "maxRowsHint": "Máximo 500 filas admitidas",
+        "maxRowsHint": "Hasta 50 filas por archivo ZIP",
         "dataColumnLabel": "Columna de Datos QR (Obligatorio)",
         "selectColumnOption": "Seleccionar columna...",
         "filenameColumnLabel": "Columna de Nombre de Archivo (Opcional)",
@@ -293,7 +316,93 @@
         "dataPreview": "Vista Previa (Primeras 5 filas)",
         "totalRowsCount": "{count} filas en total",
         "zipSuccess": "Archivo ZIP por lotes descargado",
-        "zipError": "Error al generar el ZIP por lotes"
+        "zipError": "Error al generar el ZIP por lotes",
+        "rowsCappedNotice": "Se encontraron {total} filas — se cargaron las primeras {max} filas (límite por archivo ZIP).",
+        "noValidRows": "No se encontraron filas válidas con datos."
+      },
+      "sepa": {
+        "recipientLabel": "Nombre del Beneficiario",
+        "recipientPlaceholder": "Empresa Europea SL",
+        "ibanLabel": "IBAN",
+        "ibanPlaceholder": "ES91 2100 0418 4502 0005 1332",
+        "bicLabel": "BIC (Opcional en EEE)",
+        "bicPlaceholder": "CAIXESBBXXX",
+        "amountLabel": "Importe EUR (Opcional)",
+        "amountPlaceholder": "42.50",
+        "purposeLabel": "Código de Propósito (Opcional)",
+        "purposePlaceholder": "GDDS",
+        "refLabel": "Referencia Estructurada (Opcional)",
+        "refPlaceholder": "RF18539007547034",
+        "remittanceLabel": "Concepto / Remesa (Opcional)",
+        "remittancePlaceholder": "Factura 2026-104",
+        "byteCount": "{bytes} / 331 B (UTF-8)",
+        "eccHint": "EPC069-12 recomienda Corrección de Errores Nivel M (15%) o superior para apps bancarias europeas.",
+        "errors": {
+          "nameRequired": "El nombre del beneficiario es obligatorio.",
+          "nameTooLong": "El nombre del beneficiario no puede superar los 70 caracteres.",
+          "invalidIban": "Introduce un IBAN válido (falla el dígito de control ISO 13616 Mod-97).",
+          "invalidBic": "El BIC debe tener 8 u 11 caracteres alfanuméricos.",
+          "invalidAmount": "Introduce un importe en EUR entre 0.01 y 999999999.99.",
+          "invalidPurpose": "El código de propósito debe tener 4 letras o dígitos en mayúsculas.",
+          "refAndTextConflict": "Usa Referencia Estructurada O Concepto, nunca ambos (EPC069-12).",
+          "exceedsByteLimit": "El contenido supera el límite EPC de 331 bytes ({bytes} B). Acorta los campos."
+        }
+      },
+      "pix": {
+        "keyTypeLabel": "Tipo de Clave Pix",
+        "keyTypes": {
+          "auto": "Detección automática",
+          "cpf": "CPF",
+          "cnpj": "CNPJ",
+          "email": "Correo electrónico",
+          "phone": "Teléfono (+55)",
+          "evp": "Clave Aleatoria (EVP)"
+        },
+        "keyLabel": "Clave Pix",
+        "keyPlaceholder": "Correo, teléfono +55, CPF, CNPJ o UUID EVP",
+        "merchantLabel": "Nombre del Comercio / Titular",
+        "merchantPlaceholder": "Tienda Ejemplo",
+        "cityLabel": "Ciudad",
+        "cityPlaceholder": "Sao Paulo",
+        "amountLabel": "Importe BRL (Opcional)",
+        "amountPlaceholder": "29.90",
+        "txidLabel": "TXID (Opcional)",
+        "txidPlaceholder": "Pedido01 (por defecto ***)",
+        "descLabel": "Nota / Info Adicional (Opcional)",
+        "descPlaceholder": "Mesa 04",
+        "normalizedPreview": "BR Code Estático ({kind}): {key}",
+        "errors": {
+          "keyRequired": "La clave Pix es obligatoria.",
+          "invalidKey": "Formato de clave Pix no reconocido. Selecciona un tipo arriba o introduce CPF, CNPJ, correo, teléfono o UUID.",
+          "invalidCpf": "CPF no válido (fallan los dígitos de control Mod-11).",
+          "invalidCnpj": "CNPJ no válido (fallan los dígitos de control Mod-11).",
+          "invalidEmail": "Introduce un correo válido (máx. 77 caracteres).",
+          "invalidPhone": "Introduce un teléfono válido (ej. +5511987654321).",
+          "invalidEvp": "La clave EVP debe ser un UUID válido.",
+          "nameRequired": "El nombre del comercio/titular es obligatorio.",
+          "cityRequired": "La ciudad es obligatoria.",
+          "invalidAmount": "Introduce un importe BRL positivo válido (ej. 29.90)."
+        }
+      },
+      "gs1": {
+        "gtinLabel": "GTIN / EAN / UPC (8, 12, 13 o 14 dígitos)",
+        "gtinPlaceholder": "4006381333931",
+        "domainLabel": "Dominio Resolver",
+        "domainPlaceholder": "https://id.gs1.org",
+        "lotLabel": "Lote AI (10)",
+        "lotPlaceholder": "LOT2026A",
+        "serialLabel": "Serie AI (21)",
+        "serialPlaceholder": "SN10024",
+        "expiryLabel": "Caducidad AAMMDD (17)",
+        "expiryPlaceholder": "271231",
+        "previewLabel": "GTIN-14 ({gtin14}):",
+        "errors": {
+          "gtinRequired": "El código numérico GTIN / EAN / UPC es obligatorio.",
+          "invalidGtinLength": "El GTIN debe tener 8, 12, 13 o 14 dígitos.",
+          "invalidGtinChecksum": "Dígito de control inválido (falla validación GS1 Módelo 10).",
+          "invalidResolverDomain": "Introduce un dominio HTTP/HTTPS válido (ej. https://id.gs1.org).",
+          "invalidExpiry": "La caducidad debe usar formato AAMMDD válido (ej. 271231)."
+        }
       }
     },
     "design": {
@@ -347,7 +456,7 @@
     "logo": {
       "uploadCustom": "Subir Logo Propio",
       "choosePreset": "Elegir Icono Prediseñado",
-      "searchIcons": "Buscar entre más de 70 iconos de marca...",
+      "searchIcons": "Buscar entre más de {logoCount} iconos de marca...",
       "removeBg": "Eliminar Fondo del Logo",
       "cardShape": "Forma del Contenedor del Logo",
       "shapeNone": "Ninguna (Directo)",
@@ -377,7 +486,8 @@
       "noIconsMatch": "No hay iconos para \"{query}\"",
       "clearFilters": "Limpiar filtros",
       "squareShort": "Cuadrado",
-      "iconVisualStyle": "Estilo Visual del Icono"
+      "iconVisualStyle": "Estilo Visual del Icono",
+      "eccAutoBumped": "Corrección de errores ajustada a Nivel H (30%) para proteger el logotipo."
     },
     "frames": {
       "frameStyle": "Diseño de Marco",
@@ -457,7 +567,7 @@
       "inverted": "Invertir Colores (Modo Oscuro)",
       "boxSize": "Tamaño del módulo (Resolución)",
       "boxSizeHint": "Píxeles por módulo del QR para salidas Nativas y SVG. Vista previa y descarga ajustan actualmente a {size}px.",
-      "boxSizeNativeActive": "Modo nativo activo — vista previa y descarga PNG a {px}×{px} px.",
+      "boxSizeNativeActive": "Modo nativo activo: vista previa y descarga PNG a {px}×{px} px.",
       "useNativeBtn": "Usar Nativo",
       "nativeActiveBadge": "Nativo Activo",
       "quietZoneWarning": "Menos de 4 módulos: algunos lectores pueden fallar; prueba el escaneo.",
@@ -471,7 +581,12 @@
       "levelHigh": "Máx",
       "compact": "Compacto",
       "standard": "Estándar",
-      "ultraHd": "Ultra HD"
+      "ultraHd": "Ultra HD",
+      "ecAutoBadge": "Auto · {level}",
+      "ecManualBadge": "Manual",
+      "resetAutoEc": "Usar Auto ({level})",
+      "ecUpgradeRecommended": "Se recomienda el nivel {level} al usar logotipos o arte de semitonos.",
+      "ecSteppedDownNotice": "El tamaño del contenido superó la capacidad {requested} y bajó a {effective} para caber."
     },
     "halftone": {
       "sectionTitle": "Imagen de Fondo y Arte Semitono",
@@ -535,7 +650,7 @@
       "sourceMonogram": "Iniciales",
       "sourceUpload": "Subir Foto",
       "disableArt": "Desactivar",
-      "searchLogos": "Buscar 46 iconos...",
+      "searchLogos": "Buscar {logoCount} iconos...",
       "logoMaskLabel": "Elige una Máscara de Icono",
       "monogramLabel": "Iniciales / Monograma (1–3 caracteres)",
       "monogramPlaceholder": "QR",
@@ -580,8 +695,8 @@
       "batchMode": "Generación Masiva por CSV",
       "batchDesc": "Genera múltiples códigos QR desde una hoja CSV (Próximamente)",
       "title": "Exportar y Descargar",
-      "selectFormat": "1. Seleccionar Formato",
-      "outputResolution": "2. Resolución de Imagen",
+      "selectFormat": "Seleccionar Formato",
+      "outputResolution": "Resolución de Imagen",
       "nativePreset": "Nativo",
       "soon": "Pronto",
       "largeSizeWarning": "Generar a {size}px requiere mucha potencia de cálculo. Espera {delay} segundos.",
@@ -589,12 +704,14 @@
       "nativeResDesc": "Genera el tamaño exacto de forma nativa. Desmarca para aplicar suavizado vectorial.",
       "svgTitle": "Detalles del Formato SVG Vectorial",
       "svgTitlePure": "Modo Vector Puro SVG (<path>)",
-      "svgTitleCustom": "Modo Estilo Personalizado SVG (Contenedor 300 DPI)",
-      "svgDetails": "Exporta códigos estándar en vectores puros (<path>) y diseños personalizados en gráficos de alta fidelidad a 300 DPI para máxima calidad de impresión.",
-      "svgDetailsPure": "Código QR estándar activo. Exporta vectores matemáticos puros (<path>) con escalabilidad infinita sin pixelación.",
-      "svgDetailsCustom": "Estilo personalizado activo. Exporta en contenedor a 300 DPI de alta fidelidad para preservar curvas, degradados y logos con máxima nitidez de imprenta.",
-      "pdfTitle": "Detalles del Documento PDF",
-      "pdfDetails": "Genera un documento PDF listo para imprenta a 300 DPI con fondo nítido.",
+      "svgTitleCustom": "Modo Híbrido Ráster SVG (Contenedor Alta Res.)",
+      "svgDetails": "Exporta estilos de puntos, ojos, degradados, marcos, siluetas y logos vectoriales como trazados XML puros (<path>), y fondos fotográficos en contenedores de alta resolución.",
+      "svgDetailsPure": "Vector matemático puro (<path>) para puntos, ojos, degradados, marcos y logos vectoriales con escalabilidad infinita.",
+      "svgDetailsCustom": "Fondo fotográfico, grano de semitono o imagen ráster activa. Exporta en contenedor de alta resolución (2048px+) para conservar el detalle bitmap.",
+      "pdfTitle": "Detalles del Documento PDF Híbrido",
+      "pdfDetails": "Genera un documento PDF listo para imprenta a 300 DPI conservando texturas fotográficas ráster.",
+      "pdfTitlePure": "Documento PDF Vectorial Puro",
+      "pdfDetailsPure": "Exporta trazados PDF vectoriales nativos y tipografía TrueType incrustada (cero imágenes ráster) a tamaño de impresión de 300 DPI.",
       "fileName": "Nombre del Archivo",
       "scannabilityWarning": "Has modificado ajustes de escaneabilidad. Escanea el código con tu móvil antes de imprimir.",
       "rendering": "Procesando {format} en Alta Resolución...",
@@ -642,7 +759,9 @@
       "serverGenerating": "Generando {format} en {res} ({percent}%)...",
       "serverFinalizing": "Finalizando descarga {res} (95%)...",
       "clipboardCopied": "¡Copiado al portapapeles!",
-      "clipboardFailed": "Error al copiar"
+      "clipboardFailed": "Error al copiar",
+      "batchProgress": "Generando {current} / {total}...",
+      "batchLocalNotice": "Procesado 100% localmente en tu navegador — tus datos CSV no salen de tu dispositivo."
     },
     "preview": {
       "livePreview": "Vista Previa en Vivo",
@@ -677,7 +796,15 @@
       "scannableLow": "Contraste bajo",
       "tapToExpand": "Toca para ampliar o descargar",
       "quickFormat": "Formato",
-      "expand": "Ampliar vista previa"
+      "expand": "Ampliar vista previa",
+      "toolbarZoom100": "1×",
+      "toolbarZoom200": "2×",
+      "toolbarExpand": "Ampliar",
+      "toolbarCompare": "Comparar",
+      "toolbarShare": "Compartir",
+      "contrastTransparent": "Fondo transparente — verifica el contraste sobre la superficie final",
+      "contrastInverted": "Polaridad clara sobre oscuro — comprueba escáneres antiguos",
+      "levelLabel": "Nivel {level}"
     },
     "styleNames": {
       "square": "Cuadrado",
@@ -867,8 +994,6 @@
       "soccer_ball": "Balón Fútbol",
       "vinyl_disc": "Disco Vinilo",
       "compass_rose": "Brújula",
-      "target_crosshair": "Mira Precisión",
-      "coffee_bean_eye": "Grano de Café",
       "angled_leaf": "Hoja Angular",
       "pinched_leaf": "Hoja Pellizcada",
       "brush_seal": "Sello de Tinta Hanko",
@@ -1160,9 +1285,9 @@
       "simple": "Simple",
       "pro": "Estudio Pro",
       "simpleDesc": "Solo pasos esenciales",
-      "proDesc": "121 plantillas, efectos y arte",
+      "proDesc": "{templateCount} plantillas, efectos y arte",
       "proToolsSection": "Herramientas Pro",
-      "switchToPro": "¿Quieres degradados, sombras, arte o las 159 plantillas?",
+      "switchToPro": "¿Quieres degradados, sombras, arte o las {templateCount} plantillas?",
       "unlockProBtn": "Abrir Estudio Pro"
     },
     "a11y": {
@@ -1214,6 +1339,36 @@
       "nativeResToggle": "Usar resolución nativa sin estiramiento",
       "customFilenameInput": "Nombre personalizado del archivo",
       "autoAlignEyesToggle": "Alinear automáticamente las orientaciones de las esquinas de forma simétrica"
+    },
+    "scannability": {
+      "transparentBg": "Fondo transparente activado. Asegúrate de colocar el código sobre una superficie con alto contraste.",
+      "invertedPolarity": "Colores claros sobre fondo oscuro. Móviles modernos lo leen, pero lectores TPV antiguos pueden fallar.",
+      "contrastCritical": "El contraste es demasiado bajo. Los puntos deben ser mucho más oscuros (o claros) que el fondo.",
+      "contrastLow": "El contraste es algo bajo. Algunos escáneres podrían tener dificultades.",
+      "contrastBelowAA": "El contraste ({ratio}:1) está por debajo del mínimo WCAG 4.5:1. Oscurece los puntos o aclara el fondo.",
+      "frameTextLowContrast": "El texto del marco CTA tiene poco contraste respecto al fondo del marco.",
+      "dotExperimental": "El estilo '{style}' reduce la masa de los módulos y puede afectar a la lectura.",
+      "dotRisky": "El estilo '{style}' puede resultar más difícil para escáneres antiguos.",
+      "complexEyeFrame": "Los marcos de ojos complejos pueden confundir a los lectores que buscan anclajes cuadrados.",
+      "complexEyeball": "Las pupilas complejas pueden distorsionar los marcadores de alineación.",
+      "halftoneEccLow": "El arte de semitono requiere corrección 'Q' o 'H' para descifrarse bien.",
+      "logoEccLow": "Incluir un logo requiere mayor corrección de errores. El nivel 'L' es demasiado débil.",
+      "halftoneEccMed": "El semitono funciona mejor con corrección 'Q' o 'H'.",
+      "logoEccMed": "Incluir un logo suele requerir corrección 'Q' o 'H'.",
+      "halftoneCoreLow": "Núcleo de punto inferior al 33% puede reducir la fiabilidad sobre fotos detalladas.",
+      "halftoneNoAlignProtect": "Desactivar la protección de alineación puede ralentizar el enfoque de la cámara.",
+      "halftoneCutoutEcc": "El recorte limpio omite módulos centrales; usa corrección H para máxima resiliencia.",
+      "halftoneBleedMargin": "El sangrado requiere una zona tranquila de al menos 3 módulos.",
+      "halftoneLargeMask": "Las máscaras grandes funcionan mejor con corrección 'H' (30% de recuperación).",
+      "silQuietZone": "Las siluetas requieren al menos 3 módulos de zona tranquila para aislar el borde.",
+      "silHighDensity": "Densidad de silueta alta (>62%) con margen estrecho puede invadir la zona tranquila.",
+      "silEccLow": "Las siluetas funcionan mejor con corrección M, Q o H para proteger las esquinas.",
+      "silLowContrast": "El color de silueta personalizado tiene poco contraste con el fondo.",
+      "animatedLowContrast": "Los estilos GIF animados escanean más rápido con contraste superior a 4.5:1.",
+      "quietZoneCritical": "Zona tranquila menor a 2 módulos arriesga fallos graves de lectura (4+ recomendado).",
+      "quietZoneTight": "Zona tranquila menor a 4 módulos es inferior al estándar ISO (4+ recomendado).",
+      "logoExceedsEc": "El logotipo y el margen cubren ~{cleared}% de la capacidad de recuperación (supera el límite del {max}% de {ec}). Reduce el tamaño o el margen.",
+      "ecSteppedDown": "El contenido ({bytes} bytes) supera la capacidad de corrección '{ec}' ({max} bytes) y se ajusta automáticamente para caber."
     }
   },
   "blog": {
@@ -1282,8 +1437,8 @@
     "title": "Escáner de Códigos QR Gratis Online",
     "subtitle": "Escanea con la cámara, sube archivos de imagen o pega capturas de pantalla directamente.",
     "features": {
-      "privateTitle": "WebAssembly Local",
-      "privateDesc": "Local primero · Modo Solo Local opcional",
+      "privateTitle": "Privacidad sin Subidas",
+      "privateDesc": "Procesamiento local · Modo Solo Local opcional",
       "instantTitle": "Motor Multiformato",
       "instantDesc": "QR, barras y datos sin formato",
       "aiTitle": "Recuperación en Baja Luz",
@@ -1308,12 +1463,12 @@
     "sampleWifi": "Wi-Fi",
     "sampleVCard": "vCard",
     "pageTitle": "Escáner de Códigos QR y Barras",
-    "pageSubtitle": "Sube una imagen, pega una captura (Ctrl+V) o escanea con tu cámara — decodificado localmente en tu navegador.",
+    "pageSubtitle": "Suelta una imagen, pega desde el portapapeles o escanea con tu cámara.",
     "saveQrLabel": "Guardar QR:",
     "scanAnother": "Escanear otro",
     "supportedFormatsInline": "Compatible con URLs, Wi-Fi, vCard, WhatsApp, Calendario (.ics), Geo, Texto y Códigos de Barras 1D/2D (EAN, UPC, Code-128, DataMatrix, Aztec).",
     "heroTrustBadge": "100% En el Navegador • Sin Descargas • Privado y Seguro",
-    "privacyNotice": "100% Privado y Seguro: El análisis se ejecuta localmente en tu navegador mediante WebAssembly. Ni la cámara ni las imágenes subidas se envían a ningún servidor.",
+    "privacyNotice": "Privacidad Local-First: La cámara, las imágenes y las páginas PDF se descodifican primero en tu navegador. La recuperación opcional sin estado en servidor solo actúa si hace falta (salvo en modo solo local) y nunca guarda archivos.",
     "directChatReady": "Chat Directo Listo",
     "clickOpenWebsite": "Abre el enlace de destino directamente o copia el contenido sin formato abajo.",
     "securityNotice": "Aviso de Seguridad:",
@@ -1604,7 +1759,7 @@
     "builtinCamera": "Cámara Integrada",
     "lensCamera": "Cámara / Google Lens",
     "localOnlyLabel": "Solo local",
-    "localOnlyHint": "Mantener toda la decodificación en el navegador sin enviar al servidor",
+    "localOnlyHint": "Modo Solo Local: desactiva la verificación externa de redirecciones/seguridad de URL y la recuperación en servidor.",
     "tryServerScan": "Probar escaneo en servidor",
     "multiQrFound": "{count} códigos encontrados",
     "multiQrItem": "Código {index}",
@@ -1621,7 +1776,7 @@
     "batchCountLabel": "LOTE · {count}",
     "openPaymentApp": "Abrir app de pago",
     "searchingPdf": "Procesando páginas del PDF...",
-    "pdfRequiresServer": "El modo solo local bloquea el envío automático de PDF. Confirma para analizar este PDF en el servidor.",
+    "pdfRequiresServer": "El análisis local del PDF no detectó códigos y el modo solo local bloquea el respaldo en servidor. Confirma para analizarlo en el servidor.",
     "scanPdfServer": "Escanear PDF en servidor",
     "batchFilesProcessed": "{count} de {total} archivos escaneados",
     "exportCsv": "Exportar CSV",
@@ -1637,10 +1792,10 @@
     "jsonRaw": "Sin formato",
     "resultTab": "Resultado Decodificado",
     "readyTitle": "Listo para decodificar",
-    "readyDesc": "Suelta un archivo, pulsa Ctrl+V o elige un ejemplo a la izquierda para inspeccionar su contenido y seguridad.",
+    "readyDesc": "Abre un archivo, elige un ejemplo a la izquierda o pega una captura para inspeccionar su contenido.",
     "readyBullet1": "Analiza URL, Wi-Fi, vCard, pagos y 2FA",
     "readyBullet2": "Verifica redirecciones y esquemas inseguros",
-    "readyBullet3": "Decodificación local por WebAssembly",
+    "readyBullet3": "Funciona sin cuenta ni instalación",
     "pasteKeyLabel": "Ctrl",
     "pasteToPaste": "para pegar",
     "replaceFile": "Cambiar archivo",
@@ -1659,15 +1814,21 @@
     "linkGenDesc": "Diseña puntos personalizados, logos y SVG/PDF listos para imprenta",
     "linkScanGuideDesc": "Inspecciona destinos antes de abrir enlaces desconocidos",
     "linkSecurityGuideDesc": "Reconoce dominios falsificados y códigos de pago fraudulentos",
-    "heroTrustShort": "Local primero · WebAssembly · Privado",
+    "heroTrustShort": "Local-First · Sin Cookies de Rastreo",
     "localTelemetry": "Local",
     "serverTelemetry": "Servidor",
     "sampleTelemetry": "Ejemplo",
-    "cameraCapturedLabel": "Captura de cámara"
+    "cameraCapturedLabel": "Captura de cámara",
+    "dismissNotice": "Cerrar",
+    "gs1Badge": "GS1 Digital Link",
+    "gs1Gtin": "GTIN",
+    "gs1Lot": "Lote (10)",
+    "gs1Serial": "Serie (21)",
+    "gs1Expiry": "Cad (17)"
   },
   "landing": {
     "heroTitle": "Generador de Códigos QR Gratis con Logo",
-    "heroSub": "Crea códigos QR personalizados en alta resolución con 47 estilos de puntos, 57 marcos de texto y logotipos. Gratis con SVG vectorial y PDF.",
+    "heroSub": "Crea códigos QR personalizados en alta resolución con {dotCount} estilos de puntos, {textStyleCount} marcos de texto y logotipos. Gratis con SVG vectorial y PDF.",
     "stats": {
       "dotStyles": "Estilos de Puntos",
       "frames": "Marcos de Texto",
@@ -1678,30 +1839,31 @@
     "trust": {
       "trusted": "Gratis · Sin Marca de Agua",
       "iso": "Conforme al Estándar ISO/IEC 18004",
-      "private": "100% Privado · Sin Rastreos",
+      "private": "Local-First · Sin Cookies de Rastreo",
       "commercial": "Gratis para Uso Comercial"
     },
-    "featuresHeading": "Diseñado para Impresión, Web y Vectores",
-    "featuresSub": "Control preciso sobre cada módulo, patrón de esquina, margen de logotipo y formato de exportación.",
+    "featuresHeading": "Hecho para Impresión y Pantalla",
+    "featuresSub": "Cada módulo, esquina y recorte de logo mantiene su nitidez a cualquier tamaño.",
     "features": {
       "badge": "Capacidades del Estudio",
       "card1Title": "{dotCount} Estilos de Puntos",
       "card1Desc": "Elige entre cuadrados clásicos, círculos suaves, estrellas, puentes y patrones geométricos en cada módulo.",
       "card2Title": "Logotipo con Respiro Automático",
       "card2Desc": "Sube tu logotipo o elige entre {logoCount} iconos predefinidos con relleno y despeje automático de puntos.",
-      "card3Title": "PNG 8K, SVG Vectorial y PDF",
-      "card3Desc": "Exporta PNG de hasta {maxPngPx}px, SVG vectorial escalable o documentos PDF listos para imprenta a 300 DPI.",
+      "card3Title": "PNG, SVG, PDF y GIF en Alta Res.",
+      "card3Desc": "Exporta PNGs hasta {maxPngPx}px, SVGs vectoriales para gran formato, PDFs a 300 DPI o GIFs animados.",
       "card4Title": "{textStyleCount} Marcos y Llamadas CTA",
       "card4Desc": "Envuelve tu código en etiquetas, bocadillos, bordes o siluetas con tipografías y texto personalizado.",
       "card5Title": "{templateCount} Diseños Listos",
       "card5Desc": "Combinaciones en un clic para tarjetas Wi-Fi, menús, tarjetas de visita, redes sociales y empaques.",
       "card6Title": "Exportación CSV por Lotes",
-      "card6Desc": "Sube una hoja CSV para generar hasta 50 códigos QR personalizados en un archivo ZIP. Próximamente."
+      "card6Desc": "Sube una hoja CSV para generar hasta 50 códigos QR en un archivo ZIP — los PNG simples se procesan en tu navegador.",
+      "batchBadge": "Activo · 50 / ZIP"
     },
     "formats": {
       "badge": "Formatos Compatibles",
       "title": "Codifica Cualquier Contenido en un Código QR",
-      "sub": "Desde URLs de sitios web hasta tarjetas de visita digitales, credenciales WiFi cifradas y pagos en criptomonedas.",
+      "sub": "Haz clic en cualquier formato para abrirlo directamente en el generador.",
       "makeCta": "Crear QR de {type}",
       "items": {
         "urlTitle": "URL de Sitio Web",
@@ -1727,7 +1889,23 @@
         "paypalTitle": "Enlace PayPal",
         "paypalDesc": "Recibe pagos o donaciones directas",
         "appstoreTitle": "Tienda de Apps",
-        "appstoreDesc": "Redirige a apps en iOS o Android"
+        "appstoreDesc": "Redirige a apps en iOS o Android",
+        "whatsappTitle": "Chat de WhatsApp",
+        "whatsappDesc": "Abre un chat de WhatsApp prellenado",
+        "socialTitle": "Redes Sociales",
+        "socialDesc": "Enlaza Instagram, YouTube, TikTok y X",
+        "googleReviewTitle": "Reseña de Google",
+        "googleReviewDesc": "Lleva clientes directo a tu formulario de reseñas",
+        "googleplayTitle": "Google Play",
+        "googleplayDesc": "Dirige usuarios Android a tu app en Play Store",
+        "upiTitle": "Pago UPI",
+        "upiDesc": "Acepta transferencias UPI y pagos al instante",
+        "sepaTitle": "SEPA EPC GiroCode",
+        "sepaDesc": "Transferencias EUR instantáneas por IBAN (UE)",
+        "pixTitle": "Pix BR Code Estático",
+        "pixDesc": "Pagos Pix brasileños estándar EMVCo",
+        "gs1Title": "GS1 Digital Link",
+        "gs1Desc": "Enlaces GTIN para envases comerciales (Sunrise 2027)"
       },
       "types": {
         "url": "URL",
@@ -1745,7 +1923,9 @@
       }
     },
     "tutorial": {
-      "badge": "Tutorial Rápido"
+      "badge": "Tutorial Rápido",
+      "ctaSub": "Todo funciona gratis en tu navegador y sin crear cuenta.",
+      "ctaButton": "Empieza a Crear tu Código QR"
     },
     "faqHeading": "Preguntas Frecuentes",
     "faq": {
@@ -1787,7 +1967,7 @@
       "title": "Todo lo que Necesitas, Sin Complicaciones",
       "sub": "Empieza en segundos en modo simple o abre Estudio Pro para efectos avanzados.",
       "card1Title": "Inserta tu Logo con Seguridad",
-      "card1Desc": "Sube tu logotipo o elige entre 46 iconos con espaciado automático para escanear sin fallos.",
+      "card1Desc": "Sube tu logotipo o elige entre {logoCount} iconos con espaciado automático para escanear sin fallos.",
       "card2Title": "Formatos Web y de Imprenta",
       "card2Desc": "Descarga PNG nítidos para pantallas o vectores SVG y PDF para folletos y carteles.",
       "card3Title": "Etiquetas Claras 'Escanéame'",
@@ -1796,12 +1976,12 @@
       "card4Desc": "Prueba cualquier código o lee capturas de pantalla directamente en tu navegador."
     },
     "introTitle": "Estudio de Códigos QR",
-    "introSub": "Personaliza puntos, esquinas, logos y marcos en vivo — exporta en PNG, SVG o PDF.",
+    "introSub": "Exporta en SVG vectorial, PDF a 300 DPI, PNG 8K o GIF animado.",
     "toolOverviewTitle": "Cómo Funciona {tool} y Especificaciones Técnicas",
     "showcase": {
       "kicker": "Galería de Diseños",
       "title": "Comienza con {templateCount} estilos probados",
-      "sub": "Haz clic en cualquier vista previa para cargar sus puntos, colores y marco directamente en el estudio.",
+      "sub": "Elige una plantilla para cargar sus puntos, colores y marco en el estudio.",
       "applyCta": "Cargar estilo",
       "browseAll": "Ver los {templateCount} estilos",
       "filters": {
@@ -1829,35 +2009,36 @@
       "menu": "MENÚ",
       "svgLabel": "Vector Puro",
       "pdfLabel": "Impresión 300 DPI",
-      "pngLabel": "Hasta {maxPngPx}px"
+      "pngLabel": "Hasta {maxPngPx}px",
+      "gifLabel": "Animado"
     }
   },
   "howToUse": {
     "heroBadge": "Guía Paso a Paso",
-    "heroTitle": "Cómo Crear un Código QR Personalizado — Guía Completa",
+    "heroTitle": "Cómo Crear un Código QR Personalizado: Guía Completa",
     "heroSub": "Aprende a crear, diseñar, personalizar y descargar códigos QR gratis con logotipos, marcos y colores en 5 sencillos pasos.",
     "steps": [
       {
         "number": "01",
         "title": "Elige el Tipo de Contenido",
-        "description": "Selecciona entre 17 tipos activos: URL, texto, WiFi, vCard, correo, SMS, WhatsApp, teléfono, App Store, Google Play, redes, evento (iCal), ubicación, UPI, cripto, PayPal o reseña de Google.",
+        "description": "Selecciona entre {contentTypeCount} tipos activos: URL, texto, WiFi, vCard, correo, SMS, WhatsApp, teléfono, App Store, Google Play, redes, evento (iCal), ubicación, UPI, SEPA EPC, Pix, GS1 Digital Link, cripto, PayPal o reseña de Google.",
         "tags": [
           "URL",
           "WiFi",
           "vCard",
           "Correo",
           "SMS",
-          "Lote CSV (Pronto)"
+          "Lote CSV"
         ],
         "hint": "Consejo: Usa vCard para crear una tarjeta de visita digital al instante."
       },
       {
         "number": "02",
         "title": "Personaliza el Estilo",
-        "description": "Elige entre 47 patrones de puntos, 38 marcos de ojos y 34 centros de ojo. Combina colores y degradados a tu gusto.",
+        "description": "Elige entre {dotCount} patrones de puntos, {eyeFrameCount} marcos de ojos y {eyeballCount} centros de ojo. Combina colores y degradados a tu gusto.",
         "tags": [
-          "47 Puntos",
-          "38 Marcos de Ojos",
+          "{dotCount} Puntos",
+          "{eyeFrameCount} Marcos de Ojos",
           "Colores Únicos"
         ],
         "hint": "Consejo: Los puntos redondeados ofrecen un acabado claro y legible."
@@ -1865,10 +2046,10 @@
       {
         "number": "03",
         "title": "Añade tu Logotipo",
-        "description": "Sube un logo en PNG, JPG o SVG o elige entre 70 iconos de marca. Ajusta tamaño, margen y forma.",
+        "description": "Sube un logo en PNG, JPG o SVG o elige entre {logoCount} iconos de marca. Ajusta tamaño, margen y forma.",
         "tags": [
           "Subida de Logo",
-          "70 Iconos",
+          "{logoCount} Iconos",
           "Alta Corrección"
         ],
         "hint": "Consejo: Usa un fondo blanco alrededor de logos oscuros para facilitar el escaneo."
@@ -1876,9 +2057,9 @@
       {
         "number": "04",
         "title": "Aplica Marcos y Efectos",
-        "description": "Elige entre 57 marcos de texto con llamada a la acción, añade sombras suaves o resplandores neón.",
+        "description": "Elige entre {textStyleCount} marcos de texto con llamada a la acción, añade sombras suaves o resplandores neón.",
         "tags": [
-          "57 Marcos",
+          "{textStyleCount} Marcos",
           "Sombras 3D",
           "Fondos de Lienzo"
         ],
@@ -1887,7 +2068,7 @@
       {
         "number": "05",
         "title": "Descarga y Comparte",
-        "description": "Exporta en PNG (hasta 8192 px), SVG vectorial, PDF a 300 DPI o GIF animado.",
+        "description": "Exporta en PNG (hasta {maxPngPx} px), SVG vectorial, PDF a 300 DPI o GIF animado.",
         "tags": [
           "PNG hasta 8K",
           "Vector SVG",
@@ -1899,7 +2080,7 @@
     ]
   },
   "footer": {
-    "desc": "Diseña códigos QR estáticos con puntos, esquinas, logos y marcos desde tu navegador — exporta en PNG, SVG o PDF.",
+    "desc": "Diseña códigos QR con puntos, esquinas, logos y marcos desde tu navegador. Exporta en PNG, SVG, PDF o GIF animado.",
     "toolsHeading": "Herramientas QR",
     "resourcesHeading": "Recursos",
     "legalHeading": "Legal",
@@ -1923,7 +2104,8 @@
     "terms": "Términos y Condiciones",
     "copyright": "© {year} GenerateCustomQR. Todos los derechos reservados.",
     "isoBadge": "Conforme al Estándar ISO/IEC 18004",
-    "freeQR": "Generador Gratis"
+    "freeQR": "Generador Gratis",
+    "developers": "Documentación API"
   },
   "errors": {
     "title404": "Página no encontrada",

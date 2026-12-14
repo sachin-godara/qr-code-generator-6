@@ -369,7 +369,7 @@ export function ScannerCameraView({ engine }: { engine: QRScannerEngine }) {
                                 setCameraRequested(true);
                                 startCamera(selectedCameraId || undefined);
                               }}
-                              className="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                              className="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                             >
                               <RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" />
                               <span>{t('scanner.scanAgainCamera')}</span>
@@ -403,7 +403,7 @@ export function ScannerCameraView({ engine }: { engine: QRScannerEngine }) {
                                 setCameraRequested(true);
                                 startCamera(selectedCameraId || undefined);
                               }}
-                              className="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                              className="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                             >
                               <Play size={15} strokeWidth={1.75} aria-hidden="true" />
                               <span>{t('scanner.startCamera')}</span>

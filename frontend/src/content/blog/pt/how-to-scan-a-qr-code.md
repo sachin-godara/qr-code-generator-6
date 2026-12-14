@@ -236,4 +236,4 @@ Sistemas operacionais móveis modernos e decodificadores no navegador dispensam 
 | Computador e PC | [Leitor Web](/pt/escanear-qr-code/) | No Navegador |
 | De print / imagem salva | [Leitor Web (Ctrl+V)](/pt/escanear-qr-code/) / Fotos | Sim |
 
-Escanear códigos QR hoje é mais rápido e prático do que nunca. E se você precisa gerar códigos para sua marca com leitura confiável em qualquer aparelho, o [GenerateCustomQR](/pt/) oferece 47 estilos de pontos — 100% grátis.
+Escanear códigos QR hoje é mais rápido e prático do que nunca. E se você precisa gerar códigos para sua marca com leitura confiável em qualquer aparelho, o [GenerateCustomQR](/pt/) oferece 49 estilos de pontos — 100% grátis.

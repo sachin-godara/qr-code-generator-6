@@ -70,17 +70,17 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-controls={listboxId}
-        className="w-full flex items-center justify-between p-3 border-2 border-outline-variant bg-white rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all outline-none group hover:border-primary/50 cursor-pointer"
+        className="w-full flex items-center justify-between px-3 py-2.5 border border-outline-variant bg-surface-container-lowest rounded-md focus:border-accent transition-colors outline-none group hover:border-outline cursor-pointer"
       >
-        <div className="flex items-center gap-3">
-          <div 
-            className="w-8 h-8 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-lg shadow-inner border border-primary/10"
+        <div className="flex items-center gap-2.5">
+          <span
+            className="text-base leading-none text-on-surface-variant w-6 text-center shrink-0"
             style={{ fontFamily: selectedFontFamily }}
             aria-hidden="true"
           >
             Ag
-          </div>
-          <span 
+          </span>
+          <span
             className="font-semibold text-on-surface text-sm"
             style={{ fontFamily: selectedFontFamily }}
           >
@@ -88,7 +88,7 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
           </span>
         </div>
         <svg
-          className={`w-5 h-5 text-on-surface-variant transition-transform duration-300 ${isOpen ? "rotate-180 text-primary" : "group-hover:text-primary/70"}`}
+          className={`w-4 h-4 text-on-surface-variant transition-transform duration-150 ${isOpen ? "rotate-180 text-on-surface" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -103,9 +103,9 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
           id={listboxId}
           role="listbox"
           aria-label="Font family"
-          className="absolute z-50 w-full mt-2 bg-white/95 backdrop-blur-xl border border-outline-variant shadow-[0_12px_40px_-10px_rgb(0,0,0,0.15)] rounded-2xl overflow-hidden max-h-72 flex flex-col custom-scrollbar popover-enter"
+          className="absolute z-50 w-full mt-1.5 bg-surface-container-lowest border border-outline-variant shadow-[0_8px_24px_rgba(0,0,0,0.08)] rounded-lg overflow-hidden max-h-72 flex flex-col custom-scrollbar popover-enter"
         >
-          <div className="p-2 flex flex-col gap-1 overflow-y-auto">
+          <div className="p-1.5 flex flex-col gap-0.5 overflow-y-auto">
             {fonts.map((font, index) => {
               const fontFamily = font.split(" (")[0];
               const isSelected = value === font;
@@ -122,14 +122,14 @@ export function PremiumFontSelect({ value, onChange, fonts }: PremiumFontSelectP
                     setIsOpen(false);
                     triggerRef.current?.focus();
                   }}
-                  className={`flex items-center gap-3 w-full p-2.5 rounded-xl transition-all duration-200 cursor-pointer ${
-                    isSelected 
-                      ? "bg-primary text-white shadow-md shadow-primary/30" 
-                      : "hover:bg-primary/5 text-on-surface hover:translate-x-1"
+                  className={`flex items-center gap-3 w-full px-2.5 py-2 rounded-md transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-surface-container-low text-on-surface font-semibold"
+                      : "hover:bg-surface-container-low/60 text-on-surface"
                   }`}
                 >
-                  <span 
-                    className={`text-2xl leading-none w-10 text-center ${isSelected ? "text-white" : "text-primary/70"}`}
+                  <span
+                    className={`text-xl leading-none w-8 text-center ${isSelected ? "text-on-surface" : "text-on-surface-variant"}`}
                     style={{ fontFamily }}
                     aria-hidden="true"
                   >

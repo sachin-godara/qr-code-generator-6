@@ -8,7 +8,7 @@
     "steps": [
       {
         "name": "Enter your content",
-        "text": "Choose from 17 content types (URL, text, WiFi, vCard, email, SMS, event, UPI, etc.) and enter the data you want to encode."
+        "text": "Choose from {contentTypeCount} content types (URL, text, WiFi, vCard, email, SMS, event, UPI, etc.) and enter the data you want to encode."
       },
       {
         "name": "Customize the design",
@@ -38,7 +38,7 @@
       },
       {
         "q": "What types of QR codes can I create?",
-        "a": "You can create QR codes for 17 active content types: URLs, plain text, WiFi credentials, vCards, emails, SMS messages, WhatsApp chats, calendar events, phone calls, UPI, crypto wallets, Google Maps locations, PayPal links, App Store, Google Play, social handles, and Google Reviews."
+        "a": "You can create QR codes for {contentTypeCount} active content types: URLs, plain text, WiFi credentials, vCards, emails, SMS messages, WhatsApp chats, calendar events, phone calls, UPI, SEPA EPC, Pix, GS1 Digital Link, crypto wallets, Google Maps locations, PayPal links, App Store, Google Play, social handles, and Google Reviews."
       },
       {
         "q": "Can I add a logo to my QR code?",
@@ -50,7 +50,7 @@
       },
       {
         "q": "Can I generate QR codes in bulk?",
-        "a": "Batch CSV ZIP export (up to 50 rows per archive) is currently in final preparation and marked as Coming Soon inside the Content panel."
+        "a": "Yes. Select Batch CSV inside the Content panel (Payments & Batch tab), upload up to 50 rows, map your data and filename columns, and download a ZIP archive (PNG batches run locally in your browser; SVG and 300 DPI PDF also supported)."
       },
       {
         "q": "Do QR codes created here expire?",
@@ -68,16 +68,16 @@
         "a": "You do not need to install any app. Modern iOS and Android phones have QR readers built into their native Camera apps. On PC, Mac, laptops, or tablets, open GenerateCustomQR Web Scanner to scan instantly with your webcam, upload a photo, or paste a screenshot with Ctrl+V."
       },
       {
+        "q": "How does multi-page PDF QR code scanning work?",
+        "a": "Upload any PDF file in the 'Upload Image' tab. The scanner renders pages locally in your browser, lets you step through pages or crop a specific region, and decodes embedded QR or barcode labels without uploading your document."
+      },
+      {
+        "q": "What does Local-Only Mode disable?",
+        "a": "Enabling Local-Only Mode keeps every step strictly inside your browser's WebAssembly engine and disables optional external URL-safety/redirect lookups as well as stateless server recovery for severely damaged codes."
+      },
+      {
         "q": "Can you scan a QR code from a screenshot or saved image?",
         "a": "Yes! Switch to the 'Upload Image' tab on this page to select any saved PNG, JPG, WebP, or SVG file, or simply press Ctrl+V to paste a screenshot directly from your clipboard. Our scanner decodes it in milliseconds."
-      },
-      {
-        "q": "How do I scan a QR code on an iPhone or iPad?",
-        "a": "Open the native Camera app from your Home Screen or Control Center, hold your camera steadily over the QR code, and tap the yellow notification banner that appears at the bottom of the viewfinder."
-      },
-      {
-        "q": "How do I scan a QR code on Android and Samsung devices?",
-        "a": "Open your native Camera app or swipe down from the top of your screen to tap 'Scan QR code' in Quick Settings. You can also use Google Lens or our free web scanner in Google Chrome."
       },
       {
         "q": "Where is the WhatsApp Web QR code scanner?",
@@ -88,5 +88,10 @@
         "a": "Decoding runs locally inside your browser via WebAssembly and native BarcodeDetector first. For heavily damaged images or multi-page PDFs, optional stateless server recovery can assist automatically unless you turn on Local-Only Mode in the scanner controls, and uploaded images are never saved."
       }
     ]
+  },
+  "developers": {
+    "title": "QR Code REST API & Developer Docs | GenerateCustomQR",
+    "description": "Stateless HTTP endpoints for PNG, SVG vector, 300 DPI PDF, animated GIF, and Batch CSV ZIP generation with zero server payload storage.",
+    "keywords": "qr code api, svg qr code api, pdf qr code api, stateless qr api, generatecustomqr developers"
   }
 }

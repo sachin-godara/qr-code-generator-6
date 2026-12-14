@@ -138,12 +138,12 @@ export default function RegionCropOverlay({
             height: `${rect.height * 100}%`,
             boxShadow: '0 0 0 9999px rgba(9, 9, 11, 0.45)',
           }}
-          className="absolute border border-[#2563eb] pointer-events-none"
+          className="absolute border border-[#111111] ring-1 ring-white/80 pointer-events-none"
         >
-          <span className="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 border-t-2 border-l-2 border-[#2563eb]" />
-          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 border-t-2 border-r-2 border-[#2563eb]" />
-          <span className="absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 border-b-2 border-l-2 border-[#2563eb]" />
-          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 border-b-2 border-r-2 border-[#2563eb]" />
+          <span className="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 border-t-2 border-l-2 border-[#111111]" />
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 border-t-2 border-r-2 border-[#111111]" />
+          <span className="absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 border-b-2 border-l-2 border-[#111111]" />
+          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 border-b-2 border-r-2 border-[#111111]" />
         </div>
       </div>
 
@@ -151,7 +151,7 @@ export default function RegionCropOverlay({
         <button
           type="button"
           onClick={cycleRotation}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-container-lowest text-on-surface rounded-sm border border-outline-variant text-xs font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-container-lowest text-on-surface rounded-sm border border-outline-variant text-xs font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <RotateCw size={13} strokeWidth={1.75} aria-hidden="true" />
           <span>{t('scanner.rotate90')}</span>
@@ -161,7 +161,7 @@ export default function RegionCropOverlay({
           type="button"
           aria-pressed={invertColors}
           onClick={() => setInvertColors((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border text-xs font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border text-xs font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             invertColors
               ? 'bg-primary text-on-primary border-primary'
               : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
@@ -176,7 +176,7 @@ export default function RegionCropOverlay({
         <button
           type="button"
           onClick={() => onConfirmCrop({ rect, rotateDeg, invert: invertColors })}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           <Crop size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>{t('scanner.scanSelection')}</span>
@@ -185,7 +185,7 @@ export default function RegionCropOverlay({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           <X size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>{t('scanner.cancelCrop')}</span>

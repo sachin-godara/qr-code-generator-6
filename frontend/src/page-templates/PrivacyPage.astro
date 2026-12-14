@@ -145,7 +145,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         title: "Custom Brand Logos & Images",
-        desc: "When you upload a logo to embed in the center of your QR code, the image file is handled via browser memory Object URLs (Blob) or temporary client-side canvas buffers. It is never uploaded to cloud storage."
+        desc: "When you upload a logo for previews, PNGs, or GIFs, it stays in local browser memory (Blob URL). When exporting server-rendered vector SVG/PDF artwork with an embedded logo, the logo is sent over TLS in stateless request memory and discarded immediately after the response—never written to disk or cloud storage."
       },
       {
         title: "Scan Tracking & Location Interception",
@@ -160,8 +160,8 @@ const metaMap: Record<Locale, PageData> = {
         desc: "Standard HTTP server headers (such as requesting IP address, user-agent string, referrer URL, and timestamp) are processed transiently by edge networks (e.g. Cloudflare) to prevent brute-force attacks and bot abuse. These logs are automatically rotated and purged within 30 days."
       },
       {
-        title: "Aggregated Anonymous Analytics",
-        desc: "We utilize privacy-configured Google Analytics 4 to monitor platform stability, page load latencies, and macro-level usage trends (e.g., popular dot styles). IP anonymization is permanently enabled, advertising features and user-id cross-device tracking are disabled, and data is stored only in aggregate form."
+        title: "Cookieless Aggregated Metrics",
+        desc: "If enabled, we use cookieless Cloudflare Web Analytics solely to measure aggregate page load performance and aggregate page visits. No advertising identifiers, _ga tracking cookies, or cross-site user profiles are created."
       }
     ],
     s4Title: "4. Data Processing & Storage Matrix",
@@ -178,15 +178,15 @@ const metaMap: Record<Locale, PageData> = {
         category: "User QR Payloads",
         data: "URLs, Wi-Fi keys, vCard info, Text, Email, SMS",
         purpose: "QR rendering & optional stateless SVG/PDF export",
-        storage: "Browser RAM (PNG/GIF) or stateless API request RAM (SVG/PDF)",
+        storage: "Browser RAM (PNG/GIF) or stateless API request RAM with zero server cache (SVG/PDF)",
         retention: "Not saved to disk; discarded immediately"
       },
       {
         category: "Uploaded Logo Images",
         data: "PNG, JPG, SVG, WebP graphic assets",
-        purpose: "Center emblem canvas compositing",
-        storage: "Client Browser Memory / Blob URL",
-        retention: "Purged when session ends"
+        purpose: "Canvas or vector QR center overlay",
+        storage: "Browser RAM (PNG/GIF) or stateless request RAM during SVG/PDF export",
+        retention: "Discarded after session or request"
       },
       {
         category: "Studio UI Preferences",
@@ -203,11 +203,11 @@ const metaMap: Record<Locale, PageData> = {
         retention: "14 to 30 days (Auto-purged)"
       },
       {
-        category: "Usage Telemetry",
-        data: "Page views, country-level aggregate visits",
-        purpose: "Platform performance optimization",
-        storage: "Google Analytics 4 (Anonymized)",
-        retention: "14 months (Standard aggregate)"
+        category: "Cookieless Web Telemetry",
+        data: "Aggregate page views and Core Web Vitals",
+        purpose: "Latency & reliability monitoring",
+        storage: "Cloudflare Web Analytics (Cookieless)",
+        retention: "Aggregate counts only; zero user cookies"
       }
     ],
     s5Title: "5. Local Browser Storage (localStorage)",
@@ -236,9 +236,14 @@ const metaMap: Record<Locale, PageData> = {
         privacyUrl: "https://www.cloudflare.com/privacypolicy/"
       },
       {
-        name: "Google Analytics (Google LLC)",
-        role: "Anonymized web traffic metrics with IP masking and disabled ad profiling.",
-        privacyUrl: "https://policies.google.com/privacy"
+        name: "Render (Render Services, Inc.)",
+        role: "Stateless backend compute host for SVG/PDF generation and optional damaged-code or fallback PDF scanning (zero disk persistence).",
+        privacyUrl: "https://render.com/privacy"
+      },
+      {
+        name: "Web3Forms",
+        role: "Form submission relay strictly for voluntary messages submitted through our Contact page (/contact/).",
+        privacyUrl: "https://web3forms.com/privacy"
       },
       {
         name: "Google Fonts",
@@ -248,11 +253,11 @@ const metaMap: Record<Locale, PageData> = {
     ],
     privacyPolicyLabel: "Privacy Policy",
     s7Title: "7. Cross-Border & International Data Transfers",
-    s7Lead: "Because our platform utilizes global Content Delivery Networks (CDNs) and anonymized analytics infrastructure, minimal technical telemetry (such as masked IP addresses) may be routed through or processed on servers situated in the United States and other jurisdictions outside the European Economic Area (EEA) and the United Kingdom:",
+    s7Lead: "Because our platform utilizes global Content Delivery Networks (CDNs) and cookieless edge telemetry, minimal technical metadata (such as transient edge security logs) may be processed on servers situated in the United States and other jurisdictions outside the European Economic Area (EEA) and the United Kingdom:",
     s7Items: [
       {
         title: "EU-U.S. Data Privacy Framework (DPF) & UK Extension",
-        desc: "Our primary infrastructure service providers (Cloudflare, Inc. and Google LLC) are certified under the EU-U.S. Data Privacy Framework, the UK Extension to the EU-U.S. DPF, and the Swiss-U.S. DPF as administered by the U.S. Department of Commerce."
+        desc: "Our primary infrastructure service providers (Cloudflare, Inc. and Google LLC for Google Fonts) are certified under the EU-U.S. Data Privacy Framework, the UK Extension to the EU-U.S. DPF, and the Swiss-U.S. DPF as administered by the U.S. Department of Commerce."
       },
       {
         title: "Standard Contractual Clauses (SCCs)",
@@ -335,7 +340,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         q: "Do you store the custom logos or images I upload?",
-        a: "No. When you upload a custom logo, it is loaded into your browser's temporary memory (Blob URL) and drawn directly onto the canvas. The file is never sent to our servers or saved in cloud storage."
+        a: "No. For previews, PNGs, and GIFs, logos stay entirely in your browser's local memory (Blob URL). When exporting server-rendered vector SVG/PDF files containing a custom logo, it is processed transiently over TLS in request memory and discarded immediately—never saved to disk or cloud storage."
       },
       {
         q: "Does GenerateCustomQR track when or where people scan my QR codes?",
@@ -423,7 +428,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         title: "Logotipos y Gráficos Subidos",
-        desc: "Las imágenes subidas se gestionan mediante objetos Blob en memoria local del navegador, sin subirse a la nube."
+        desc: "En vistas previas, PNG y GIF, tu logotipo permanece en memoria local del navegador (Blob). Para exportaciones vectoriales SVG/PDF generadas en servidor con logotipo incrustado, se procesa de forma transitoria en memoria de petición y se descarta al instante."
       },
       {
         title: "Rastreo de Escaneos y Geolocalización",
@@ -438,8 +443,8 @@ const metaMap: Record<Locale, PageData> = {
         desc: "Cabeceras HTTP estándar (dirección IP, agente de usuario, fecha y hora) procesadas temporalmente por Cloudflare para bloquear tráfico malicioso. Se purgan automáticamente en un plazo máximo de 30 días."
       },
       {
-        title: "Analítica Agregada Anónima",
-        desc: "Utilizamos Google Analytics 4 con anonimización de IP obligatoria y funciones publicitarias desactivadas para monitorizar el rendimiento técnico global de la web."
+        title: "Métricas Agregadas sin Cookies",
+        desc: "Cuando está habilitado, empleamos Cloudflare Web Analytics sin cookies para medir la estabilidad técnica y cargas de página agregadas, sin cookies publicitarias ni perfiles de usuario."
       }
     ],
     s4Title: "4. Matriz de Tratamiento y Conservación de Datos",
@@ -456,15 +461,15 @@ const metaMap: Record<Locale, PageData> = {
         category: "Contenido del QR",
         data: "URLs, claves WiFi, vCard, texto, correos, SMS",
         purpose: "Renderizado local y exportación SVG/PDF sin estado",
-        storage: "RAM del navegador (PNG/GIF) o memoria transitoria API (SVG/PDF)",
+        storage: "RAM del navegador (PNG/GIF) o memoria transitoria API sin caché (SVG/PDF)",
         retention: "Sin guardado en disco; descartado al instante"
       },
       {
         category: "Logos Subidos",
         data: "Imágenes PNG, JPG, SVG, WebP",
-        purpose: "Composición del logo en el canvas",
-        storage: "Memoria Local del Navegador (Blob)",
-        retention: "Eliminado al finalizar la sesión"
+        purpose: "Composición del logo en canvas o SVG/PDF",
+        storage: "RAM del navegador (PNG/GIF) o memoria transitoria al exportar SVG/PDF",
+        retention: "Descartado al finalizar sesión o petición"
       },
       {
         category: "Preferencias del Estudio",
@@ -481,11 +486,11 @@ const metaMap: Record<Locale, PageData> = {
         retention: "14 a 30 días (Automático)"
       },
       {
-        category: "Telemetría de Uso",
-        data: "Páginas vistas, visitas agregadas por país",
+        category: "Telemetría sin Cookies",
+        data: "Vistas agregadas y rendimiento web",
         purpose: "Optimización del rendimiento",
-        storage: "Google Analytics 4 (Anonimizado)",
-        retention: "14 meses (Agregado estándar)"
+        storage: "Cloudflare Web Analytics (Sin cookies)",
+        retention: "Totales agregados; cero cookies de rastreo"
       }
     ],
     s5Title: "5. Almacenamiento Local en el Navegador (localStorage)",
@@ -514,9 +519,14 @@ const metaMap: Record<Locale, PageData> = {
         privacyUrl: "https://www.cloudflare.com/privacypolicy/"
       },
       {
-        name: "Google Analytics (Google LLC)",
-        role: "Métricas de tráfico agregadas y anónimas con enmascaramiento de IP.",
-        privacyUrl: "https://policies.google.com/privacy"
+        name: "Render (Render Services, Inc.)",
+        role: "Infraestructura API sin estado para exportación SVG/PDF y recuperación opcional en escáner (sin guardado en disco).",
+        privacyUrl: "https://render.com/privacy"
+      },
+      {
+        name: "Web3Forms",
+        role: "Servicio de entrega de formularios utilizado exclusivamente cuando envías una consulta voluntaria en Contacto (/es/contact/).",
+        privacyUrl: "https://web3forms.com/privacy"
       },
       {
         name: "Google Fonts",
@@ -526,11 +536,11 @@ const metaMap: Record<Locale, PageData> = {
     ],
     privacyPolicyLabel: "Política de privacidad",
     s7Title: "7. Transferencias Internacionales de Datos",
-    s7Lead: "Dado que utilizamos redes globales de distribución de contenido y análisis de rendimiento, la telemetría técnica mínima se procesa mediante proveedores con sede en EE.UU.:",
+    s7Lead: "Dado que utilizamos redes globales de distribución de contenido, los metadatos técnicos mínimos de seguridad se procesan mediante proveedores con sede en EE.UU.:",
     s7Items: [
       {
         title: "Marco de Privacidad de Datos UE-EE.UU. (DPF)",
-        desc: "Nuestros proveedores clave (Cloudflare y Google) están certificados bajo el Data Privacy Framework avalado por la Comisión Europea y el Departamento de Comercio de EE.UU."
+        desc: "Nuestros proveedores clave (Cloudflare y Google para Google Fonts) están certificados bajo el Data Privacy Framework avalado por la Comisión Europea y el Departamento de Comercio de EE.UU."
       },
       {
         title: "Cláusulas Contractuales Tipo (SCCs)",
@@ -613,7 +623,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         q: "¿Se guardan los logos o imágenes que subo?",
-        a: "No. Tu logotipo se procesa como un objeto en la memoria local (Blob) y se dibuja directamente en el canvas. Jamás se sube a almacenamiento en la nube."
+        a: "No. En vistas previas, PNG y GIF tu logotipo se procesa en memoria local (Blob) y en exportaciones vectoriales SVG/PDF con logotipo se procesa de forma transitoria sobre TLS y se descarta al instante sin guardarse en disco ni en la nube."
       },
       {
         q: "¿GenerateCustomQR rastrea cuándo o dónde se escanean mis códigos?",
@@ -701,7 +711,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         title: "Logotipos e Imagens Personalizadas",
-        desc: "Seus arquivos gráficos são carregados via objetos de memória local (Blob) e nunca são gravados em discos de terceiros."
+        desc: "Em pré-visualizações, PNGs e GIFs, seu logotipo fica na memória local do navegador (Blob). Na exportação vetorial SVG/PDF com logotipo via servidor, o arquivo transita via TLS apenas na RAM da requisição e é descartado imediatamente, nunca gravado em disco."
       },
       {
         title: "Rastreamento de Escaneamentos",
@@ -716,8 +726,8 @@ const metaMap: Record<Locale, PageData> = {
         desc: "Cabeçalhos HTTP padrão (endereço IP, navegador, data e hora) processados pela Cloudflare para bloquear ataques e robôs. São eliminados em até 30 dias."
       },
       {
-        title: "Métricas Anônimas Agregadas",
-        desc: "Utilizamos o Google Analytics 4 com anonimização de IP ativada e recursos publicitários desligados para acompanhar o desempenho geral da plataforma."
+        title: "Métricas Agregadas sem Cookies",
+        desc: "Quando habilitado, utilizamos Cloudflare Web Analytics sem cookies para acompanhar o desempenho técnico agregado, sem cookies de rastreamento ou perfis comportamentais."
       }
     ],
     s4Title: "4. Matriz de Tratamento e Retenção de Dados",
@@ -734,15 +744,15 @@ const metaMap: Record<Locale, PageData> = {
         category: "Conteúdo do QR",
         data: "URLs, senhas Wi-Fi, vCard, texto, e-mail, SMS",
         purpose: "Renderização local e exportação SVG/PDF sem estado",
-        storage: "Memória do Navegador (PNG/GIF) ou RAM transitória da API (SVG/PDF)",
+        storage: "Memória do Navegador (PNG/GIF) ou RAM transitória da API sem cache (SVG/PDF)",
         retention: "Não gravado em disco; descartado imediatamente"
       },
       {
         category: "Logos Enviados",
         data: "Arquivos PNG, JPG, SVG, WebP",
-        purpose: "Composição visual no centro do QR",
-        storage: "Memória Local do Navegador (Blob)",
-        retention: "Excluído ao encerrar a sessão"
+        purpose: "Composição visual no QR (canvas ou SVG/PDF)",
+        storage: "Memória do Navegador (PNG/GIF) ou RAM transitória ao exportar SVG/PDF",
+        retention: "Descartado após a sessão ou requisição"
       },
       {
         category: "Preferências do Estúdio",
@@ -759,11 +769,11 @@ const metaMap: Record<Locale, PageData> = {
         retention: "14 a 30 dias (Automático)"
       },
       {
-        category: "Métricas de Uso",
-        data: "Páginas visualizadas, país de acesso agregado",
+        category: "Métricas sem Cookies",
+        data: "Visualizações agregadas e desempenho",
         purpose: "Otimização de desempenho",
-        storage: "Google Analytics 4 (Anonimizado)",
-        retention: "14 meses (Agregado padrão)"
+        storage: "Cloudflare Web Analytics (Sem cookies)",
+        retention: "Totais agregados; zero cookies"
       }
     ],
     s5Title: "5. Armazenamento Local no Navegador (localStorage)",
@@ -792,9 +802,14 @@ const metaMap: Record<Locale, PageData> = {
         privacyUrl: "https://www.cloudflare.com/privacypolicy/"
       },
       {
-        name: "Google Analytics (Google LLC)",
-        role: "Estatísticas agregadas de acesso com anonimização de IP.",
-        privacyUrl: "https://policies.google.com/privacy"
+        name: "Render (Render Services, Inc.)",
+        role: "Host da API sem estado para exportação SVG/PDF e recuperação opcional de leitor (sem gravação em disco).",
+        privacyUrl: "https://render.com/privacy"
+      },
+      {
+        name: "Web3Forms",
+        role: "Processador de formulários usado exclusivamente para mensagens enviadas voluntariamente na página de Contato (/pt/contact/).",
+        privacyUrl: "https://web3forms.com/privacy"
       },
       {
         name: "Google Fonts",
@@ -891,7 +906,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         q: "Os logotipos que envio ficam armazenados nos servidores?",
-        a: "Não. As imagens são manipuladas localmente na memória do seu navegador e não são salvas em bancos de dados ou na nuvem."
+        a: "Não. Em pré-visualizações, PNGs e GIFs eles permanecem na memória local do navegador. Na exportação vetorial SVG/PDF com logotipo, o arquivo trafega via TLS em RAM transitória e é descartado imediatamente, nunca gravado em bancos de dados ou na nuvem."
       },
       {
         q: "Vocês rastreiam quem escaneia os meus QR codes?",
@@ -979,7 +994,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         title: "Hochgeladene Logos & Grafiken",
-        desc: "Logo-Dateien werden über browserinterne Speicherobjekte (Blob-URLs) verarbeitet und niemals auf Cloud-Speichern abgelegt."
+        desc: "Für Vorschauen, PNGs und GIFs bleiben Logos lokal im Browserspeicher (Blob-URL). Bei serverseitigen SVG/PDF-Vektorexporten mit Logo wird die Datei verschlüsselt (TLS) nur flüchtig im Arbeitsspeicher verarbeitet und sofort verworfen – niemals auf Datenträgern gespeichert."
       },
       {
         title: "Scan-Tracking & Standortüberwachung",
@@ -994,8 +1009,8 @@ const metaMap: Record<Locale, PageData> = {
         desc: "Standardmäßige HTTP-Header (IP-Adresse, Browser-Kennung, Zeitstempel), die von Cloudflare zur Abwehr von Bot-Angriffen verarbeitet und innerhalb von maximal 30 Tagen gelöscht werden."
       },
       {
-        title: "Anonymisierte Web-Analyse",
-        desc: "Wir setzen Google Analytics 4 mit aktivierter IP-Anonymisierung und deaktivierten Werbefunktionen ein, um die technische Stabilität der Plattform zu überwachen."
+        title: "Cookie-freie Web-Analyse",
+        desc: "Sofern aktiviert, nutzen wir cookie-freie Cloudflare Web Analytics für aggregierte Ladezeiten und Seitenaufrufe – ohne Werbe-Cookies oder Nutzerprofile."
       }
     ],
     s4Title: "4. Datenverarbeitungs- und Speichermatrix",
@@ -1012,15 +1027,15 @@ const metaMap: Record<Locale, PageData> = {
         category: "Nutzer-QR-Daten",
         data: "URLs, WLAN-Keys, vCards, Text, SMS",
         purpose: "Lokales Rendering & zustandsloser SVG/PDF-Export",
-        storage: "Browser-RAM (PNG/GIF) bzw. flüchtiger API-RAM (SVG/PDF)",
+        storage: "Browser-RAM (PNG/GIF) bzw. flüchtiger API-RAM ohne Cache (SVG/PDF)",
         retention: "Keine Festplattenspeicherung; sofort verworfen"
       },
       {
         category: "Logo-Grafiken",
         data: "PNG-, JPG-, SVG-, WebP-Dateien",
-        purpose: "Einbettung in das QR-Zentrum",
-        storage: "Lokaler Speicher / Blob-URL",
-        retention: "Nach Sitzungsende gelöscht"
+        purpose: "Einbettung im Canvas bzw. SVG/PDF-Export",
+        storage: "Browser-RAM (PNG/GIF) bzw. flüchtiger RAM beim SVG/PDF-Export",
+        retention: "Nach Sitzung oder Anfrage verworfen"
       },
       {
         category: "Studio-Einstellungen",
@@ -1037,11 +1052,11 @@ const metaMap: Record<Locale, PageData> = {
         retention: "14 bis 30 Tage (Auto-Purge)"
       },
       {
-        category: "Nutzungs-Telemetrie",
-        data: "Seitenaufrufe, aggregierte Länderdaten",
+        category: "Cookie-freie Telemetrie",
+        data: "Aggregierte Aufrufe & Web-Vitals",
         purpose: "Performance-Optimierung",
-        storage: "Google Analytics 4 (Anonymisiert)",
-        retention: "14 Monate (Standard aggregiert)"
+        storage: "Cloudflare Web Analytics (Cookie-frei)",
+        retention: "Nur aggregierte Summen; null Cookies"
       }
     ],
     s5Title: "5. Lokaler Browserspeicher (localStorage)",
@@ -1070,9 +1085,14 @@ const metaMap: Record<Locale, PageData> = {
         privacyUrl: "https://www.cloudflare.com/privacypolicy/"
       },
       {
-        name: "Google Analytics (Google LLC)",
-        role: "Anonymisierte Traffic-Metriken mit IP-Maskierung.",
-        privacyUrl: "https://policies.google.com/privacy"
+        name: "Render (Render Services, Inc.)",
+        role: "Zustandsloser Backend-API-Host für SVG/PDF-Export sowie optionale Scanner-Wiederherstellung (ohne Festplattenspeicherung).",
+        privacyUrl: "https://render.com/privacy"
+      },
+      {
+        name: "Web3Forms",
+        role: "Formular-Relay ausschließlich für freiwillige Nachrichten über unsere Kontaktseite (/de/contact/).",
+        privacyUrl: "https://web3forms.com/privacy"
       },
       {
         name: "Google Fonts",
@@ -1086,7 +1106,7 @@ const metaMap: Record<Locale, PageData> = {
     s7Items: [
       {
         title: "EU-U.S. Data Privacy Framework (DPF)",
-        desc: "Cloudflare, Inc. und Google LLC sind unter dem Data Privacy Framework zertifiziert, was ein dem EWR vergleichbares Datenschutzniveau garantiert."
+        desc: "Cloudflare, Inc. und Google LLC (Google Fonts) sind unter dem Data Privacy Framework zertifiziert, was ein dem EWR vergleichbares Datenschutzniveau garantiert."
       },
       {
         title: "Standardvertragsklauseln (SCCs)",
@@ -1169,7 +1189,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         q: "Werden hochgeladene Logo-Bilder auf Ihren Servern gespeichert?",
-        a: "Nein. Wenn Sie ein Logo hochladen, wird es im lokalen Speicher Ihres Browsers (Blob-URL) gehalten und direkt in den Canvas gezeichnet. Es wird niemals auf Cloud-Speichern gesichert."
+        a: "Nein. Bei Vorschauen, PNGs und GIFs verbleibt das Logo im lokalen Browserspeicher (Blob-URL). Bei einem serverseitigen SVG/PDF-Vektorexport wird es per TLS nur flüchtig im Arbeitsspeicher verarbeitet und sofort verworfen – niemals gespeichert."
       },
       {
         q: "Verfolgen Sie, wann oder wo meine QR-Codes gescannt werden?",
@@ -1257,7 +1277,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         title: "Özel Marka Logoları ve Resimler",
-        desc: "QR kodun ortasına yerleştirmek için bir logo yüklediğinizde, görsel dosya tarayıcı belleği (Blob) üzerinden işlenir ve asla buluta yüklenmez."
+        desc: "Önizleme, PNG ve GIF işlemlerinde logonuz tarayıcı belleğinde (Blob URL) kalır. Logolu vektörel SVG/PDF dışa aktarmalarında ise dosya TLS üzerinden geçici istek belleğinde işlenir ve yanıt sonrası anında silinir; diske veya buluta kaydedilmez."
       },
       {
         title: "Tarama Takibi ve Konum İzleme",
@@ -1272,8 +1292,8 @@ const metaMap: Record<Locale, PageData> = {
         desc: "Standart HTTP başlıkları (IP adresi, tarayıcı türü, zaman damgası) bot saldırılarını önlemek amacıyla Cloudflare tarafından işlenir ve 30 gün içinde otomatik olarak silinir."
       },
       {
-        title: "Anonim Web Analitiği",
-        desc: "Platform kararlılığını izlemek için IP anonimleştirme etkinleştirilmiş Google Analytics 4 kullanıyoruz. Reklam özellikleri ve kullanıcı kimliği takibi devre dışıdır."
+        title: "Çerezsiz Toplu Analitik",
+        desc: "Etkinleştirildiğinde yalnızca sayfa yükleme performansını ölçmek için çerezsiz Cloudflare Web Analytics kullanılır; izleme çerezleri veya reklam profilleri oluşturulmaz."
       }
     ],
     s4Title: "4. Veri İşleme ve Saklama Matrisi",
@@ -1290,15 +1310,15 @@ const metaMap: Record<Locale, PageData> = {
         category: "QR İçerik Yükü",
         data: "URL, Wi-Fi, vCard, Metin, E-posta",
         purpose: "Yerel çizim ve durumsuz SVG/PDF dışa aktarma",
-        storage: "Tarayıcı RAM (PNG/GIF) veya geçici API belleği (SVG/PDF)",
+        storage: "Tarayıcı RAM (PNG/GIF) veya önbelleksiz geçici API belleği (SVG/PDF)",
         retention: "Diske kaydedilmez; anında silinir"
       },
       {
         category: "Logo Dosyaları",
         data: "PNG, JPG, SVG, WebP",
-        purpose: "QR Kod Ortasına Yerleşim",
-        storage: "Yerel Bellek / Blob URL",
-        retention: "Oturum bittiğinde silinir"
+        purpose: "Canvas veya SVG/PDF QR yerleşimi",
+        storage: "Tarayıcı RAM (PNG/GIF) veya SVG/PDF dışa aktarımında geçici RAM",
+        retention: "Oturum veya istek bitiminde silinir"
       },
       {
         category: "Tasarım Ayarları",
@@ -1315,11 +1335,11 @@ const metaMap: Record<Locale, PageData> = {
         retention: "14 - 30 Gün (Otomatik Temizleme)"
       },
       {
-        category: "Kullanım Telemetrisi",
-        data: "Sayfa görüntüleme, ülke verileri",
+        category: "Çerezsiz Telemetri",
+        data: "Toplu sayfa gösterimleri ve performans",
         purpose: "Performans İyileştirme",
-        storage: "Google Analytics 4 (Anonim)",
-        retention: "14 Ay (Toplu Veri)"
+        storage: "Cloudflare Web Analytics (Çerezsiz)",
+        retention: "Yalnızca toplu sayım; sıfır çerez"
       }
     ],
     s5Title: "5. Yerel Tarayıcı Depolama Alanı (localStorage)",
@@ -1348,9 +1368,14 @@ const metaMap: Record<Locale, PageData> = {
         privacyUrl: "https://www.cloudflare.com/privacypolicy/"
       },
       {
-        name: "Google Analytics (Google LLC)",
-        role: "IP maskeleme özellikli anonimleştirilmiş trafik metrikleri.",
-        privacyUrl: "https://policies.google.com/privacy"
+        name: "Render (Render Services, Inc.)",
+        role: "Vektörel SVG/PDF dışa aktarımı ve isteğe bağlı kurtarma taramaları için durumsuz API barındırma (diske kayıt yapılmaz).",
+        privacyUrl: "https://render.com/privacy"
+      },
+      {
+        name: "Web3Forms",
+        role: "Yalnızca İletişim sayfamız (/tr/contact/) üzerinden gönüllü gönderilen mesajları iletmek için kullanılan form aracısı.",
+        privacyUrl: "https://web3forms.com/privacy"
       },
       {
         name: "Google Fonts",
@@ -1447,7 +1472,7 @@ const metaMap: Record<Locale, PageData> = {
       },
       {
         q: "Yüklenen logo resimleri sunucularınızda saklanıyor mu?",
-        a: "Hayır. Yüklediğiniz logolar tarayıcınızın yerel belleğinde geçici olarak tutulur ve asla buluta kaydedilmez."
+        a: "Hayır. Önizleme, PNG ve GIF dosyalarında logonuz tarayıcınızın yerel belleğinde kalır. Logolu vektörel SVG/PDF dışa aktarımlarında ise TLS üzerinden yalnızca geçici bellek kullanılıp anında imha edilir; diske veya buluta kaydedilmez."
       },
       {
         q: "QR kodlarımın ne zaman ve nerede tarandığını takip ediyor musunuz?",
@@ -1691,9 +1716,7 @@ const breadcrumbs = [
 
   <!-- Bottom CTA Card -->
   <div class="legal-cta-card not-prose">
-    <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-      <AstroIcon name="mail" class="w-6 h-6 shrink-0" />
-    </div>
+    <AstroIcon name="mail" class="w-5 h-5 text-on-surface shrink-0" />
     <h3>{pageMeta.ctaTitle}</h3>
     <p>{pageMeta.ctaDesc}</p>
     <a href={getLocalizedUrl(locale, '/contact')} class="legal-btn-primary">

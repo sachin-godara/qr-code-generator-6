@@ -9,13 +9,63 @@ export interface BatchItem {
   filename?: string;
 }
 
-/** Resolves preset logo to base64 PNG + brand color */
-export async function resolveLogoPayload(settings: QRSettings) {
+export interface ResolveLogoOptions {
+  preserveVectorLogo?: boolean;
+}
+
+/** Return true when settings export as 100% pure mathematical vector SVG & PDF (zero raster fallback). */
+export function isVectorEligible(settings: QRSettings): boolean {
+  if (settings.bg_image) return false;
+  if (settings.effect_risograph) return false;
+  if ((settings as any).effect_glow && (settings as any).effect_glow !== "none") return false;
+
+  // Uploaded raster bitmaps (PNG/JPG/WebP) fall back to >= 2048px hybrid raster; uploaded SVGs stay vector
+  const rawLogo = settings.logo_image || (settings as any).custom_logo;
+  if (rawLogo && typeof rawLogo === "string" && !rawLogo.trim().toLowerCase().startsWith("data:image/svg+xml")) {
+    return false;
+  }
+
+  const htMode = (settings.halftone_mode || "none").toLowerCase();
+  const htPreset = (settings.halftone_preset || "none").toLowerCase();
+  const htMaskType = (settings.halftone_mask_type || "preset").toLowerCase();
+  const htLogoName = (settings.halftone_logo_name || "").trim();
+  const htMonogramText = (settings.halftone_monogram_text || "").trim();
+  const hasMaskArt =
+    htPreset !== "none" ||
+    (htMaskType === "logo" && Boolean(htLogoName) && htLogoName.toLowerCase() !== "none") ||
+    (htMaskType === "monogram" && Boolean(htMonogramText));
+  const effHtMode = htMode === "none" && (htPreset !== "none" || hasMaskArt) ? "smooth" : htMode;
+
+  if (effHtMode !== "none" || hasMaskArt) {
+    const silStyle = (settings.silhouette_style || "none").toLowerCase();
+    return (
+      (effHtMode === "mosaic" || effHtMode === "glass_mosaic") &&
+      hasMaskArt &&
+      htMaskType !== "upload" &&
+      silStyle === "none" &&
+      (settings.frame_style || "none") === "none" &&
+      (settings.text_style || "none") === "none" &&
+      (!settings.preset_logo || settings.preset_logo === "None") &&
+      !rawLogo &&
+      (settings.effect_shadow || "none") === "none" &&
+      (settings.canvas_border_width || 0) === 0 &&
+      (settings.link_eyes ?? true) &&
+      (settings.eye_frame_style === "square" || settings.eye_frame_style === "rounded") &&
+      (settings.eyeball_style === "square" || settings.eyeball_style === "rounded" || settings.eyeball_style === "circle")
+    );
+  }
+
+  return true;
+}
+
+/** Resolves preset logo to base64 PNG + brand color (or preserves raw vector SVG IDs/uploads when requested) */
+export async function resolveLogoPayload(settings: QRSettings, options?: ResolveLogoOptions) {
   const { contentData, ...rest } = settings;
   let finalLogo = rest.logo_image;
   const isPresetLogo = !finalLogo && rest.preset_logo && rest.preset_logo !== "None";
+  const preserveVector = Boolean(options?.preserveVectorLogo);
 
-  if (isPresetLogo) {
+  if (isPresetLogo && !preserveVector) {
     finalLogo = await getReactLogoPngDataUrl(
       rest.preset_logo,
       rest.logo_color_mode || "default",
@@ -34,7 +84,7 @@ export async function resolveLogoPayload(settings: QRSettings) {
     ...rest,
     data: contentData || "Your text here...",
     logo_image: finalLogo,
-    preset_logo: isPresetLogo ? "None" : rest.preset_logo,
+    preset_logo: (isPresetLogo && !preserveVector) ? "None" : rest.preset_logo,
     logo_card_shape: rest.logo_card_shape,
     preset_logo_color: color,
   };
@@ -99,11 +149,16 @@ export async function fetchQRPreview(settings: QRSettings, signal?: AbortSignal)
 
 /** Download as PNG/SVG/PDF with custom size */
 export async function downloadQR(settings: QRSettings, format: string, size: number, noStretching: boolean) {
-  const payload = await resolveLogoPayload(settings);
+  const isVecFmt = format === "SVG" || format === "PDF";
+  const vectorEligible = isVectorEligible(settings);
+  const payload = await resolveLogoPayload(settings, { preserveVectorLogo: isVecFmt });
+  const targetSize = isVecFmt
+    ? (vectorEligible ? (size > 0 ? size : null) : Math.max(2048, size || 2048))
+    : (size > 0 ? size : null);
   const finalPayload = { 
     ...payload, 
     box_size: payload.box_size ?? 10, 
-    target_size: size > 0 ? size : null, 
+    target_size: targetSize, 
     no_stretching: noStretching 
   };
 
@@ -165,7 +220,8 @@ export async function copyQRToClipboard(settings: QRSettings, size: number, noSt
 
 /** Generate batch ZIP */
 export async function generateBatch(settings: QRSettings, items: BatchItem[], format: string, size: number) {
-  const payloadSettings = await resolveLogoPayload(settings);
+  const fmtUpper = format.toUpperCase();
+  const payloadSettings = await resolveLogoPayload(settings, { preserveVectorLogo: fmtUpper === "SVG" || fmtUpper === "PDF" });
 
   const payload = {
     items: items,

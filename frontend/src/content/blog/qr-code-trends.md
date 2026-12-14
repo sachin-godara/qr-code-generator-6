@@ -61,7 +61,7 @@ Plain black-and-white QR codes are fading. Today, branded and designed QR codes 
 - **Logo embedding**: Company logos in the center protected by Reed-Solomon redundancy
 - **CTA text frames**: "Scan to Order," "Download App," etc.
 
-Tools like [GenerateCustomQR](/) offer 47 dot styles, 38 eye frame shapes, 57 CTA text frames, and full color customization with crisp [W3C SVG 2](https://www.w3.org/TR/SVG2/) vector output — all free.
+Tools like [GenerateCustomQR](/) offer 49 dot styles, 63 eye frame shapes, 57 CTA text frames, and full color customization with crisp [W3C SVG 2](https://www.w3.org/TR/SVG2/) vector output — all free.
 
 ### 3. QR Codes in Payments Keep Growing
 
@@ -122,7 +122,7 @@ QR codes are increasingly used for security purposes:
 
 ## Industry-Specific Trends
 
-Enterprise QR deployments across healthcare, education, real estate, and manufacturing rely on [ISO/IEC 18004](https://www.iso.org/standard/83389.html) compliance to store up to 2,953 binary bytes per Version 40 symbol. Organizations embed structured URLs, [RFC 6350 vCard 4.0](https://datatracker.ietf.org/doc/html/rfc6350) contact cards, and batch identifiers directly on packaging, yard signs, and clinical documentation.
+Enterprise QR deployments across healthcare, education, real estate, and manufacturing rely on [ISO/IEC 18004](https://www.iso.org/standard/83389.html) compliance to store up to 2,953 binary bytes per Version 40 symbol. Organizations embed structured URLs, [RFC 2426 vCard 3.0](https://datatracker.ietf.org/doc/html/rfc2426) contact cards, and batch identifiers directly on packaging, yard signs, and clinical documentation.
 
 ### Healthcare
 - Patient check-in via QR code at clinics
@@ -182,4 +182,4 @@ Global 2D barcodes in 2026 operate as permanent retail, payment, and compliance 
 
 > **W3C SVG 2 & Vector Print Principle:** Exporting QR modules as resolution-independent [W3C SVG 2](https://www.w3.org/TR/SVG2/) geometry guarantees crisp module boundaries at any physical print scale from micro packaging labels to billboard signage.
 
-Tools like [GenerateCustomQR](/) provide 47 dot styles, logo embedding, and crisp vector export for static QR codes conforming to **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** with zero watermarks or lock-in, avoiding the malicious-redirect risk flagged in **[FBI IC3 public security guidance](https://www.ic3.gov/PSA/2022/PSA220118)**.
+Tools like [GenerateCustomQR](/) provide 49 dot styles, logo embedding, and crisp vector export for static QR codes conforming to **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** with zero watermarks or lock-in, avoiding the malicious-redirect risk flagged in **[FBI IC3 public security guidance](https://www.ic3.gov/PSA/2022/PSA220118)**.

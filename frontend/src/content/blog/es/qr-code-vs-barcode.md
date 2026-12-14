@@ -122,7 +122,7 @@ La densidad de información separa a los códigos 1D de los símbolos QR 2D en m
 | Referencia de producto (12 dígitos) | Compatible | Compatible |
 | Dirección web corta (50 caracteres) | Imposible | Compatible sin problemas |
 | Clave de acceso a red Wi-Fi | Imposible | Compatible nativamente |
-| Tarjeta de contacto ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350)) | Imposible | Más de 300 caracteres |
+| Tarjeta de contacto ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426)) | Imposible | Más de 300 caracteres |
 | Evento de calendario ([RFC 5545 iCal](https://datatracker.ietf.org/doc/html/rfc5545)) | Imposible | Compatible nativamente |
 | Párrafo de texto largo | Imposible | Hasta 4.296 caracteres |
 
@@ -144,7 +144,7 @@ Pulseras de pacientes y muestras de laboratorio se identifican con códigos 1D e
 
 ## Cuándo Utilizar Códigos QR
 
-Los códigos QR 2D sobresalen cuando un soporte impreso debe activar acciones inmediatas en la cámara del teléfono sin aplicaciones adicionales. Empresas emplean símbolos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para enlaces HTTPS, cartas digitales, credenciales Wi-Fi WPA2, tarjetas [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350), entradas y [pagos EMVCo](https://www.emvco.com/emv-technologies/qr-codes/) compatibles con [iOS](https://support.apple.com/en-us/102680) y [Android](https://support.google.com/camerafromgoogle/answer/12033278).
+Los códigos QR 2D sobresalen cuando un soporte impreso debe activar acciones inmediatas en la cámara del teléfono sin aplicaciones adicionales. Empresas emplean símbolos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para enlaces HTTPS, cartas digitales, credenciales Wi-Fi WPA2, tarjetas [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426), entradas y [pagos EMVCo](https://www.emvco.com/emv-technologies/qr-codes/) compatibles con [iOS](https://support.apple.com/en-us/102680) y [Android](https://support.google.com/camerafromgoogle/answer/12033278).
 
 ### Marketing y Publicidad
 Enlaza directamente desde folletos, revistas y vallas hacia promociones y páginas web. [Crear Código QR de URL →](/es/url-qr-code-generator/)

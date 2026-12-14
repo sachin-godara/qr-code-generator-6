@@ -63,37 +63,81 @@ EC_LEVEL_MAP = {
     "H": qrcode.constants.ERROR_CORRECT_H,
 }
 
+EC_FALLBACK_CHAIN = ("H", "Q", "M", "L")
+
+
+def resolve_effective_error_correction(params: dict) -> str:
+    """Resolve explicit EC level, or default to 'H' when logo/halftone is active and 'M' otherwise."""
+    raw = params.get("error_correction")
+    if raw is not None and str(raw).strip() != "":
+        upper = str(raw).strip().upper()
+        if upper in EC_LEVEL_MAP:
+            return upper
+
+    has_logo = bool(params.get("logo_image")) or (
+        str(params.get("preset_logo", "None") or "None") != "None"
+    )
+    ht_mode = str(params.get("halftone_mode", "none") or "none").lower()
+    ht_preset = str(params.get("halftone_preset", "none") or "none").lower()
+    ht_mask_type = str(params.get("halftone_mask_type", "preset") or "preset").lower()
+    ht_logo_name = str(params.get("halftone_logo_name", "") or "").strip()
+    ht_monogram = str(params.get("halftone_monogram_text", "") or "").strip()
+    is_halftone = (
+        ht_mode != "none"
+        or ht_preset != "none"
+        or (ht_mask_type == "logo" and bool(ht_logo_name) and ht_logo_name.lower() != "none")
+        or (ht_mask_type == "monogram" and bool(ht_monogram))
+    )
+    return "H" if (has_logo or is_halftone) else "M"
+
 
 def build_qr_with_min_version(
     data: str,
-    error_correction: str = "H",
+    error_correction: str = "M",
     box_size: int = 10,
     quiet_zone: int = 4,
     min_version: int = 0,
 ) -> qrcode.QRCode:
-    """Builds a QRCode matrix while enforcing a safe minimum version without overflow."""
-    ec_level = EC_LEVEL_MAP.get(str(error_correction).upper(), qrcode.constants.ERROR_CORRECT_H)
-    qr_auto = qrcode.QRCode(
-        version=None,
-        error_correction=ec_level,
-        box_size=box_size,
-        border=quiet_zone,
-    )
-    qr_auto.add_data(data)
-    qr_auto.make(fit=True)
+    """Builds a QRCode matrix with min_version padding and automatic EC step-down on V40 overflow."""
+    requested = str(error_correction or "M").upper()
+    if requested not in EC_LEVEL_MAP:
+        requested = "M"
 
-    target_min = max(0, min(40, int(min_version or 0)))
-    if target_min > qr_auto.version:
-        qr_padded = qrcode.QRCode(
-            version=target_min,
-            error_correction=ec_level,
-            box_size=box_size,
-            border=quiet_zone,
-        )
-        qr_padded.add_data(data)
-        qr_padded.make(fit=False)
-        return qr_padded
-    return qr_auto
+    start_idx = EC_FALLBACK_CHAIN.index(requested)
+    candidates = EC_FALLBACK_CHAIN[start_idx:]
+    last_err: Exception | None = None
+
+    for ec_key in candidates:
+        ec_level = EC_LEVEL_MAP[ec_key]
+        try:
+            qr_auto = qrcode.QRCode(
+                version=None,
+                error_correction=ec_level,
+                box_size=box_size,
+                border=quiet_zone,
+            )
+            qr_auto.add_data(data)
+            qr_auto.make(fit=True)
+
+            target_min = max(0, min(40, int(min_version or 0)))
+            if target_min > qr_auto.version:
+                qr_padded = qrcode.QRCode(
+                    version=target_min,
+                    error_correction=ec_level,
+                    box_size=box_size,
+                    border=quiet_zone,
+                )
+                qr_padded.add_data(data)
+                qr_padded.make(fit=False)
+                return qr_padded
+            return qr_auto
+        except (qrcode.exceptions.DataOverflowError, ValueError) as exc:
+            if isinstance(exc, ValueError) and "Invalid version" not in str(exc):
+                raise
+            last_err = exc
+            continue
+
+    raise last_err if last_err is not None else ValueError("Payload exceeds QR Version 40 capacity")
 
 
 def get_alignment_centers(modules_count: int) -> list[tuple[int, int]]:

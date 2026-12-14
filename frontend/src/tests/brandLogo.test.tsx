@@ -13,7 +13,7 @@ import {
 import { BrandMark } from '../react/components/BrandMark';
 
 describe('Brand Identity & BrandMark', () => {
-  it('builds a clean mask-free 100x100 B1.B SVG with unified Crisp Ink and Studio Cobalt palette', () => {
+  it('builds a clean mask-free 100x100 B1.B SVG with unified Crisp Ink and Zinc palette', () => {
     const svg = buildBrandMarkSvgString();
     expect(svg).toContain(`viewBox="${BRAND_MARK_VIEWBOX}"`);
     expect(svg).toContain(BRAND_COLORS.ink);
@@ -35,7 +35,7 @@ describe('Brand Identity & BrandMark', () => {
     const faviconSvg = fs.readFileSync(path.join(publicDir, 'favicon.svg'), 'utf-8');
     expect(faviconSvg).toContain('viewBox="0 0 32 32"');
     expect(faviconSvg).toContain('#18181b');
-    expect(faviconSvg).toContain('#3b82f6');
+    expect(faviconSvg).toContain('#52525b');
     expect(faviconSvg).not.toMatch(/#7316f5|#a471ff|<mask|transform:/i);
 
     expect(fs.existsSync(path.join(publicDir, 'icons'))).toBe(false);

@@ -279,6 +279,32 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                     </div>
                   )}
 
+                  {parsedData.gs1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                      <span className="px-2 py-0.5 rounded bg-primary/15 text-primary font-semibold">
+                        {t('scanner.gs1Badge', 'GS1 Digital Link')}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface">
+                        {t('scanner.gs1Gtin', 'GTIN')}: {parsedData.gs1.gtin}
+                      </span>
+                      {parsedData.gs1.lot && (
+                        <span className="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface">
+                          {t('scanner.gs1Lot', 'Lot (10)')}: {parsedData.gs1.lot}
+                        </span>
+                      )}
+                      {parsedData.gs1.serial && (
+                        <span className="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface">
+                          {t('scanner.gs1Serial', 'Serial (21)')}: {parsedData.gs1.serial}
+                        </span>
+                      )}
+                      {parsedData.gs1.expiryDate && (
+                        <span className="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface">
+                          {t('scanner.gs1Expiry', 'Exp (17)')}: {parsedData.gs1.expiryDate}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <div className="bg-surface-bright border border-outline-variant rounded-md px-3.5 py-2.5">
                     <code id="decoded-url" className="font-mono text-xs text-on-surface break-all select-all">
                       {scanResult}
@@ -667,7 +693,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                     href={parsedData.whatsapp?.chatUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <MessageSquare size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.results.chatWhatsApp')}</span>
@@ -679,7 +705,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                     href={parsedData.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <ExternalLink size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.openLink')}</span>
@@ -690,7 +716,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(parsedData.wifi?.password, t('scanner.results.wifiCopied'))}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.connectWifi')}</span>
@@ -701,7 +727,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                   <button
                     type="button"
                     onClick={downloadVCardFile}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <User size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.saveVCard')}</span>
@@ -712,7 +738,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                   <button
                     type="button"
                     onClick={downloadIcsFile}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <Calendar size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.downloads.addCalendar')}</span>
@@ -722,7 +748,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                 {parsedData.type === 'email' && (
                   <a
                     href={`mailto:${parsedData.email?.to}${parsedData.email?.subject ? `?subject=${encodeURIComponent(parsedData.email.subject)}` : ''}`}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <Mail size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.sendEmail')}</span>
@@ -732,7 +758,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                 {parsedData.type === 'phone' && (
                   <a
                     href={`tel:${parsedData.phone?.number}`}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <Phone size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.callPhone')}</span>
@@ -744,7 +770,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                     href={parsedData.geo?.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <MapPin size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.openMap')}</span>
@@ -754,7 +780,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                 {parsedData.type === 'payment' && safePaymentHref && (
                   <a
                     href={safePaymentHref}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <CreditCard size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.openPaymentApp')}</span>
@@ -766,7 +792,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                     href={parsedData.barcode.searchUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md border border-primary text-[13px] font-medium hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <ExternalLink size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>{t('scanner.searchProduct')}</span>
@@ -777,7 +803,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                   id="copy-btn"
                   type="button"
                   onClick={() => copyToClipboard(scanResult, undefined, true)}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 ${hasDedicatedPrimaryAction
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${hasDedicatedPrimaryAction
                     ? 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-bright hover:border-zinc-400'
                     : 'bg-primary text-on-primary border-primary hover:opacity-90'
                     }`}
@@ -791,7 +817,7 @@ export function ScannerResultCard({ engine }: { engine: QRScannerEngine }) {
                     id="share-btn"
                     type="button"
                     onClick={handleShareResult}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-bright hover:border-zinc-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-container-lowest text-on-surface rounded-md border border-outline-variant text-[13px] font-medium hover:bg-surface-bright hover:border-zinc-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     <Share2 size={14} strokeWidth={1.75} className="text-on-surface-variant" aria-hidden="true" />
                     <span>{t('scanner.share')}</span>

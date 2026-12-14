@@ -174,7 +174,7 @@ A revisão pré-impressão confirma a integridade vetorial, o contraste CMYK mí
 
 ## Crie QR Codes Prontos para Impressão Gratuitamente
 
-O [GenerateCustomQR](/pt/) gera vetores [W3C SVG 2](https://www.w3.org/TR/SVG2/) sem perdas, arquivos PDF de 300 DPI e PNGs de até 8192 × 8192 px em conformidade com as tolerâncias da norma [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) sem marcas d'água. Personalize 47 estilos de módulos, Nível H e margens para gráfica em segundos.
+O [GenerateCustomQR](/pt/) gera vetores [W3C SVG 2](https://www.w3.org/TR/SVG2/) sem perdas, arquivos PDF de 300 DPI e PNGs de até 8192 × 8192 px em conformidade com as tolerâncias da norma [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html) sem marcas d'água. Personalize 49 estilos de módulos, Nível H e margens para gráfica em segundos.
 
 - [Criar QR Code para Impressão](/pt/)
 - [Como Adicionar Logo ao QR Code](/pt/qr-code-with-logo/)

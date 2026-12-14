@@ -32,7 +32,7 @@ Neste guia completo, comparamos as diferenças, vantagens, desvantagens e os cen
 
 ## Comparação Direta
 
-Códigos QR estáticos gravam URIs [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), cartões [vCard RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) ou credenciais Wi-Fi diretamente em módulos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) sem depender de servidores, com validade vitalícia e zero rastreamento, enquanto dinâmicos codificam URLs curtas de redirecionamento em plataformas pagas que expiram sem assinatura.
+Códigos QR estáticos gravam URIs [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), cartões [vCard RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) ou credenciais Wi-Fi diretamente em módulos [ISO/IEC 18004](https://www.iso.org/standard/83389.html) sem depender de servidores, com validade vitalícia e zero rastreamento, enquanto dinâmicos codificam URLs curtas de redirecionamento em plataformas pagas que expiram sem assinatura.
 
 | Recurso | QR Code Estático | QR Code Dinâmico |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ Quando alguém escaneia o código, a câmera decodifica o padrão e abre o conte
 
 ### Melhores Casos de Uso para Códigos Estáticos
 
-- **Cartões de Visita ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350))** — Seus dados não mudam com frequência.
+- **Cartões de Visita ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426))** — Seus dados não mudam com frequência.
 - **Embalagens de Produtos** — Links permanentes para fichas técnicas.
 - **Cardápios de Restaurantes** — Links estáveis para o cardápio digital.
 - **Acesso a Redes Wi-Fi** — Compartilhamento de credenciais de rede offline.
@@ -129,12 +129,13 @@ Escolher entre arquitetura estática ou dinâmica depende da estabilidade da URL
 
 ## Crie Códigos QR Estáticos Profissionais
 
-Campanhas impressas permanentes exigem matrizes estáticas nítidas e sem marcas d'água exportadas em formato vetorial [W3C SVG 2](https://www.w3.org/TR/SVG2/), PDF [ISO 32000-2](https://www.iso.org/standard/75839.html) ou PNG de alta resolução. O GenerateCustomQR gera 47 estilos com [correção Nível H de 30%](https://www.qrcode.com/en/about/error_correction.html) localmente no navegador sem cadastro nem intermediários.
+Campanhas impressas permanentes exigem matrizes estáticas nítidas e sem marcas d'água exportadas em formato vetorial [W3C SVG 2](https://www.w3.org/TR/SVG2/), PDF [ISO 32000-2](https://www.iso.org/standard/75839.html) ou PNG de alta resolução. O GenerateCustomQR gera 49 estilos com [correção Nível H de 30%](https://www.qrcode.com/en/about/error_correction.html) localmente no navegador sem cadastro nem intermediários.
 
-O [GenerateCustomQR](/pt/) é especializado em **códigos QR estáticos de alta definição** com personalização completa — 47 estilos de pontos, inclusão de logotipos, molduras elegantes e exportação em PNG, SVG e PDF sem marcas d'água e sem data de validade.
+O [GenerateCustomQR](/pt/) é especializado em **códigos QR estáticos de alta definição** com personalização completa — 49 estilos de pontos, inclusão de logotipos, molduras elegantes e exportação em PNG, SVG e PDF sem marcas d'água e sem data de validade.
 
 - [Criar um Código QR Gratuito →](/pt/)
 - [Saiba mais sobre nosso Gerador Grátis →](/pt/free-qr-code-generator/)
 - [Como Adicionar Logo ao QR Code →](/pt/qr-code-with-logo/)
+- [Guia de Redirecionamentos Dinâmicos Próprios com UTM →](/pt/blog/self-hosted-dynamic-qr-redirects/)
 
 > **Alerta FBI IC3 sobre Redirecionamentos:** Cibercriminosos exploram cadeias de redirecionamento QR para alterar destinos após a distribuição; codificar URLs estáticas diretas sob **[ISO/IEC 18004 da Denso Wave](https://www.qrcode.com/en/about/standards.html)** elimina riscos de sequestro apontados no boletim **[FBI IC3 PSA220118](https://www.ic3.gov/PSA/2022/PSA220118)**.

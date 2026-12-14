@@ -13,6 +13,7 @@ import { useDownloadStore } from "@/store/useDownloadStore"
 import { inferStudioContentType } from "./scanner/scannerUtils"
 import { fetchQRPreview } from "@/services/qrApi"
 import { ensureStudioFontsLoaded } from "@/utils/loadStudioFonts"
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs"
 import { ContentPanel } from "./panels/ContentPanel"
 
 const TemplatesPanel = lazy(() => import("./panels/TemplatesPanel").then((m) => ({ default: m.TemplatesPanel })));
@@ -28,11 +29,11 @@ function PanelLoadingSkeleton() {
     <div className="space-y-4 py-2 animate-pulse" aria-hidden="true">
       <div className="h-5 w-1/3 rounded-md bg-surface-container-high" />
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="h-20 rounded-xl bg-surface-container" />
-        <div className="h-20 rounded-xl bg-surface-container" />
-        <div className="h-20 rounded-xl bg-surface-container" />
+        <div className="h-20 rounded-lg bg-surface-container" />
+        <div className="h-20 rounded-lg bg-surface-container" />
+        <div className="h-20 rounded-lg bg-surface-container" />
       </div>
-      <div className="h-12 w-full rounded-xl bg-surface-container" />
+      <div className="h-12 w-full rounded-lg bg-surface-container" />
     </div>
   );
 }
@@ -58,7 +59,32 @@ import {
 } from "./components/StudioIcons"
 import { getLocalizedUrl } from "@/i18n/urlUtils"
 
-function App({ pathname }: { pathname?: string } = {}) {
+function inferToolRouteDefaults(pathStr?: string, initialTool?: string): {
+  contentType: string | null;
+  studioTab: string | null;
+} {
+  const explicit = (initialTool || "").toLowerCase();
+  if (explicit) {
+    if (explicit === "logo") return { contentType: null, studioTab: "Logo" };
+    if (["wifi", "vcard", "event", "email", "url"].includes(explicit)) {
+      return { contentType: explicit, studioTab: null };
+    }
+    if (explicit === "free") return { contentType: null, studioTab: null };
+  }
+
+  const p = (pathStr || "").toLowerCase();
+  let contentType: string | null = null;
+  if (p.includes("wifi")) contentType = "wifi";
+  else if (p.includes("vcard") || p.includes("contact")) contentType = "vcard";
+  else if (p.includes("event") || p.includes("calendar")) contentType = "event";
+  else if (p.includes("email")) contentType = "email";
+  else if (p.includes("url-qr-code")) contentType = "url";
+
+  const studioTab = p.includes("qr-code-with-logo") ? "Logo" : null;
+  return { contentType, studioTab };
+}
+
+function App({ pathname, initialTool }: { pathname?: string; initialTool?: string } = {}) {
   const { t, locale } = useTranslation()
   const { settings, undo, redo, resetSettings, history, historyIndex } = useQRStore()
   const { hasComplexStyling } = useDownloadHandlers()
@@ -66,9 +92,29 @@ function App({ pathname }: { pathname?: string } = {}) {
   const { toast, setToast } = useToast()
   const { isOffline } = useOnlineStatus()
 
-  const [activeTab, setActiveTab] = useState<string>("Content")
+  const resolvedPath = pathname || (typeof window !== "undefined" ? window.location.pathname : "");
+  const routeDefaults = inferToolRouteDefaults(resolvedPath, initialTool);
+
+  const routeSyncedRef = useRef(false);
+  if (typeof window !== "undefined" && !routeSyncedRef.current) {
+    routeSyncedRef.current = true;
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasQuery = Boolean(urlParams.get("url") || urlParams.get("text") || urlParams.get("content"));
+    if (!hasQuery && routeDefaults.contentType && useQRStore.getState().settings.contentType !== routeDefaults.contentType) {
+      useQRStore.getState().updateSettings({ contentType: routeDefaults.contentType as any, contentData: "" });
+    }
+  }
+
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>(() => routeDefaults.studioTab || "Content")
   const [zoomLevel, setZoomLevel] = useState<number>(1)
-  const [mobileMainTab, setMobileMainTab] = useState<'content' | 'design' | 'logo' | 'more' | 'download'>('content')
+  const [mobileMainTab, setMobileMainTab] = useState<'content' | 'design' | 'logo' | 'more' | 'download'>(() =>
+    routeDefaults.studioTab === "Logo" ? "logo" : "content"
+  )
+
+  const effectiveContentType = isHydrated
+    ? settings.contentType
+    : (routeDefaults.contentType || settings.contentType);
 
   const handleMobileTabChange = (tab: 'content' | 'design' | 'logo' | 'more' | 'download') => {
     setMobileMainTab(tab)
@@ -102,26 +148,24 @@ function App({ pathname }: { pathname?: string } = {}) {
         contentType: detectedType as any,
         contentData: queryText
       });
+      setIsHydrated(true);
       return;
     }
 
-    // Automatically select the correct content type based on the landing page URL
-    const path = window.location.pathname;
-    let expectedType = null;
-    if (path.includes("wifi")) expectedType = "wifi";
-    else if (path.includes("vcard") || path.includes("contact")) expectedType = "vcard";
-    else if (path.includes("event") || path.includes("calendar")) expectedType = "event";
-    else if (path.includes("email")) expectedType = "email";
-    else if (path.includes("url-qr-code")) expectedType = "url";
-    
+    // Automatically select the correct content type based on explicit tool prop or landing page URL
+    const path = window.location.pathname || pathname || "";
+    const { contentType: expectedType, studioTab } = inferToolRouteDefaults(path, initialTool);
+
     if (expectedType && useQRStore.getState().settings.contentType !== expectedType) {
       useQRStore.getState().updateSettings({ contentType: expectedType as any, contentData: "" });
     }
 
-    if (path.includes("qr-code-with-logo")) {
+    if (studioTab === "Logo") {
       setActiveTab('Logo');
       setMobileMainTab('logo');
     }
+
+    setIsHydrated(true);
   }, []);
 
   // Listen for custom content-type selection events from the lower landing section
@@ -285,21 +329,9 @@ function App({ pathname }: { pathname?: string } = {}) {
             {t("studio.buttons.doneWith", { tab: currentTab.label })}
           </div>
           <div className="flex items-center gap-2.5 flex-col sm:flex-row w-full sm:w-auto">
-            {currentTabName !== "Download" && currentTabName !== sidebarTabs[sidebarTabs.length - 2].name && (
-              <button
-                onClick={() => {
-                  setActiveTab("Download");
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-outline-variant hover:border-outline text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-all hover:bg-surface-container-low cursor-pointer"
-              >
-                <Download className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>{t("studio.buttons.skipToDownload") || "Skip to Download"}</span>
-              </button>
-            )}
             <button
               onClick={() => goToNextTab(currentTabName)}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-5 py-2.5 rounded-xl text-sm font-semibold shadow-xs transition-all cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 border border-outline bg-surface-container-lowest hover:bg-surface-container-low text-on-surface px-4 py-2 rounded-md text-sm font-semibold shadow-2xs transition-all cursor-pointer"
             >
               <span>{t("studio.buttons.continueTo", { tab: nextTab.label })}</span>
               <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -312,7 +344,7 @@ function App({ pathname }: { pathname?: string } = {}) {
   };
 
   const renderPanelContent = (tabName: string) => {
-    if (tabName === "Content") return <ContentPanel />;
+    if (tabName === "Content") return <ContentPanel effectiveContentType={effectiveContentType} />;
     return (
       <Suspense fallback={<PanelLoadingSkeleton />}>
         {(() => {
@@ -366,7 +398,7 @@ function App({ pathname }: { pathname?: string } = {}) {
     <div className="flex flex-col font-body-md text-on-surface bg-surface antialiased border-b border-outline-variant">
       
       {/* TopNavBar with mobile hamburger */}
-      <nav aria-label="Primary" className="fixed w-full top-0 z-50 bg-surface-container-lowest/95 border-b border-outline-variant backdrop-blur-md safe-top">
+      <nav aria-label="Primary" className="fixed w-full top-0 z-50 bg-surface-container-lowest border-b border-outline-variant safe-top">
         <div className="flex justify-between items-center h-14 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
           <div className="flex items-center gap-4 sm:gap-8">
             {/* Brand Wordmark */}
@@ -395,7 +427,7 @@ function App({ pathname }: { pathname?: string } = {}) {
               </a>
               <a
                 href={getLocalizedUrl(locale, '/qr-code-scanner')}
-                className="text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-full border border-outline-variant text-on-surface hover:border-outline hover:bg-surface-container-low"
+                className="text-sm font-semibold transition-colors flex items-center gap-1.5 px-3 py-1 rounded-md border border-outline-variant text-on-surface hover:border-outline hover:bg-surface-container-low"
               >
                 <ScanReticleIcon className="w-4 h-4 shrink-0" />
                 {t("nav.scan")}
@@ -408,7 +440,7 @@ function App({ pathname }: { pathname?: string } = {}) {
             <ReactLanguageSwitcher pathname={pathname} />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-surface-container transition-colors touch-press"
+              className="md:hidden w-10 h-10 flex items-center justify-center rounded-md hover:bg-surface-container active:bg-surface-container-high transition-colors"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu-react"
@@ -425,7 +457,7 @@ function App({ pathname }: { pathname?: string } = {}) {
           <div id="mobile-menu-react" className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1 shadow-lg">
             <button
               onClick={() => { setActiveTab("Content"); setMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold ${activeTab === "Content" && settings.contentType !== "batch" ? "bg-primary/10 text-primary" : "text-on-surface-variant hover:bg-surface-container"}`}
+              className={`w-full flex items-center gap-3 p-3 rounded-md min-h-[48px] font-semibold active:bg-surface-container ${activeTab === "Content" && settings.contentType !== "batch" ? "bg-surface-container-low text-on-surface border border-outline-variant" : "text-on-surface-variant hover:bg-surface-container"}`}
               aria-current="page"
             >
               <TabContentIcon className="w-[18px] h-[18px] shrink-0" />
@@ -433,7 +465,7 @@ function App({ pathname }: { pathname?: string } = {}) {
             </button>
             <a
               href={getLocalizedUrl(locale, '/how-to-use')}
-              className="w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold text-on-surface-variant hover:bg-surface-container"
+              className="w-full flex items-center gap-3 p-3 rounded-md min-h-[48px] font-semibold text-on-surface-variant hover:bg-surface-container active:bg-surface-container"
               onClick={() => setMobileMenuOpen(false)}
             >
               <BookGuideIcon className="w-[18px] h-[18px] shrink-0" />
@@ -441,7 +473,7 @@ function App({ pathname }: { pathname?: string } = {}) {
             </a>
             <a
               href={getLocalizedUrl(locale, '/blog')}
-              className="w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold text-on-surface-variant hover:bg-surface-container"
+              className="w-full flex items-center gap-3 p-3 rounded-md min-h-[48px] font-semibold text-on-surface-variant hover:bg-surface-container active:bg-surface-container"
               onClick={() => setMobileMenuOpen(false)}
             >
               <JournalIcon className="w-[18px] h-[18px] shrink-0" />
@@ -449,7 +481,7 @@ function App({ pathname }: { pathname?: string } = {}) {
             </a>
             <a
               href={getLocalizedUrl(locale, '/qr-code-scanner')}
-              className="w-full flex items-center gap-3 p-3 rounded-xl min-h-[48px] font-bold text-primary bg-primary/5 border border-primary/20"
+              className="w-full flex items-center gap-3 p-3 rounded-md min-h-[48px] font-semibold text-on-surface bg-surface-container-low border border-outline-variant active:bg-surface-container"
               onClick={() => setMobileMenuOpen(false)}
             >
               <ScanReticleIcon className="w-[18px] h-[18px] shrink-0" />
@@ -470,12 +502,6 @@ function App({ pathname }: { pathname?: string } = {}) {
       <div className="flex flex-1 w-full max-w-[1400px] mx-auto relative">
         {/* Desktop Sidebar — Compact transparent floating rail (zero dead white slab) */}
         <aside className="w-16 xl:w-52 bg-transparent border-r-0 hidden lg:flex flex-col pt-5 pb-6 pl-4 xl:pl-6 pr-2 gap-1 self-start sticky top-[60px] shrink-0">
-          <div className="mb-2 px-1 xl:px-2 flex flex-col items-center xl:items-start text-center xl:text-left overflow-hidden">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant truncate w-full">
-              <span className="xl:hidden">{t("studio.labels.tools") || "Tools"}</span>
-              <span className="hidden xl:inline">{t("studio.labels.customization") || "Customization"}</span>
-            </p>
-          </div>
           <div className="space-y-0.5">
             {sidebarTabs.map((tab) => {
               const isActive = activeTab === tab.name;
@@ -489,7 +515,7 @@ function App({ pathname }: { pathname?: string } = {}) {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   title={tab.label}
-                  aria-current={isActive ? "step" : undefined}
+                  aria-current={isActive ? "true" : undefined}
                   className={`w-full flex items-center justify-center xl:justify-start gap-2.5 px-0 xl:px-3 py-2 rounded-lg text-[13px] font-medium tab-spring relative sidebar-item cursor-pointer ${isActive
                       ? "sidebar-item-active"
                       : "text-on-surface-variant hover:text-on-surface"
@@ -513,41 +539,15 @@ function App({ pathname }: { pathname?: string } = {}) {
             <div className="hidden lg:grid lg:grid-cols-12 gap-5 xl:gap-6 items-start pt-5 pb-6 px-4 xl:px-6 max-w-full">
               {/* Left Column: Desktop Config Card */}
               <div className="lg:col-span-7 max-w-full">
-                <div className="bg-surface-container-lowest rounded-2xl surface-ring-vercel max-w-full">
+                <div className="bg-surface-container-lowest rounded-xl surface-ring-vercel max-w-full">
                   <header className="flex items-start justify-between gap-4 px-5 md:px-6 pt-4 md:pt-5 pb-3.5 border-b border-outline-variant/60">
                     <div className="flex-1 min-w-0">
-                      {/* Step progress dashes */}
-                      <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                        {sidebarTabs.map((tab, i) => (
-                          <button
-                            key={tab.name}
-                            type="button"
-                            onClick={() => {
-                              setActiveTab(tab.name);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            title={tab.label}
-                            aria-label={`${tab.label} (${i + 1}/${sidebarTabs.length})`}
-                            aria-current={tab.name === activeTab ? "step" : undefined}
-                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                              tab.name === activeTab
-                                ? 'w-6 bg-accent'
-                                : i < sidebarTabs.findIndex(t => t.name === activeTab)
-                                  ? 'w-3 bg-accent/40'
-                                  : 'w-3 bg-outline-variant'
-                            }`}
-                          />
-                        ))}
-                        <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-widest ml-1">
-                          {t("studio.labels.step", { current: meta.step, total: sidebarTabs.length }) || `Step ${meta.step} / ${sidebarTabs.length}`}
-                        </span>
-                      </div>
-                      <div className="text-lg font-bold text-on-surface tracking-tight panel-enter" key={`h-${activeTab}`}>{meta.headline}</div>
+                      <div className="font-display text-lg font-bold text-on-surface tracking-tight panel-enter" key={`h-${activeTab}`}>{meta.headline}</div>
                       <p className="text-xs sm:text-sm text-on-surface-variant mt-0.5 panel-enter" key={`s-${activeTab}`}>
                         {meta.sub}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl border border-outline-variant/80 shrink-0 select-none">
+                    <div className="flex items-center gap-1 bg-surface-container-low p-0.5 rounded-md border border-outline-variant/80 shrink-0 select-none">
                       <button
                         onClick={undo}
                         disabled={historyIndex <= 0}
@@ -619,26 +619,11 @@ function App({ pathname }: { pathname?: string } = {}) {
             <div className="lg:hidden p-4 sm:p-5 pb-24 sm:pb-28 bg-surface-container-lowest min-h-[50vh] relative z-0">
                 {mobileMainTab === 'content' ? (
                   <div key="content" className="panel-enter flex flex-col gap-4">
-                    <div className="flex items-center gap-2 pb-1">
-                      <div className="w-6 h-6 rounded-full bg-accent-soft text-accent border border-accent flex items-center justify-center text-xs font-bold shrink-0">1</div>
-                      <div>
-                        <p className="text-sm font-bold text-on-surface">{t("studio.labels.enterContent") || "Enter your content"}</p>
-                        <p className="text-[11px] text-on-surface-variant">{t("studio.labels.enterContentSub") || "Pick a type below, then fill in your data"}</p>
-                      </div>
-                    </div>
                     {renderPanelContent('Content')}
                     {renderNextStepButton('Content')}
                   </div>
                 ) : mobileMainTab === 'download' ? (
                   <div key="download" className="panel-enter flex flex-col gap-4">
-                    {/* Step indicator */}
-                    <div className="flex items-center gap-2 pb-1">
-                      <div className="w-6 h-6 rounded-full bg-accent-soft text-accent border border-accent/40 flex items-center justify-center text-xs font-bold shrink-0">✓</div>
-                      <div>
-                        <p className="text-sm font-bold text-on-surface">{t("studio.labels.saveQR") || "Save your QR code"}</p>
-                        <p className="text-[11px] text-on-surface-variant">{t("studio.labels.saveQRSub") || "Choose a format and download"}</p>
-                      </div>
-                    </div>
                     {renderPanelContent('Download')}
                     {renderNextStepButton('Download')}
                   </div>
@@ -649,37 +634,15 @@ function App({ pathname }: { pathname?: string } = {}) {
                   </div>
                 ) : mobileMainTab === 'design' ? (
                   <div key="design" className="panel-enter flex flex-col gap-4">
-                    <div className="flex bg-surface-container rounded-lg p-1 border border-outline-variant/50">
-                      {([
+                    <UnderlineTabs
+                      activeId={activeTab}
+                      onChange={(id) => setActiveTab(id)}
+                      tabs={[
                         { id: "Templates", label: t("studio.tabs.templates") || "Templates", Icon: TabTemplatesIcon },
                         { id: "Design",    label: t("studio.tabs.style") || "Style",         Icon: TabDesignIcon },
-                        { id: "Frames",    label: t("studio.tabs.frames") || "Frames",       Icon: TabFramesIcon }
-                      ] as const).map(tab => {
-                        const SubIcon = tab.Icon;
-                        const isSelected = activeTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            onClick={() => {
-                              setActiveTab(tab.id);
-                            }}
-                            className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md font-bold transition-colors text-xs outline-none ${
-                              isSelected
-                                ? 'text-primary'
-                                : 'text-on-surface-variant hover:text-on-surface'
-                            }`}
-                          >
-                            {isSelected && (
-                              <div className="absolute inset-0 bg-white shadow-sm ring-1 ring-black/5 rounded-md transition-all duration-200" />
-                            )}
-                            <div className="relative z-10 flex items-center gap-1.5">
-                              <SubIcon active={isSelected} className="w-3.5 h-3.5 shrink-0" />
-                              <span>{tab.label}</span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
+                        { id: "Frames",    label: t("studio.tabs.frames") || "Frames",       Icon: TabFramesIcon },
+                      ]}
+                    />
                     <div key={activeTab} className="panel-enter flex flex-col gap-4">
                       {renderPanelContent(activeTab)}
                       {renderNextStepButton(activeTab)}
@@ -687,37 +650,14 @@ function App({ pathname }: { pathname?: string } = {}) {
                   </div>
                 ) : (
                   <div key="more" className="panel-enter flex flex-col gap-4">
-                    <div className="flex bg-surface-container rounded-lg p-1 border border-outline-variant/50 relative">
-                      {([
+                    <UnderlineTabs
+                      activeId={activeTab}
+                      onChange={(id) => setActiveTab(id)}
+                      tabs={[
                         { id: "Effects",  label: t("studio.tabs.effects") || "Effects",   Icon: TabEffectsIcon },
                         { id: "Advanced", label: t("studio.tabs.advanced") || "Advanced", Icon: TabAdvancedIcon },
-                      ] as const).map(tab => {
-                        const SubIcon = tab.Icon;
-                        const isSelected = activeTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            onClick={() => {
-                              setActiveTab(tab.id);
-                            }}
-                            className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md font-bold transition-colors text-xs z-10 ${
-                              isSelected
-                                ? 'text-primary'
-                                : 'text-on-surface-variant hover:text-on-surface'
-                            }`}
-                          >
-                            {isSelected && (
-                              <div
-                                className="absolute inset-0 bg-white shadow-sm rounded-md transition-all duration-200"
-                                style={{ zIndex: -1 }}
-                              />
-                            )}
-                            <SubIcon active={isSelected} className="w-3.5 h-3.5 shrink-0" />
-                            <span>{tab.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                      ]}
+                    />
                     <div key={activeTab} className="panel-enter flex flex-col gap-4">
                       {renderPanelContent(activeTab)}
                       {renderNextStepButton(activeTab)}
@@ -757,7 +697,7 @@ function App({ pathname }: { pathname?: string } = {}) {
           <div
             role="status"
             aria-live="polite"
-            className="bg-primary text-on-primary px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 popover-enter"
+            className="bg-primary text-on-primary px-4 py-3 rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.16)] flex items-center gap-3 popover-enter"
           >
             <ToastIcon name={toast.icon} />
             <span className="text-sm font-semibold">{toast.message}</span>

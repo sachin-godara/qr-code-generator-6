@@ -14,8 +14,8 @@ export function BrandMark({ size = "sm", showWordmark = true }: BrandMarkProps) 
   const boxClass = size === "md" ? "w-8 h-8" : "w-7 h-7"
   const wordmarkClass =
     size === "md"
-      ? "text-lg font-extrabold tracking-tight text-on-surface whitespace-nowrap"
-      : "text-[15px] font-bold tracking-tight text-on-surface whitespace-nowrap"
+      ? "font-display text-lg font-bold tracking-tight text-on-surface whitespace-nowrap"
+      : "font-display text-[15px] font-bold tracking-tight text-on-surface whitespace-nowrap"
 
   return (
     <span className="inline-flex items-center gap-2.5 shrink-0">

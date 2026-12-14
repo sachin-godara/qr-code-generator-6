@@ -197,23 +197,23 @@ export const LOGO_ITEMS: LogoMetadata[] = [
   { id: "Twitch", label: "Twitch", category: "Social & Apps", tags: ["game", "stream", "live", "gaming", "twitch"], gradient: "from-[#9146FF] to-[#602AC4]" },
   { id: "Reddit", label: "Reddit", category: "Social & Apps", tags: ["social", "forum", "news", "reddit"], gradient: "from-[#FF4500] to-[#CC3700]" },
   { id: "Discord", label: "Discord", category: "Social & Apps", tags: ["chat", "gaming", "talk", "server", "discord"], gradient: "from-[#5865F2] to-[#404EED]" },
-  { id: "Chat", label: "Chat", category: "Social & Apps", tags: ["message", "sms", "text", "support", "chat", "talk"], gradient: "from-[#3b82f6] to-[#1d4ed8]" },
-  { id: "App", label: "Mobile App", category: "Social & Apps", tags: ["store", "mobile", "ios", "android", "software", "app"], gradient: "from-[#8b5cf6] to-[#6d28d9]" },
+  { id: "Chat", label: "Chat", category: "Social & Apps", tags: ["message", "sms", "text", "support", "chat", "talk"], gradient: "from-[#27272a] to-[#09090b]" },
+  { id: "App", label: "Mobile App", category: "Social & Apps", tags: ["store", "mobile", "ios", "android", "software", "app"], gradient: "from-[#3f3f46] to-[#18181b]" },
   { id: "Apple", label: "Apple / iOS", category: "Social & Apps", tags: ["apple", "ios", "app store", "iphone", "mac", "mobile"], gradient: "from-[#27272a] to-[#09090b]" },
   { id: "Slack", label: "Slack", category: "Social & Apps", tags: ["slack", "team", "chat", "workspace", "channel"], gradient: "from-[#611f69] to-[#4A154B]" },
-  { id: "Download", label: "App Download", category: "Social & Apps", tags: ["download", "install", "app", "save", "get", "update"], gradient: "from-[#4f46e5] to-[#3730a3]" },
+  { id: "Download", label: "App Download", category: "Social & Apps", tags: ["download", "install", "app", "save", "get", "update"], gradient: "from-[#27272a] to-[#09090b]" },
 
   // Tech & Contact
-  { id: "Link", label: "Link", category: "Tech & Contact", tags: ["url", "website", "web", "browser", "share", "link", "http"], gradient: "from-[#8b5cf6] to-[#6d28d9]" },
+  { id: "Link", label: "Link", category: "Tech & Contact", tags: ["url", "website", "web", "browser", "share", "link", "http"], gradient: "from-[#27272a] to-[#09090b]" },
   { id: "Location", label: "Location", category: "Tech & Contact", tags: ["map", "pin", "place", "gps", "address", "location"], gradient: "from-[#ef4444] to-[#dc2626]" },
   { id: "WiFi", label: "WiFi", category: "Tech & Contact", tags: ["internet", "network", "wireless", "connect", "wifi"], gradient: "from-[#0d9488] to-[#0f766e]" },
-  { id: "Vcard", label: "VCard", category: "Tech & Contact", tags: ["contact", "person", "card", "id", "phonebook", "vcard", "business card"], gradient: "from-[#3b82f6] to-[#1d4ed8]" },
+  { id: "Vcard", label: "VCard", category: "Tech & Contact", tags: ["contact", "person", "card", "id", "phonebook", "vcard", "business card"], gradient: "from-[#27272a] to-[#09090b]" },
   { id: "Email", label: "Email", category: "Tech & Contact", tags: ["mail", "send", "letter", "inbox", "email", "gmail"], gradient: "from-[#f59e0b] to-[#d97706]" },
   { id: "Phone", label: "Phone", category: "Tech & Contact", tags: ["call", "mobile", "number", "tel", "phone", "contact"], gradient: "from-[#10B981] to-[#059669]" },
   { id: "Scan", label: "Scan QR", category: "Tech & Contact", tags: ["qr", "barcode", "camera", "detect", "scan"], gradient: "from-[#ec4899] to-[#be185d]" },
   { id: "Verified", label: "Verified Pass", category: "Tech & Contact", tags: ["verified", "trust", "auth", "check", "seal", "badge", "pass"], gradient: "from-[#059669] to-[#047857]" },
-  { id: "VideoCall", label: "Video Call", category: "Tech & Contact", tags: ["zoom", "meet", "video", "call", "webinar", "meeting"], gradient: "from-[#3b82f6] to-[#1d4ed8]" },
-  { id: "Parking", label: "Parking", category: "Tech & Contact", tags: ["parking", "car", "valet", "garage", "ev", "sign"], gradient: "from-[#2563eb] to-[#1e40af]" },
+  { id: "VideoCall", label: "Video Call", category: "Tech & Contact", tags: ["zoom", "meet", "video", "call", "webinar", "meeting"], gradient: "from-[#3f3f46] to-[#18181b]" },
+  { id: "Parking", label: "Parking", category: "Tech & Contact", tags: ["parking", "car", "valet", "garage", "ev", "sign"], gradient: "from-[#27272a] to-[#09090b]" },
   { id: "Medical", label: "Medical / Clinic", category: "Tech & Contact", tags: ["medical", "health", "clinic", "hospital", "pharmacy", "doctor"], gradient: "from-[#ef4444] to-[#b91c1c]" },
   { id: "GitHub", label: "GitHub", category: "Tech & Contact", tags: ["code", "dev", "git", "repo", "github"], gradient: "from-[#181717] to-[#000000]" },
   { id: "Calendar", label: "Calendar", category: "Tech & Contact", tags: ["date", "event", "schedule", "time", "meet", "calendar"], gradient: "from-[#38bdf8] to-[#0284c7]" },
@@ -242,7 +242,7 @@ export const LOGO_ITEMS: LogoMetadata[] = [
   { id: "Coupon", label: "Coupon / Tag", category: "Business & Pay", tags: ["coupon", "discount", "sale", "promo", "price", "tag"], gradient: "from-[#e11d48] to-[#9f1239]" },
   { id: "Delivery", label: "Delivery / Parcel", category: "Business & Pay", tags: ["delivery", "package", "parcel", "shipping", "track", "box"], gradient: "from-[#ea580c] to-[#9a3412]" },
   { id: "Receipt", label: "Receipt / Invoice", category: "Business & Pay", tags: ["receipt", "invoice", "bill", "checkout", "order", "pay"], gradient: "from-[#0f766e] to-[#115e59]" },
-  { id: "Hotel", label: "Hotel / Stay", category: "Business & Pay", tags: ["hotel", "airbnb", "stay", "room", "hospitality", "checkin"], gradient: "from-[#4338ca] to-[#312e81]" },
+  { id: "Hotel", label: "Hotel / Stay", category: "Business & Pay", tags: ["hotel", "airbnb", "stay", "room", "hospitality", "checkin"], gradient: "from-[#3f3f46] to-[#18181b]" },
 
   // Media & More
   { id: "Music", label: "Music", category: "Media & More", tags: ["song", "audio", "sound", "play", "listen", "music"], gradient: "from-[#06B6D4] to-[#0891B2]" },
@@ -251,11 +251,11 @@ export const LOGO_ITEMS: LogoMetadata[] = [
   { id: "Book", label: "Guide / Catalog", category: "Media & More", tags: ["book", "guide", "catalog", "portfolio", "manual", "read"], gradient: "from-[#334155] to-[#1e293b]" },
   { id: "Camera", label: "Photo / Gallery", category: "Media & More", tags: ["camera", "photo", "gallery", "picture", "lens", "studio"], gradient: "from-[#18181b] to-[#3f3f46]" },
   { id: "Eco", label: "Eco / Passport", category: "Media & More", tags: ["eco", "green", "leaf", "recycle", "sustainability", "packaging"], gradient: "from-[#16a34a] to-[#15803d]" },
-  { id: "Education", label: "Education", category: "Media & More", tags: ["education", "school", "course", "campus", "learn", "study"], gradient: "from-[#7c3aed] to-[#5b21b6]" },
+  { id: "Education", label: "Education", category: "Media & More", tags: ["education", "school", "course", "campus", "learn", "study"], gradient: "from-[#3f3f46] to-[#18181b]" },
   { id: "Vimeo", label: "Vimeo", category: "Media & More", tags: ["video", "stream", "vimeo"], gradient: "from-[#1AB7EA] to-[#169CB8]" },
   { id: "WeChat", label: "WeChat", category: "Media & More", tags: ["chat", "social", "wechat"], gradient: "from-[#07C160] to-[#06AD56]" },
   { id: "Yelp", label: "Yelp", category: "Media & More", tags: ["review", "food", "yelp"], gradient: "from-[#FF1A1A] to-[#D91616]" },
-  { id: "Globe", label: "Globe", category: "Media & More", tags: ["earth", "world", "international", "planet", "web", "globe"], gradient: "from-[#3B82F6] to-[#1D4ED8]" },
+  { id: "Globe", label: "Globe", category: "Media & More", tags: ["earth", "world", "international", "planet", "web", "globe"], gradient: "from-[#27272a] to-[#09090b]" },
   { id: "Heart", label: "Heart", category: "Media & More", tags: ["love", "favorite", "like", "health", "heart"], gradient: "from-[#F43F5E] to-[#BE123C]" },
   { id: "Star", label: "Star", category: "Media & More", tags: ["rating", "favorite", "review", "special", "top", "star"], gradient: "from-[#F59E0B] to-[#D97706]" }
 ];
@@ -330,7 +330,7 @@ export function PresetLogoPreview({
 
   if (iconStyle === "glyph" || (!iconStyle && cardShape === "None")) {
     return (
-      <div className={`${size} flex items-center justify-center p-1 transition-all duration-200 group-hover:scale-110`}>
+      <div className={`${size} flex items-center justify-center p-1 transition-colors duration-150`}>
         {renderSvgSpan(activeColor, activeColor, "#000000", "w-full h-full", "classic")}
       </div>
     );
@@ -338,7 +338,7 @@ export function PresetLogoPreview({
 
   if (iconStyle === "sculpted") {
     return (
-      <div className={`${size} flex items-center justify-center p-1 transition-all duration-200 group-hover:scale-110`}>
+      <div className={`${size} flex items-center justify-center p-1 transition-colors duration-150`}>
         {renderSvgSpan(activeColor, activeColor, "#18181b", "w-full h-full", "sculpted")}
       </div>
     );
@@ -346,7 +346,7 @@ export function PresetLogoPreview({
 
   if (iconStyle === "editorial") {
     return (
-      <div className={`${size} flex items-center justify-center p-1 transition-all duration-200 group-hover:scale-110`}>
+      <div className={`${size} flex items-center justify-center p-1 transition-colors duration-150`}>
         {renderSvgSpan(activeColor, softColor, "#18181b")}
       </div>
     );
@@ -355,7 +355,7 @@ export function PresetLogoPreview({
   if (iconStyle === "diecut") {
     return (
       <div
-        className={`${size} ${shapeClass} relative bg-white border-[1.75px] border-[#18181b] p-1.5 flex items-center justify-center shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:shadow-md overflow-hidden`}
+        className={`${size} ${shapeClass} relative bg-white border-[1.75px] border-[#18181b] p-1.5 flex items-center justify-center transition-colors duration-150 overflow-hidden`}
       >
         <span
           className={`absolute inset-[2px] ${shapeClass} pointer-events-none`}
@@ -388,7 +388,7 @@ export function PresetLogoPreview({
     const duotoneBg = `${activeColor}22`;
     return (
       <div
-        className={`${size} ${shapeClass} p-2 flex items-center justify-center shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:shadow-md border border-black/5`}
+        className={`${size} ${shapeClass} p-2 flex items-center justify-center transition-colors duration-150 border border-black/5`}
         style={{ backgroundColor: duotoneBg }}
       >
         {renderSvgSpan(activeColor, activeColor, activeColor, "w-full h-full", "classic")}
@@ -403,7 +403,7 @@ export function PresetLogoPreview({
 
   return (
     <div
-      className={`${size} ${shapeClass} ${bgClass} p-2 flex items-center justify-center text-white shadow-xs transition-all duration-200 group-hover:scale-110 group-hover:shadow-md`}
+      className={`${size} ${shapeClass} ${bgClass} p-2 flex items-center justify-center text-white transition-colors duration-150`}
       style={bgStyle}
     >
       {renderSvgSpan("#ffffff", "#ffffff", "#ffffff", "w-full h-full", "classic")}

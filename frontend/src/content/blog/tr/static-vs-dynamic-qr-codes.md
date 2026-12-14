@@ -32,7 +32,7 @@ Bu rehberde her iki türün farklarını, artılarını, eksilerini ve ideal kul
 
 ## Hızlı Karşılaştırma Tablosu
 
-Statik QR kodlar ham [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) URI'lerini, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) kişi kartlarını veya kablosuz Wi-Fi ağ bilgilerini hiçbir sunucu bağımlılığı olmadan doğrudan [ISO/IEC 18004](https://www.iso.org/standard/83389.html) modüllerine ömür boyu ve izlemesiz gömerken, dinamik QR kodlar ücretli abonelik sunucularında barındırılan kısa yönlendirme URL'leri saklar.
+Statik QR kodlar ham [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) URI'lerini, [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) kişi kartlarını veya kablosuz Wi-Fi ağ bilgilerini hiçbir sunucu bağımlılığı olmadan doğrudan [ISO/IEC 18004](https://www.iso.org/standard/83389.html) modüllerine ömür boyu ve izlemesiz gömerken, dinamik QR kodlar ücretli abonelik sunucularında barındırılan kısa yönlendirme URL'leri saklar.
 
 | Özellik | Statik QR Kod | Dinamik QR Kod |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ Birisi statik bir QR kodu taradığında, telefonu görseldeki veri desenini ç�
 
 ### Statik QR Kodlar İçin En İyi Kullanım Alanları
 
-- **Kartvizitler ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350))** — İletişim bilgileriniz ve web siteniz sık sık değişmez
+- **Kartvizitler ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426))** — İletişim bilgileriniz ve web siteniz sık sık değişmez
 - **Ürün ambalajları** — Ürün sayfasına bağlanan kalıcı bağlantılar
 - **Restoran menüleri** — Sabit bir menü bağlantısına yönlendirme
 - **Wi-Fi erişimi** — Ağ şifresini çevrimdışı paylaşma
@@ -129,12 +129,13 @@ Statik ve dinamik QR mimarisi arasındaki seçim URL kalıcılığına, gizlilik
 
 ## Ücretsiz Statik QR Kodunuzu Oluşturun
 
-Kalıcı baskı projeleri çözünürlükten bağımsız [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) veya yüksek DPI PNG formatında dışa aktarılan net ve filigransız statik QR dosyaları gerektirir. GenerateCustomQR kayıt olmadan, aracı yönlendirme olmadan ve ömür boyu okunabilirlikle [Seviye H %30 hata düzeltmeli](https://www.qrcode.com/en/about/error_correction.html) 47 özel matris stili üretir.
+Kalıcı baskı projeleri çözünürlükten bağımsız [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html) veya yüksek DPI PNG formatında dışa aktarılan net ve filigransız statik QR dosyaları gerektirir. GenerateCustomQR kayıt olmadan, aracı yönlendirme olmadan ve ömür boyu okunabilirlikle [Seviye H %30 hata düzeltmeli](https://www.qrcode.com/en/about/error_correction.html) 49 özel matris stili üretir.
 
-[GenerateCustomQR](/tr/); 47 nokta stili, logo yerleşimi, metin çerçeveleri ve yüksek çözünürlüklü PNG/SVG/PDF indirme seçenekleriyle **yüksek kaliteli statik QR kodlarda** uzmanlaşmıştır. Tamamen ücretsizdir, kayıt gerektirmez ve kodlarınızın süresi asla dolmaz.
+[GenerateCustomQR](/tr/); 49 nokta stili, logo yerleşimi, metin çerçeveleri ve yüksek çözünürlüklü PNG/SVG/PDF indirme seçenekleriyle **yüksek kaliteli statik QR kodlarda** uzmanlaşmıştır. Tamamen ücretsizdir, kayıt gerektirmez ve kodlarınızın süresi asla dolmaz.
 
 - [Özel QR Kod Oluşturun →](/tr/)
 - [Ücretsiz Oluşturucu Hakkında Bilgi →](/tr/free-qr-code-generator/)
 - [QR Koda Logo Ekleme Rehberi →](/tr/qr-code-with-logo/)
+- [Kendi Alan Adınızla Dinamik QR Yönlendirme & UTM Rehberi →](/tr/blog/self-hosted-dynamic-qr-redirects/)
 
 > **FBI IC3 Yönlendirme Değişikliği Uyarısı:** Siber suçlular dağıtımdan sonra hedefleri değiştirmek için QR yönlendirme zincirlerini istismar etmektedir; veriyi **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** kapsamında doğrudan statik URL olarak kodlamak **[FBI IC3 PSA220118](https://www.ic3.gov/PSA/2022/PSA220118)** bültenindeki kısa link ele geçirme risklerini ortadan kaldırır.

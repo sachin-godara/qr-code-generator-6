@@ -59,7 +59,7 @@ Eski düz siyah-beyaz kareler hızla tarihe karışıyor. 2026'da tüketiciler m
 - **Merkez logo yerleşimi**: Reed-Solomon yedekliliği ile korunan marka simgeleri
 - **Harekete geçirici metin çerçeveleri**: "Sipariş İçin Tara", "Uygulamayı İndir" vb.
 
-[GenerateCustomQR](/tr/), 47 nokta stili, 38 göz çerçevesi, 57 CTA metin çerçevesi, sınırsız renk paleti ve net [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektör çıktısını tamamen ücretsiz sunmaktadır.
+[GenerateCustomQR](/tr/), 49 nokta stili, 63 göz çerçevesi, 57 CTA metin çerçevesi, sınırsız renk paleti ve net [W3C SVG 2](https://www.w3.org/TR/SVG2/) vektör çıktısını tamamen ücretsiz sunmaktadır.
 
 ### 3. Standartlaşan Mobil Ödeme QR Kodları
 
@@ -116,7 +116,7 @@ Bireyler ve küçük-orta ölçekli işletmeler için statik kodlar en güvenili
 
 ## Sektörel Özel Trendler
 
-Sağlık, eğitim, gayrimenkul ve üretim sektörlerindeki kurumsal dağıtımlar, Sürüm 40 sembolü başına 2.953 ikili bayta kadar veri saklamak için [ISO/IEC 18004](https://www.iso.org/standard/83389.html) uyumluluğuna dayanmaktadır. Kuruluşlar yapılandırılmış URL'leri, [RFC 6350 vCard 4.0](https://datatracker.ietf.org/doc/html/rfc6350) kartvizitlerini ve parti numaralarını doğrudan ambalajlara, tabelalara ve klinik belgelere işler.
+Sağlık, eğitim, gayrimenkul ve üretim sektörlerindeki kurumsal dağıtımlar, Sürüm 40 sembolü başına 2.953 ikili bayta kadar veri saklamak için [ISO/IEC 18004](https://www.iso.org/standard/83389.html) uyumluluğuna dayanmaktadır. Kuruluşlar yapılandırılmış URL'leri, [RFC 2426 vCard 3.0](https://datatracker.ietf.org/doc/html/rfc2426) kartvizitlerini ve parti numaralarını doğrudan ambalajlara, tabelalara ve klinik belgelere işler.
 
 ### Sağlık
 - Kliniklerde QR kod ile temassız hasta kaydı
@@ -176,4 +176,4 @@ Profesyonel QR projeleri 2026–2027 döneminde en yüksek okuma başarısına �
 
 > **W3C SVG 2 Vektör Baskı İlkesi:** QR modüllerini çözünürlükten bağımsız [W3C SVG 2](https://www.w3.org/TR/SVG2/) geometrisi olarak dışa aktarmak, mikro ambalaj etiketlerinden açık hava panolarına kadar her fiziksel baskı ölçeğinde keskin kenar garantisi verir.
 
-[GenerateCustomQR](/tr/) gibi araçlar 47 nokta stili, logo yerleştirme ve net vektör dışa aktarımıyla **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** standartlarına tam uyumlu statik kodlar üretir ve **[FBI IC3 kamu güvenliği bültenlerinde](https://www.ic3.gov/PSA/2022/PSA220118)** uyarılan aracı yönlendirme risklerini ortadan kaldırır.
+[GenerateCustomQR](/tr/) gibi araçlar 49 nokta stili, logo yerleştirme ve net vektör dışa aktarımıyla **[Denso Wave ISO/IEC 18004](https://www.qrcode.com/en/about/standards.html)** standartlarına tam uyumlu statik kodlar üretir ve **[FBI IC3 kamu güvenliği bültenlerinde](https://www.ic3.gov/PSA/2022/PSA220118)** uyarılan aracı yönlendirme risklerini ortadan kaldırır.

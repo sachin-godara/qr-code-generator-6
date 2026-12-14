@@ -123,7 +123,7 @@ function hasJump(seg: RichSegment): boolean {
     <!-- Mobile / Tablet Sticky Horizontal Jump-Bar -->
     <nav
       aria-label={content.mobileTocAriaLabel}
-      class="htu-mobile-jump-nav sticky top-14 z-30 border-b htu-border-hairline bg-white/95 backdrop-blur-md lg:hidden"
+      class="htu-mobile-jump-nav sticky top-14 z-30 border-b htu-border-hairline bg-white lg:hidden"
     >
       <div
         id="mobile-jump-bar"
@@ -133,9 +133,9 @@ function hasJump(seg: RichSegment): boolean {
           <a
             href={`#${sec.id}`}
             data-mobile-toc={sec.id}
-            class="mobile-toc-link inline-flex min-h-[34px] shrink-0 items-center rounded-md px-2.5 font-mono text-[11.5px] htu-text-secondary transition hover:text-zinc-950"
+            class="mobile-toc-link inline-flex min-h-[34px] shrink-0 items-center rounded-sm px-2.5 text-[12px] font-medium htu-text-secondary transition hover:text-zinc-950"
           >
-            {sec.num} {sec.navLabel}
+            {sec.navLabel}
           </a>
         ))}
       </div>
@@ -147,27 +147,22 @@ function hasJump(seg: RichSegment): boolean {
 
         <!-- LEFT STICKY SIDEBAR (210px) -->
         <aside class="hidden w-[210px] shrink-0 lg:sticky lg:top-[84px] lg:block">
-          <p class="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] htu-text-muted">
-            {content.onThisPageLabel}
-          </p>
-
-          <nav aria-label={content.tocAriaLabel} class="mt-3.5 flex flex-col border-l htu-border-hairline">
+          <nav aria-label={content.tocAriaLabel} class="flex flex-col border-l htu-border-hairline">
             {content.sections.map((sec, idx) => (
               <a
                 href={`#${sec.id}`}
                 data-toc={sec.id}
-                class={`toc-link flex items-center gap-2.5 py-2 pl-4 text-[13px] htu-text-secondary hover:text-zinc-950 ${idx === 0 ? 'is-active' : ''}`}
+                class={`toc-link flex items-center py-2 pl-4 text-[13px] htu-text-secondary hover:text-zinc-950 ${idx === 0 ? 'is-active' : ''}`}
               >
-                <span class="font-mono text-[11px] htu-text-muted">{sec.num}</span>
                 <span>{sec.navLabel}</span>
               </a>
             ))}
           </nav>
 
-          <div class="mt-7 border-t htu-border-hairline pt-5">
+          <div id="sidebar-studio-cta" class="mt-7 border-t htu-border-hairline pt-5 opacity-0 pointer-events-none translate-y-1 transition-all duration-200">
             <a
               href={studioUrl}
-              class="inline-flex items-center gap-1 text-[13px] font-medium htu-text-ink transition-colors hover:text-zinc-600"
+              class="inline-flex items-center gap-1 text-[13px] font-semibold text-on-surface transition-colors hover:text-brand"
             >
               <span>{content.openStudioCta}</span>
               <span aria-hidden="true">→</span>
@@ -180,29 +175,24 @@ function hasJump(seg: RichSegment): boolean {
 
           <!-- COMPACT EDITORIAL HEADER -->
           <header class="border-b htu-border-hairline pb-7 sm:pb-8">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] htu-text-muted">
-                {content.heroBadge}
-              </p>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div class="max-w-2xl">
+                <h1 class="text-[28px] font-bold leading-[1.12] tracking-[-0.03em] htu-text-ink sm:text-[38px]">
+                  {content.heroHeading}
+                </h1>
+                <p class="mt-3 text-[15px] leading-relaxed htu-text-secondary sm:text-[16px]">
+                  {content.heroDesc}
+                </p>
+              </div>
               <a
                 href={studioUrl}
                 id="hero-start-creating-btn"
-                class="no-print inline-flex min-h-[34px] items-center gap-1.5 rounded-full border htu-border-hairline bg-white px-3 py-1 text-[12.5px] font-medium htu-text-ink transition hover:border-zinc-400 hover:bg-zinc-50"
+                class="no-print shrink-0 self-start inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand hover:bg-brand-hover px-4 py-2 text-[13px] font-semibold text-on-brand transition"
               >
                 <span>{content.openStudioCta}</span>
                 <span aria-hidden="true">→</span>
               </a>
             </div>
-
-            <h1 class="mt-2.5 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] htu-text-ink sm:mt-3 sm:text-[36px]">
-              {content.heroHeading}
-            </h1>
-            <p class="mt-3 max-w-2xl text-[14.5px] leading-relaxed htu-text-secondary sm:text-[15.5px]">
-              {content.heroDesc}
-            </p>
-            <p class="mt-4 font-mono text-[11.5px] htu-text-muted sm:mt-5 sm:text-[12px]">
-              {content.metaLine}
-            </p>
 
             <!-- Golden Numbers Quick-Reference Spec Strip -->
             <div
@@ -245,9 +235,8 @@ function hasJump(seg: RichSegment): boolean {
                01 / QR CODE ANATOMY (#anatomy)
           ================================================================== -->
           <section id="anatomy" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.anatomy.num}</span>
-              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
                 {sectionMap.anatomy.heading}
               </h2>
               <button
@@ -307,7 +296,7 @@ function hasJump(seg: RichSegment): boolean {
                   ))}
                 </div>
 
-                <div class="mt-4 min-h-[88px] border-l-2 border-zinc-950 py-0.5 pl-3.5">
+                <div class="mt-4 min-h-[88px] border-l-2 border-accent py-0.5 pl-3.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span id="anatomy-cap-title" class="text-[13px] font-semibold htu-text-ink">
@@ -337,9 +326,8 @@ function hasJump(seg: RichSegment): boolean {
                02 / STUDIO WORKFLOW (#workflow)
           ================================================================== -->
           <section id="workflow" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.workflow.num}</span>
-              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
                 {sectionMap.workflow.heading}
               </h2>
               <button
@@ -363,11 +351,12 @@ function hasJump(seg: RichSegment): boolean {
                       <span class="font-mono text-[12px] htu-text-muted">{step.number}</span>
                       <h3 class="text-[15px] font-semibold tracking-[-0.015em] htu-text-ink">{step.title}</h3>
                     </div>
-                    <div class="mt-2 flex flex-wrap gap-1.5 pl-6">
-                      {step.tags.map((tag) => (
-                        <span class="rounded border htu-border-hairline px-2 py-0.5 font-mono text-[10.5px] htu-text-muted">
-                          {tag}
-                        </span>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pl-6 font-mono text-[11px] htu-text-muted">
+                      {step.tags.map((tag, tagIdx) => (
+                        <>
+                          {tagIdx > 0 && <span aria-hidden="true">·</span>}
+                          <span>{tag}</span>
+                        </>
                       ))}
                     </div>
                   </div>
@@ -473,9 +462,8 @@ function hasJump(seg: RichSegment): boolean {
                03 / SCANNABILITY RULES (#scannability)
           ================================================================== -->
           <section id="scannability" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.scannability.num}</span>
-              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
                 {sectionMap.scannability.heading}
               </h2>
               <button
@@ -616,9 +604,8 @@ function hasJump(seg: RichSegment): boolean {
                04 / PRINT SIZING (#print-sizing)
           ================================================================== -->
           <section id="print-sizing" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap['print-sizing'].num}</span>
-              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
                 {sectionMap['print-sizing'].heading}
               </h2>
               <button
@@ -634,37 +621,39 @@ function hasJump(seg: RichSegment): boolean {
               {content.printSizing.intro}
             </p>
 
-            <!-- Top Bar: 5 Medium Buttons + Payload Density & Unit Toggles -->
-            <div class="mt-5 flex flex-col gap-3 sm:mt-6">
-              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={content.printSizing.mediumsAriaLabel} id="print-mediums">
+            <!-- Top Bar: 5 Medium Underline Tabs + Secondary Segmented Controls -->
+            <div class="mt-5 flex flex-col gap-3.5 sm:mt-6">
+              <div class="no-scrollbar scroll-fade-x scroll-fade-x-sm-none flex flex-nowrap items-center gap-5 overflow-x-auto border-b htu-border-hairline pr-6 sm:gap-6 sm:pr-0" role="tablist" aria-label={content.printSizing.mediumsAriaLabel} id="print-mediums">
                 {content.printSizing.mediums.map((m, idx) => (
                   <button
                     type="button"
+                    role="tab"
                     data-medium={m.key}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
                     aria-pressed={idx === 0 ? 'true' : 'false'}
-                    class={`medium-btn min-h-[36px] rounded-md border px-3 py-1.5 text-[12.5px] font-medium transition ${idx === 0 ? 'border-zinc-950 htu-bg-ink text-white' : 'htu-border-hairline bg-white htu-text-secondary hover:border-zinc-400 hover:text-zinc-950'}`}
+                    class={`medium-btn scan-tab shrink-0 whitespace-nowrap py-2.5 text-[13.5px] font-medium hover:text-zinc-950 cursor-pointer ${idx === 0 ? 'htu-text-ink' : 'htu-text-secondary'}`}
                   >
                     {m.label}
                   </button>
                 ))}
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-                <div class="inline-flex items-center rounded-md border htu-border-hairline bg-white p-0.5 text-[11.5px]" role="group" aria-label={content.printSizing.densityAriaLabel}>
-                  <button type="button" id="density-short" aria-pressed="true" class="min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition">
+              <div class="flex flex-wrap items-center justify-between gap-2.5 sm:justify-start">
+                <div class="inline-flex items-center rounded-md border border-outline-variant bg-surface-container-low p-0.5 text-[11.5px]" role="group" aria-label={content.printSizing.densityAriaLabel}>
+                  <button type="button" id="density-short" aria-pressed="true" class="min-h-[32px] rounded-[4px] bg-surface-container-lowest border border-outline-variant px-2.5 py-1 font-semibold text-on-surface transition">
                     {content.printSizing.densityShortLabel}
                   </button>
-                  <button type="button" id="density-dense" aria-pressed="false" class="min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950">
+                  <button type="button" id="density-dense" aria-pressed="false" class="min-h-[32px] rounded-[4px] border border-transparent px-2.5 py-1 font-medium text-on-surface-variant transition hover:text-on-surface">
                     {content.printSizing.densityDenseLabel}
                   </button>
                 </div>
 
-                <div class="flex items-center gap-2">
-                  <div class="inline-flex items-center rounded-md border htu-border-hairline bg-white p-0.5 font-mono text-[11.5px]" role="group" aria-label={content.printSizing.unitAriaLabel}>
-                    <button type="button" id="unit-cm" aria-pressed="true" class="min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition">
+                <div class="flex items-center gap-2 sm:gap-3">
+                  <div class="inline-flex items-center rounded-md border border-outline-variant bg-surface-container-low p-0.5 font-mono text-[11.5px]" role="group" aria-label={content.printSizing.unitAriaLabel}>
+                    <button type="button" id="unit-cm" aria-pressed="true" class="min-h-[32px] rounded-[4px] bg-surface-container-lowest border border-outline-variant px-2.5 py-1 font-semibold text-on-surface transition">
                       {content.printSizing.unitCmLabel}
                     </button>
-                    <button type="button" id="unit-in" aria-pressed="false" class="min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950">
+                    <button type="button" id="unit-in" aria-pressed="false" class="min-h-[32px] rounded-[4px] border border-transparent px-2.5 py-1 font-medium text-on-surface-variant transition hover:text-on-surface">
                       {content.printSizing.unitInLabel}
                     </button>
                   </div>
@@ -672,8 +661,12 @@ function hasJump(seg: RichSegment): boolean {
                   <button
                     type="button"
                     id="copy-print-spec"
-                    class="no-print inline-flex min-h-[36px] items-center gap-1 rounded-md border htu-border-hairline bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium htu-text-secondary transition hover:border-zinc-400 hover:text-zinc-950"
+                    class="no-print sm:ml-1 inline-flex min-h-[36px] items-center gap-1.5 rounded-md border htu-border-hairline bg-white px-3 py-1.5 font-mono text-[11px] font-medium htu-text-secondary transition hover:border-zinc-400 hover:text-zinc-950 cursor-pointer"
                   >
+                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                    </svg>
                     <span>{content.printSizing.copySpecLabel}</span>
                   </button>
                 </div>
@@ -786,34 +779,18 @@ function hasJump(seg: RichSegment): boolean {
                05 / EXPORT FORMATS (#formats)
           ================================================================== -->
           <section id="formats" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-                <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.formats.num}</span>
-                <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
-                  {sectionMap.formats.heading}
-                </h2>
-                <button
-                  type="button"
-                  data-copy-anchor="formats"
-                  aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.formats.heading}`}
-                  class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
-                >
-                  #
-                </button>
-              </div>
-
-              <div class="flex items-center gap-1" role="group" aria-label={content.formats.filterAriaLabel} id="format-filters">
-                {content.formats.filters.map((f, idx) => (
-                  <button
-                    type="button"
-                    data-fmt-filter={f.key}
-                    aria-pressed={idx === 0 ? 'true' : 'false'}
-                    class={`fmt-filter-btn min-h-[34px] rounded-md px-2.5 py-1 text-[12px] font-medium transition ${idx === 0 ? 'htu-bg-ink text-white' : 'htu-text-secondary hover:text-zinc-950'}`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
+                {sectionMap.formats.heading}
+              </h2>
+              <button
+                type="button"
+                data-copy-anchor="formats"
+                aria-label={`${content.copyLinkLabelPrefix} ${sectionMap.formats.heading}`}
+                class="section-anchor px-1 font-mono text-[12px] htu-text-muted hover:text-zinc-950"
+              >
+                #
+              </button>
             </div>
             <p class="mt-2 text-[14px] leading-relaxed htu-text-secondary sm:text-[14.5px]">
               {content.formats.introSegments.map((seg) =>
@@ -826,6 +803,19 @@ function hasJump(seg: RichSegment): boolean {
                 )
               )}
             </p>
+            <div class="mt-5 flex flex-nowrap items-center gap-5 border-b htu-border-hairline sm:mt-6 sm:gap-6" role="group" aria-label={content.formats.filterAriaLabel} id="format-filters">
+              {content.formats.filters.map((f, idx) => (
+                <button
+                  type="button"
+                  data-fmt-filter={f.key}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  class={`fmt-filter-btn scan-tab shrink-0 whitespace-nowrap py-2.5 text-[13.5px] font-medium hover:text-zinc-950 cursor-pointer ${idx === 0 ? 'htu-text-ink' : 'htu-text-secondary'}`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
 
             <!-- Mobile Native Hairline Stacked Ledger -->
             <div class="mt-5 divide-y divide-zinc-200 border-y htu-border-hairline md:hidden">
@@ -876,11 +866,11 @@ function hasJump(seg: RichSegment): boolean {
                   <p class="text-[12px] htu-text-muted">{content.formats.edgeCheck.subtitle}</p>
                 </div>
 
-                <div class="inline-flex rounded-md border htu-border-hairline htu-bg-mat p-0.5 font-mono text-[11.5px]" role="group" aria-label={content.formats.edgeCheck.zoomAriaLabel}>
-                  <button type="button" id="zoom-1x" aria-pressed="false" class="min-h-[32px] rounded px-2.5 py-1 font-medium htu-text-secondary transition hover:text-zinc-950">
+                <div class="inline-flex rounded-md border border-outline-variant bg-surface-container-low p-0.5 font-mono text-[11.5px]" role="group" aria-label={content.formats.edgeCheck.zoomAriaLabel}>
+                  <button type="button" id="zoom-1x" aria-pressed="false" class="min-h-[32px] rounded-[4px] border border-transparent px-2.5 py-1 font-medium text-on-surface-variant transition hover:text-on-surface">
                     {content.formats.edgeCheck.zoom1xLabel}
                   </button>
-                  <button type="button" id="zoom-8x" aria-pressed="true" class="min-h-[32px] rounded htu-bg-ink px-2.5 py-1 font-medium text-white transition">
+                  <button type="button" id="zoom-8x" aria-pressed="true" class="min-h-[32px] rounded-[4px] bg-surface-container-lowest border border-outline-variant px-2.5 py-1 font-semibold text-on-surface transition">
                     {content.formats.edgeCheck.zoom8xLabel}
                   </button>
                 </div>
@@ -968,9 +958,8 @@ function hasJump(seg: RichSegment): boolean {
                06 / TROUBLESHOOT & PRE-PRINT CHECK (#troubleshoot)
           ================================================================== -->
           <section id="troubleshoot" class="scroll-mt-[116px] border-b htu-border-hairline py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.troubleshoot.num}</span>
-              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
                 {sectionMap.troubleshoot.heading}
               </h2>
               <button
@@ -988,11 +977,7 @@ function hasJump(seg: RichSegment): boolean {
 
             <!-- Part A: 1-Click Diagnostic Triage -->
             <div class="mt-6 sm:mt-7">
-              <p class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] htu-text-muted">
-                {content.troubleshoot.symptomHeading}
-              </p>
-
-              <div class="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-1.5" role="tablist" aria-label={content.troubleshoot.symptomAriaLabel} id="triage-tabs">
+              <div class="no-scrollbar scroll-fade-x scroll-fade-x-sm-none flex flex-nowrap items-center gap-5 overflow-x-auto border-b htu-border-hairline pr-6 sm:gap-6 sm:pr-0" role="tablist" aria-label={content.troubleshoot.symptomAriaLabel} id="triage-tabs">
                 {content.troubleshoot.symptoms.map((sym, idx) => (
                   <button
                     type="button"
@@ -1002,7 +987,7 @@ function hasJump(seg: RichSegment): boolean {
                     aria-selected={idx === 0 ? 'true' : 'false'}
                     tabindex={idx === 0 ? '0' : '-1'}
                     data-symptom={sym.key}
-                    class={`triage-btn min-h-[40px] rounded-md border px-3 py-2 text-center text-[12.5px] font-medium transition sm:min-h-[36px] sm:py-1.5 ${idx === 0 ? 'border-zinc-950 htu-bg-ink text-white' : 'htu-border-hairline bg-white htu-text-secondary hover:border-zinc-400 hover:text-zinc-950'}`}
+                    class={`triage-btn scan-tab shrink-0 whitespace-nowrap py-2.5 text-[13.5px] font-medium hover:text-zinc-950 cursor-pointer ${idx === 0 ? 'htu-text-ink' : 'htu-text-secondary'}`}
                   >
                     {sym.label}
                   </button>
@@ -1110,9 +1095,8 @@ function hasJump(seg: RichSegment): boolean {
                07 / TECHNICAL FAQ (#faq)
           ================================================================== -->
           <section id="faq" class="scroll-mt-[116px] py-10 sm:py-14 lg:scroll-mt-20">
-            <div class="group/heading flex items-baseline gap-2.5 sm:gap-3">
-              <span class="font-mono text-[12px] htu-text-muted sm:text-[12.5px]">{sectionMap.faq.num}</span>
-              <h2 class="text-[20px] font-semibold tracking-[-0.02em] htu-text-ink sm:text-[22px]">
+            <div class="group/heading flex items-baseline gap-2.5">
+              <h2 class="text-[21px] font-bold tracking-[-0.025em] htu-text-ink sm:text-[24px]">
                 {sectionMap.faq.heading}
               </h2>
               <button
@@ -1196,7 +1180,7 @@ function hasJump(seg: RichSegment): boolean {
               <a
                 href={studioUrl}
                 id="cta-footer-start-btn"
-                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg htu-bg-ink px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-zinc-800 sm:w-auto"
+                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-brand hover:bg-brand-hover px-4 py-2.5 text-[13px] font-semibold text-on-brand transition sm:w-auto"
               >
                 <span>{content.closing.studioBtn}</span>
                 <span aria-hidden="true">→</span>

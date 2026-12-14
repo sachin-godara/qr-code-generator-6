@@ -4,6 +4,12 @@ import QRScannerApp from '../react/scanner/QRScannerApp';
 import { locales } from '../i18n/config';
 import { dictionaries } from '../i18n/utils';
 import * as qrApi from '../services/qrApi';
+import * as pdfScanner from '../react/scanner/pdfScanner';
+import * as scannerUtils from '../react/scanner/scannerUtils';
+
+vi.mock('../react/scanner/pdfScanner', () => ({
+  renderPdfPagesToImageFiles: vi.fn().mockRejectedValue(new Error('PDF parsing failed locally'))
+}));
 
 // Mock html5-qrcode so JSDOM tests run cleanly without camera hardware
 vi.mock('html5-qrcode', () => {
@@ -279,6 +285,45 @@ describe('QRScannerApp UI & Localization', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Page 2 · Code 2' })).toBeInTheDocument();
     });
+  });
+
+  it('decodes multi-page PDF locally via pdfScanner without calling backend', async () => {
+    const origBarcodeDetector = (window as any).BarcodeDetector;
+    const origCreateImageBitmap = globalThis.createImageBitmap;
+    (window as any).BarcodeDetector = class {};
+    (globalThis as any).createImageBitmap = vi.fn().mockResolvedValue({ close: vi.fn() });
+
+    try {
+      const spyBackend = vi.spyOn(qrApi, 'scanQRImageDetailedBackend');
+      const spyPdfRender = vi.spyOn(pdfScanner, 'renderPdfPagesToImageFiles');
+      spyPdfRender.mockClear();
+      spyPdfRender.mockResolvedValueOnce([
+        new File(['p1'], 'local-ticket-page-1.png', { type: 'image/png' }),
+        new File(['p2'], 'local-ticket-page-2.png', { type: 'image/png' })
+      ]);
+      const spyNative = vi
+        .spyOn(scannerUtils, 'detectBarcodesNative')
+        .mockResolvedValueOnce([{ rawValue: 'https://local-pdf.example/pass-1', format: 'QR_CODE' }])
+        .mockResolvedValueOnce([{ rawValue: 'https://local-pdf.example/pass-2', format: 'QR_CODE' }]);
+
+      const { container } = render(<QRScannerApp locale="en" />);
+      fireEvent.click(screen.getByRole('switch', { name: 'Local-only' }));
+
+      const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const pdfFile = new File(['%PDF-1.4 local'], 'local-ticket.pdf', { type: 'application/pdf' });
+      fireEvent.change(input, { target: { files: [pdfFile] } });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Page 2 · Code 2' })).toBeInTheDocument();
+      });
+      expect(spyPdfRender).toHaveBeenCalledTimes(1);
+      expect(spyNative).toHaveBeenCalledTimes(2);
+      expect(spyBackend).not.toHaveBeenCalled();
+      expect(screen.getByText('https://local-pdf.example/pass-1')).toBeInTheDocument();
+    } finally {
+      (window as any).BarcodeDetector = origBarcodeDetector;
+      (globalThis as any).createImageBitmap = origCreateImageBitmap;
+    }
   });
 
   it('filters history with search input and exports CSV safely', () => {

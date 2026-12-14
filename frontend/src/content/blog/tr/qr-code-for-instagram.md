@@ -15,7 +15,7 @@ faqs:
   - q: "Instagram QR kodu mobilde uygulamayı doğrudan açar mı?"
     a: "Evet. iOS veya Android kamera uygulamasıyla tarandığında `https://instagram.com/kullaniciadi` veya `https://ig.me/m/kullaniciadi` gibi evrensel derin bağlantılar (universal deep links) yerel Instagram uygulamasını doğrudan profilinizde veya DM ekranında açar."
   - q: "Neden Instagram'ın yerel Ad Etiketi yerine GenerateCustomQR kullanmalıyım?"
-    a: "Instagram'ın uygulama içi QR aracı yalnızca düşük çözünürlüklü raster resimler verir. GenerateCustomQR; marka renk eşleştirmesi, 47 nokta stili ve 38 göz çerçevesi, gömülü logolar, CTA metin çerçeveleri ve ticari baskı için kayıpsız vektörel SVG/PDF dışa aktarımı sunar."
+    a: "Instagram'ın uygulama içi QR aracı yalnızca düşük çözünürlüklü raster resimler verir. GenerateCustomQR; marka renk eşleştirmesi, 49 nokta stili ve 63 göz çerçevesi, gömülü logolar, CTA metin çerçeveleri ve ticari baskı için kayıpsız vektörel SVG/PDF dışa aktarımı sunar."
   - q: "Merkezdeki Instagram logosunun taramayı engellemediğinden nasıl emin olurum?"
     a: "Oluşturucumuz, merkeze bir logo eklediğinizde Hata Düzeltme seviyesini otomatik olarak Seviye H'ye (%30) ayarlar. Bu, kameranın kapalı veri modüllerini sıfır gecikmeyle yeniden oluşturmasını sağlar."
   - q: "Doğrudan bir Instagram Reels videosuna veya Direkt Mesaja (DM) bağlantı verebilir miyim?"

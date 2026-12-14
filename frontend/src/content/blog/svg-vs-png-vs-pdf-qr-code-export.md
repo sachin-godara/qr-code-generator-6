@@ -2,7 +2,7 @@
 title: "SVG vs PNG vs PDF for QR Codes — The Ultimate Print & Web Export Guide (2026)"
 description: "Learn when to export QR codes as SVG, PNG, or PDF. Understand vector scalability, 300 DPI print standards, and how to avoid blurry, unreadable scans."
 pubDate: 2026-08-25
-updatedDate: 2026-12-08
+updatedDate: 2026-12-14
 heroImage: "/blog/heroes/svg-vs-png-vs-pdf-qr-code-export.webp"
 heroImageAlt: "Comparison diagram of SVG vector, PNG raster, and PDF print QR code export formats showing crisp module edges at 300 DPI"
 author: "GenerateCustomQR Team"
@@ -100,12 +100,12 @@ Portable Document Format ([ISO 32000-2](https://www.iso.org/standard/75839.html)
 
 ---
 
-## 4. Pure Vectors vs. 300 DPI High-Resolution Containers
+## 4. Pure Vector Paths vs. High-Resolution Hybrid Containers
 
-Custom QR code styling determines whether exported assets contain editable XML paths or high-resolution 300 DPI embedded artwork. Standard square-module codes generate pure mathematical `<path>` elements, while gradient, shadow, and logo designs render antialiased 300 DPI layers inside SVG and PDF wrappers for [Denso Wave](https://www.qrcode.com/en/about/standards.html) compliance.
+GenerateCustomQR renders custom visual designs—including all 49 module dot geometries, 63 eye frames, 52 eyeballs, linear and radial gradients, 70 preset SVG icons, uploaded SVG logos, silhouettes, and 89 decorative or CTA badge frames—as pure mathematical SVG `<path>` elements and native vector PDF paths with embedded TrueType typography (zero embedded raster bitmaps) compliant with [Denso Wave](https://www.qrcode.com/en/about/standards.html) geometry standards.
 
-- **Standard / Plain QR Codes (Pure Vector `<path>`):** When generating a classic black-and-white or solid-color QR code with square dots, the SVG export generates pure mathematical XML `<path>` elements. These scale infinitely to any billboard size with zero pixelation and allow direct node-level editing in Adobe Illustrator or Figma.
-- **Custom-Styled QR Codes (300 DPI High-Fidelity Containers):** When you enable advanced visual customizations (such as rounded dot geometries, leaf eye frames, smooth multi-stop gradients, drop shadows, CTA text frames, or embedded center logos), graphics engines generate pixel-precise antialiased artwork packaged at **300 DPI high resolution** inside SVG (`<image>`) and PDF containers. This ensures intricate gradient blending, transparent shadows, and organic dot contours print with maximum optical scannability and zero rendering artifacts across commercial pre-press systems.
+- **Pure Vector SVG & PDF (`<path>` + Embedded Fonts):** Standard square QR codes as well as stylized dot patterns, custom eyes, multi-stop gradients, frames, shadows, and vector logos export directly as resolution-independent vector XML (`<path>`) and pure vector PDF documents (`0` raster images). You can ungroup, edit Bezier nodes, and scale to stadium banners cleanly inside Adobe Illustrator, InDesign, Inkscape, or Figma.
+- **High-Resolution Hybrid Containers (2048px+):** Only raster-dependent inputs—such as uploaded background photos, smooth photo halftone blending, Risograph stipple grain, or uploaded PNG/JPEG/WebP bitmap logos—export inside high-resolution (`2048px` to `8192px`) 300 DPI hybrid SVG/PDF containers so photographic textures and halftone shading remain razor-sharp in print.
 
 ---
 

@@ -8,7 +8,7 @@
     "steps": [
       {
         "name": "Inhalt eingeben",
-        "text": "Wählen Sie aus 17 Inhaltstypen (URL, Text, WLAN, vCard, E-Mail, SMS, Event usw.) und geben Sie Ihre Daten ein."
+        "text": "Wählen Sie aus {contentTypeCount} Inhaltstypen (URL, Text, WLAN, vCard, E-Mail, SMS, Event usw.) und geben Sie Ihre Daten ein."
       },
       {
         "name": "Design anpassen",
@@ -50,7 +50,7 @@
       },
       {
         "q": "Welche QR-Code-Typen werden unterstützt?",
-        "a": "Das Studio unterstützt 17 aktive Inhaltstypen: URLs, Klartext, WLAN, vCard, E-Mail, SMS, WhatsApp, Kalender-Events, Telefon, UPI, Krypto, Standort, PayPal, App Store, Google Play, Social Media und Google-Bewertungen."
+        "a": "Das Studio unterstützt {contentTypeCount} aktive Inhaltstypen: URLs, Klartext, WLAN, vCard, E-Mail, SMS, WhatsApp, Kalender-Events, Telefon, UPI, SEPA EPC, Pix, GS1 Digital Link, Krypto, Standort, PayPal, App Store, Google Play, Social Media und Google-Bewertungen."
       },
       {
         "q": "Kann ich mein Firmenlogo einbinden?",
@@ -62,7 +62,7 @@
       },
       {
         "q": "Können QR-Codes im Stapel (Batch) erstellt werden?",
-        "a": "Der CSV-Stapel-Export (bis zu 50 Einträge pro ZIP-Archiv) befindet sich in der finalen Vorbereitung und ist im Inhaltsbereich als Bald verfügbar markiert."
+        "a": "Ja. Wählen Sie im Bereich Inhalt unter Zahlungen & Stapel die Option Stapel-CSV, laden Sie bis zu 50 Zeilen hoch und exportieren Sie als ZIP (einfache PNGs werden lokal im Browser erzeugt; SVG und 300-DPI-PDF ebenfalls verfügbar)."
       }
     ]
   },
@@ -76,12 +76,12 @@
         "a": "Nein! Moderne Smartphones können QR-Codes direkt mit der Standard-Kamera erfassen, oder Sie nutzen unseren kostenlosen Web-Scanner."
       },
       {
-        "q": "Wie scanne ich einen QR-Code auf Android?",
-        "a": "Öffnen Sie die Kamera-App und richten Sie sie auf den QR-Code, oder nutzen Sie Google Lens oder diesen Web-Scanner."
+        "q": "Wie funktioniert das Scannen von QR-Codes in mehrseitigen PDFs?",
+        "a": "Laden Sie eine PDF-Datei im Tab 'Bild hochladen' hoch. Der Scanner rendert die Seiten lokal im Browser, lässt Sie zwischen Seiten wechseln oder Bereiche zuschneiden und decodiert Codes ohne Datei-Upload."
       },
       {
-        "q": "Wie scanne ich einen QR-Code auf dem iPhone (iOS)?",
-        "a": "Öffnen Sie die Kamera-App, halten Sie das iPhone vor den QR-Code und tippen Sie auf die gelbe Benachrichtigung."
+        "q": "Was deaktiviert der Nur-Lokal-Modus?",
+        "a": "Im Nur-Lokal-Modus bleibt die gesamte Verarbeitung strikt in der WebAssembly-Engine Ihres Browsers. Optionale externe URL-Sicherheits-/Weiterleitungsprüfungen sowie die Server-Wiederherstellung für beschädigte Codes werden deaktiviert."
       },
       {
         "q": "Kann ich QR-Codes aus Screenshots oder Fotos lesen?",
@@ -96,5 +96,10 @@
         "a": "Ja. Die Decodierung startet lokal in Ihrem Webbrowser via WebAssembly und BarcodeDetector. Für stark beschädigte Bilder oder PDFs steht eine optionale zustandslose Server-Wiederherstellung bereit, die sich mit dem Schalter 'Nur lokal' komplett deaktivieren lässt — Bilder werden nie gespeichert."
       }
     ]
+  },
+  "developers": {
+    "title": "QR-Code REST API & Entwickler-Doku | GenerateCustomQR",
+    "description": "Zustandslose HTTP-Endpunkte für PNG, Vektor-SVG, 300-DPI-PDF, GIF und ZIP-Stapel ohne Datenspeicherung.",
+    "keywords": "qr code api, svg qr api, pdf qr api, entwickler dokumentation generatecustomqr"
   }
 }

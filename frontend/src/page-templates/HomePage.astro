@@ -60,10 +60,10 @@ const showcaseTemplates = [
   },
   {
     name: 'Apparel Tag Morph',
-    image: '/previews/templates/apparel_tag_morph.png?v=8',
+    image: '/previews/templates/apparel_tag_morph.png?v=9',
     category: t(locale, 'studio.templateCategories.retail'),
     spanClass: 'md:col-span-5',
-    plinthBg: '#F3F4F7',
+    plinthBg: '#F5F4F1',
     plinthHeight: 'h-[280px] sm:h-[330px]',
     isDark: false,
     filterTags: 'all frames',
@@ -73,7 +73,7 @@ const showcaseTemplates = [
     image: '/previews/templates/instagram_sunset_card.png?v=8',
     category: t(locale, 'studio.templateCategories.social'),
     spanClass: 'md:col-span-6 lg:col-span-3',
-    plinthBg: '#F7F4F5',
+    plinthBg: '#F5F4F1',
     plinthHeight: 'h-[250px] sm:h-[280px]',
     isDark: false,
     filterTags: 'all social',
@@ -83,7 +83,7 @@ const showcaseTemplates = [
     image: '/previews/templates/x_dark_minimal.png?v=8',
     category: t(locale, 'studio.templateCategories.social'),
     spanClass: 'md:col-span-6 lg:col-span-3',
-    plinthBg: '#F5F5F4',
+    plinthBg: '#F5F4F1',
     plinthHeight: 'h-[250px] sm:h-[280px]',
     isDark: false,
     filterTags: 'all minimal social',
@@ -151,6 +151,20 @@ const formatGroups: Array<{
         title: t(locale, 'landing.formats.items.appstoreTitle'),
         desc: t(locale, 'landing.formats.items.appstoreDesc'),
       },
+      {
+        id: 'whatsapp',
+        icon: 'message-circle',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.whatsappTitle'),
+        desc: t(locale, 'landing.formats.items.whatsappDesc'),
+      },
+      {
+        id: 'social',
+        icon: 'share-2',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.socialTitle'),
+        desc: t(locale, 'landing.formats.items.socialDesc'),
+      },
     ],
   },
   {
@@ -184,6 +198,27 @@ const formatGroups: Array<{
         title: t(locale, 'landing.formats.items.phoneTitle'),
         desc: t(locale, 'landing.formats.items.phoneDesc'),
       },
+      {
+        id: 'google_review',
+        icon: 'star',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.googleReviewTitle'),
+        desc: t(locale, 'landing.formats.items.googleReviewDesc'),
+      },
+      {
+        id: 'googleplay',
+        icon: 'smartphone',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.googleplayTitle'),
+        desc: t(locale, 'landing.formats.items.googleplayDesc'),
+      },
+      {
+        id: 'gs1',
+        icon: 'qr-code',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.gs1Title'),
+        desc: t(locale, 'landing.formats.items.gs1Desc'),
+      },
     ],
   },
   {
@@ -202,6 +237,27 @@ const formatGroups: Array<{
         url: getLocalizedUrl(locale, '/#generator'),
         title: t(locale, 'landing.formats.items.locationTitle'),
         desc: t(locale, 'landing.formats.items.locationDesc'),
+      },
+      {
+        id: 'upi',
+        icon: 'circle-dollar-sign',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.upiTitle'),
+        desc: t(locale, 'landing.formats.items.upiDesc'),
+      },
+      {
+        id: 'sepa',
+        icon: 'landmark',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.sepaTitle'),
+        desc: t(locale, 'landing.formats.items.sepaDesc'),
+      },
+      {
+        id: 'pix',
+        icon: 'qr-code',
+        url: getLocalizedUrl(locale, '/#generator'),
+        title: t(locale, 'landing.formats.items.pixTitle'),
+        desc: t(locale, 'landing.formats.items.pixDesc'),
       },
       {
         id: 'crypto',
@@ -257,7 +313,7 @@ const capabilityCards: Array<{
 const batchCard = {
   title: t(locale, 'landing.features.card6Title', STUDIO_METRICS),
   desc: t(locale, 'landing.features.card6Desc', STUDIO_METRICS),
-  badge: t(locale, 'studio.download.soon'),
+  badge: t(locale, 'landing.features.batchBadge', STUDIO_METRICS),
 };
 ---
 <BaseLayout
@@ -274,13 +330,13 @@ const batchCard = {
   <!-- Interactive QR Studio & Primary Landing Content -->
   <main id="generator" tabindex="-1">
     <header class="mt-14 bg-surface border-b border-outline-variant/60">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
+          <h1 class="font-display text-sm sm:text-base font-bold text-on-surface tracking-tight">
             {t(locale, 'landing.introTitle')}
           </h1>
           <span class="hidden md:inline text-xs text-on-surface-variant truncate">
-            — {t(locale, 'landing.introSub')}
+            {t(locale, 'landing.introSub')}
           </span>
         </div>
       </div>
@@ -325,8 +381,8 @@ const batchCard = {
             </div>
           </div>
 
-          <!-- Right: 4 Quiet Inline Trust Guarantees -->
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-on-surface-variant xl:justify-end">
+          <!-- Right: 4 Quiet Inline Trust Guarantees (balanced 2x2 grid) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[12.5px] text-on-surface-variant shrink-0">
             <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
               <AstroIcon name="check-circle-2" class="w-3.5 h-3.5 text-on-surface/75 shrink-0" />
               <span>{t(locale, 'landing.trust.trusted')}</span>
@@ -351,10 +407,7 @@ const batchCard = {
       <section id="showcase" aria-labelledby="lookbook-heading" class="py-14 sm:py-20">
         <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div class="max-w-xl">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
-              {t(locale, 'landing.showcase.kicker')}
-            </span>
-            <h2 id="lookbook-heading" class="text-[28px] sm:text-[36px] font-bold leading-[1.12] tracking-[-0.03em] text-on-surface">
+            <h2 id="lookbook-heading" class="font-display text-[28px] sm:text-[36px] font-bold leading-[1.1] tracking-[-0.03em] text-on-surface">
               {t(locale, 'landing.showcase.title', STUDIO_METRICS)}
             </h2>
             <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
@@ -362,7 +415,7 @@ const batchCard = {
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-5">
+          <div class="flex flex-wrap items-center gap-5 border-b border-outline-variant">
             <div role="tablist" aria-label={t(locale, 'landing.showcase.kicker')} class="flex items-center gap-5" id="preset-filter-tabs">
               <button type="button" role="tab" aria-selected="true" data-preset-filter="all" class="filter-tab text-[14px] font-semibold text-on-surface cursor-pointer">
                 {t(locale, 'landing.showcase.filters.all')}
@@ -377,7 +430,7 @@ const batchCard = {
                 {t(locale, 'landing.showcase.filters.minimal')}
               </button>
             </div>
-            <span aria-hidden="true" class="hidden h-4 w-px bg-outline-variant sm:inline-block"></span>
+            <span aria-hidden="true" class="hidden h-4 w-px bg-outline-variant sm:inline-block mb-1.5"></span>
             <button
               type="button"
               data-open-studio-tab="Templates"
@@ -401,7 +454,7 @@ const batchCard = {
                 class={`preset-item group text-left cursor-pointer focus:outline-none ${tpl.spanClass}`}
               >
                 <div
-                  class={`${tpl.isDark ? 'studio-plinth-dark' : 'studio-plinth'} ${tpl.plinthHeight} flex w-full items-center justify-center overflow-hidden rounded-2xl p-6 sm:p-8`}
+                  class={`${tpl.isDark ? 'studio-plinth-dark' : 'studio-plinth'} ${tpl.plinthHeight} flex w-full items-center justify-center overflow-hidden rounded-xl p-6 sm:p-8`}
                   style={`background-color: ${tpl.plinthBg};`}
                 >
                   <div class="plinth-artwork flex h-full w-full items-center justify-center">
@@ -411,7 +464,7 @@ const batchCard = {
                       loading="lazy"
                       width={260}
                       height={260}
-                      class="w-full h-full max-w-[235px] max-h-[235px] object-contain drop-shadow-sm"
+                      class="w-full h-full max-w-[235px] max-h-[235px] object-contain"
                     />
                   </div>
                 </div>
@@ -464,12 +517,9 @@ const batchCard = {
       )}
 
       <!-- 4. SUPPORTED FORMATS DIRECTORY (Categorized 3-Column List) -->
-      <section id="formats" aria-labelledby="formats-heading" class="below-fold-section border-t border-outline-variant py-16 sm:py-20">
+      <section id="formats" aria-labelledby="formats-heading" class="below-fold-section py-16 sm:py-20">
         <header class="mb-10 max-w-xl">
-          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
-            {t(locale, 'landing.formats.badge')}
-          </span>
-          <h2 id="formats-heading" class="text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-on-surface">
+          <h2 id="formats-heading" class="font-display text-[28px] sm:text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-on-surface">
             {t(locale, 'landing.formats.title')}
           </h2>
           <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
@@ -480,7 +530,7 @@ const batchCard = {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
           {formatGroups.map((group) => (
             <div>
-              <h3 class="text-[11px] font-semibold uppercase tracking-[0.06em] text-on-surface-variant pb-3 border-b border-outline-variant">
+              <h3 class="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-on-surface-variant pb-3 border-b border-outline-variant">
                 {group.title}
               </h3>
               <ul class="divide-y divide-outline-variant/70">
@@ -489,16 +539,16 @@ const batchCard = {
                     <a
                       href={card.url}
                       data-select-qr-type={card.id}
-                      class="group flex items-center gap-3.5 py-3.5 transition-colors cursor-pointer"
+                      class="group flex items-center gap-3.5 py-3.5 px-2.5 rounded-md hover:bg-surface-container-low/70 transition-colors cursor-pointer"
                     >
-                      <span class="w-8 h-8 rounded-lg bg-[#F5F4F1] flex items-center justify-center shrink-0 text-on-surface group-hover:bg-[#EAEAE6] transition-colors" aria-hidden="true">
+                      <span class="w-8 h-8 rounded-md bg-surface-container-low flex items-center justify-center shrink-0 text-on-surface group-hover:text-accent transition-colors" aria-hidden="true">
                         <AstroIcon name={card.icon} class="w-4 h-4 shrink-0" />
                       </span>
                       <span class="min-w-0 flex-1">
-                        <span class="block text-[14px] font-semibold text-on-surface">{card.title}</span>
+                        <span class="block text-[14px] font-semibold text-on-surface group-hover:text-accent transition-colors">{card.title}</span>
                         <span class="block text-[13px] text-on-surface-variant truncate">{card.desc}</span>
                       </span>
-                      <span class="text-[14px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-on-surface transition-all" aria-hidden="true">→</span>
+                      <span class="shrink-0 pr-0.5 text-[14px] text-on-surface-variant opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-accent transition-all" aria-hidden="true">→</span>
                     </a>
                   </li>
                 ))}
@@ -509,12 +559,9 @@ const batchCard = {
       </section>
 
       <!-- 5. CORE CAPABILITIES (2x2 Visual Specimen Bento + Batch Strip) -->
-      <section id="features" aria-labelledby="capabilities-heading" class="below-fold-section border-t border-outline-variant py-16 sm:py-20">
+      <section id="features" aria-labelledby="capabilities-heading" class="below-fold-section py-14 sm:py-18">
         <header class="mb-10 max-w-xl">
-          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
-            {t(locale, 'landing.features.badge')}
-          </span>
-          <h2 id="capabilities-heading" class="text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-on-surface">
+          <h2 id="capabilities-heading" class="font-display text-[28px] sm:text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-on-surface">
             {t(locale, 'landing.featuresHeading')}
           </h2>
           <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
@@ -533,11 +580,11 @@ const batchCard = {
                 {...interactiveProps}
                 class="group flex flex-col text-left cursor-pointer focus:outline-none"
               >
-                <div class="studio-plinth h-[232px] w-full bg-[#F5F4F1] rounded-2xl flex items-center justify-center overflow-hidden p-5">
+                <div class="studio-plinth h-[232px] w-full bg-[#F4F3EE] rounded-lg flex items-center justify-center overflow-hidden p-5">
                   {card.kind === 'dots' && (
                     <div class="plinth-artwork flex items-center justify-center gap-2 sm:gap-3">
                       <div class="flex flex-col items-center gap-2">
-                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-lg flex items-center justify-center p-3">
                           <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
                             <rect x="2" y="2" width="10" height="10" fill="#111113" />
                             <rect x="14" y="2" width="10" height="10" fill="#111113" />
@@ -554,7 +601,7 @@ const batchCard = {
                         <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.square')}</span>
                       </div>
                       <div class="flex flex-col items-center gap-2">
-                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-lg flex items-center justify-center p-3">
                           <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
                             <circle cx="7" cy="7" r="4.8" fill="#111113" />
                             <circle cx="19" cy="7" r="4.8" fill="#111113" />
@@ -571,7 +618,7 @@ const batchCard = {
                         <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.dots')}</span>
                       </div>
                       <div class="flex flex-col items-center gap-2">
-                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-lg flex items-center justify-center p-3">
                           <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
                             <rect x="2" y="2" width="10" height="22" rx="5" fill="#111113" />
                             <rect x="14" y="2" width="10" height="10" rx="4" fill="#111113" />
@@ -585,7 +632,7 @@ const batchCard = {
                         <span class="text-[10px] font-medium text-on-surface-variant">{t(locale, 'landing.specimens.rounded')}</span>
                       </div>
                       <div class="flex flex-col items-center gap-2">
-                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-xl flex items-center justify-center p-3">
+                        <div class="w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] bg-white border border-outline-variant rounded-lg flex items-center justify-center p-3">
                           <svg class="w-full h-full" viewBox="0 0 48 48" aria-hidden="true">
                             <path d="M7 2h12a5 5 0 0 1 0 10H12v7a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z" fill="#111113" />
                             <circle cx="41" cy="7" r="5" fill="#111113" />
@@ -599,7 +646,7 @@ const batchCard = {
                   )}
 
                   {card.kind === 'logo' && (
-                    <div class="plinth-artwork w-[156px] h-[156px] bg-white border border-outline-variant rounded-2xl p-3.5 flex items-center justify-center">
+                    <div class="plinth-artwork w-[156px] h-[156px] bg-white border border-outline-variant rounded-lg p-3.5 flex items-center justify-center">
                       <svg class="w-full h-full" viewBox="0 0 132 132" aria-hidden="true">
                         <rect x="2" y="2" width="8" height="8" rx="2" fill="#111113" />
                         <rect x="14" y="2" width="8" height="8" rx="2" fill="#111113" />
@@ -674,7 +721,7 @@ const batchCard = {
 
                   {card.kind === 'frames' && (
                     <div class="plinth-artwork flex items-center justify-center gap-5 sm:gap-6">
-                      <div class="w-[116px] bg-white border border-outline-variant rounded-2xl p-2.5 flex flex-col items-center gap-2">
+                      <div class="w-[116px] bg-white border border-outline-variant rounded-lg p-2.5 flex flex-col items-center gap-2">
                         <svg class="w-[90px] h-[90px]" viewBox="0 0 60 60" aria-hidden="true">
                           <rect x="3" y="3" width="16" height="16" rx="3" fill="none" stroke="#111113" stroke-width="3.2" />
                           <rect x="8" y="8" width="6" height="6" rx="1" fill="#111113" />
@@ -694,11 +741,11 @@ const batchCard = {
                           <rect x="48" y="48" width="8" height="8" rx="2" fill="#111113" />
                           <rect x="26" y="50" width="6" height="6" rx="1.5" fill="#111113" />
                         </svg>
-                        <span class="w-full bg-on-surface text-white rounded-full py-1 text-center text-[9px] font-semibold tracking-[0.1em]">
+                        <span class="w-full bg-on-surface text-white rounded-md py-1 text-center text-[9px] font-semibold tracking-[0.1em]">
                           {t(locale, 'landing.specimens.scanMe')}
                         </span>
                       </div>
-                      <div class="w-[116px] bg-white border-[1.5px] border-on-surface rounded-xl overflow-hidden flex flex-col items-center">
+                      <div class="w-[116px] bg-white border-[1.5px] border-on-surface rounded-lg overflow-hidden flex flex-col items-center">
                         <span class="w-full bg-on-surface text-white py-1 text-center text-[9px] font-semibold tracking-[0.12em]">
                           {t(locale, 'landing.specimens.menu')}
                         </span>
@@ -729,7 +776,7 @@ const batchCard = {
 
                   {card.kind === 'export' && (
                     <div class="plinth-artwork flex items-center justify-center gap-5 sm:gap-6 w-full max-w-[400px]">
-                      <div class="w-[126px] h-[126px] sm:w-[136px] sm:h-[136px] bg-white border border-outline-variant rounded-2xl p-3 shrink-0 flex items-center justify-center">
+                      <div class="w-[126px] h-[126px] sm:w-[136px] sm:h-[136px] bg-white border border-outline-variant rounded-lg p-3 shrink-0 flex items-center justify-center">
                         <svg class="w-full h-full" viewBox="0 0 120 120" aria-hidden="true">
                           <line x1="20" y1="20" x2="100" y2="20" stroke="#E4E4E7" stroke-width="0.75" />
                           <line x1="20" y1="100" x2="100" y2="100" stroke="#E4E4E7" stroke-width="0.75" />
@@ -749,15 +796,18 @@ const batchCard = {
                           <circle cx="101" cy="101" r="2.2" fill="#111113" />
                         </svg>
                       </div>
-                      <div class="flex flex-col gap-2.5 flex-1 min-w-0">
-                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-2 text-[12.5px] text-on-surface-variant whitespace-nowrap truncate">
+                      <div class="flex flex-col gap-2 flex-1 min-w-0">
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-1.5 text-[12px] text-on-surface-variant whitespace-nowrap truncate">
                           <strong class="text-on-surface font-semibold font-mono">SVG</strong> · {t(locale, 'landing.specimens.svgLabel')}
                         </div>
-                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-2 text-[12.5px] text-on-surface-variant whitespace-nowrap truncate">
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-1.5 text-[12px] text-on-surface-variant whitespace-nowrap truncate">
                           <strong class="text-on-surface font-semibold font-mono">PDF</strong> · {t(locale, 'landing.specimens.pdfLabel')}
                         </div>
-                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-2 text-[12.5px] text-on-surface-variant whitespace-nowrap truncate">
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-1.5 text-[12px] text-on-surface-variant whitespace-nowrap truncate">
                           <strong class="text-on-surface font-semibold font-mono">PNG</strong> · {t(locale, 'landing.specimens.pngLabel', STUDIO_METRICS)}
+                        </div>
+                        <div class="bg-white border border-outline-variant rounded-lg px-3.5 py-1.5 text-[12px] text-on-surface-variant whitespace-nowrap truncate">
+                          <strong class="text-on-surface font-semibold font-mono">GIF</strong> · {t(locale, 'landing.specimens.gifLabel')}
                         </div>
                       </div>
                     </div>
@@ -787,19 +837,16 @@ const batchCard = {
             <span class="text-[14px] font-semibold text-on-surface">{batchCard.title}</span>
             <span class="text-[14px] text-on-surface-variant">{batchCard.desc}</span>
           </div>
-          <span class="text-[12px] font-medium bg-[#F5F4F1] text-on-surface-variant px-2.5 py-1 rounded-full shrink-0 border border-outline-variant/60">
+          <span class="text-[11px] font-mono font-medium bg-surface-container-low text-on-surface-variant px-2.5 py-1 rounded-md shrink-0 border border-outline-variant">
             {batchCard.badge}
           </span>
         </div>
       </section>
 
       <!-- 6. TOP-RULED 5-STEP WORKFLOW -->
-      <section id="how-to-guide" aria-labelledby="how-it-works-heading" class="below-fold-section border-t border-outline-variant py-16 sm:py-20">
+      <section id="how-to-guide" aria-labelledby="how-it-works-heading" class="below-fold-section py-16 sm:py-20">
         <header class="mb-10 max-w-xl">
-          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block mb-2">
-            {t(locale, 'landing.tutorial.badge')}
-          </span>
-          <h2 id="how-it-works-heading" class="text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.03em] text-on-surface">
+          <h2 id="how-it-works-heading" class="font-display text-[28px] sm:text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-on-surface">
             {howTo.name}
           </h2>
           <p class="mt-2.5 text-[15px] leading-relaxed text-on-surface-variant">
@@ -810,7 +857,7 @@ const batchCard = {
         <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-7 border-t border-outline-variant">
           {howTo.steps.map((step, i) => (
             <li class="relative pt-5">
-              <span class="absolute top-[-1px] left-0 w-5 h-[2px] bg-on-surface" aria-hidden="true"></span>
+              <span class="absolute top-[-1px] left-0 w-5 h-[2px] bg-accent" aria-hidden="true"></span>
               <span class="block text-[12px] font-medium font-mono text-on-surface-variant tabular-nums mb-2.5">
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -819,6 +866,20 @@ const batchCard = {
             </li>
           ))}
         </ol>
+
+        <div class="mt-10 pt-8 border-t border-outline-variant/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p class="text-[14px] text-on-surface-variant">
+            {t(locale, 'landing.tutorial.ctaSub')}
+          </p>
+          <button
+            type="button"
+            data-open-studio-tab="Content"
+            class="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-on-brand px-5 py-2.5 rounded-lg text-sm font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+          >
+            <span>{t(locale, 'landing.tutorial.ctaButton')}</span>
+            <AstroIcon name="arrow-right" class="w-4 h-4 shrink-0" />
+          </button>
+        </div>
       </section>
     </div>
   </div>
@@ -831,10 +892,7 @@ const batchCard = {
       <section id="faq" aria-labelledby="faq-heading" class="below-fold-section py-16 sm:py-20">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant block">
-              {t(locale, 'landing.faq.badge')}
-            </span>
-            <h2 id="faq-heading" class="text-[28px] font-bold text-on-surface tracking-[-0.025em] leading-tight">
+            <h2 id="faq-heading" class="font-display text-[28px] font-bold text-on-surface tracking-[-0.025em] leading-tight">
               {t(locale, 'landing.faqHeading')}
             </h2>
             <p class="text-[14px] text-on-surface-variant leading-relaxed">
@@ -849,7 +907,7 @@ const batchCard = {
             </a>
           </div>
 
-          <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-2xl divide-y divide-outline-variant/80 overflow-hidden">
+          <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-lg divide-y divide-outline-variant/80 overflow-hidden">
             {faqs.map((faq) => (
               <details class="group px-6 py-4 open:bg-surface-container-low/40 transition-colors">
                 <summary class="flex justify-between items-center font-semibold text-[14px] sm:text-[15px] text-on-surface cursor-pointer list-none gap-4">
@@ -881,7 +939,7 @@ const batchCard = {
             {recentPosts.map((post) => {
               const catLabel = t(locale, `blog.categories.${post.data.category}`) || post.data.category;
               return (
-                <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="group bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 transition-all duration-200 hover:border-outline hover:-translate-y-0.5 flex flex-col justify-between">
+                <a href={getLocalizedUrl(locale, `/blog/${post.id}`)} class="group bg-surface-container-lowest rounded-lg border border-outline-variant p-6 transition-all duration-200 hover:border-outline hover:-translate-y-0.5 flex flex-col justify-between">
                   <div>
                     <p class="font-mono text-[10px] font-semibold tracking-[0.08em] text-on-surface-variant uppercase mb-2.5">
                       {catLabel}
@@ -914,30 +972,20 @@ const batchCard = {
 <style>
   .studio-plinth {
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
-    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .studio-plinth-dark {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .group:hover .studio-plinth {
-    transform: translateY(-2px);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -24px rgba(0, 0, 0, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 6px 18px -8px rgba(0, 0, 0, 0.1);
   }
 
   .group:hover .studio-plinth-dark {
-    transform: translateY(-2px);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 22px 44px -20px rgba(0, 0, 0, 0.45);
-  }
-
-  .plinth-artwork {
-    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .group:hover .plinth-artwork {
-    transform: scale(1.025);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px -10px rgba(0, 0, 0, 0.35);
   }
 
   .glide-arrow {
@@ -961,8 +1009,8 @@ const batchCard = {
     left: 0;
     right: 0;
     bottom: 0;
-    height: 1.5px;
-    background-color: var(--color-on-surface, #18181b);
+    height: 2px;
+    background-color: var(--color-accent, #111111);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);

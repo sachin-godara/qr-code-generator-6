@@ -37,7 +37,7 @@ export function AdvancedPanel() {
     () =>
       estimateNativeQRPixelSize(
         settings.contentData || "https://example.com",
-        settings.error_correction || "H",
+        settings.error_correction || "M",
         settings.quiet_zone ?? 4,
         settings.box_size ?? 10
       ),
@@ -92,7 +92,7 @@ export function AdvancedPanel() {
   const maskStyle = settings.halftone_mask_style || "soft_card";
   const maskScale = settings.halftone_mask_scale ?? 1.0;
   const maskColorMode = settings.halftone_mask_color_mode || "brand";
-  const maskCustomColor = settings.halftone_mask_color || "#6366f1";
+  const maskCustomColor = settings.halftone_mask_color || "#111111";
   const emblemClarity = settings.halftone_emblem_clarity || "textured";
   const artBlur = settings.halftone_art_blur ?? 0;
   const artContrast = settings.halftone_art_contrast ?? 100;
@@ -271,7 +271,7 @@ export function AdvancedPanel() {
         />
 
         {hasArtSource && (
-          <div className="mt-3 bg-surface-container rounded-xl p-3.5 border border-outline-variant/30 shadow-sm space-y-4">
+          <div className="mt-3 bg-surface-container-low/50 rounded-lg p-4 border border-outline-variant space-y-4">
             <HalftoneMaskAndStyleControls
               t={t}
               settings={settings}

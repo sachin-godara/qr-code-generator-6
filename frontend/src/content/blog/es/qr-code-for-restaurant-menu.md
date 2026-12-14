@@ -93,7 +93,7 @@ Los códigos QR para hostelería exigen calibrar la corrección de errores y el 
 
 1. Abre el [Generador de URL a Código QR](/es/url-qr-code-generator/).
 2. Pega el enlace de tu menú online.
-3. Personaliza el diseño: elige entre 47 estilos de puntos, colores corporativos y sube el logo de tu restaurante.
+3. Personaliza el diseño: elige entre 49 estilos de puntos, colores corporativos y sube el logo de tu restaurante.
 4. Descarga en formato **SVG** o **PDF** a 300 DPI para máxima calidad de impresión.
 
 ### Consejos de Diseño para Hostelería

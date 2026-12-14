@@ -61,7 +61,7 @@ Uma placa tradicional limita o alcance visual a um telefone e logotipo, enquanto
 
 ## 7 Casos de Uso no Mercado Imobiliário
 
-Imobiliárias e corretores autônomos utilizam matrizes 2D escaneáveis em sete pontos mensuráveis: placas externas de venda, tours virtuais 3D, cartões [vCard RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350), cadastros digitais de plantão, guias de vizinhança, simuladores de financiamento pré-preenchidos e documentos PDF em conformidade com [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
+Imobiliárias e corretores autônomos utilizam matrizes 2D escaneáveis em sete pontos mensuráveis: placas externas de venda, tours virtuais 3D, cartões [vCard RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426), cadastros digitais de plantão, guias de vizinhança, simuladores de financiamento pré-preenchidos e documentos PDF em conformidade com [ISO PDF 32000-2](https://www.iso.org/standard/75839.html).
 
 ### 1. Anúncios de Imóveis
 Link direto para a página do imóvel em placas e cavaletes ([Criar QR Code de URL →](/pt/url-qr-code-generator/)).
@@ -70,7 +70,7 @@ Link direto para a página do imóvel em placas e cavaletes ([Criar QR Code de U
 Visita imersiva em 360° aberta na hora pelo celular com Matterport ou [tour em vídeo no YouTube](https://support.google.com/youtube).
 
 ### 3. Cartão de Contato do Corretor (vCard)
-Salva nome, telefone, e-mail e CRECI seguindo o padrão [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) em 1 toque ([Criar vCard →](/pt/vcard-qr-code/)).
+Salva nome, telefone, e-mail e CRECI seguindo o padrão [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) em 1 toque ([Criar vCard →](/pt/vcard-qr-code/)).
 
 ### 4. Cadastro em Plantões de Venda
 Formulário digital na entrada substituindo pranchetas de papel para captação de leads, aliado a convites de agenda [RFC 5545 iCalendar](https://datatracker.ietf.org/doc/html/rfc5545).

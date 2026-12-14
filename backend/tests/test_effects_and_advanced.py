@@ -53,9 +53,11 @@ def test_backend_background_image_cover_crop_and_blend():
 
 def test_backend_svg_with_complex_styling():
     bg_b64 = create_sample_image_b64(width=100, height=100)
-    # When invert_colors is True, SVG should embed high-fidelity rasterized PNG
+    # When invert_colors is True, SVG now exports as pure vector paths with inverted palette
     svg_invert = generate_qr_svg("SVG_TEST", {"invert_colors": True})
-    assert b"data:image/png;base64" in svg_invert
+    assert b"<path" in svg_invert.lower()
+    assert b"<image" not in svg_invert.lower()
+    assert b"#ffffff" in svg_invert.lower()
 
     # When bg_image is provided, SVG should embed high-fidelity rasterized PNG
     svg_bg = generate_qr_svg("SVG_TEST", {"bg_image": bg_b64})

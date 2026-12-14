@@ -120,7 +120,7 @@ Veri yoğunluğu 1D barkodları 2D QR sembollerinden iki yüz katın üzerinde k
 | Ürün Kodu (12 basamak) | Mükemmel sığar | Kolayca sığar |
 | Kısa Web Bağlantısı (50 karakter) | Sığmaz (Çok uzun) | Kolayca sığar |
 | Wi-Fi Şifresi | İmkansız | Yerel olarak desteklenir |
-| İletişim Kartı ([RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350)) | İmkansız | 300+ karakter sorunsuz |
+| İletişim Kartı ([RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426)) | İmkansız | 300+ karakter sorunsuz |
 | Takvim Etkinliği ([RFC 5545 iCal](https://datatracker.ietf.org/doc/html/rfc5545)) | İmkansız | Yerel olarak desteklenir |
 | Paragraf Metin | Sığmaz | 4.296 karaktere kadar sığar |
 
@@ -144,7 +144,7 @@ Hasta bileklikleri, kan tüpleri ve ilaç etiketleri klinik ortamlarda hızlı v
 
 ## Ne Zaman QR Kod Kullanılmalıdır?
 
-İki boyutlu QR kodlar, basılı materyallerin ek uygulama olmadan akıllı telefon kamerasını tetiklemesi gereken her noktada öne çıkar. İşletmeler HTTPS pazarlama bağlantıları, dijital menüler, WPA2 Wi-Fi bilgileri, [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) kartvizitleri, biletler ve [EMVCo mobil ödemeler](https://www.emvco.com/emv-technologies/qr-codes/) için [iOS](https://support.apple.com/en-us/102680) ile [Android](https://support.google.com/camerafromgoogle/answer/12033278) uyumlu [ISO/IEC 18004](https://www.iso.org/standard/83389.html) sembollerini kullanır.
+İki boyutlu QR kodlar, basılı materyallerin ek uygulama olmadan akıllı telefon kamerasını tetiklemesi gereken her noktada öne çıkar. İşletmeler HTTPS pazarlama bağlantıları, dijital menüler, WPA2 Wi-Fi bilgileri, [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) kartvizitleri, biletler ve [EMVCo mobil ödemeler](https://www.emvco.com/emv-technologies/qr-codes/) için [iOS](https://support.apple.com/en-us/102680) ile [Android](https://support.google.com/camerafromgoogle/answer/12033278) uyumlu [ISO/IEC 18004](https://www.iso.org/standard/83389.html) sembollerini kullanır.
 
 ### Pazarlama ve Reklam
 Basılı ilanlar, broşürler, billboardlar ve ambalajlar üzerinden web sitelerine ve kampanyalara doğrudan bağlantı kurar. [URL QR Kod Oluşturun →](/tr/url-qr-code-generator/)

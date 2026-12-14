@@ -59,7 +59,7 @@ Códigos pretos e brancos comuns estão em desuso. Em 2026, os consumidores espe
 - **Logotipos no centro**: Reconhecimento imediato protegido por redundância Reed-Solomon
 - **Molduras de chamada (CTA)**: "Acesse o Cardápio", "Baixe o Aplicativo", etc.
 
-O [GenerateCustomQR](/pt/) oferece 47 estilos de pontos, 38 molduras de olhos, 57 molduras CTA, controle total de cores e exportação vetorial [W3C SVG 2](https://www.w3.org/TR/SVG2/) — 100% gratuito.
+O [GenerateCustomQR](/pt/) oferece 49 estilos de pontos, 63 molduras de olhos, 57 molduras CTA, controle total de cores e exportação vetorial [W3C SVG 2](https://www.w3.org/TR/SVG2/) — 100% gratuito.
 
 ### 3. Padrões de Pagamento por QR Code
 
@@ -111,7 +111,7 @@ Para a grande maioria de negócios e profissionais, os códigos estáticos são 
 
 ## Tendências por Setor
 
-Implantações corporativas em saúde, educação, mercado imobiliário e manufatura dependem da conformidade [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para armazenar até 2.953 bytes binários em um símbolo Versão 40. Organizações gravam URLs estruturadas, cartões [vCard 4.0 RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) e identificadores de lote diretamente em embalagens, placas e prontuários clínicos.
+Implantações corporativas em saúde, educação, mercado imobiliário e manufatura dependem da conformidade [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para armazenar até 2.953 bytes binários em um símbolo Versão 40. Organizações gravam URLs estruturadas, cartões [vCard 4.0 RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) e identificadores de lote diretamente em embalagens, placas e prontuários clínicos.
 
 ### Saúde e Medicina
 - Check-in de pacientes via QR code em clínicas

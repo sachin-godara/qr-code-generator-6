@@ -124,7 +124,7 @@ function QRScannerAppContent() {
             <div
               role="tablist"
               aria-label={t('scanner.pageTitle')}
-              className="inline-flex items-center p-1 bg-surface-container rounded-md gap-1"
+              className="inline-flex items-center p-0.5 bg-surface-container-low border border-outline-variant rounded-md gap-0.5"
             >
               <button
                 ref={uploadTabRef}
@@ -136,13 +136,13 @@ function QRScannerAppContent() {
                 type="button"
                 onClick={() => handleTabChange('file')}
                 onKeyDown={(e) => handleTabKeyDown(e, 'file')}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   activeTab === 'file'
-                    ? 'bg-surface-container-lowest text-on-surface border border-outline-variant shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                    ? 'bg-surface-container-lowest text-on-surface border border-outline-variant shadow-[0_1px_2px_rgba(20,20,19,0.06)]'
                     : 'bg-transparent text-on-surface-variant hover:text-on-surface border border-transparent'
                 }`}
               >
-                <ImageIcon size={15} strokeWidth={1.75} aria-hidden="true" />
+                <ImageIcon size={15} strokeWidth={1.75} className={activeTab === 'file' ? 'text-primary' : ''} aria-hidden="true" />
                 <span>{t('scanner.uploadTab')}</span>
               </button>
 
@@ -156,30 +156,18 @@ function QRScannerAppContent() {
                 type="button"
                 onClick={() => handleTabChange('camera')}
                 onKeyDown={(e) => handleTabKeyDown(e, 'camera')}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   activeTab === 'camera'
-                    ? 'bg-surface-container-lowest text-on-surface border border-outline-variant shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                    ? 'bg-surface-container-lowest text-on-surface border border-outline-variant shadow-[0_1px_2px_rgba(20,20,19,0.06)]'
                     : 'bg-transparent text-on-surface-variant hover:text-on-surface border border-transparent'
                 }`}
               >
-                <Camera size={15} strokeWidth={1.75} aria-hidden="true" />
+                <Camera size={15} strokeWidth={1.75} className={activeTab === 'camera' ? 'text-primary' : ''} aria-hidden="true" />
                 <span>{t('scanner.cameraTab')}</span>
               </button>
             </div>
 
             <div className="flex items-center gap-2">
-              {/* Quiet Ctrl+V Hint Badge (Desktop / Tablet) */}
-              <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] text-on-surface-variant mr-1">
-                <kbd className="rounded border border-outline-variant bg-surface-bright px-1.5 py-0.5 text-[10.5px] font-medium text-on-surface">
-                  {t('scanner.pasteKeyLabel')}
-                </kbd>
-                <span>+</span>
-                <kbd className="rounded border border-outline-variant bg-surface-bright px-1.5 py-0.5 text-[10.5px] font-medium text-on-surface">
-                  V
-                </kbd>
-                <span className="ml-0.5">{t('scanner.pasteToPaste')}</span>
-              </span>
-
               <button
                 id="local-only-toggle"
                 type="button"
@@ -187,21 +175,29 @@ function QRScannerAppContent() {
                 aria-checked={localOnly}
                 onClick={toggleLocalOnly}
                 title={t('scanner.localOnlyHint')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
-                  localOnly
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:text-on-surface hover:bg-surface-bright'
-                }`}
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-bright transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Lock size={12} strokeWidth={1.75} aria-hidden="true" />
+                <Lock size={12} strokeWidth={1.75} className={localOnly ? 'text-primary shrink-0' : 'text-on-surface-variant shrink-0'} aria-hidden="true" />
                 <span>{t('scanner.localOnlyLabel')}</span>
+                <span
+                  aria-hidden="true"
+                  className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-150 ${
+                    localOnly ? 'bg-primary' : 'bg-zinc-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-3 w-3 rounded-full bg-white shadow-2xs transition-transform duration-150 ${
+                      localOnly ? 'translate-x-3.5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </span>
               </button>
 
               {/* Mobile-only History shortcut when right pane is hidden (< lg) */}
               <button
                 type="button"
                 onClick={() => setInspectorTab('history')}
-                className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-bright transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-bright transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <History size={13} strokeWidth={1.75} className="text-on-surface-variant" aria-hidden="true" />
                 <span>{t('scanner.historyTab')}</span>
@@ -266,7 +262,7 @@ function QRScannerAppContent() {
                     key={sampleKey}
                     type="button"
                     onClick={() => loadSampleQR(sampleKey)}
-                    className="px-2.5 py-1 bg-surface-container-lowest border border-outline-variant rounded-sm font-mono text-[11.5px] font-medium text-on-surface hover:border-zinc-400 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                    className="px-2.5 py-1 bg-surface-container-lowest border border-outline-variant rounded-sm font-mono text-[11.5px] font-medium text-on-surface hover:border-zinc-400 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {t(labelKey)}
                   </button>
@@ -295,7 +291,7 @@ function QRScannerAppContent() {
                 aria-controls="panel-result"
                 type="button"
                 onClick={() => setInspectorTab('result')}
-                className={`border-b-2 py-3.5 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
+                className={`border-b-2 -mb-px py-3.5 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   inspectorTab === 'result'
                     ? 'border-primary text-on-surface'
                     : 'border-transparent text-on-surface-variant hover:text-on-surface'
@@ -311,7 +307,7 @@ function QRScannerAppContent() {
                 aria-controls="panel-history"
                 type="button"
                 onClick={() => setInspectorTab('history')}
-                className={`inline-flex items-center gap-1.5 border-b-2 py-3.5 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${
+                className={`inline-flex items-center gap-1.5 border-b-2 -mb-px py-3.5 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   inspectorTab === 'history'
                     ? 'border-primary text-on-surface'
                     : 'border-transparent text-on-surface-variant hover:text-on-surface'
@@ -364,16 +360,16 @@ function QRScannerAppContent() {
                 </p>
 
                 <ul className="mt-6 w-full max-w-[270px] space-y-2 border-t border-outline-variant pt-5 text-left text-[12px] text-on-surface-variant">
-                  <li className="flex items-center gap-2">
-                    <Check size={14} strokeWidth={2} className="shrink-0 text-on-surface" aria-hidden="true" />
+                  <li className="flex items-start gap-2">
+                    <Check size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-on-surface" aria-hidden="true" />
                     <span>{t('scanner.readyBullet1')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <Check size={14} strokeWidth={2} className="shrink-0 text-on-surface" aria-hidden="true" />
+                  <li className="flex items-start gap-2">
+                    <Check size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-on-surface" aria-hidden="true" />
                     <span>{t('scanner.readyBullet2')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <Check size={14} strokeWidth={2} className="shrink-0 text-on-surface" aria-hidden="true" />
+                  <li className="flex items-start gap-2">
+                    <Check size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-on-surface" aria-hidden="true" />
                     <span>{t('scanner.readyBullet3')}</span>
                   </li>
                 </ul>
@@ -408,7 +404,7 @@ function QRScannerAppContent() {
 
                   <a
                     href={getStudioUrl()}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-sm"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                   >
                     <span>{t('scanner.openInStudio')}</span>
                     <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />

@@ -1,5 +1,8 @@
+import { STUDIO_METRIC_NUMBERS } from '../data/studioMetricNumbers';
+
 /**
  * Pure translation dictionary key lookup without importing locale JSON bundles.
+ * Automatically interpolates `{metricKey}` tokens from STUDIO_METRIC_NUMBERS unless overridden by `params`.
  */
 export function translateFromDict(
   dict: Record<string, any> | undefined,
@@ -32,9 +35,16 @@ export function translateFromDict(
   }
 
   let result = current;
-  if (params) {
-    Object.entries(params).forEach(([paramKey, paramValue]) => {
-      result = result.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(paramValue));
+  const mergedParams: Record<string, string | number> = params
+    ? { ...STUDIO_METRIC_NUMBERS, ...params }
+    : STUDIO_METRIC_NUMBERS;
+
+  if (result.includes('{')) {
+    Object.entries(mergedParams).forEach(([paramKey, paramValue]) => {
+      const token = `{${paramKey}}`;
+      if (result.includes(token)) {
+        result = result.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(paramValue));
+      }
     });
   }
 

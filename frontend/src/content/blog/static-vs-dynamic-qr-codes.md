@@ -32,7 +32,7 @@ In this guide, we break down the differences, pros, cons, and ideal use cases fo
 
 ## Quick Comparison
 
-Static QR codes embed raw [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) URIs, [RFC 6350 vCards](https://datatracker.ietf.org/doc/html/rfc6350), or Wi-Fi payloads directly inside [ISO/IEC 18004](https://www.iso.org/standard/83389.html) modules with zero server dependency, lifetime permanence, and zero scan tracking, whereas dynamic QR codes encode short redirect URLs hosted on paid subscription servers that log scan analytics and expire if billing stops.
+Static QR codes embed raw [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) URIs, [RFC 2426 vCards](https://datatracker.ietf.org/doc/html/rfc2426), or Wi-Fi payloads directly inside [ISO/IEC 18004](https://www.iso.org/standard/83389.html) modules with zero server dependency, lifetime permanence, and zero scan tracking, whereas dynamic QR codes encode short redirect URLs hosted on paid subscription servers that log scan analytics and expire if billing stops.
 
 | Feature | Static QR Code | Dynamic QR Code |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ When someone scans a static QR code, their phone reads the data pattern and open
 
 ### Best Use Cases for Static QR Codes
 
-- **Business cards** — Your [RFC 6350 vCard](https://datatracker.ietf.org/doc/html/rfc6350) contact info or website won't change often
+- **Business cards** — Your [RFC 2426 vCard](https://datatracker.ietf.org/doc/html/rfc2426) contact info or website won't change often
 - **Product packaging** — Permanent link to product information
 - **Restaurant menus** — Link to a stable menu URL
 - **WiFi access** — Share your network credentials offline
@@ -130,9 +130,9 @@ Choosing between static and dynamic QR architecture depends on URL permanence, p
 
 ## Create Free Static QR Codes
 
-Permanent print campaigns require crisp, watermark-free static QR assets exported in resolution-independent [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html), or high-DPI PNG formats. GenerateCustomQR builds custom 47-style matrices with [Level H 30% error correction](https://www.qrcode.com/en/about/error_correction.html) entirely client-side with zero signups, zero redirect middlemen, and lifetime scannability.
+Permanent print campaigns require crisp, watermark-free static QR assets exported in resolution-independent [W3C SVG 2](https://www.w3.org/TR/SVG2/), [ISO 32000-2 PDF](https://www.iso.org/standard/75839.html), or high-DPI PNG formats. GenerateCustomQR builds custom 49-style matrices with [Level H 30% error correction](https://www.qrcode.com/en/about/error_correction.html) entirely client-side with zero signups, zero redirect middlemen, and lifetime scannability.
 
-[GenerateCustomQR](/) specializes in **high-quality static QR codes** with full design customization — 47 dot styles, logo embedding, text frames, and high-resolution PNG/SVG/PDF downloads. All completely free, no signup required, and your QR codes never expire.
+[GenerateCustomQR](/) specializes in **high-quality static QR codes** with full design customization — 49 dot styles, logo embedding, text frames, and high-resolution PNG/SVG/PDF downloads. All completely free, no signup required, and your QR codes never expire.
 
 - [Create a Free Custom QR Code](/)
 - [Learn more about our 100% Free QR Code Generator](/free-qr-code-generator/)

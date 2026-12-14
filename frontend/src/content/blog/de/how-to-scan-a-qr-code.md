@@ -236,4 +236,4 @@ Moderne Mobil-Betriebssysteme sowie schnelle browserbasierte Decoder machen werb
 | Desktop & PC | [Web-Scanner](/de/qr-code-scannen/) | Im Browser |
 | Gespeichertes Bild / Screenshot | [Web-Scanner (Strg+V)](/de/qr-code-scannen/) / Fotos | Ja |
 
-Egal ob iPhone, Android oder PC: Das Scannen von QR-Codes ist heute schneller und sicherer denn je. Und wenn Sie eigene, verlässlich lesbare Codes erstellen möchten, bietet [GenerateCustomQR](/de/) 47 Punkt-Stile und Vektor-Export — 100% kostenlos.
+Egal ob iPhone, Android oder PC: Das Scannen von QR-Codes ist heute schneller und sicherer denn je. Und wenn Sie eigene, verlässlich lesbare Codes erstellen möchten, bietet [GenerateCustomQR](/de/) 49 Punkt-Stile und Vektor-Export — 100% kostenlos.

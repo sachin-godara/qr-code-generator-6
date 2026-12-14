@@ -59,7 +59,7 @@ Los códigos estándar en blanco y negro quedan obsoletos. En 2026, los consumid
 - **Logotipos centrales**: Reconocimiento instantáneo protegido por redundancia Reed-Solomon.
 - **Marcos de llamada a la acción (CTA)**: "Ver Carta", "Descargar App", etc.
 
-En [GenerateCustomQR](/es/) dispones de 47 estilos de puntos, 38 marcos de ojos, 57 marcos CTA, selector de color ilimitado y exportación vectorial [W3C SVG 2](https://www.w3.org/TR/SVG2/) — 100% gratuito.
+En [GenerateCustomQR](/es/) dispones de 49 estilos de puntos, 63 marcos de ojos, 57 marcos CTA, selector de color ilimitado y exportación vectorial [W3C SVG 2](https://www.w3.org/TR/SVG2/) — 100% gratuito.
 
 ### 3. Estándares de Pago con Código QR
 
@@ -111,7 +111,7 @@ Para la inmensa mayoría de pymes y profesionales, los códigos estáticos son l
 
 ## Tendencias por Sector
 
-Los despliegues empresariales en sanidad, educación, inmobiliaria e industria dependen de la norma [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para almacenar hasta 2.953 bytes binarios en un símbolo Versión 40. Las organizaciones integran URLs estructuradas, tarjetas [vCard 4.0 RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) e identificadores de lote directamente en envases, carteles y documentación clínica.
+Los despliegues empresariales en sanidad, educación, inmobiliaria e industria dependen de la norma [ISO/IEC 18004](https://www.iso.org/standard/83389.html) para almacenar hasta 2.953 bytes binarios en un símbolo Versión 40. Las organizaciones integran URLs estructuradas, tarjetas [vCard 4.0 RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) e identificadores de lote directamente en envases, carteles y documentación clínica.
 
 ### Salud y Medicina
 - Registro de pacientes mediante escaneo en clínicas y hospitales.

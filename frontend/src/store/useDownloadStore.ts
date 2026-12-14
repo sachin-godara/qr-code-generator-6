@@ -12,6 +12,7 @@ interface DownloadState {
   isCopying: boolean;
   copySuccess: boolean;
   isBatchGenerating: boolean;
+  batchProgress: { current: number; total: number } | null;
 
   setBatchFormat: (val: string) => void;
   setBatchSize: (val: string) => void;
@@ -24,6 +25,7 @@ interface DownloadState {
   setIsCopying: (val: boolean) => void;
   setCopySuccess: (val: boolean) => void;
   setIsBatchGenerating: (val: boolean) => void;
+  setBatchProgress: (val: { current: number; total: number } | null) => void;
 }
 
 export const useDownloadStore = create<DownloadState>((set) => ({
@@ -38,6 +40,7 @@ export const useDownloadStore = create<DownloadState>((set) => ({
   isCopying: false,
   copySuccess: false,
   isBatchGenerating: false,
+  batchProgress: null,
 
   setBatchFormat: (val) => set({ batchFormat: val }),
   setBatchSize: (val) => set({ batchSize: val }),
@@ -50,4 +53,5 @@ export const useDownloadStore = create<DownloadState>((set) => ({
   setIsCopying: (val) => set({ isCopying: val }),
   setCopySuccess: (val) => set({ copySuccess: val }),
   setIsBatchGenerating: (val) => set({ isBatchGenerating: val }),
+  setBatchProgress: (val) => set({ batchProgress: val }),
 }));

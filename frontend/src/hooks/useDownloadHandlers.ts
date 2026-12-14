@@ -3,10 +3,12 @@ import { exportHighResQR, exportAnimatedGIF } from '@/services/qrExportService';
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useToast } from "@/hooks/useToast";
-import { resolveLogoPayload, API_BASE } from "@/services/qrApi";
+import { resolveLogoPayload, isVectorEligible, API_BASE } from "@/services/qrApi";
 import { renderQRFromSettings } from "@/engines/clientQR";
 import { useTranslation } from "@/i18n/useTranslation";
 import { yieldToMain } from "@/utils/yieldToMain";
+import { createStoredZip } from "@/utils/localZip";
+import { sanitizeBatchFilename, BATCH_MAX_ROWS } from "@/utils/csvParser";
 
 /**
  * Triggers a browser download from a Blob without revoking the Object URL synchronously,
@@ -29,65 +31,15 @@ export function useDownloadHandlers() {
   const { settings, batchCsvRows, batchDataColumn, batchFilenameColumn } = useQRStore();
   const {
     batchFormat, batchSize, downloadFormat, downloadSize, noStretching, customFilename,
-    setIsDownloading, setDownloadSuccess, setIsCopying, setCopySuccess, setIsBatchGenerating
+    setIsDownloading, setDownloadSuccess, setIsCopying, setCopySuccess, setIsBatchGenerating, setBatchProgress
   } = useDownloadStore();
   const { setToast } = useToast();
   const { t } = useTranslation();
 
-  const VECTOR_SIL_DOTS = new Set([
-    "square", "gapped", "circle", "rounded", "diamond", "hexagon", "octagon",
-    "squircle", "plus", "rounded_plus", "vertical_bars", "horizontal_bars",
-    "star", "heart", "sheared", "minimal_dots",
-  ]);
-  const VECTOR_SIL_EYES = new Set([
-    "square", "rounded", "octagon", "circle", "squircle", "diamond", "hexagon",
-    "corner_brackets", "double_ring", "dotted_circle", "leaf", "leaf_opposite",
-    "shield", "shield_opposite", "droplet", "droplet_tl", "droplet_tr",
-    "droplet_bl", "droplet_br", "left_rounded", "right_rounded", "solid_square_circle_cut",
-  ]);
-  const VECTOR_SIL_BALLS = new Set([
-    "square", "rounded", "circle", "diamond", "hexagon", "octagon", "squircle",
-    "notched_ring", "target_bullseye", "corner_brackets", "plus", "rhombus", "heart",
-    "leaf", "leaf_opposite", "shield", "shield_opposite", "droplet", "droplet_tl",
-    "droplet_tr", "droplet_bl", "droplet_br", "left_rounded", "right_rounded",
-  ]);
-
-  const hasSilhouette = Boolean(settings.silhouette_style) && settings.silhouette_style !== "none";
-  const isPureVectorSilhouette =
-    hasSilhouette &&
-    (!settings.halftone_mode || settings.halftone_mode === "none") &&
-    (!settings.halftone_preset || settings.halftone_preset === "none") &&
-    settings.frame_style === "none" &&
-    settings.text_style === "none" &&
-    (!settings.preset_logo || settings.preset_logo === "None") &&
-    !settings.logo_image &&
-    !settings.bg_image &&
-    !settings.effect_risograph &&
-    settings.effect_shadow === "none" &&
-    (settings.canvas_border_width || 0) === 0 &&
-    VECTOR_SIL_DOTS.has(settings.dots_style || "square") &&
-    VECTOR_SIL_EYES.has(settings.eye_frame_style || "square") &&
-    VECTOR_SIL_BALLS.has(settings.eyeball_style || "square");
-
+  const vectorEligible = isVectorEligible(settings);
   const hasComplexStyling =
-    !isPureVectorSilhouette &&
-    (hasSilhouette ||
-      settings.frame_style !== "none" ||
-      settings.text_style !== "none" ||
-      settings.dots_style !== "square" ||
-      settings.eye_frame_style !== "square" ||
-      settings.eyeball_style !== "square" ||
-      settings.gradient_type !== "Solid Color" ||
-      (settings.preset_logo && settings.preset_logo !== "None") ||
-      Boolean(settings.logo_image) ||
-      Boolean(settings.bg_image) ||
-      (Boolean(settings.halftone_mode) && settings.halftone_mode !== "none") ||
-      (Boolean(settings.halftone_preset) && settings.halftone_preset !== "none") ||
-      Boolean(settings.invert_colors) ||
-      Boolean(settings.effect_risograph) ||
-      (Boolean(settings.animation_style) && settings.animation_style !== "none") ||
-      settings.effect_shadow !== "none" ||
-      (settings.canvas_border_width || 0) > 0);
+    !vectorEligible ||
+    Boolean(settings.animation_style && settings.animation_style !== "none");
 
   const getEffectiveFilename = (ext: string) => {
     const raw = customFilename.trim() || `GenerateCustomQR-${settings.contentType}`;
@@ -200,11 +152,15 @@ export function useDownloadHandlers() {
 
       let endpoint = `${API_BASE}/api/generator/generate`;
       let ext = "png";
-      const payloadBase = await resolveLogoPayload(settings);
+      const isVecFmt = downloadFormat === "SVG" || downloadFormat === "PDF";
+      const payloadBase = await resolveLogoPayload(settings, { preserveVectorLogo: isVecFmt });
+      const resolvedTargetSize = isVecFmt
+        ? (vectorEligible ? (downloadSize > 0 ? downloadSize : null) : Math.max(2048, downloadSize || 2048))
+        : (downloadSize > 0 ? downloadSize : null);
       const payload = {
         ...payloadBase,
         box_size: settings.box_size ?? 10,
-        target_size: downloadSize > 0 ? downloadSize : null,
+        target_size: resolvedTargetSize,
         no_stretching: noStretching
       };
       if (downloadFormat === "SVG") {
@@ -307,22 +263,81 @@ export function useDownloadHandlers() {
   const handleBatchDownload = async () => {
     if (!batchDataColumn || batchCsvRows.length === 0) return;
     setIsBatchGenerating(true);
+    setBatchProgress(null);
     try {
-      const payloadSettings = await resolveLogoPayload(settings);
+      const activeItems = batchCsvRows
+        .map((row, idx) => ({
+          data: String(row[batchDataColumn] ?? "").trim(),
+          filename: batchFilenameColumn
+            ? sanitizeBatchFilename(row[batchFilenameColumn], idx)
+            : undefined,
+        }))
+        .filter((item) => item.data.length > 0)
+        .slice(0, BATCH_MAX_ROWS);
 
-      const items = batchCsvRows.map(row => ({
-        data: row[batchDataColumn],
-        filename: batchFilenameColumn ? row[batchFilenameColumn] : undefined
-      }));
+      if (activeItems.length === 0) {
+        throw new Error(t("studio.forms.batch.noValidRows", {}, "No valid non-empty QR rows found."));
+      }
+
+      const targetPx = parseInt(batchSize, 10) || 1024;
+      const canBatchLocalPng = batchFormat === "PNG" && !hasComplexStyling;
+
+      if (canBatchLocalPng) {
+        try {
+          const zipEntries: Array<{ filename: string; data: Uint8Array }> = [];
+          for (let i = 0; i < activeItems.length; i++) {
+            const item = activeItems[i];
+            setBatchProgress({ current: i + 1, total: activeItems.length });
+            await yieldToMain();
+
+            const res = await renderQRFromSettings(
+              {
+                ...settings,
+                contentData: item.data,
+              },
+              { targetSize: targetPx, noStretching }
+            );
+            try {
+              const blob = await canvasToBlob(res.canvas, "image/png");
+              if (!blob) throw new Error("Failed to encode batch PNG canvas");
+              const buf = new Uint8Array(await blob.arrayBuffer());
+              const baseName = item.filename || `QR_Item_${String(i + 1).padStart(3, "0")}`;
+              zipEntries.push({
+                filename: `${baseName}.png`,
+                data: buf,
+              });
+            } finally {
+              res.canvas.width = 0;
+              res.canvas.height = 0;
+            }
+          }
+
+          const zipBlob = createStoredZip(zipEntries);
+          triggerBlobDownload(zipBlob, "batch_qrcodes.zip");
+          setToast({
+            message: t("studio.forms.batch.zipSuccess", {}, "Batch ZIP downloaded successfully"),
+            icon: "done",
+            duration: 4000,
+          });
+          return;
+        } catch (localBatchErr) {
+          console.warn("[Batch] Local PNG ZIP generation failed, falling back to server:", localBatchErr);
+          setBatchProgress(null);
+        }
+      }
+
+      const payloadSettings = await resolveLogoPayload(settings, {
+        preserveVectorLogo: batchFormat === "SVG" || batchFormat === "PDF",
+      });
 
       const payload = {
-        items: items.slice(0, 500),
+        items: activeItems,
         settings: {
           ...payloadSettings,
           no_stretching: noStretching
         },
         format: batchFormat.toLowerCase(),
-        target_size: parseInt(batchSize)
+        target_size: targetPx
       };
 
       const response = await fetch(`${API_BASE}/api/generator/generate/batch`, {
@@ -341,6 +356,7 @@ export function useDownloadHandlers() {
       console.error(err);
       setToast({ message: err?.message || t("studio.forms.batch.zipError", {}, "Error generating batch ZIP"), icon: "error" });
     } finally {
+      setBatchProgress(null);
       setIsBatchGenerating(false);
     }
   };
@@ -350,5 +366,6 @@ export function useDownloadHandlers() {
     handleCopyToClipboard,
     handleBatchDownload,
     hasComplexStyling,
+    vectorEligible,
   };
 }

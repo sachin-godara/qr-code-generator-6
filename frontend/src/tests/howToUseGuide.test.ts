@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { locales } from '../i18n/config';
 import { STUDIO_METRICS } from '../data/metrics';
+import { STUDIO_METRIC_NUMBERS } from '../data/studioMetricNumbers';
 import { howToUseContent } from '../data/howToUseContent';
-import { computePrintMetrics, createQRMatrix } from '../scripts/howToUseGuide';
+import { computePrintMetrics, computeScrollSpyThreshold, createQRMatrix } from '../scripts/howToUseGuide';
 
 describe('HowToUseGuide localized content parity', () => {
   it('provides full content parity across all 5 locales without oversized titles', () => {
@@ -58,6 +59,7 @@ describe('HowToUseGuide localized content parity', () => {
   });
 
   it('syncs catalog counts dynamically with STUDIO_METRICS', () => {
+    expect(STUDIO_METRIC_NUMBERS).toEqual(STUDIO_METRICS);
     for (const loc of locales) {
       const serialized = JSON.stringify(howToUseContent[loc]);
       expect(serialized).toContain(String(STUDIO_METRICS.dotCount));
@@ -116,5 +118,12 @@ describe('HowToUseGuide deterministic QR matrix & print sizing math', () => {
     const deCard = dePrint.mediums.find((m) => m.key === 'card')!;
     const deCardShort = computePrintMetrics(deCard, 'short', 'cm', dePrint);
     expect(deCardShort.sizeStr).toBe('2,0 × 2,0 cm');
+  });
+
+  it('computes scroll-spy activation threshold at ~42% viewport height with desktop/mobile floors', () => {
+    expect(computeScrollSpyThreshold(1280, 800)).toBe(336);
+    expect(computeScrollSpyThreshold(1280, 400)).toBe(220);
+    expect(computeScrollSpyThreshold(390, 844)).toBe(354);
+    expect(computeScrollSpyThreshold(390, 400)).toBe(200);
   });
 });

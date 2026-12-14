@@ -92,7 +92,7 @@ Bu kapsamlı rehberde ilk menü QR kodunuzu oluşturmaktan masa standlarına bas
 
 1. [URL QR Kod Oluşturucuyu](/tr/url-qr-code-generator/) (veya [Logolu QR Kod Oluşturucuyu](/tr/qr-code-with-logo/)) açın
 2. Çevrimiçi menü bağlantınızı yapıştırın
-3. Tasarımı özelleştirin — restoran kimliğinize uygun 47 nokta stili, kurumsal renkler ve restoran logonuzu ekleyin
+3. Tasarımı özelleştirin — restoran kimliğinize uygun 49 nokta stili, kurumsal renkler ve restoran logonuzu ekleyin
 4. Matbaa için en net baskıyı sunan **SVG** veya **PDF** formatında indirin
 
 ### Restoran QR Kodları İçin Tasarım İpuçları

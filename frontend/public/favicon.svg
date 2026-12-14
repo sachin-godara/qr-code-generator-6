@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .b1b-main { fill: #2563eb; }
-    .b1b-acc { fill: #18181b; }
+    .b1b-main { fill: #18181b; }
+    .b1b-acc { fill: #52525b; }
     @media (prefers-color-scheme: dark) {
-      .b1b-main { fill: #3b82f6; }
-      .b1b-acc { fill: #ffffff; }
+      .b1b-main { fill: #fafafa; }
+      .b1b-acc { fill: #a1a1aa; }
     }
   </style>
   <path class="b1b-main" fill-rule="evenodd" d="M 6.33 2 H 11 A 4.33 4.33 0 0 1 15.33 6.33 V 14.16 A 1.17 1.17 0 0 1 14.16 15.33 H 6.33 A 4.33 4.33 0 0 1 2 11 V 6.33 A 4.33 4.33 0 0 1 6.33 2 Z M 7.83 6.33 H 9.5 A 1.5 1.5 0 0 1 11 7.83 V 10.5 A 0.5 0.5 0 0 1 10.5 11 H 7.83 A 1.5 1.5 0 0 1 6.33 9.5 V 7.83 A 1.5 1.5 0 0 1 7.83 6.33 Z"/>

@@ -42,7 +42,7 @@ Confira o passo a passo completo para criar um cartão de visitas moderno e prof
 
 ## Para Onde Deve Apontar o QR Code do seu Cartão?
 
-QR codes em cartões de visita entregam a maior taxa de conversão quando codificam um cartão de contato [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard offline ou uma URL HTTPS conforme a norma [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986). Matrizes vCard estáticas armazenam nome, telefone e e-mail diretamente em módulos ISO/IEC 18004 para salvamento instantâneo.
+QR codes em cartões de visita entregam a maior taxa de conversão quando codificam um cartão de contato [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) vCard offline ou uma URL HTTPS conforme a norma [IETF RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986). Matrizes vCard estáticas armazenam nome, telefone e e-mail diretamente em módulos ISO/IEC 18004 para salvamento instantâneo.
 
 ### Opção 1: Cartão de Contato vCard
 O **QR code vCard** armazena todos os seus dados profissionais — nome completo, cargo, empresa, telefones, e-mail, site e endereço — dentro do próprio código.
@@ -86,7 +86,7 @@ Leva a uma página mobile com apresentação dos seus principais trabalhos e lin
 
 ## Passo 1: Criar o seu QR Code
 
-Gerar um QR code confiável para cartão de visita exige selecionar o formato estruturado [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) vCard ou um link HTTPS compatível com a norma [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Limitar os campos vCard aos dados essenciais mantém baixa densidade de módulos, garantindo foco nítido mesmo em impressões de 1,5 cm.
+Gerar um QR code confiável para cartão de visita exige selecionar o formato estruturado [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) vCard ou um link HTTPS compatível com a norma [ISO/IEC 18004:2024](https://www.iso.org/standard/83389.html). Limitar os campos vCard aos dados essenciais mantém baixa densidade de módulos, garantindo foco nítido mesmo em impressões de 1,5 cm.
 
 ### Para um QR Code vCard:
 
@@ -232,7 +232,7 @@ O controle técnico de produção gráfica define se um QR code de cartão de vi
 
 ## O Resultado
 
-Combinar dados estruturados [IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350) com engenharia de impressão vetorial cria um ponto de contato digital permanente e sem mensalidades em papelaria corporativa. Contatos capturam nomes, telefones e URLs com um toque sem erros de digitação, enquanto a codificação estática mantém a matriz válida indefinidamente.
+Combinar dados estruturados [IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426) com engenharia de impressão vetorial cria um ponto de contato digital permanente e sem mensalidades em papelaria corporativa. Contatos capturam nomes, telefones e URLs com um toque sem erros de digitação, enquanto a codificação estática mantém a matriz válida indefinidamente.
 
 Um cartão de visitas com QR code vCard bem planejado:
 - Salva contatos em 1 segundo sem erros manuais
@@ -247,4 +247,4 @@ Um cartão de visitas com QR code vCard bem planejado:
 O [GenerateCustomQR](/pt/) gera QR codes estáticos vCard e URL prontos para gráfica com correção Nível H, módulos personalizados, logotipo com margem limpa e download gratuito em SVG, PDF 300 DPI e PNG 4096 px. Todas as matrizes seguem o padrão [ISO/IEC 18004 da Denso Wave](https://www.qrcode.com/en/about/standards.html) sem marcas d'água.
 
 > [!NOTE]
-> Todos os cartões digitais vCard seguem a especificação **[IETF RFC 6350](https://datatracker.ietf.org/doc/html/rfc6350)** e o padrão **[ISO/IEC 18004 da Denso Wave](https://www.qrcode.com/en/about/standards.html)**, garantindo importação offline em iOS e Android no **[Gerador vCard](/pt/vcard-qr-code/)**.
+> Todos os cartões digitais vCard seguem a especificação **[IETF RFC 2426](https://datatracker.ietf.org/doc/html/rfc2426)** e o padrão **[ISO/IEC 18004 da Denso Wave](https://www.qrcode.com/en/about/standards.html)**, garantindo importação offline em iOS e Android no **[Gerador vCard](/pt/vcard-qr-code/)**.
