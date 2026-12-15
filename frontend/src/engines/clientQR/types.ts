@@ -78,6 +78,8 @@ export interface CanvasQRConfig {
   logoCardShape: 'none' | 'circle' | 'rounded';
   logoCardPadding: number;
   logoBgColor: string;
+  removeLogoBg?: boolean;
+  logoBgTolerance?: number;
 
   // Canvas effects
   canvasRadius: number;
@@ -112,6 +114,7 @@ export interface CanvasQRConfig {
   // Text Banner Frame Settings
   textStyle?: string;
   frameText?: string;
+  frameSublabel?: string;
   frameTextColor?: string;
   frameTextSize?: number;
   fontName?: string;

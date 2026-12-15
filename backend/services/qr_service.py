@@ -458,6 +458,7 @@ def generate_qr_image(data: str, params: dict) -> io.BytesIO:
                 bg_color_canvas=back_color,
                 bg_transparent=bool(p.get("bg_transparent", False)),
                 effect_shadow=str(p.get("effect_shadow", "none") or "none"),
+                frame_sublabel=str(p.get("frame_sublabel", "") or ""),
             )
 
         # 4. Apply Canvas Effects (Shadow, Corner Radius, Outer Border)

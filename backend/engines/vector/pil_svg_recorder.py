@@ -419,6 +419,26 @@ class RecorderDraw:
         attrs = _fill_stroke_attrs(fill, outline, float(width or 1))
         self.img.elements.append(f'<path d="{d}"{attrs}/>')
 
+    def dashed_rounded_rect(self, xy, radius=0, dash=5.0, gap=4.0, outline=None, width=1):
+        if self._is_mask() or self._delegate:
+            return
+        x0, y0, x1, y1 = _norm_box(xy)
+        w, h = x1 - x0, y1 - y0
+        if w <= 0 or h <= 0:
+            return
+        r = float(radius or 0)
+        d = _rounded_rect_d(x0, y0, w, h, r, r, r, r)
+        oc, oa = _color_to_svg(outline if outline is not None else (0, 0, 0))
+        if oc == "none" or oa <= 0:
+            return
+        op = f' stroke-opacity="{_fmt(oa)}"' if oa < 0.999 else ""
+        sw = max(0.5, float(width or 1))
+        da = f'{_fmt(max(1.0, float(dash)))},{_fmt(max(1.0, float(gap)))}'
+        self.img.elements.append(
+            f'<path d="{d}" fill="none" stroke="{escape(oc)}" stroke-width="{_fmt(sw)}" '
+            f'stroke-dasharray="{da}" stroke-linecap="round"{op}/>'
+        )
+
     def ellipse(self, xy, fill=None, outline=None, width=1, **kwargs):
         if self._delegate:
             return self._delegate.ellipse(xy, fill=fill, **kwargs)
@@ -548,9 +568,15 @@ class RecorderDraw:
     def textlength(self, text, font=None, **kwargs):
         return _DUMMY_DRAW.textlength(text, font=font)
 
+    def text_aligned(self, xy, text, fill=None, font=None, align: str = "middle", stroke_width=0, stroke_fill=None, **kwargs):
+        return self.text(xy, text, fill=fill, font=font, stroke_width=stroke_width, stroke_fill=stroke_fill, _svg_align=align, **kwargs)
+
     def text(self, xy, text, fill=None, font=None, stroke_width=0, stroke_fill=None, **kwargs):
         if self._is_mask() or self._delegate or not text:
             return
+        svg_align = str(kwargs.pop("_svg_align", "middle") or "middle")
+        if svg_align not in ("start", "middle", "end"):
+            svg_align = "middle"
         tx, ty = float(xy[0]), float(xy[1])
         bbox = _DUMMY_DRAW.textbbox((0, 0), text, font=font)
         tw = max(1.0, float(bbox[2] - bbox[0]))
@@ -593,10 +619,16 @@ class RecorderDraw:
             if stroke_width and stroke_fill is not None:
                 sc, _ = _color_to_svg(stroke_fill)
                 stroke_attr = f' stroke="{escape(sc)}" stroke-width="{_fmt(float(stroke_width))}"'
+            if svg_align == "start":
+                x_anchor = tx + bbox[0]
+            elif svg_align == "end":
+                x_anchor = tx + bbox[2]
+            else:
+                x_anchor = cx_vb
             self.img.elements.append(
-                f'<text x="{_fmt(cx_vb)}" y="{_fmt(baseline_y_vb)}" '
+                f'<text x="{_fmt(x_anchor)}" y="{_fmt(baseline_y_vb)}" '
                 f'font-family="{ff}, sans-serif" font-weight="700" font-size="{_fmt(font_size)}" '
-                f'text-anchor="middle" fill="{escape(col_hex)}"{op}{stroke_attr}>{escape(str(text))}</text>'
+                f'text-anchor="{svg_align}" fill="{escape(col_hex)}"{op}{stroke_attr}>{escape(str(text))}</text>'
             )
 
 
@@ -641,11 +673,13 @@ def capture_frame_vector(
     Runs a frame function (`apply_layout_frame` or `apply_text_frame`) under
     scoped PIL Image/ImageDraw shims and returns the recorded `RecorderImage`.
     """
-    from engines.frames import commercial_frames, text_frames
+    from engines.frames import commercial_frames, iconic_silhouette_frames, realworld_frames, text_frames
 
     placeholder = QRSlotPlaceholder(qr_w, qr_h, bg_rgba=bg_rgba)
     orig_tf_img, orig_tf_draw = text_frames.Image, text_frames.ImageDraw
     orig_cf_img, orig_cf_draw = commercial_frames.Image, commercial_frames.ImageDraw
+    orig_rw_img, orig_rw_draw = realworld_frames.Image, realworld_frames.ImageDraw
+    orig_ic_img, orig_ic_draw = iconic_silhouette_frames.Image, iconic_silhouette_frames.ImageDraw
     shim_img = _ShimImageModule(omit_text=omit_text)
     shim_draw = _ShimImageDrawModule()
 
@@ -654,6 +688,10 @@ def capture_frame_vector(
         text_frames.ImageDraw = shim_draw  # type: ignore[assignment]
         commercial_frames.Image = shim_img  # type: ignore[assignment]
         commercial_frames.ImageDraw = shim_draw  # type: ignore[assignment]
+        realworld_frames.Image = shim_img  # type: ignore[assignment]
+        realworld_frames.ImageDraw = shim_draw  # type: ignore[assignment]
+        iconic_silhouette_frames.Image = shim_img  # type: ignore[assignment]
+        iconic_silhouette_frames.ImageDraw = shim_draw  # type: ignore[assignment]
         try:
             res = fn(placeholder, *args, **kwargs)
         finally:
@@ -661,6 +699,10 @@ def capture_frame_vector(
             text_frames.ImageDraw = orig_tf_draw
             commercial_frames.Image = orig_cf_img
             commercial_frames.ImageDraw = orig_cf_draw
+            realworld_frames.Image = orig_rw_img
+            realworld_frames.ImageDraw = orig_rw_draw
+            iconic_silhouette_frames.Image = orig_ic_img
+            iconic_silhouette_frames.ImageDraw = orig_ic_draw
 
     if isinstance(res, RecorderImage):
         return res

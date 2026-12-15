@@ -26,6 +26,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { calculateScannability } from "@/utils/scannability";
 import { isLogoActive } from "@/utils/errorCorrection";
 import { estimateNativeQRPixelSize } from "@/engines/clientQR";
+import { isAppleMobileWebKit } from "@/engines/clientQR/canvasFactory";
 
 interface DownloadPanelProps {
   onNavigateToContent?: () => void;
@@ -52,7 +53,9 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
     isDownloading, downloadSuccess, isCopying, copySuccess, isBatchGenerating, batchProgress
   } = useDownloadStore();
 
-  const { handleDownloadCustom, handleCopyToClipboard, handleBatchDownload, vectorEligible, hasComplexStyling } = useDownloadHandlers();
+  const { handleDownloadCustom, handleCopyToClipboard, handleBatchDownload, vectorEligible, clientPureSvgEligible, hasComplexStyling } = useDownloadHandlers();
+  // Suppress unused warning while keeping destructured API intact
+  void clientPureSvgEligible;
 
   const isGifFormat = downloadFormat === "GIF";
   const isVectorFmt = downloadFormat === "SVG" || downloadFormat === "PDF";
@@ -135,12 +138,10 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
                 <><Zap className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> {t("studio.download.downloadZip", { count: batchCsvRows.length > 50 ? 50 : batchCsvRows.length }, `Generate & Download ZIP (${batchCsvRows.length > 50 ? 50 : batchCsvRows.length} items)`)}</>
               )}
             </button>
-            {batchFormat === "PNG" && !hasComplexStyling && (
-              <p className="text-xs text-on-surface-variant flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                <span>{t("studio.download.batchLocalNotice", {}, "Processed 100% locally in your browser — CSV data stays on your device.")}</span>
-              </p>
-            )}
+            <p className="text-xs text-on-surface-variant flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <span>{t("studio.download.batchLocalNotice", {}, "Processed 100% locally in your browser — CSV data stays on your device.")}</span>
+            </p>
           </div>
         )}
       </div>
@@ -261,9 +262,16 @@ export function DownloadPanel({ onNavigateToContent }: DownloadPanelProps) {
           {!isGifFormat && downloadSize >= 4096 && (
             <div className="flex items-start gap-2 text-amber-800 bg-amber-50/75 px-3 py-2.5 rounded-md border border-amber-300/80 mt-3">
               <Info className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-              <span className="text-xs font-medium leading-relaxed">
-                {t("studio.download.largeSizeWarning", { size: downloadSize, delay: downloadSize === 8192 ? '10-20' : '3-5' }, `Generating at ${downloadSize}px takes significantly more processing power. Please expect a ${downloadSize === 8192 ? '10-20' : '3-5'} second delay.`)}
-              </span>
+              <div className="text-xs font-medium leading-relaxed space-y-1">
+                <p>
+                  {t("studio.download.largeSizeWarning", { size: downloadSize, delay: downloadSize === 8192 ? '10-20' : '3-5' }, `Generating at ${downloadSize}px takes significantly more processing power. Please expect a ${downloadSize === 8192 ? '10-20' : '3-5'} second delay.`)}
+                </p>
+                {downloadSize >= 8192 && isAppleMobileWebKit() && (
+                  <p>
+                    {t("studio.download.ios8kNotice", {}, "iOS Safari may limit 8K (8192px) canvas memory; 4K (4096px) is recommended on mobile or an online fallback will be used.")}
+                  </p>
+                )}
+              </div>
             </div>
           )}
           <div className="bg-surface-container-low/60 rounded-lg px-3.5 py-2.5 border border-outline-variant mt-3">

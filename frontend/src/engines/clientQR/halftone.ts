@@ -42,9 +42,10 @@ export const ACTIVE_HALFTONE_MODES: readonly HalftoneActiveMode[] = [
   'duotone_etch',
 ];
 
-type RGB = [number, number, number];
+export type HalftoneRGB = [number, number, number];
+type RGB = HalftoneRGB;
 
-function parseHexRgb(hex: string | undefined, fallback: RGB = [0, 0, 0]): RGB {
+export function parseHexRgb(hex: string | undefined, fallback: RGB = [0, 0, 0]): RGB {
   if (!hex) return fallback;
   let clean = hex.trim().replace(/^#/, '');
   if (clean.length === 3) {
@@ -58,7 +59,7 @@ function parseHexRgb(hex: string | undefined, fallback: RGB = [0, 0, 0]): RGB {
   return [r, g, b];
 }
 
-function relLuminance([r, g, b]: RGB): number {
+export function relLuminance([r, g, b]: RGB): number {
   const lin = (c: number) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -72,7 +73,7 @@ function contrastRatio(l1: number, l2: number): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-function enforcePipContrast(
+export function enforcePipContrast(
   targetRgb: RGB,
   cellRgb: RGB,
   minRatio = 4.5,
@@ -346,11 +347,15 @@ export function drawHalftoneMaskBackdropToCtx(
   }
 
   const outerR = size * (palette.style === 'bold_badge' ? 0.43 : 0.40);
-  const grad = ctx.createRadialGradient(half, half, 0, half, half, outerR);
-  grad.addColorStop(0, rgbToRgbaString(palette.centerRgb));
-  grad.addColorStop(0.56, rgbToRgbaString(blendRgb(palette.centerRgb, palette.edgeRgb, 0.35)));
-  grad.addColorStop(1, rgbToRgbaString(palette.edgeRgb));
-  ctx.fillStyle = grad;
+  if (typeof ctx.createRadialGradient === 'function') {
+    const grad = ctx.createRadialGradient(half, half, 0, half, half, outerR);
+    grad.addColorStop(0, rgbToRgbaString(palette.centerRgb));
+    grad.addColorStop(0.56, rgbToRgbaString(blendRgb(palette.centerRgb, palette.edgeRgb, 0.35)));
+    grad.addColorStop(1, rgbToRgbaString(palette.edgeRgb));
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = rgbToRgbaString(palette.centerRgb);
+  }
   ctx.beginPath();
   ctx.arc(half, half, outerR, 0, Math.PI * 2);
   ctx.fill();
@@ -1153,22 +1158,22 @@ function drawEdgeBleedToCtx(
   if (rightW > 0 && botH > 0) ctx.drawImage(artCanvas, Math.max(0, matrixPx - 1), Math.max(0, matrixPx - 1), 1, 1, ox + matrixPx, oy + matrixPx, rightW, botH);
 }
 
-/**
- * Renders the Halftone QR matrix (6 art rendering styles) onto the primary QR canvas.
- */
-export function renderHalftoneMatrix(
-  ctx: AnyCanvasContext,
-  modules: boolean[][],
+export function sampleHalftoneArtworkCells(
   modulesCount: number,
   config: CanvasQRConfig,
   s: number,
-  qz: number,
   effectiveMode: HalftoneActiveMode
-): void {
+): {
+  artCanvas: any;
+  artCtx: AnyCanvasContext;
+  cellRgbList: RGB[];
+  bgRgb: RGB;
+  activeIsDark: boolean;
+  activeInk: RGB;
+  inactiveInk: RGB;
+} {
   const n = modulesCount;
   const matrixPx = n * s;
-  const ox = qz * s;
-  const oy = qz * s;
 
   const fgRgb = parseHexRgb(config.dotsColor, [0, 0, 0]);
   const bgRgb = parseHexRgb(config.bgColor, [255, 255, 255]);
@@ -1176,19 +1181,19 @@ export function renderHalftoneMatrix(
   const bgLum = relLuminance(bgRgb);
   const activeIsDark = fgLum <= bgLum;
   let activeInk: RGB = fgRgb;
-  const inactiveInk: RGB = (bgLum > 0.65 || !activeIsDark) ? bgRgb : [255, 255, 255];
+  const inactiveInk: RGB = bgLum > 0.65 || !activeIsDark ? bgRgb : [255, 255, 255];
   if (!activeIsDark && fgLum < 0.35) {
     activeInk = [255, 255, 255];
   }
 
-  // 1. Prepare artwork surface sized (matrixPx, matrixPx)
   const artCanvas = createCanvas(matrixPx, matrixPx);
   artCanvas.width = matrixPx;
   artCanvas.height = matrixPx;
   const artCtx = artCanvas.getContext('2d', { willReadFrequently: true }) as AnyCanvasContext;
 
   if (artCtx) {
-    artCtx.fillStyle = rgbToRgbaString(bgRgb);
+    try {
+      artCtx.fillStyle = rgbToRgbaString(bgRgb);
     artCtx.fillRect(0, 0, matrixPx, matrixPx);
 
     const opacity = Math.max(0, Math.min(1, (config.bgImageOpacity ?? 100) / 100));
@@ -1249,11 +1254,13 @@ export function renderHalftoneMatrix(
         }
       }
     }
-    artCtx.restore();
-    applyArtworkAdjustmentsToCtx(artCanvas, artCtx, matrixPx, config, effectiveMode, bgRgb);
+      artCtx.restore();
+      applyArtworkAdjustmentsToCtx(artCanvas, artCtx, matrixPx, config, effectiveMode, bgRgb);
+    } catch {
+      // Fallback gracefully on stripped headless canvas mocks
+    }
   }
 
-  // 2. Sample per-cell RGB using a single N×N downsample
   const cellRgbList: RGB[] = new Array(n * n);
   let sampledOk = false;
   if (artCtx) {
@@ -1280,6 +1287,36 @@ export function renderHalftoneMatrix(
       cellRgbList[i] = bgRgb;
     }
   }
+
+  return { artCanvas, artCtx, cellRgbList, bgRgb, activeIsDark, activeInk, inactiveInk };
+}
+
+/**
+ * Renders the Halftone QR matrix (6 art rendering styles) onto the primary QR canvas.
+ */
+export function renderHalftoneMatrix(
+  ctx: AnyCanvasContext,
+  modules: boolean[][],
+  modulesCount: number,
+  config: CanvasQRConfig,
+  s: number,
+  qz: number,
+  effectiveMode: HalftoneActiveMode
+): void {
+  const n = modulesCount;
+  const matrixPx = n * s;
+  const ox = qz * s;
+  const oy = qz * s;
+
+  const {
+    artCanvas,
+    artCtx,
+    cellRgbList,
+    bgRgb,
+    activeIsDark,
+    activeInk,
+    inactiveInk,
+  } = sampleHalftoneArtworkCells(modulesCount, config, s, effectiveMode);
 
   const zones = classifyQRZones(n);
   const mosaicGap = Math.max(0, Math.min(0.25, config.halftoneMosaicGap ?? 0.06));

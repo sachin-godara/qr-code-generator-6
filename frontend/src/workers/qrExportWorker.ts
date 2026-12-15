@@ -3,55 +3,322 @@ import { renderQRToCanvas } from '@/engines/clientQR/canvasRenderer';
 import { canvasToBlob } from '@/engines/clientQR/canvasFactory';
 import { buildCanvasQRConfig } from '@/engines/clientQR/configBuilder';
 import { generateGifBytesFromBase } from '@/engines/clientQR/animationEngine';
+import {
+  buildPureVectorQrSvg,
+  buildPureVectorPdfBytes,
+  type SanitizedSvgFragment,
+} from '@/engines/clientQR/vector';
+import { resolveStudioFontSpec } from '@/data/studioFontManifest';
 
-export interface ExportWorkerRequest {
-  jobId: string;
-  type: 'RENDER_EXPORT' | 'RENDER_GIF_EXPORT';
-  settings: QRSettings;
-  targetSize: number;
-  noStretching?: boolean;
-  logoDataUrl?: string | null;
-  halftoneMaskDataUrl?: string | null;
+export interface BatchWorkerItemInput {
+  data: string;
+  filename?: string;
 }
+
+export interface BatchWorkerEntryOutput {
+  filename: string;
+  buffer: ArrayBuffer;
+}
+
+export type ExportWorkerRequest =
+  | {
+      jobId: string;
+      type: 'RENDER_EXPORT' | 'RENDER_GIF_EXPORT';
+      settings: QRSettings;
+      targetSize: number;
+      noStretching?: boolean;
+      logoDataUrl?: string | null;
+      halftoneMaskDataUrl?: string | null;
+    }
+  | {
+      jobId: string;
+      type: 'RENDER_BATCH_PNG';
+      items: BatchWorkerItemInput[];
+      settings: QRSettings;
+      targetSize: number;
+      noStretching?: boolean;
+      logoDataUrl?: string | null;
+      halftoneMaskDataUrl?: string | null;
+    }
+  | {
+      jobId: string;
+      type: 'RENDER_BATCH_PURE_SVG';
+      items: BatchWorkerItemInput[];
+      settings: QRSettings;
+      preSanitizedLogo?: SanitizedSvgFragment | null;
+      halftoneMaskDataUrl?: string | null;
+      preSampledMosaicCellRgb?: { size: number; rgb: Uint8Array } | null;
+    }
+  | {
+      jobId: string;
+      type: 'RENDER_BATCH_PURE_PDF';
+      items: BatchWorkerItemInput[];
+      settings: QRSettings;
+      preSanitizedLogo?: SanitizedSvgFragment | null;
+      halftoneMaskDataUrl?: string | null;
+      preSampledMosaicCellRgb?: { size: number; rgb: Uint8Array } | null;
+      fontBuffers?: Record<string, ArrayBuffer>;
+    };
 
 export type ExportWorkerResponse =
   | { jobId: string; type: 'PROGRESS'; percent: number; stage: string }
+  | { jobId: string; type: 'BATCH_PROGRESS'; current: number; total: number }
   | { jobId: string; type: 'SUCCESS'; blob: Blob; targetSize: number }
+  | { jobId: string; type: 'BATCH_SUCCESS'; entries: BatchWorkerEntryOutput[] }
   | { jobId: string; type: 'ERROR'; error: string };
+
+const workerFontLoadCache = new Map<string, Promise<void>>();
 
 async function ensureWorkerFontLoaded(fontName: string): Promise<void> {
   if (typeof FontFace === 'undefined' || !(self as any).fonts) return;
-  const cleanName = fontName.replace(/\s*\(.*?\)/, '').trim();
-  if (!cleanName) return;
+  const spec = resolveStudioFontSpec(fontName);
+  const cacheKey = spec.family.toLowerCase();
 
+  const existing = workerFontLoadCache.get(cacheKey);
+  if (existing) {
+    return existing;
+  }
+
+  const loadPromise = (async () => {
+    try {
+      if ((self as any).fonts.check?.(`bold 16px "${spec.family}"`)) {
+        return;
+      }
+      const origin =
+        typeof self !== 'undefined' && self.location?.origin && self.location.origin !== 'null'
+          ? self.location.origin
+          : '';
+      const fontFace = new FontFace(spec.family, `url(${origin}${spec.path})`, { weight: 'bold' });
+      await fontFace.load();
+      (self as any).fonts.add(fontFace);
+      await (self as any).fonts.ready;
+    } catch (err) {
+      console.warn('[qrExportWorker] Could not load self-hosted font:', spec.family, err);
+    }
+  })();
+
+  workerFontLoadCache.set(cacheKey, loadPromise);
+  return loadPromise;
+}
+
+async function decodeWorkerBitmap(src: string | null | undefined, label: string): Promise<ImageBitmap | null> {
+  if (!src) return null;
   try {
-    if ((self as any).fonts.check?.(`bold 16px "${cleanName}"`)) {
-      return;
-    }
-    const fontUrlParam = cleanName.replace(/\s+/g, '+');
-    const cssUrl = `https://fonts.googleapis.com/css2?family=${fontUrlParam}:wght@400;700&display=swap`;
-    const res = await fetch(cssUrl);
-    if (!res.ok) return;
-    const cssText = await res.text();
-    const fontRegex = new RegExp("src:\\s*url\\((['\"]?(https://[^)'\"]+)['\"]?\\)", "g");
-    let match: RegExpExecArray | null;
-    while ((match = fontRegex.exec(cssText)) !== null) {
-      const fontUrl = match[2];
-      try {
-        const fontFace = new FontFace(cleanName, `url(${fontUrl})`, { weight: 'bold' });
-        await fontFace.load();
-        (self as any).fonts.add(fontFace);
-      } catch { }
-    }
-    await (self as any).fonts.ready;
+    const resp = await fetch(src);
+    const blob = await resp.blob();
+    return await createImageBitmap(blob);
   } catch (err) {
-    console.warn('[qrExportWorker] Could not load font:', cleanName, err);
+    console.warn(`[qrExportWorker] Could not decode ${label} bitmap:`, err);
+    return null;
+  }
+}
+
+async function prepareWorkerSharedResources(
+  settings: QRSettings,
+  logoDataUrl?: string | null,
+  halftoneMaskDataUrl?: string | null,
+  onFontProgress?: (effectiveFont: string) => void
+) {
+  const effectiveFont = settings.font_name || (settings as any).frame_font || 'Outfit (Modern)';
+  const normalizedSettings: QRSettings = {
+    ...settings,
+    font_name: effectiveFont,
+  };
+  (normalizedSettings as any).frame_font = effectiveFont;
+
+  if (
+    (normalizedSettings.text_style && normalizedSettings.text_style !== 'none') ||
+    normalizedSettings.animation_style === 'orbiting_seal'
+  ) {
+    onFontProgress?.(effectiveFont);
+    await ensureWorkerFontLoaded(effectiveFont);
+  }
+
+  if (normalizedSettings.halftone_mask_type === 'monogram' && normalizedSettings.halftone_monogram_text?.trim()) {
+    const monoFont = normalizedSettings.halftone_monogram_font || effectiveFont;
+    await ensureWorkerFontLoaded(monoFont);
+  }
+
+  const [logoImage, bgImage, halftoneMaskImage] = await Promise.all([
+    decodeWorkerBitmap(logoDataUrl, 'logo'),
+    decodeWorkerBitmap(normalizedSettings.bg_image, 'bg_image'),
+    decodeWorkerBitmap(halftoneMaskDataUrl, 'halftone_mask'),
+  ]);
+
+  return { normalizedSettings, logoImage, bgImage, halftoneMaskImage };
+}
+
+function releaseBitmaps(...bitmaps: Array<ImageBitmap | null | undefined>): void {
+  for (const bmp of bitmaps) {
+    if (bmp && typeof bmp.close === 'function') {
+      try {
+        bmp.close();
+      } catch {
+        // Ignore already-closed bitmaps
+      }
+    }
   }
 }
 
 self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
-  const { jobId, type, settings, targetSize, noStretching, logoDataUrl, halftoneMaskDataUrl } = e.data;
-  if (type !== 'RENDER_EXPORT' && type !== 'RENDER_GIF_EXPORT') return;
+  const msg = e.data;
+  if (!msg) return;
+
+  if (msg.type === 'RENDER_BATCH_PURE_SVG' || msg.type === 'RENDER_BATCH_PURE_PDF') {
+    const isPdf = msg.type === 'RENDER_BATCH_PURE_PDF';
+    const {
+      jobId,
+      items,
+      settings,
+      preSanitizedLogo,
+      halftoneMaskDataUrl,
+      preSampledMosaicCellRgb,
+    } = msg;
+    const fontBuffers = isPdf ? msg.fontBuffers : undefined;
+    let halftoneMaskImage: ImageBitmap | null = null;
+    try {
+      const prepared = await prepareWorkerSharedResources(settings, null, halftoneMaskDataUrl);
+      const baseSettings = prepared.normalizedSettings;
+      halftoneMaskImage = prepared.halftoneMaskImage;
+
+      const entries: BatchWorkerEntryOutput[] = [];
+      const transferables: ArrayBuffer[] = [];
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        self.postMessage({
+          jobId,
+          type: 'BATCH_PROGRESS',
+          current: i + 1,
+          total: items.length,
+        } as ExportWorkerResponse);
+
+        const rowSettings: QRSettings = {
+          ...baseSettings,
+          contentData: item.data,
+          animation_style: 'none',
+        };
+        const outBytes = isPdf
+          ? await buildPureVectorPdfBytes(rowSettings, {
+              preSanitizedLogo,
+              halftoneMaskImage,
+              preSampledMosaicCellRgb,
+              fontBuffers,
+            })
+          : buildPureVectorQrSvg(rowSettings, {
+              preSanitizedLogo,
+              halftoneMaskImage,
+              preSampledMosaicCellRgb,
+            }).svgBytes;
+        const buffer = outBytes.buffer.slice(
+          outBytes.byteOffset,
+          outBytes.byteOffset + outBytes.byteLength
+        ) as ArrayBuffer;
+        const baseName = item.filename || `QR_Item_${String(i + 1).padStart(3, '0')}`;
+        entries.push({ filename: baseName, buffer });
+        transferables.push(buffer);
+      }
+
+      self.postMessage(
+        {
+          jobId,
+          type: 'BATCH_SUCCESS',
+          entries,
+        } as ExportWorkerResponse,
+        transferables as any
+      );
+    } catch (err: any) {
+      self.postMessage({
+        jobId,
+        type: 'ERROR',
+        error: err?.message || String(err),
+      } as ExportWorkerResponse);
+    } finally {
+      releaseBitmaps(halftoneMaskImage);
+    }
+    return;
+  }
+
+  if (msg.type === 'RENDER_BATCH_PNG') {
+    const { jobId, items, settings, targetSize, noStretching, logoDataUrl, halftoneMaskDataUrl } = msg;
+    let logoImage: ImageBitmap | null = null;
+    let bgImage: ImageBitmap | null = null;
+    let halftoneMaskImage: ImageBitmap | null = null;
+
+    try {
+      const prepared = await prepareWorkerSharedResources(settings, logoDataUrl, halftoneMaskDataUrl);
+      const baseSettings = prepared.normalizedSettings;
+      logoImage = prepared.logoImage;
+      bgImage = prepared.bgImage;
+      halftoneMaskImage = prepared.halftoneMaskImage;
+
+      const entries: BatchWorkerEntryOutput[] = [];
+      const transferables: ArrayBuffer[] = [];
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        self.postMessage({
+          jobId,
+          type: 'BATCH_PROGRESS',
+          current: i + 1,
+          total: items.length,
+        } as ExportWorkerResponse);
+
+        const rowSettings: QRSettings = {
+          ...baseSettings,
+          contentData: item.data,
+          animation_style: 'none',
+        };
+        const config = buildCanvasQRConfig(rowSettings, {
+          logoImage,
+          bgImage,
+          halftoneMaskImage,
+          targetSize: targetSize > 0 ? targetSize : undefined,
+          noStretching,
+        });
+
+        const result = renderQRToCanvas(config);
+        try {
+          if (result.canvas.width <= 0 || result.canvas.height <= 0) {
+            throw new Error(`Invalid canvas dimensions (${result.canvas.width}x${result.canvas.height})`);
+          }
+          const blob = await canvasToBlob(result.canvas, 'image/png');
+          const buffer = await blob.arrayBuffer();
+          const baseName = item.filename || `QR_Item_${String(i + 1).padStart(3, '0')}`;
+          entries.push({ filename: baseName, buffer });
+          transferables.push(buffer);
+        } finally {
+          result.canvas.width = 0;
+          result.canvas.height = 0;
+        }
+      }
+
+      self.postMessage(
+        {
+          jobId,
+          type: 'BATCH_SUCCESS',
+          entries,
+        } as ExportWorkerResponse,
+        transferables as any
+      );
+    } catch (err: any) {
+      self.postMessage({
+        jobId,
+        type: 'ERROR',
+        error: err?.message || String(err),
+      } as ExportWorkerResponse);
+    } finally {
+      releaseBitmaps(logoImage, bgImage, halftoneMaskImage);
+    }
+    return;
+  }
+
+  if (msg.type !== 'RENDER_EXPORT' && msg.type !== 'RENDER_GIF_EXPORT') return;
+  const { jobId, type, settings, targetSize, noStretching, logoDataUrl, halftoneMaskDataUrl } = msg;
+
+  let logoImage: ImageBitmap | null = null;
+  let bgImage: ImageBitmap | null = null;
+  let halftoneMaskImage: ImageBitmap | null = null;
 
   try {
     const resLabel = targetSize > 0 ? `${targetSize}px` : 'native';
@@ -62,74 +329,32 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       stage: `Initializing ${resLabel} vector canvas...`,
     } as ExportWorkerResponse);
 
-    // Normalize font key mismatch (settings.font_name vs settings.frame_font)
-    const effectiveFont = settings.font_name || (settings as any).frame_font || 'Outfit (Modern)';
-    settings.font_name = effectiveFont;
-    (settings as any).frame_font = effectiveFont;
-
-    // Load custom font in Worker if text banner is active
-    if (settings.text_style && settings.text_style !== 'none') {
-      self.postMessage({
-        jobId,
-        type: 'PROGRESS',
-        percent: 20,
-        stage: `Loading frame typography (${effectiveFont})...`,
-      } as ExportWorkerResponse);
-      await ensureWorkerFontLoaded(effectiveFont);
-    }
-
-    // Load monogram font in Worker if Halftone Monogram mask is active
-    if (settings.halftone_mask_type === 'monogram' && settings.halftone_monogram_text?.trim()) {
-      const monoFont = settings.halftone_monogram_font || effectiveFont;
-      await ensureWorkerFontLoaded(monoFont);
-    }
-
-    // 1. Decode logo bitmap if present
-    let logoImage: ImageBitmap | null = null;
-    if (logoDataUrl) {
-      try {
-        const resp = await fetch(logoDataUrl);
-        const blob = await resp.blob();
-        logoImage = await createImageBitmap(blob);
-      } catch (err) {
-        console.warn('[qrExportWorker] Could not decode logo bitmap, proceeding without logo:', err);
+    const prepared = await prepareWorkerSharedResources(
+      settings,
+      logoDataUrl,
+      halftoneMaskDataUrl,
+      (effectiveFont) => {
+        self.postMessage({
+          jobId,
+          type: 'PROGRESS',
+          percent: 20,
+          stage: `Loading frame typography (${effectiveFont})...`,
+        } as ExportWorkerResponse);
       }
-    }
+    );
+    const normalizedSettings = prepared.normalizedSettings;
+    logoImage = prepared.logoImage;
+    bgImage = prepared.bgImage;
+    halftoneMaskImage = prepared.halftoneMaskImage;
 
-    // 2. Decode background image bitmap if present
-    let bgImage: ImageBitmap | null = null;
-    if (settings.bg_image) {
-      try {
-        const resp = await fetch(settings.bg_image);
-        const blob = await resp.blob();
-        bgImage = await createImageBitmap(blob);
-      } catch (err) {
-        console.warn('[qrExportWorker] Could not decode bg_image bitmap, proceeding without bg image:', err);
-      }
-    }
-
-    // 2b. Decode halftone logo mask bitmap if present
-    let halftoneMaskImage: ImageBitmap | null = null;
-    if (halftoneMaskDataUrl) {
-      try {
-        const resp = await fetch(halftoneMaskDataUrl);
-        const blob = await resp.blob();
-        halftoneMaskImage = await createImageBitmap(blob);
-      } catch (err) {
-        console.warn('[qrExportWorker] Could not decode halftone logo mask bitmap:', err);
-      }
-    }
-
-    const resLabelMatrix = targetSize > 0 ? `${targetSize}px` : 'native';
     self.postMessage({
       jobId,
       type: 'PROGRESS',
       percent: 35,
-      stage: `Building ${resLabelMatrix} module matrix...`,
+      stage: `Building ${resLabel} module matrix...`,
     } as ExportWorkerResponse);
 
-    // 3. Build 100% unified CanvasQRConfig matching preview exactly
-    const config = buildCanvasQRConfig(settings, {
+    const config = buildCanvasQRConfig(normalizedSettings, {
       logoImage,
       bgImage,
       halftoneMaskImage,
@@ -144,8 +369,10 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       stage: `Applying geometric eye styles & layout framing...`,
     } as ExportWorkerResponse);
 
-    // 3. Render base high-res QR directly onto OffscreenCanvas
     const result = renderQRToCanvas(config);
+    if (result.canvas.width <= 0 || result.canvas.height <= 0) {
+      throw new Error(`Invalid canvas dimensions (${result.canvas.width}x${result.canvas.height})`);
+    }
 
     if (type === 'RENDER_GIF_EXPORT') {
       const gifBytes = generateGifBytesFromBase(result.canvas, config, {
@@ -159,6 +386,8 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
           } as ExportWorkerResponse);
         },
       });
+      result.canvas.width = 0;
+      result.canvas.height = 0;
       const blob = new Blob([gifBytes.buffer as ArrayBuffer], { type: 'image/gif' });
       self.postMessage({
         jobId,
@@ -173,11 +402,12 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       jobId,
       type: 'PROGRESS',
       percent: 85,
-      stage: `Compressing background ${targetSize}px PNG...`,
+      stage: `Compressing background ${resLabel} PNG...`,
     } as ExportWorkerResponse);
 
-    // 4. Convert OffscreenCanvas to PNG Blob in background
     const blob = await canvasToBlob(result.canvas, 'image/png');
+    result.canvas.width = 0;
+    result.canvas.height = 0;
 
     self.postMessage({
       jobId,
@@ -191,5 +421,7 @@ self.onmessage = async (e: MessageEvent<ExportWorkerRequest>) => {
       type: 'ERROR',
       error: err?.message || String(err),
     } as ExportWorkerResponse);
+  } finally {
+    releaseBitmaps(logoImage, bgImage, halftoneMaskImage);
   }
 };

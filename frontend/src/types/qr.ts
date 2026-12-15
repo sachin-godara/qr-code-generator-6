@@ -137,6 +137,7 @@ export interface QRSettings {
   frame_color: string;
   text_style: string;
   frame_text: string;
+  frame_sublabel?: string;
   frame_text_color: string;
   frame_text_size: number;
   frame_padding: number;

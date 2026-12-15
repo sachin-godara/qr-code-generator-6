@@ -6,6 +6,7 @@ import {
   Film,
   GraduationCap,
   LayoutGrid,
+  MapPin,
   Megaphone,
   Share2,
   Store,
@@ -35,6 +36,7 @@ export function TemplatesPanel() {
     { id: "Events", name: t("studio.templateCategories.events") || "Events", Icon: Calendar },
     { id: "Social", name: t("studio.templateCategories.social") || "Social", Icon: Share2 },
     { id: "Retail", name: t("studio.templateCategories.retail") || "Retail", Icon: Store },
+    { id: "Signage", name: t("studio.frames.catSignage", {}, "Signage"), Icon: MapPin },
     { id: "Education", name: t("studio.templateCategories.education") || "Education", Icon: GraduationCap },
     { id: "Premium", name: t("studio.templateCategories.premium") || "Premium", Icon: Crown },
   ];

@@ -5,6 +5,7 @@ import { DOT_DRAWER_REGISTRY, type ModuleNeighbors } from './drawerRegistry';
 import { EYE_FRAME_REGISTRY, EYEBALL_REGISTRY } from './eyeRegistry';
 import { applyLayoutFrame, applyTextFrame } from './frameEngine';
 import { applySilhouetteFrame } from './silhouetteEngine';
+import { processLogoImage } from './logoProcessor';
 import { ACTIVE_HALFTONE_MODES, type HalftoneActiveMode, renderHalftoneMatrix } from './halftone';
 import {
   applyRisographEffect,
@@ -381,9 +382,16 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
   // 5. Draw Logo
   if (config.logoImage) {
-    const logo = config.logoImage;
+    const logo = processLogoImage(
+      config.logoImage,
+      config.removeLogoBg,
+      config.logoBgColor,
+      config.logoBgTolerance
+    );
     const baseW = rawQrSize * (config.logoSizeRatio || 0.18);
-    const aspect = logo.height / (logo.width || 1);
+    const logoW = (logo as any).naturalWidth || logo.width || 1;
+    const logoH = (logo as any).naturalHeight || logo.height || 1;
+    const aspect = logoH / logoW;
     const baseH = baseW * aspect;
 
     const lx = (rawQrSize - baseW) / 2;
@@ -413,6 +421,10 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
     }
 
     ctx.drawImage(logo, lx, ly, baseW, baseH);
+    if (logo !== config.logoImage && typeof (logo as any).width === 'number') {
+      (logo as any).width = 0;
+      (logo as any).height = 0;
+    }
   }
 
   // 6. Apply Silhouette Camouflage OR Layout Frame & Text Banner Frame
@@ -517,6 +529,39 @@ export function renderQRToCanvas(config: CanvasQRConfig): RenderResult {
 
   // 8. Target size scaling with strict aspect-ratio preservation
   if (config.targetSize && config.targetSize > 0) {
+    if (
+      (hasFrames || hasCanvasEffects) &&
+      config.noStretching &&
+      finalCanvas.width > 0 &&
+      finalCanvas.height > 0 &&
+      Math.max(finalCanvas.width, finalCanvas.height) > config.targetSize &&
+      s > 1 &&
+      !(config as any)._overshootRetry
+    ) {
+      const overshootRatio = config.targetSize / Math.max(finalCanvas.width, finalCanvas.height);
+      const retryBs = Math.max(1, Math.min(s - 1, Math.floor(s * overshootRatio)));
+      const retryDesignScale = Math.min(designScale * overshootRatio * 0.995, (retryBs / baseBoxSize) * moduleScale);
+      const retryRes = renderQRToCanvas({
+        ...config,
+        targetSize: undefined,
+        boxSize: retryBs,
+        scaleFactor: retryDesignScale / (retryBs / 10),
+        _overshootRetry: true,
+      } as CanvasQRConfig);
+      if (
+        retryRes.canvas.width > 0 &&
+        retryRes.canvas.height > 0 &&
+        Math.max(retryRes.canvas.width, retryRes.canvas.height) <= Math.max(finalCanvas.width, finalCanvas.height)
+      ) {
+        finalCanvas.width = 0;
+        finalCanvas.height = 0;
+        finalCanvas = retryRes.canvas;
+      } else {
+        retryRes.canvas.width = 0;
+        retryRes.canvas.height = 0;
+      }
+    }
+
     const origW = finalCanvas.width;
     const origH = finalCanvas.height;
     if (origW > 0 && origH > 0) {

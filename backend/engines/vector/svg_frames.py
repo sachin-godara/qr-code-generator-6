@@ -194,6 +194,7 @@ def compose_frames_vector(
         bg_color_canvas=str(params.get("bg_color", "#ffffff") or "#ffffff"),
         bg_transparent=bool(params.get("bg_transparent", False)),
         effect_shadow="none",
+        frame_sublabel=str(params.get("frame_sublabel", "") or ""),
     )
     if rec_text is None:
         return inner_layer

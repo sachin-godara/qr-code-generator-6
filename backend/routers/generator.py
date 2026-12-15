@@ -73,6 +73,7 @@ class QRRequest(BaseModel):
     frame_color: str = Field("#000000", max_length=50)
     text_style: str = Field("none", max_length=50)
     frame_text: str = Field("SCAN ME", max_length=100)
+    frame_sublabel: str = Field("", max_length=120)
     frame_text_color: str = Field("#ffffff", max_length=50)
     frame_text_size: int = Field(60, ge=10, le=200)
     frame_padding: int = Field(30, ge=0, le=200)

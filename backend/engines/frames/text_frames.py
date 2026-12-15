@@ -4,6 +4,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 from engines.core.utils import hex_to_rgb
 from engines.frames.commercial_frames import COMMERCIAL_TEXT_STYLES, apply_commercial_frame
+from engines.frames.realworld_frames import REALWORLD_TEXT_STYLES, apply_realworld_frame
+from engines.frames.iconic_silhouette_frames import (
+    ICONIC_50_STYLES,
+    apply_iconic_frame,
+    resolve_iconic_style,
+)
 
 FONT_REGISTRY = {
     "Outfit (Modern)": "Outfit-Bold.ttf",
@@ -1809,6 +1815,7 @@ def apply_text_frame(
     bg_color_canvas="#ffffff",
     bg_transparent=False,
     effect_shadow="none",
+    frame_sublabel="",
 ):
     if text_template == "none" or not text_template:
         return qr_img
@@ -1889,6 +1896,42 @@ def apply_text_frame(
             font_name=font_name,
             scale_factor=scale_factor,
             get_fitted_font=get_fitted_font,
+        )
+
+    if text_template in REALWORLD_TEXT_STYLES:
+        return apply_realworld_frame(
+            qr_img=qr_img,
+            text_template=text_template,
+            frame_color=frame_color,
+            text=text,
+            text_color=text_color,
+            text_size=text_size,
+            padding=padding,
+            corner_radius=corner_radius,
+            border_thickness=border_thickness,
+            font_name=font_name,
+            scale_factor=scale_factor,
+            get_fitted_font=get_fitted_font,
+            bg_color_canvas=bg_color_canvas,
+            frame_sublabel=frame_sublabel,
+        )
+
+    if resolve_iconic_style(text_template) in ICONIC_50_STYLES:
+        return apply_iconic_frame(
+            qr_img=qr_img,
+            text_template=text_template,
+            frame_color=frame_color,
+            text=text,
+            text_color=text_color,
+            text_size=text_size,
+            padding=padding,
+            corner_radius=corner_radius,
+            border_thickness=border_thickness,
+            font_name=font_name,
+            scale_factor=scale_factor,
+            get_fitted_font=get_fitted_font,
+            bg_color_canvas=bg_color_canvas,
+            top_text=top_text,
         )
 
     def render_clean_text(txt, font_obj, fill_color, angle=0):

@@ -1,4 +1,6 @@
 import { getPresetLogoSvgString } from '@/data/presetLogoSvgs';
+import { resolveStudioFontSpec } from '@/data/studioFontManifest';
+import { ensureStudioFontsLoaded } from '@/utils/loadStudioFonts';
 import {
   drawHalftoneMaskBackdropToCtx,
   renderSilhouetteBackdropFromCanvas,
@@ -141,17 +143,27 @@ export function rasterizeLogoHalftoneMaskDataUrl(options: {
 }
 
 /**
- * Ensures the chosen Google font family is loaded on document.fonts before monogram drawing.
+ * Ensures the chosen self-hosted studio font family is loaded on document.fonts before monogram/banner drawing.
  */
 export async function ensureClientFontLoaded(fontName?: string): Promise<void> {
-  if (typeof document === 'undefined' || !document.fonts?.load || !fontName) {
+  if (typeof document === 'undefined' || !fontName) {
     return;
   }
-  const cleanName = fontName.replace(/\s*\(.*?\)/, '').trim();
-  if (!cleanName) return;
+  const spec = resolveStudioFontSpec(fontName);
+  ensureStudioFontsLoaded();
   try {
-    if (!document.fonts.check?.(`bold 32px "${cleanName}"`)) {
-      await document.fonts.load(`bold 64px "${cleanName}"`);
+    if (document.fonts?.check?.(`bold 32px "${spec.family}"`)) {
+      return;
+    }
+    if (typeof FontFace !== 'undefined' && document.fonts?.add) {
+      const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+        ? window.location.origin
+        : '';
+      const face = new FontFace(spec.family, `url(${origin}${spec.path})`, { weight: 'bold' });
+      await face.load();
+      document.fonts.add(face);
+    } else if (document.fonts?.load) {
+      await document.fonts.load(`bold 64px "${spec.family}"`);
     }
   } catch {
     // Non-fatal in test/headless environments

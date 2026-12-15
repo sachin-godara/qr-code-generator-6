@@ -224,7 +224,7 @@ export const developersContent: Record<Locale, DevelopersLocaleContent> = {
       },
       {
         q: 'What is the maximum batch archive size?',
-        a: 'Batch requests accept 1 to 50 items per ZIP request on /api/generator/generate/batch. For simple PNGs inside the web studio, the UI processes all 50 items locally inside the browser without uploading your CSV.',
+        a: 'Batch requests accept 1 to 50 items per ZIP request on /api/generator/generate/batch. Inside the web studio, all PNG and hybrid SVG batches run 100% locally in your browser without uploading your CSV.',
       },
     ],
     ctaTitle: 'Test Visually Inside QR Studio',
@@ -278,7 +278,7 @@ export const developersContent: Record<Locale, DevelopersLocaleContent> = {
       },
       {
         q: '¿Cuál es el límite por petición de lote ZIP?',
-        a: 'Cada llamada a /api/generator/generate/batch admite entre 1 y 50 ítems. En el estudio web, los lotes PNG simples se empaquetan localmente en el navegador sin enviar tu CSV.',
+        a: 'Cada llamada a /api/generator/generate/batch admite entre 1 y 50 ítems. En el estudio web, todos los lotes PNG y SVG híbridos se empaquetan localmente en el navegador sin enviar tu CSV.',
       },
     ],
     ctaTitle: 'Pruébalo Visualmente en QR Studio',
@@ -332,7 +332,7 @@ export const developersContent: Record<Locale, DevelopersLocaleContent> = {
       },
       {
         q: 'Quantos QR codes posso gerar por chamada em lote?',
-        a: 'O endpoint /api/generator/generate/batch aceita de 1 a 50 itens por arquivo ZIP. No navegador, lotes PNG simples são montados localmente sem enviar seu CSV.',
+        a: 'O endpoint /api/generator/generate/batch aceita de 1 a 50 itens por arquivo ZIP. No navegador, todos os lotes PNG e SVG híbridos são montados localmente sem enviar seu CSV.',
       },
     ],
     ctaTitle: 'Teste Visualmente no Estúdio',
@@ -386,7 +386,7 @@ export const developersContent: Record<Locale, DevelopersLocaleContent> = {
       },
       {
         q: 'Wie groß darf ein Batch-ZIP-Request maximal sein?',
-        a: '/api/generator/generate/batch akzeptiert 1 bis 50 Einträge pro Anfrage. Im Browser-Studio werden einfache PNG-Stapel komplett lokal ohne Upload verpackt.',
+        a: '/api/generator/generate/batch akzeptiert 1 bis 50 Einträge pro Anfrage. Im Browser-Studio werden alle PNG- und Hybrid-SVG-Stapel komplett lokal ohne Upload verpackt.',
       },
     ],
     ctaTitle: 'Visuell im QR-Studio testen',
@@ -440,7 +440,7 @@ export const developersContent: Record<Locale, DevelopersLocaleContent> = {
       },
       {
         q: 'Toplu ZIP isteği en fazla kaç kod alabilir?',
-        a: '/api/generator/generate/batch isteği başına 1–50 öğe kabul eder. Web stüdyosunda basit PNG paketleri CSV yüklemeden tarayıcıda yerel üretilir.',
+        a: '/api/generator/generate/batch isteği başına 1–50 öğe kabul eder. Web stüdyosunda tüm PNG ve hibrit SVG paketleri CSV yüklemeden tarayıcıda yerel üretilir.',
       },
     ],
     ctaTitle: 'QR Stüdyo’da Görsel Olarak Deneyin',

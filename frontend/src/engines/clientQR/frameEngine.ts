@@ -1,5 +1,6 @@
 import type { AnyCanvas } from './canvasFactory';
 import { applyCommercialFrame, COMMERCIAL_TEXT_STYLES } from './commercialFrames';
+import { applyRealworldFrame, REALWORLD_TEXT_STYLES } from './frames/realworldFrames';
 import type { CanvasQRConfig } from './types';
 import {
   getCanvasFont,
@@ -12,6 +13,7 @@ import { applyBasicLayoutFrame } from './frames/layoutBasicFrames';
 import { applyThemedLayoutFrame } from './frames/layoutThemedFrames';
 import { applyBannerTextFrame } from './frames/textBannerFrames';
 import { applySceneTextFrame } from './frames/textSceneFrames';
+import { applyIconicFrame, isIconicStyle } from './frames/iconicSilhouetteFrames';
 
 export { getCanvasFont, fitFontSize, hexToRgb, hexToRgbaStr, shadeHex };
 
@@ -66,6 +68,12 @@ export function applyTextFrame(
   }
   if (COMMERCIAL_TEXT_STYLES.has(textStyle.trim().toLowerCase())) {
     return applyCommercialFrame(baseCanvas, config);
+  }
+  if (REALWORLD_TEXT_STYLES.has(textStyle.trim().toLowerCase())) {
+    return applyRealworldFrame(baseCanvas, config);
+  }
+  if (isIconicStyle(textStyle)) {
+    return applyIconicFrame(baseCanvas, config);
   }
 
   const text = config.frameText !== undefined ? config.frameText : 'SCAN ME';

@@ -163,6 +163,8 @@ export function buildCanvasQRConfig(
     logoCardShape: cardShape,
     logoCardPadding: settings.logo_card_padding ?? 10,
     logoBgColor: settings.logo_bg_color || '#ffffff',
+    removeLogoBg: Boolean(settings.remove_logo_bg && settings.logo_image),
+    logoBgTolerance: settings.logo_bg_tolerance ?? 30,
 
     // Canvas effects
     canvasRadius: settings.canvas_radius || 0,
@@ -198,6 +200,7 @@ export function buildCanvasQRConfig(
     // Text frames
     textStyle: settings.text_style || 'none',
     frameText: settings.frame_text || 'SCAN ME',
+    frameSublabel: settings.frame_sublabel || '',
     frameTextColor: settings.frame_text_color || '#ffffff',
     frameTextSize: settings.frame_text_size || 40,
     fontName: settings.font_name || (settings as any).frame_font || 'Outfit (Modern)',

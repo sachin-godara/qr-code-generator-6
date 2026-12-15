@@ -5,6 +5,16 @@ import { Slider } from "@/components/ui/Slider";
 import { StylePreviewCard } from "@/components/previews/StylePreviewCard";
 import { FRAME_STYLES, TEXT_STYLES, SILHOUETTE_STYLES } from "@/data/options";
 import { SILHOUETTE_SPECS, type SilhouetteCategory } from "@/engines/clientQR/silhouetteData";
+import {
+  REALWORLD_DEFAULT_CTAS,
+  REALWORLD_FRAME_CATEGORIES,
+  type RealworldCategory,
+} from "@/engines/clientQR/frames/realworldFrames";
+import {
+  ICONIC_DEFAULT_CTAS,
+  ICONIC_STYLE_TO_CATEGORY,
+  type IconicCategory,
+} from "@/engines/clientQR/frames/iconicSilhouetteFrames";
 import { PremiumFontSelect } from "@/components/ui/PremiumFontSelect";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -32,6 +42,36 @@ const SILHOUETTE_CATEGORIES: ReadonlyArray<{
   { id: "nature", key: "studio.silhouettes.catNature", fallback: "Nature" },
   { id: "places", key: "studio.silhouettes.catPlaces", fallback: "Places" },
   { id: "badges", key: "studio.silhouettes.catBadges", fallback: "Badges" },
+];
+
+const ALL_DEFAULT_CTAS: Record<string, string> = {
+  ...REALWORLD_DEFAULT_CTAS,
+  ...ICONIC_DEFAULT_CTAS,
+};
+
+type TextFrameFilter = "all" | "classic" | RealworldCategory | IconicCategory;
+
+const TEXT_FRAME_CATEGORIES: ReadonlyArray<{
+  id: TextFrameFilter;
+  key: string;
+  fallback: string;
+}> = [
+  { id: "all", key: "studio.frames.catAll", fallback: "All" },
+  { id: "retail", key: "studio.frames.catRetail", fallback: "Retail & Pay" },
+  { id: "hospitality", key: "studio.frames.catHospitality", fallback: "Hospitality" },
+  { id: "events", key: "studio.frames.catEvents", fallback: "Events" },
+  { id: "business", key: "studio.frames.catBusiness", fallback: "Business" },
+  { id: "signage", key: "studio.frames.catSignage", fallback: "Signage" },
+  { id: "packaging", key: "studio.frames.catPackaging", fallback: "Packaging" },
+  { id: "minimal", key: "studio.frames.catMinimal", fallback: "Minimal" },
+  { id: "culinary", key: "studio.frames.catCulinary", fallback: "Culinary" },
+  { id: "travel", key: "studio.frames.catTravel", fallback: "Travel" },
+  { id: "fashion", key: "studio.frames.catFashion", fallback: "Fashion" },
+  { id: "media", key: "studio.frames.catMedia", fallback: "Media" },
+  { id: "tech", key: "studio.frames.catTech", fallback: "Tech" },
+  { id: "wellness", key: "studio.frames.catWellness", fallback: "Wellness" },
+  { id: "editorial", key: "studio.frames.catEditorial", fallback: "Editorial" },
+  { id: "classic", key: "studio.frames.catClassic", fallback: "Classic" },
 ];
 
 const fontStyles = [
@@ -69,6 +109,17 @@ export function FramesPanel() {
 
   const [silCategory, setSilCategory] = useState<"all" | SilhouetteCategory>("all");
   const [showAllSilhouettes, setShowAllSilhouettes] = useState(false);
+  const [textCategory, setTextCategory] = useState<TextFrameFilter>("all");
+  const [showAllTextFrames, setShowAllTextFrames] = useState(false);
+
+  const visibleTextStyles = TEXT_STYLES.filter((style) => {
+    if (style === "none") return true;
+    if (textCategory === "all") return true;
+    const cat = REALWORLD_FRAME_CATEGORIES[style] || ICONIC_STYLE_TO_CATEGORY[style];
+    if (textCategory === "classic") return !cat;
+    return cat === textCategory;
+  });
+  const textStyleCount = Math.max(0, visibleTextStyles.length - 1);
 
   const activeSilhouette = settings.silhouette_style || "none";
   const hasSilhouette = activeSilhouette !== "none";
@@ -323,7 +374,7 @@ export function FramesPanel() {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <div className="text-xs font-semibold">{t("studio.logo.padding") || "Frame Padding"}</div>
+              <div className="text-xs font-semibold">{t("studio.frames.framePadding") || "Frame Padding"}</div>
               <span className="text-xs text-on-surface-variant">{settings.frame_padding}px</span>
             </div>
             <Slider min="0"
@@ -338,7 +389,7 @@ export function FramesPanel() {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <div className="text-xs font-semibold">{t("studio.logo.cardShape") || "Corner Radius"}</div>
+              <div className="text-xs font-semibold">{t("studio.frames.cornerRadius") || "Corner Roundness"}</div>
               <span className="text-xs text-on-surface-variant">{settings.frame_radius}px</span>
             </div>
             <Slider min="0"
@@ -370,34 +421,73 @@ export function FramesPanel() {
 
       <div className="space-y-3 pt-4 border-t border-outline-variant/30">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <div className="section-label block">{t("studio.frames.textStyleTitle", {}, "Text Style")}</div>
-          {hasSilhouette && (
-            <span className="text-[11px] text-on-surface-variant">
-              {t("studio.silhouettes.ctaCompatibleHint", {}, "Container frames replace silhouettes; pill & ribbon CTAs work cleanly with shapes.")}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            <div className="section-label block">{t("studio.frames.textStyleTitle", {}, "Text Style")}</div>
+            {hasSilhouette && (
+              <span className="text-[11px] text-on-surface-variant">
+                {t("studio.silhouettes.ctaCompatibleHint", {}, "Container frames replace silhouettes; pill & ribbon CTAs work cleanly with shapes.")}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAllTextFrames((prev) => !prev)}
+            className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+          >
+            {showAllTextFrames
+              ? t("studio.frames.collapseStrip", {}, "Compact strip")
+              : t("studio.frames.expandAll", { count: textStyleCount }, `Show all (${textStyleCount})`)}
+          </button>
         </div>
-        <div className="flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5">
-          {TEXT_STYLES.map((style) => {
+
+        <UnderlineTabs
+          scrollable
+          activeId={textCategory}
+          onChange={(catId) => setTextCategory(catId)}
+          tabs={TEXT_FRAME_CATEGORIES.map((cat) => ({
+            id: cat.id,
+            label: t(cat.key, {}, cat.fallback),
+          }))}
+        />
+
+        <div
+          className={
+            showAllTextFrames
+              ? "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 px-1 pt-2 pb-2"
+              : "flex overflow-x-auto gap-3.5 px-3.5 pt-3.5 pb-3 custom-scrollbar snap-x scroll-smooth scroll-pl-3.5"
+          }
+        >
+          {visibleTextStyles.map((style) => {
             const isSilCompat = SILHOUETTE_COMPATIBLE_TEXT_STYLES.has(style);
             return (
               <div
                 key={style}
-                className={`w-[88px] sm:w-[98px] shrink-0 snap-start p-0.5 ${
+                className={`${
+                  showAllTextFrames ? "p-0.5" : "w-[88px] sm:w-[98px] shrink-0 snap-start p-0.5"
+                } ${
                   hasSilhouette && !isSilCompat ? "opacity-65 hover:opacity-100 transition-opacity" : ""
                 }`}
               >
                 <StylePreviewCard
                   title={style}
                   isSelected={settings.text_style === style}
-                  onClick={() =>
+                  onClick={() => {
+                    const nextDefaultCta = ALL_DEFAULT_CTAS[style];
+                    const nextSublabel = ((dict as any)?.studio?.frames?.sublabels?.[style]) || "";
+                    const curText = (settings.frame_text || "").trim().toUpperCase();
+                    const isUntouchedDefault =
+                      !curText ||
+                      curText === "SCAN ME" ||
+                      Object.values(ALL_DEFAULT_CTAS).includes(curText);
                     updateSettings({
                       text_style: style as any,
+                      frame_sublabel: nextSublabel,
+                      ...(nextDefaultCta && isUntouchedDefault ? { frame_text: nextDefaultCta } : {}),
                       ...(hasSilhouette && !isSilCompat ? { silhouette_style: "none" } : {}),
-                    })
-                  }
+                    });
+                  }}
                 >
-                  <img src={`/previews/text_styles/${style}.png?v=5`} alt={`${style.replace(/_/g, ' ')} text frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
+                  <img src={`/previews/text_styles/${style}.png?v=6`} alt={`${style.replace(/_/g, ' ')} text frame`} loading="lazy" width={64} height={64} className="w-[70%] h-[70%] object-contain" />
                 </StylePreviewCard>
               </div>
             );
@@ -438,6 +528,33 @@ export function FramesPanel() {
             </div>
           </div>
 
+          {(() => {
+            const defaultSublabel: string = ((dict as any)?.studio?.frames?.sublabels?.[settings.text_style]) || "";
+            if (!defaultSublabel && !settings.frame_sublabel) return null;
+            const supportsSplit = defaultSublabel.includes("|");
+            return (
+              <div className="space-y-2">
+                <div className="section-label flex items-center justify-between gap-2">
+                  <span>{t("studio.frames.sublabelTitle", {}, "Secondary Badge Text")}</span>
+                  {supportsSplit && (
+                    <span className="text-[11px] font-normal text-on-surface-variant">
+                      {t("studio.frames.sublabelSplitHint", {}, "Use | to split lines")}
+                    </span>
+                  )}
+                </div>
+                <input
+                  name="frame_sublabel_input"
+                  aria-label={t("studio.a11y.frameSublabelInput", {}, "Secondary frame badge label")}
+                  type="text"
+                  value={settings.frame_sublabel || ""}
+                  onChange={(e) => updateSettings({ frame_sublabel: e.target.value })}
+                  placeholder={defaultSublabel || t("studio.frames.sublabelPlaceholder", {}, "e.g. STORE HOURS")}
+                  className="w-full px-3.5 py-2 border border-outline-variant rounded-md bg-surface-container-lowest focus:border-accent transition-colors outline-none font-medium text-sm text-center"
+                />
+              </div>
+            );
+          })()}
+
           <div className="space-y-3">
             <div className="section-label block mb-1">{t("studio.frames.fontFamily") || "Font Style"}</div>
             <PremiumFontSelect
@@ -477,7 +594,7 @@ export function FramesPanel() {
           <div className="space-y-4 pt-4 border-t border-outline-variant/30">
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <div className="text-xs font-semibold">{t("studio.download.resolution") || "Text Size"}</div>
+                <div className="text-xs font-semibold">{t("studio.frames.textSize") || "Label Text Size"}</div>
                 <span className="text-xs text-on-surface-variant">{settings.frame_text_size}px</span>
               </div>
               <Slider min="20"

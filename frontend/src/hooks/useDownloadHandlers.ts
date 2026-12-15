@@ -1,9 +1,23 @@
 import { canvasToBlob } from '@/engines/clientQR/canvasFactory';
-import { exportHighResQR, exportAnimatedGIF } from '@/services/qrExportService';
+import {
+  exportHighResQR,
+  exportHybridSVG,
+  exportPureVectorSVG,
+  exportPureVectorPDF,
+  exportHybridPDF,
+  exportBatchPNGBuffers,
+  exportBatchHybridSVGBuffers,
+  exportBatchPureVectorSVGBuffers,
+  exportBatchPureVectorPDFBuffers,
+  exportBatchHybridPDFBuffers,
+  exportAnimatedGIF,
+  stripAnimationForStaticExport,
+} from '@/services/qrExportService';
 import { useQRStore } from "@/store/useQRStore";
 import { useDownloadStore } from "@/store/useDownloadStore";
 import { useToast } from "@/hooks/useToast";
 import { resolveLogoPayload, isVectorEligible, API_BASE } from "@/services/qrApi";
+import { canBuildClientPureVectorSvg } from "@/engines/clientQR/vector";
 import { renderQRFromSettings } from "@/engines/clientQR";
 import { useTranslation } from "@/i18n/useTranslation";
 import { yieldToMain } from "@/utils/yieldToMain";
@@ -37,6 +51,7 @@ export function useDownloadHandlers() {
   const { t } = useTranslation();
 
   const vectorEligible = isVectorEligible(settings);
+  const clientPureSvgEligible = vectorEligible && canBuildClientPureVectorSvg(settings);
   const hasComplexStyling =
     !vectorEligible ||
     Boolean(settings.animation_style && settings.animation_style !== "none");
@@ -127,7 +142,115 @@ export function useDownloadHandlers() {
         }
       }
 
-      // For server fallbacks and non-PNG exports (SVG, PDF) at high resolutions, show progressive feedback
+      // Client Pure-Vector <path> SVG Export (Phase 2: unframed QRs without silhouettes/halftones)
+      if (downloadFormat === "SVG" && clientPureSvgEligible) {
+        try {
+          const blob = await exportPureVectorSVG(settings, {
+            onProgress: (percent, stage) => {
+              setToast({
+                message: t("studio.download.resProgress", { res: "Vector (SVG)", stage, percent }, `Vector (SVG): ${stage} (${percent}%)`),
+                icon: "loading",
+                persistent: true,
+              });
+            },
+          });
+
+          if (blob) {
+            triggerBlobDownload(blob, getEffectiveFilename("svg"));
+            setDownloadSuccess(true);
+            setToast({ message: t("studio.download.downloadedAs", { res: "Vector", format: "SVG" }, "Downloaded Vector as SVG"), icon: "done", duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          }
+        } catch (pureSvgErr) {
+          console.warn('[Download] Client Pure-Vector SVG generation failed, falling back to server:', pureSvgErr);
+        }
+      }
+
+      // Client Hybrid SVG Export (>=2048px raster container) for non-vector styles
+      if (downloadFormat === "SVG" && !vectorEligible) {
+        const hybridSize = Math.max(2048, downloadSize || 2048);
+        const hybridLabel = hybridSize >= 8192 ? "8K (8192px)" : hybridSize >= 4096 ? "4K (4096px)" : `${hybridSize}px`;
+        try {
+          const blob = await exportHybridSVG(settings, {
+            targetSize: hybridSize,
+            noStretching,
+            onProgress: (percent, stage) => {
+              setToast({
+                message: t("studio.download.resProgress", { res: hybridLabel, stage, percent }, `${hybridLabel}: ${stage} (${percent}%)`),
+                icon: "loading",
+                persistent: true,
+              });
+            },
+          });
+
+          if (blob) {
+            triggerBlobDownload(blob, getEffectiveFilename("svg"));
+            setDownloadSuccess(true);
+            setToast({ message: t("studio.download.downloadedAs", { res: hybridLabel, format: "SVG" }, `Downloaded ${hybridLabel} as SVG`), icon: "done", duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          }
+        } catch (hybridErr) {
+          console.warn('[Download] Client Hybrid SVG generation failed, falling back to server:', hybridErr);
+        }
+      }
+
+      // Client Pure-Vector PDF Export (native PDF paths + embedded TTF typography at 300 DPI)
+      if (downloadFormat === "PDF" && clientPureSvgEligible) {
+        try {
+          const blob = await exportPureVectorPDF(settings, {
+            onProgress: (percent, stage) => {
+              setToast({
+                message: t("studio.download.resProgress", { res: "Vector (PDF)", stage, percent }, `Vector (PDF): ${stage} (${percent}%)`),
+                icon: "loading",
+                persistent: true,
+              });
+            },
+          });
+
+          if (blob) {
+            triggerBlobDownload(blob, getEffectiveFilename("pdf"));
+            setDownloadSuccess(true);
+            setToast({ message: t("studio.download.downloadedAs", { res: "Vector", format: "PDF" }, "Downloaded Vector as PDF"), icon: "done", duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          }
+        } catch (purePdfErr) {
+          console.warn('[Download] Client Pure-Vector PDF generation failed, falling back to server:', purePdfErr);
+        }
+      }
+
+      // Client Hybrid 300 DPI PDF Export (>=2048px raster white-backed print document)
+      if (downloadFormat === "PDF" && !vectorEligible) {
+        const hybridSize = Math.max(2048, downloadSize || 2048);
+        const hybridLabel = hybridSize >= 8192 ? "8K (8192px)" : hybridSize >= 4096 ? "4K (4096px)" : `${hybridSize}px`;
+        try {
+          const blob = await exportHybridPDF(settings, {
+            targetSize: hybridSize,
+            noStretching,
+            onProgress: (percent, stage) => {
+              setToast({
+                message: t("studio.download.resProgress", { res: hybridLabel, stage, percent }, `${hybridLabel}: ${stage} (${percent}%)`),
+                icon: "loading",
+                persistent: true,
+              });
+            },
+          });
+
+          if (blob) {
+            triggerBlobDownload(blob, getEffectiveFilename("pdf"));
+            setDownloadSuccess(true);
+            setToast({ message: t("studio.download.downloadedAs", { res: hybridLabel, format: "PDF" }, `Downloaded ${hybridLabel} as PDF`), icon: "done", duration: 5000 });
+            setTimeout(() => setDownloadSuccess(false), 3000);
+            return;
+          }
+        } catch (hybridPdfErr) {
+          console.warn('[Download] Client Hybrid PDF generation failed, falling back to server:', hybridPdfErr);
+        }
+      }
+
+      // For server fallbacks and pure-vector SVG / PDF exports at high resolutions, show progressive feedback
       if (downloadSize >= 2048) {
         setToast({
           message: t("studio.download.serverRequesting", { res: resLabel }, `Requesting ${resLabel} from server (20%)...`),
@@ -220,7 +343,10 @@ export function useDownloadHandlers() {
       // Support Safari strict gesture window by passing a Promise directly to ClipboardItem
       const blobPromise = (async () => {
         try {
-          const res = await renderQRFromSettings(settings, downloadSize === 0 ? {} : { targetSize: 1024 });
+          const res = await renderQRFromSettings(
+            stripAnimationForStaticExport(settings),
+            downloadSize === 0 ? { noStretching } : { targetSize: 1024, noStretching }
+          );
           const b = await canvasToBlob(res.canvas, "image/png");
           if (b) return b;
         } catch (clientErr) {
@@ -280,37 +406,45 @@ export function useDownloadHandlers() {
       }
 
       const targetPx = parseInt(batchSize, 10) || 1024;
-      const canBatchLocalPng = batchFormat === "PNG" && !hasComplexStyling;
+      const canBatchLocalPng = batchFormat === "PNG";
+      const canBatchLocalHybridSvg = batchFormat === "SVG" && !vectorEligible;
+      const canBatchLocalPureSvg = batchFormat === "SVG" && clientPureSvgEligible;
+      const canBatchLocalPurePdf = batchFormat === "PDF" && clientPureSvgEligible;
+      const canBatchLocalHybridPdf = batchFormat === "PDF" && !vectorEligible;
 
-      if (canBatchLocalPng) {
+      if (
+        canBatchLocalPng ||
+        canBatchLocalHybridSvg ||
+        canBatchLocalPureSvg ||
+        canBatchLocalPurePdf ||
+        canBatchLocalHybridPdf
+      ) {
         try {
-          const zipEntries: Array<{ filename: string; data: Uint8Array }> = [];
-          for (let i = 0; i < activeItems.length; i++) {
-            const item = activeItems[i];
-            setBatchProgress({ current: i + 1, total: activeItems.length });
-            await yieldToMain();
-
-            const res = await renderQRFromSettings(
-              {
-                ...settings,
-                contentData: item.data,
-              },
-              { targetSize: targetPx, noStretching }
-            );
-            try {
-              const blob = await canvasToBlob(res.canvas, "image/png");
-              if (!blob) throw new Error("Failed to encode batch PNG canvas");
-              const buf = new Uint8Array(await blob.arrayBuffer());
-              const baseName = item.filename || `QR_Item_${String(i + 1).padStart(3, "0")}`;
-              zipEntries.push({
-                filename: `${baseName}.png`,
-                data: buf,
-              });
-            } finally {
-              res.canvas.width = 0;
-              res.canvas.height = 0;
-            }
-          }
+          const zipEntries = canBatchLocalPurePdf
+            ? await exportBatchPureVectorPDFBuffers(settings, activeItems, {
+                onProgress: (current, total) => setBatchProgress({ current, total }),
+              })
+            : canBatchLocalHybridPdf
+              ? await exportBatchHybridPDFBuffers(settings, activeItems, {
+                  targetSize: Math.max(2048, targetPx),
+                  noStretching,
+                  onProgress: (current, total) => setBatchProgress({ current, total }),
+                })
+              : canBatchLocalPureSvg
+                ? await exportBatchPureVectorSVGBuffers(settings, activeItems, {
+                    onProgress: (current, total) => setBatchProgress({ current, total }),
+                  })
+                : canBatchLocalHybridSvg
+                  ? await exportBatchHybridSVGBuffers(settings, activeItems, {
+                      targetSize: Math.max(2048, targetPx),
+                      noStretching,
+                      onProgress: (current, total) => setBatchProgress({ current, total }),
+                    })
+                  : await exportBatchPNGBuffers(settings, activeItems, {
+                      targetSize: targetPx,
+                      noStretching,
+                      onProgress: (current, total) => setBatchProgress({ current, total }),
+                    });
 
           const zipBlob = createStoredZip(zipEntries);
           triggerBlobDownload(zipBlob, "batch_qrcodes.zip");
@@ -321,7 +455,7 @@ export function useDownloadHandlers() {
           });
           return;
         } catch (localBatchErr) {
-          console.warn("[Batch] Local PNG ZIP generation failed, falling back to server:", localBatchErr);
+          console.warn("[Batch] Local ZIP generation failed, falling back to server:", localBatchErr);
           setBatchProgress(null);
         }
       }
@@ -367,5 +501,6 @@ export function useDownloadHandlers() {
     handleBatchDownload,
     hasComplexStyling,
     vectorEligible,
+    clientPureSvgEligible,
   };
 }

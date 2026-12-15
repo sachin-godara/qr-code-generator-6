@@ -14,6 +14,8 @@ export * from './previewGenerator';
 export * from './halftone';
 export * from './animationEngine';
 export * from './gifEncoder';
+export * from './logoProcessor';
+export * from './vector';
 // Re-export pure config helpers (also used by qrExportWorker — must stay React-free)
 export { buildCanvasQRConfig, invertHex, GRADIENT_MAP, CARD_SHAPE_MAP } from './configBuilder';
 
